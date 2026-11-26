@@ -1,12 +1,12 @@
 # AP Invoice Exception Agent
 
-**An AI agent that checks supplier invoices before they are paid.**
+**An AI agent that checks supplier invoices before they are paid.** The demo app is called **Payables Control**.
 
 It compares each invoice with its purchase order (PO) and goods receipt. It spots problems such as wrong prices, duplicate invoices and changed bank details. For each problem, it works out the cause, suggests what to do, and drafts a message. A person then approves or changes the decision.
 
 **[Open the live demo](https://dexterslabai.github.io/ap-invoice-exception-agent/)**. It runs in your browser. No sign-up or API key is needed, and all the data is made up.
 
-![Exceptions](docs/screenshots/overview.png)
+![Exceptions tab](docs/screenshots/exceptions.png)
 
 ---
 
@@ -43,6 +43,16 @@ Keyboard shortcuts on the Exceptions tab: **J** and **K** move between cases, **
 
 ![Case view](docs/screenshots/case.png)
 
+## More screenshots
+
+| Reports | Suppliers |
+|---|---|
+| ![Reports](docs/screenshots/reports.png) | ![Suppliers](docs/screenshots/suppliers.png) |
+| **Agent run** | **Guardrails** |
+| ![Agent run](docs/screenshots/agent-run.png) | ![Guardrails](docs/screenshots/guardrails.png) |
+| **Audit log** | **Settings** |
+| ![Audit log](docs/screenshots/audit-log.png) | ![Settings](docs/screenshots/settings.png) |
+
 ## How it works
 
 ```
@@ -78,7 +88,7 @@ Keyboard shortcuts on the Exceptions tab: **J** and **K** move between cases, **
 - **Live:** Claude looks into each problem using the lookup tools.
 - **Offline:** a rule-based version uses the same tools and gives the same kind of answer. The public demo uses this, so it's free to run and needs no API key.
 
-The demo website runs the same checks as the Python code, and the tests confirm every planted problem is caught.
+The demo website runs the same checks as the Python code, and the tests confirm every planted problem is caught. The check limits can be changed on the Settings tab.
 
 ## Safety rules (guardrails)
 
@@ -115,7 +125,7 @@ PYTHONPATH=src pytest -q
 cd docs && python -m http.server 8000   # then go to http://localhost:8000
 ```
 
-To try your own data, edit `docs/ap-data-template.xlsx` and drop it onto the Data screen. It has 4 sheets: Vendors, PurchaseOrders, GoodsReceipts and Invoices.
+To try your own data, edit `docs/ap-data-template.xlsx` and drop it onto the **Settings** tab. It has 4 sheets: Vendors, PurchaseOrders, GoodsReceipts and Invoices.
 
 ## About the data
 
@@ -142,7 +152,14 @@ src/ap_agent/
   excel_io.py    reads and writes the Excel template
   pipeline.py    runs everything end to end
 tests/           tests that every planted problem is caught
-docs/            the demo website (hosted on GitHub Pages)
+docs/
+  index.html     the demo app (hosted on GitHub Pages)
+  app.js         screens, approvals, comments, upload
+  engine.js      the same 9 checks and offline agent, run in the browser
+  styles.css     look and feel
+  sample-data.js the made-up data the demo loads
+  ap-data-template.xlsx   Excel template for your own data
+  screenshots/   images used in this README
 ```
 
 ## Planned next steps

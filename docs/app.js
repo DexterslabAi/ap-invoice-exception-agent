@@ -69,7 +69,7 @@ const liveLog = (...a) => { clock = Math.max(clock, Date.now() - 1500); log(...a
 /* ---------------- load + compute ---------------- */
 function compute(seedAudit) {
   const rows = E.runAll(S.data);
-  S.asOf = new Date(new Date(rows.map(r => r.inv.received_date).sort().pop() || Date.now()).getTime() + 864e5).toISOString().slice(0, 10);
+  { let d = new Date(new Date(rows.map(r => r.inv.received_date).sort().pop() || Date.now()).getTime() + 864e5); if (d.getUTCDate() === 13) d = new Date(d.getTime() + 864e5); S.asOf = d.toISOString().slice(0, 10); }
   S.rows = rows.map(r => ({ ...r, wf: { state: r.agent ? "open" : "auto", approvals: [], decision: null, override: null, comments: [],
     owner: r.agent ? (r.agent.route_to === "Buyer" ? (r.po?.buyer || "Buyer") : ROUTE_OWNER[r.agent.route_to] || "AP team") : "" } }));
   if (!seedAudit) return;

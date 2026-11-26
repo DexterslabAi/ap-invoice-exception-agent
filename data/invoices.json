@@ -62,7 +62,7 @@
     "invoice_number": "03-30033",
     "vendor_id": "V-1003",
     "po_number": "PO-451002",
-    "invoice_date": "2026-10-13",
+    "invoice_date": "2026-10-14",
     "received_date": "2026-10-16",
     "currency": "EUR",
     "bank_ref": "IE** **** **** 4582",
@@ -90,7 +90,7 @@
     "net": 3049.35,
     "vat": 701.35,
     "gross": 3750.7,
-    "due_date": "2026-11-12"
+    "due_date": "2026-11-14"
   },
   {
     "invoice_id": "INV-004",
@@ -213,7 +213,7 @@
     "invoice_number": "08-72296",
     "vendor_id": "V-1008",
     "po_number": "PO-451007",
-    "invoice_date": "2026-10-13",
+    "invoice_date": "2026-10-14",
     "received_date": "2026-10-16",
     "currency": "EUR",
     "bank_ref": "IE** **** **** 6925",
@@ -229,7 +229,7 @@
     "net": 9600.0,
     "vat": 2208.0,
     "gross": 11808.0,
-    "due_date": "2026-11-12"
+    "due_date": "2026-11-14"
   },
   {
     "invoice_id": "INV-009",
@@ -295,7 +295,7 @@
     "invoice_number": "11-41195",
     "vendor_id": "V-1011",
     "po_number": "PO-451010",
-    "invoice_date": "2026-10-13",
+    "invoice_date": "2026-10-14",
     "received_date": "2026-10-15",
     "currency": "EUR",
     "bank_ref": "DE** **** **** 4432",
@@ -311,7 +311,7 @@
     "net": 590.0,
     "vat": 135.7,
     "gross": 725.7,
-    "due_date": "2026-11-27"
+    "due_date": "2026-11-28"
   },
   {
     "invoice_id": "INV-012",
@@ -549,7 +549,7 @@
     "net": 4134.0,
     "vat": 950.82,
     "gross": 5084.82,
-    "due_date": "2026-11-13"
+    "due_date": "2026-11-14"
   },
   {
     "invoice_id": "INV-020",
@@ -614,7 +614,7 @@
     "invoice_number": "10-58434",
     "vendor_id": "V-1010",
     "po_number": "PO-451021",
-    "invoice_date": "2026-10-13",
+    "invoice_date": "2026-10-14",
     "received_date": "2026-10-15",
     "currency": "EUR",
     "bank_ref": "IE** **** **** 5554",
@@ -630,14 +630,14 @@
     "net": 1700.0,
     "vat": 425.0,
     "gross": 2125.0,
-    "due_date": "2026-11-27"
+    "due_date": "2026-11-28"
   },
   {
     "invoice_id": "INV-023",
     "invoice_number": "11-82512",
     "vendor_id": "V-1011",
     "po_number": "PO-451022",
-    "invoice_date": "2026-10-13",
+    "invoice_date": "2026-10-14",
     "received_date": "2026-10-14",
     "currency": "EUR",
     "bank_ref": "DE** **** **** 4432",
@@ -659,7 +659,7 @@
     "net": 17305.0,
     "vat": 3980.15,
     "gross": 21285.15,
-    "due_date": "2026-11-27"
+    "due_date": "2026-11-28"
   },
   {
     "invoice_id": "INV-024",
@@ -771,7 +771,7 @@
     "vendor_id": "V-1004",
     "po_number": null,
     "invoice_date": "2026-10-12",
-    "received_date": "2026-10-13",
+    "received_date": "2026-10-14",
     "currency": "EUR",
     "bank_ref": "NL** **** **** 4611",
     "lines": [
@@ -1337,7 +1337,7 @@
     "net": 296.8,
     "vat": 68.26,
     "gross": 365.06,
-    "due_date": "2026-12-13"
+    "due_date": "2026-12-14"
   },
   {
     "invoice_id": "INV-047",

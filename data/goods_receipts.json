@@ -34,7 +34,7 @@
   {
     "grn_number": "GRN-7002",
     "po_number": "PO-451002",
-    "received_on": "2026-10-13",
+    "received_on": "2026-10-14",
     "received_by": "Warehouse A",
     "lines": [
       {
@@ -318,7 +318,7 @@
   {
     "grn_number": "GRN-7022",
     "po_number": "PO-451022",
-    "received_on": "2026-10-13",
+    "received_on": "2026-10-14",
     "received_by": "Warehouse A",
     "lines": [
       {

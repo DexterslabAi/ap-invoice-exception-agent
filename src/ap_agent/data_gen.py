@@ -67,6 +67,11 @@ SCENARIOS = {
 N_INVOICES = 48
 
 
+def iso(d: date) -> str:
+    """ISO date string. The demo data never uses the 13th of a month."""
+    return str(d + timedelta(days=1) if d.day == 13 else d)
+
+
 def _bank_ref(rng: random.Random, country: str) -> str:
     return f"{country}** **** **** {rng.randint(1000, 9999)}"
 
@@ -83,7 +88,7 @@ def build_dataset(seed: int = SEED) -> dict:
             "category": category,
             "vat_number": f"{country}{rng.randint(1000000, 9999999)}X",
             "bank_ref": _bank_ref(rng, country),
-            "bank_last_changed": str(BASE_DATE - timedelta(days=rng.randint(200, 900))),
+            "bank_last_changed": iso(BASE_DATE - timedelta(days=rng.randint(200, 900))),
             "payment_terms_days": rng.choice([30, 30, 45, 60]),
             "contact_phone_on_file": f"+353 1 {rng.randint(200, 999)} {rng.randint(1000, 9999)}",
         })
@@ -115,7 +120,7 @@ def build_dataset(seed: int = SEED) -> dict:
             "vendor_id": vendor["vendor_id"],
             "buyer": rng.choice(BUYERS),
             "cost_centre": rng.choice(COST_CENTRES),
-            "created": str(po_date),
+            "created": iso(po_date),
             "status": "Open",
             "lines": lines,
         }
@@ -133,7 +138,7 @@ def build_dataset(seed: int = SEED) -> dict:
             grns.append({
                 "grn_number": f"GRN-{7000 + i}",
                 "po_number": po_number,
-                "received_on": str(received_on),
+                "received_on": iso(received_on),
                 "received_by": rng.choice(["Warehouse A", "Warehouse B", "Goods-in, Cork"]),
                 "lines": grn_lines,
             })
@@ -150,8 +155,8 @@ def build_dataset(seed: int = SEED) -> dict:
             "invoice_number": f"{vendor['vendor_id'][-2:]}-{rng.randint(10000, 99999)}",
             "vendor_id": vendors[i % len(vendors)]["vendor_id"],
             "po_number": po_number,
-            "invoice_date": str(inv_date),
-            "received_date": str(inv_date + timedelta(days=rng.randint(1, 3))),
+            "invoice_date": iso(inv_date),
+            "received_date": iso(inv_date + timedelta(days=rng.randint(1, 3))),
             "currency": "EUR",
             "bank_ref": vendor_by_id[vendors[i % len(vendors)]["vendor_id"]]["bank_ref"],
             "lines": inv_lines,
@@ -180,14 +185,14 @@ def build_dataset(seed: int = SEED) -> dict:
         if scenario in ("duplicate", "duplicate_fuzzy"):
             dup = json.loads(json.dumps(invoice))
             dup["invoice_id"] = f"INV-{i + 1:03d}B"
-            dup["received_date"] = str(date.fromisoformat(invoice["received_date"]) + timedelta(days=rng.randint(6, 12)))
+            dup["received_date"] = iso(date.fromisoformat(invoice["received_date"]) + timedelta(days=rng.randint(6, 12)))
             if scenario == "duplicate_fuzzy":
                 dup["invoice_number"] = invoice["invoice_number"].replace("-", "")
             invoices.append(dup)
 
     for inv in invoices:
         days = vendor_by_id[inv["vendor_id"]]["payment_terms_days"]
-        inv["due_date"] = str(date.fromisoformat(inv["invoice_date"]) + timedelta(days=days))
+        inv["due_date"] = iso(date.fromisoformat(inv["invoice_date"]) + timedelta(days=days))
 
     return {
         "company": "Harbourline Foods Ltd (fictional)",
