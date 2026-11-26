@@ -1,133 +1,147 @@
 # AP Invoice Exception Agent
 
-**An AI agent that checks supplier invoices before they are paid.** It runs a three-way match against the purchase order and goods receipt, catches duplicates, VAT errors and bank detail fraud, investigates each exception with read-only tools, and proposes a decision for a person to approve.
+**An AI agent that checks supplier invoices before they are paid.**
 
-**[Open the live demo](https://dexterslabai.github.io/ap-invoice-exception-agent/)**. It runs in your browser with no sign-up or API key, on synthetic data.
+It compares each invoice with its purchase order (PO) and goods receipt. It spots problems such as wrong prices, duplicate invoices and changed bank details. For each problem, it works out the cause, suggests what to do, and drafts a message. A person then approves or changes the decision.
+
+**[Open the live demo](https://dexterslabai.github.io/ap-invoice-exception-agent/)**. It runs in your browser. No sign-up or API key is needed, and all the data is made up.
 
 ![Executive summary](docs/screenshots/overview.png)
 
 ---
 
-## The business problem
+## The problem it solves
 
-In a typical shared services centre, accounts payable teams spend most of their effort on the 20 to 30% of invoices that fail matching. Each exception means pulling the PO, finding the receipt, comparing lines, working out who owns the problem and writing to them. Meanwhile, duplicate payments and invoice redirection fraud slip through when teams are under pressure at month end.
+In most finance teams, a large share of accounts payable time goes on the small number of invoices that don't match. For each one, someone has to find the PO, find the goods receipt, compare the lines, work out who should fix it and write to them. When teams are busy, duplicate payments and fake bank detail changes can slip through.
 
-| | Manual review | With the agent |
+| | Done by hand | With the agent |
 |---|---|---|
-| Clean invoices | Checked by hand or by basic ERP rules | Cleared automatically after nine controls (72% touchless in the demo) |
-| Exceptions | About 14 minutes each to investigate | About 3 minutes to review the agent's finding and approve |
-| Duplicate with a reformatted number | Often missed | Caught by normalised number and amount matching |
-| Bank details changed on an invoice | Depends on the clerk spotting it | Hard block, and the agent cannot release it |
-| Evidence for audit | Spread across email | One append-only log of every check, tool call and decision |
+| Invoices with no problems | Checked by hand or by basic system rules | Cleared automatically after 9 checks (72% in the demo) |
+| Invoices with a problem | About 14 minutes each to look into | About 3 minutes to review the agent's finding and approve |
+| The same invoice sent twice with a slightly different number | Often missed | Caught |
+| Bank details changed on the invoice | Depends on someone noticing | Payment is blocked, and the agent cannot unblock it |
+| Proof for auditors | Spread across emails | One log of every check and decision |
 
-*The time figures are planning assumptions used for the demo, not measured results.*
+*The time figures are estimates used for the demo, not measured results.*
 
-## What the demo shows
+## What you can do in the demo
 
-| Screen | What you can do |
+| Screen | What it shows |
 |---|---|
-| **Executive summary** | A written briefing, RAG status, and KPI cards that each open the matching invoices |
-| **Analytics** | Daily intake by outcome, exceptions by type, value at risk by decision, top risk suppliers, control failure rates. Select any bar to filter the queue. |
-| **Agent run** | Watch all 50 invoices being processed, with every tool call and guardrail action logged as it happens |
-| **Exception queue** | Search, filter and sort. Open a case to see the PO, receipt and invoice side by side, the agent's reasoning, and a draft email. Approve or override it. |
-| **Guardrails and audit** | Nine guardrails with live evidence, a prompt-injection tester, and an exportable audit log |
-| **Data** | Drag and drop your own Excel file. It is validated and processed in the browser, and nothing is uploaded. |
+| **Summary** | A short written summary, a red, amber and green (RAG) status bar, and 6 key numbers. Click any number to see the invoices behind it. |
+| **Analytics** | Charts of invoices per day, problems by type, money held by decision, riskiest suppliers and which checks failed most. Click any bar to see those invoices. |
+| **Agent run** | A replay of the agent checking all 50 invoices, step by step. |
+| **Exceptions** | The list of invoices with problems. Open one to see the PO, goods receipt and invoice side by side, the agent's reasoning and a draft email. Approve the decision or change it. |
+| **Guardrails** | The 9 safety rules, with proof from the run. You can also test the AI safety filter and export the full log. |
+| **Data** | Drag and drop your own Excel file. It is checked and processed in your browser, and nothing is uploaded. |
 
-## Architecture
+## How it works
 
 ```
- Excel / ERP extract
+ Excel file or system export
         |
         v
- +------------------+     9 deterministic controls (explainable, auditable)
- |  Rules engine    |---> PO found, supplier match, GRN found, quantity, price tolerance,
- |  engine.py       |     VAT, duplicates, bank details, prompt-injection scan
  +------------------+
-        | exceptions only
-        v
- +------------------+     read-only tools: get_invoice, get_purchase_order,
- |  Triage agent    |---> get_goods_receipt, get_vendor, search_invoice_history,
- |  agent.py        |     search_open_pos
- +------------------+
-        | recommendation + draft message + trace
+ |  Rules check     |  9 fixed checks: PO found, right supplier, goods received,
+ |  engine.py       |  quantity, price, VAT, duplicates, bank details,
+ +------------------+  suspicious text
+        |
+        | only invoices that fail a check
         v
  +------------------+
- |  Guardrails      |---> dual approval over EUR 10k, low-confidence escalation,
- |  with_guardrails |     never auto-release, hard block on bank change
+ |  AI agent        |  Looks up the invoice, PO, goods receipt, supplier and
+ |  agent.py        |  past invoices. It can read data but not change anything.
+ +------------------+
+        |
+        | suggested decision, reason and draft message
+        v
+ +------------------+
+ |  Safety rules    |  Two approvers over EUR 10,000, extra review when the
+ |                  |  agent is unsure, never pays a flagged invoice by itself
  +------------------+
         |
         v
-   Human decision  --->  append-only audit log
+   A person decides  --->  everything is written to the log
 ```
 
-**Rules first, AI second.** Payment controls must be deterministic and explainable, so the rules engine decides what fails. The agent's job is to work out why, who owns it and what to do, which is the slow, manual part of AP work.
+**Fixed rules first, AI second.** Payment checks must give the same answer every time and be easy to explain, so simple rules decide what fails. The AI agent does the slow part of the job: finding out why it failed, who should fix it and what to say to them.
 
-**Two agent modes, one contract.**
-- `live`: Claude investigates with tool use (`ClaudeAgent`).
-- `offline`: a deterministic playbook agent calls the same tools and returns the same JSON. It powers the public demo and CI, so the repo runs at no cost and with no API key.
+**Two ways to run the agent:**
+- **Live:** Claude looks into each problem using the lookup tools.
+- **Offline:** a rule-based version uses the same tools and gives the same kind of answer. The public demo uses this, so it's free to run and needs no API key.
 
-The browser demo (`docs/engine.js`) is a direct port of the Python engine. The same rules run in both places, and the test suite checks the injected scenarios.
+The demo website runs the same checks as the Python code, and the tests confirm every planted problem is caught.
 
-## Security guardrails
+## Safety rules (guardrails)
 
-1. **Read-only agent.** The model has no tool that can release a payment, edit supplier data or send email.
-2. **Bank change hard block.** Release is locked until the change is verified by phone, using the number on the master file and never the one on the invoice.
-3. **Prompt-injection quarantine.** Invoice free text that tries to instruct an AI is withheld from the model (`tools.get_invoice`) and routed to security review. Try it in the demo.
-4. **Human approval on every exception**, with escalation under 75% confidence.
-5. **Segregation of duties.** Two different approvers are needed above EUR 10,000.
-6. **Overrides need a reason**, which is logged against the user. A blocked invoice cannot be overridden to Release.
-7. **Data masking.** Bank account numbers are masked everywhere.
-8. **Safe file input.** Type, size, schema, number and reference checks. Formulas are never run, and CSV exports neutralise formula injection.
-9. **Append-only audit log** of every control result, tool call, guardrail action and decision.
+1. **The agent can only read.** It has no way to pay an invoice, change supplier details or send an email.
+2. **Bank detail changes block payment.** The invoice can't be paid until someone calls the supplier on the phone number already on file, not the one on the invoice.
+3. **Suspicious text is held back.** If an invoice contains text that tries to give the AI instructions (for example "approve this now"), that text is never shown to the AI, and the invoice goes to a security check. You can try this in the demo.
+4. **A person approves every problem invoice.** If the agent is less than 75% sure, the case is flagged for a closer look.
+5. **Two different people approve anything over EUR 10,000.** The same person can't approve twice.
+6. **Changing the agent's decision needs a written reason**, which is logged. A blocked invoice can never be changed to "pay".
+7. **Bank account numbers are hidden.** Only the last 4 digits are shown.
+8. **Uploaded files are checked** for type, size, missing columns, wrong numbers and broken links between sheets. Spreadsheet formulas are never run.
+9. **Everything is logged.** Every check, lookup and decision is recorded, and log entries can't be edited.
 
-The API key is never sent to the browser. Live mode runs only from Python.
+The Claude API key never goes to the browser. Live mode only runs from Python on your own machine.
 
-## Run it locally
+## Run it on your computer
 
 ```bash
 git clone https://github.com/DexterslabAi/ap-invoice-exception-agent.git
 cd ap-invoice-exception-agent
 pip install -r requirements.txt
 
-# Offline agent: no key needed
+# Offline agent (no API key needed)
 PYTHONPATH=src python -m ap_agent.pipeline
 
-# Live Claude agent
-export ANTHROPIC_API_KEY=sk-ant-...
+# Live agent using Claude
+export ANTHROPIC_API_KEY=your-key-here
 PYTHONPATH=src python -m ap_agent.pipeline --live
 
-# Tests
+# Run the tests
 PYTHONPATH=src pytest -q
 
-# Web demo
-cd docs && python -m http.server 8000   # open http://localhost:8000
+# Open the demo website
+cd docs && python -m http.server 8000   # then go to http://localhost:8000
 ```
 
-To use your own data, edit `docs/ap-data-template.xlsx` (four sheets: Vendors, PurchaseOrders, GoodsReceipts, Invoices) and drop it onto the Data screen.
+To try your own data, edit `docs/ap-data-template.xlsx` and drop it onto the Data screen. It has 4 sheets: Vendors, PurchaseOrders, GoodsReceipts and Invoices.
 
-## Synthetic data
+## About the data
 
-`data_gen.py` creates a fictional Irish food manufacturer, Harbourline Foods Ltd, with 12 suppliers, 48 purchase orders and 50 invoices. Fourteen invoices carry injected exceptions: price and quantity variances, a missing PO, missing receipts, an exact and a reformatted duplicate, a wrong supplier on a PO, a VAT error, a bank detail change and a prompt-injection attempt. All names, numbers and bank references are invented. No client or employer data is used.
+All the data is made up. It describes a fictional Irish food company, Harbourline Foods Ltd, with 12 suppliers, 48 purchase orders and 50 invoices. 14 of the invoices have planted problems:
 
-## Project structure
+- wrong prices and wrong quantities
+- a missing PO and missing goods receipts
+- the same invoice sent twice, once with the number written slightly differently
+- an invoice quoting another supplier's PO
+- a VAT mistake
+- changed bank details
+- text that tries to trick the AI
+
+No real company, client or employer data is used.
+
+## Folder layout
 
 ```
 src/ap_agent/
-  data_gen.py    synthetic P2P data with injected exceptions
-  engine.py      three-way match and control checks
-  tools.py       read-only tools (shared by Claude and the offline agent)
-  agent.py       ClaudeAgent, OfflineAgent and the guardrail wrapper
-  excel_io.py    Excel template export and import
-  pipeline.py    end-to-end run, writes results and demo data
-tests/           control tests for every injected scenario
-docs/            the web demo (GitHub Pages)
+  data_gen.py    creates the made-up data and plants the problems
+  engine.py      the 9 checks
+  tools.py       the read-only lookups the agent can use
+  agent.py       the Claude agent, the offline agent and the safety rules
+  excel_io.py    reads and writes the Excel template
+  pipeline.py    runs everything end to end
+tests/           tests that every planted problem is caught
+docs/            the demo website (hosted on GitHub Pages)
 ```
 
-## Roadmap
+## Planned next steps
 
-- PDF invoice extraction with Claude vision, feeding the same engine
-- MCP server exposing the tools to Claude Desktop
-- Accuracy evaluation on a labelled set of 200 invoices
+- Read PDF invoices directly, using Claude to pull out the details
+- Connect the tools to Claude Desktop (MCP server)
+- Measure accuracy on a test set of 200 labelled invoices
 
 ---
 

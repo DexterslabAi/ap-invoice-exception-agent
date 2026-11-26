@@ -356,7 +356,7 @@ function rQueue() {
       <td><span class="pips" aria-label="${Object.values(r.match.checks).filter(v => v === "pass").length} of 9 controls passed">${Object.entries(r.match.checks).map(([k, v]) => `<i class="pip ${v === "pass" ? "" : v}" title="${esc(E.CHECK_LABELS[k])}: ${v}"></i>`).join("")}</span></td>
       <td>${r.agent ? esc(E.EXC_LABELS[r.match.exceptions[0].code]) + (r.match.exceptions.length > 1 ? ` <span class="note">+${r.match.exceptions.length - 1}</span>` : "") : '<span class="note">None</span>'}</td>
       <td class="nw">${r.agent ? `<span class="pill ${DEC_RAG[decisionOf(r)]}">${esc(decisionOf(r))}</span>` : '<span class="pill g">Pay</span>'}</td>
-      <td class="r money">${r.agent ? eur2(r.match.value_at_risk) : "–"}</td><td class="status">${esc(statusOf(r))}</td></tr>`).join("")}</tbody></table>
+      <td class="r money">${r.agent ? eur2(r.match.value_at_risk) : "None"}</td><td class="status">${esc(statusOf(r))}</td></tr>`).join("")}</tbody></table>
     ${rows.length ? "" : `<div class="empty">No invoices match these filters. <button class="btn" data-unfilter="*">Clear filters</button></div>`}</div></div>`;
   if (keep) { const q = $("#q"); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
 }
