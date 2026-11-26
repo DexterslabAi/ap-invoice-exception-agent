@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/brand/dexterslabai-logo-banner.png" alt="DexterslabAi" width="420"></p>
+
 # AP Invoice Exception Agent
 
 **An AI agent that validates supplier invoices before payment.** The demo application is called **Payables Control**.
@@ -170,6 +172,7 @@ docs/
   engine.js      the same controls and offline agent, running in the browser
   styles.css     styling
   sample-data.js the synthetic data set used by the demo
+  brand/         DexterslabAi logo files (icon, banner, social preview)
   ap-data-template.xlsx   Excel template for your own data
   screenshots/   images used in this README
 ```
