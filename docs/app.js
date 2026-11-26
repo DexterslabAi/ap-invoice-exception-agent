@@ -663,6 +663,8 @@ for (const ev of ["dragover", "dragleave", "drop"]) document.addEventListener(ev
 $("#scrim").addEventListener("click", () => closeDrawer());
 addEventListener("hashchange", () => show(location.hash.slice(1)));
 
+// Label table cells from their column headings, so stacked rows stay readable on phones
+new MutationObserver(() => { for (const c of document.querySelectorAll(".stack td:not([data-l])")) { let i = 0, p = c; while ((p = p.previousElementSibling)) i += p.colSpan; c.dataset.l = c.closest("table").tHead?.rows[0].cells[i]?.textContent.trim() || ""; } }).observe(document.body, { childList: true, subtree: true });
 load(window.AP_SAMPLE, "Sample data, Harbourline Foods Ltd (fictional)");
 show(location.hash.slice(1) || "exceptions");
 }

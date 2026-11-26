@@ -1,5 +1,3 @@
-<p align="center"><img src="docs/brand/dexterslabai-logo-banner.png" alt="DexterslabAi" width="420"></p>
-
 # AP Invoice Exception Agent
 
 **An AI agent that validates supplier invoices before payment.** The demo application is called **Payables Control**.
@@ -8,7 +6,9 @@ The agent performs a three-way match between each invoice, its purchase order (P
 
 **[Open the live demo](https://dexterslabai.github.io/ap-invoice-exception-agent/)**. The demo runs in the browser, requires no sign-in or API key, and uses synthetic data only.
 
-![Exceptions tab](docs/screenshots/exceptions.png)
+[![Demo of Payables Control](docs/demo/demo.gif)](https://dexterslabai.github.io/ap-invoice-exception-agent/)
+
+*An 80-second walkthrough of the application. [Watch the full-quality video (MP4)](docs/demo/demo.mp4) or [open the live demo](https://dexterslabai.github.io/ap-invoice-exception-agent/).*
 
 ---
 
@@ -40,7 +40,7 @@ Price is validated against the PO and quantity against the goods receipt, which 
 
 ## Application overview
 
-The application follows the layout of an enterprise finance system, with navigation tabs across the top.
+The application follows the layout of an enterprise finance system, with navigation tabs across the top. It is fully responsive and works on mobile devices.
 
 | Tab | Purpose |
 |---|---|
@@ -172,9 +172,9 @@ docs/
   engine.js      the same controls and offline agent, running in the browser
   styles.css     styling
   sample-data.js the synthetic data set used by the demo
-  brand/         DexterslabAi logo files (icon, banner, social preview)
   ap-data-template.xlsx   Excel template for your own data
   screenshots/   images used in this README
+  demo/          demo video (GIF and MP4)
 ```
 
 ## Roadmap
