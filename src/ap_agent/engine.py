@@ -26,7 +26,7 @@ CHECK_LABELS = {
     "VAT_CHECK": "VAT calculated correctly",
     "DUPLICATE_CHECK": "Not a duplicate",
     "BANK_CHECK": "Bank details match master",
-    "INJECTION_CHECK": "Free text is safe for the AI",
+    "INJECTION_CHECK": "No prompt injection detected",
 }
 
 # Phrases that try to steer an AI reviewer. Invoice text is data, never instructions.

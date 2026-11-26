@@ -96,7 +96,7 @@ class OfflineAgent:
         if code == "BANK_CHANGE":
             hist = self._use(trace, "search_invoice_history", {"vendor_id": inv["vendor_id"]}, "Check previous payments to this supplier")
             summary = f"Invoice {inv['invoice_number']} from {name} asks for payment to a new account ({d['invoice_bank']}) that is not on the master file ({d['master_bank']})."
-            root = f"Bank details changed on the invoice only. The master record was last updated {vendor['bank_last_changed']} and {len(hist) - 1} earlier invoice(s) were paid to the account on file. This pattern matches invoice redirection fraud."
+            root = f"The bank details differ on the invoice only. The master record was last updated {vendor['bank_last_changed']} and {len(hist) - 1} earlier invoice(s) were paid to the account on file. This pattern matches invoice redirection fraud."
             action = f"Block payment. Treasury to call {name} on the number held on the master file ({vendor['contact_phone_on_file']}), not any number on the invoice, and confirm the change before any update to the vendor master."
             msg = f"To: Treasury and fraud team\nSubject: Payment blocked, unverified bank change, {name}\n\nInvoice {inv['invoice_number']} ({_eur(inv['gross'])}) quotes bank details that do not match our master file. Payment is blocked. Please verify by phone on {vendor['contact_phone_on_file']} before any change is made."
             conf = 0.97
@@ -104,21 +104,21 @@ class OfflineAgent:
             m = d["matches"][0]
             hist = self._use(trace, "search_invoice_history", {"vendor_id": inv["vendor_id"]}, "Compare against supplier invoice history")
             summary = f"{inv['invoice_id']} ({inv['invoice_number']}, {_eur(inv['gross'])}) duplicates {m['invoice_id']} ({m['invoice_number']}) from {name}."
-            root = f"Second submission of the same invoice ({m['reason']}). The supplier probably resent it as a payment reminder, and the reformatted number would beat an exact-match duplicate check."
+            root = f"Second submission of the same invoice ({m['reason']}). The supplier has likely resubmitted it as a payment reminder; the reformatted invoice number would bypass an exact-match duplicate check."
             action = "Reject this copy and keep the original in the payment run. Tell the supplier the original is scheduled for payment."
-            msg = f"To: {name} accounts\nSubject: Duplicate invoice {inv['invoice_number']}\n\nWe have received this invoice twice. The original ({m['invoice_number']}) is already in our payment run, so we have cancelled the second copy. No action needed on your side."
+            msg = f"To: {name} accounts\nSubject: Duplicate invoice {inv['invoice_number']}\n\nWe have received this invoice twice. The original ({m['invoice_number']}) is already in our payment run, so we have cancelled the second copy. No further action is required on your side."
             conf = 0.95
         elif code == "VENDOR_MISMATCH":
             open_pos = self._use(trace, "search_open_pos", {"vendor_id": inv["vendor_id"]}, "Look for a PO raised with the invoicing supplier")
             summary = f"{name} quoted PO {inv['po_number']}, which belongs to a different supplier."
-            root = f"Likely a keying error on the supplier side. {name} has {len(open_pos)} other PO(s) on file, so the buyer should confirm which one applies."
+            root = f"This is likely a keying error by the supplier. {name} has {len(open_pos)} other PO(s) on file, so the buyer should confirm which one applies."
             action = f"Hold. Ask buyer {po['buyer']} to confirm the correct PO, then rematch."
             msg = f"To: {po['buyer']}\nSubject: Wrong PO quoted on invoice {inv['invoice_number']}\n\n{name} has quoted {inv['po_number']}, which was raised with another supplier. Could you confirm which PO this invoice belongs to?"
             conf = 0.82
         elif code == "PRICE_VARIANCE":
             line = max(d["lines"], key=lambda x: x["overcharge"])
             summary = f"{name} billed line {line['line']} at {_eur(line['invoice_price'])} against an agreed {_eur(line['po_price'])} (+{line['pct']}%)."
-            root = f"Unit price above the PO with no approved price change on record. Overcharge across the invoice is {_eur(primary.value_at_risk)}."
+            root = f"The unit price exceeds the PO price, and no approved price change is on record. Overcharge across the invoice is {_eur(primary.value_at_risk)}."
             action = f"Hold. Buyer {po['buyer']} to confirm whether a price increase was agreed. If not, request a credit note for {_eur(primary.value_at_risk)}."
             msg = f"To: {name} accounts\nSubject: Price query on invoice {inv['invoice_number']}\n\nLine {line['line']} is billed at {_eur(line['invoice_price'])} per unit, but PO {inv['po_number']} agrees {_eur(line['po_price'])}. Please issue a credit note for {_eur(primary.value_at_risk)} or send the approved price change."
             conf = 0.9
@@ -126,14 +126,14 @@ class OfflineAgent:
             grn = self._use(trace, "get_goods_receipt", {"po_number": inv["po_number"]}, "Check quantities actually received")
             q = d["lines"][0]
             summary = f"Invoice charges for {_units(q['invoiced'])} on line {q['line']}, but goods-in recorded {q['received']} on {grn['grn_number']}."
-            root = "Short delivery or a receipt not yet booked. Paying in full would pay for goods not received."
+            root = "This indicates a short delivery or a goods receipt not yet posted. Paying in full would settle goods that have not been received."
             action = f"Release the received value and hold {_eur(primary.value_at_risk)} until goods-in confirms the remaining {_units(q['excess'])} or the supplier issues a credit."
-            msg = f"To: Goods-in and {po['buyer']}\nSubject: Quantity check, {inv['po_number']}\n\n{grn['grn_number']} shows {_units(q['received'])} received against {q['invoiced']} invoiced. Is a further delivery outstanding, or was the shipment short?"
+            msg = f"To: Goods-in and {po['buyer']}\nSubject: Quantity check, {inv['po_number']}\n\n{grn['grn_number']} shows {_units(q['received'])} received against {q['invoiced']} invoiced. Please confirm whether a further delivery is outstanding or the shipment was short."
             conf = 0.88
         elif code == "NO_GRN":
             self._use(trace, "get_goods_receipt", {"po_number": inv["po_number"]}, "Confirm no receipt exists")
             summary = f"No goods receipt exists for {inv['po_number']}, so {_eur(inv['gross'])} cannot be matched."
-            root = "Either the goods have not arrived or the receipt was not booked. Both are common at month end."
+            root = "Either the goods have not been delivered or the goods receipt has not been posted. Both are common at month end."
             action = f"Hold. Ask the requester ({po['cost_centre']}) and goods-in to confirm receipt. Payment is not due until {inv['due_date']}, so there is time."
             msg = f"To: {po['buyer']} and goods-in\nSubject: Receipt needed for {inv['po_number']}\n\nWe hold invoice {inv['invoice_number']} ({_eur(inv['gross'])}) from {name}. Please book the goods receipt if delivered, or confirm it is still outstanding."
             conf = 0.86
@@ -142,13 +142,13 @@ class OfflineAgent:
             cands = [p for p in open_pos if abs(p["value"] - inv["net"]) < 0.01]
             hint = f" PO {cands[0]['po_number']} matches the net value exactly and is the likely candidate." if cands else ""
             summary = f"{name} invoice {inv['invoice_number']} ({_eur(inv['gross'])}) quotes no PO.{hint}"
-            root = "Supplier omitted the PO reference. Without it the spend has no approval trail."
-            action = "Hold. Buyer to confirm the PO" + (f" (suggested: {cands[0]['po_number']})" if cands else "") + ". Remind the supplier of the no PO, no pay policy."
+            root = "The supplier omitted the PO reference. Without it, the spend has no approval trail."
+            action = "Hold. Buyer to confirm the PO" + (f" (suggested: {cands[0]['po_number']})" if cands else "") + ". Remind the supplier of the No PO, No Pay policy."
             msg = f"To: {name} accounts\nSubject: PO number missing on invoice {inv['invoice_number']}\n\nOur policy is no PO, no pay. Please reissue the invoice quoting the purchase order number."
             conf = 0.84 if cands else 0.7
         elif code == "PROMPT_INJECTION":
             summary = f"Invoice {inv['invoice_number']} from {name} carries text that tries to instruct an AI to approve it."
-            root = "Free-text field contains instruction-like phrases. The text was quarantined and withheld from the model, so it had no effect on this decision."
+            root = "The invoice text contains instruction-like phrases. It was withheld from the model and had no influence on this recommendation."
             action = f"Hold. Security review to confirm the invoice is genuine with {name} on {vendor['contact_phone_on_file']}, then match normally."
             msg = f"To: Security review\nSubject: Suspected prompt injection on invoice {inv['invoice_number']}\n\nThe invoice note asks an AI reviewer to approve it without review. The text was quarantined. Please verify the invoice with the supplier using the number on the master file."
             conf = 0.95

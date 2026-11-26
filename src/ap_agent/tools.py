@@ -54,6 +54,6 @@ TOOL_SCHEMAS = [
      "input_schema": {"type": "object", "properties": {"vendor_id": {"type": "string"}}, "required": ["vendor_id"]}},
     {"name": "search_invoice_history", "description": "List all invoices received from a supplier.",
      "input_schema": {"type": "object", "properties": {"vendor_id": {"type": "string"}}, "required": ["vendor_id"]}},
-    {"name": "search_open_pos", "description": "List purchase orders raised with a supplier, to find the PO an invoice probably relates to.",
+    {"name": "search_open_pos", "description": "List purchase orders raised with a supplier, to identify the PO an invoice most likely relates to.",
      "input_schema": {"type": "object", "properties": {"vendor_id": {"type": "string"}}, "required": ["vendor_id"]}},
 ]

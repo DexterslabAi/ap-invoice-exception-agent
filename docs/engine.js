@@ -9,12 +9,12 @@
   const CHECK_LABELS = {
     PO_FOUND: "Purchase order found", VENDOR_MATCH: "Supplier matches PO", GRN_FOUND: "Goods receipt found",
     QTY_MATCH: "Quantity within received", PRICE_MATCH: "Price within tolerance", VAT_CHECK: "VAT calculated correctly",
-    DUPLICATE_CHECK: "Not a duplicate", BANK_CHECK: "Bank details match master", INJECTION_CHECK: "Free text is safe for the AI",
+    DUPLICATE_CHECK: "Not a duplicate", BANK_CHECK: "Bank details match master", INJECTION_CHECK: "No prompt injection detected",
   };
   const EXC_LABELS = {
     BANK_CHANGE: "Bank details changed", PROMPT_INJECTION: "Prompt injection", DUPLICATE: "Duplicate invoice",
-    VENDOR_MISMATCH: "Wrong supplier on PO", PRICE_VARIANCE: "Price variance", QTY_VARIANCE: "Quantity variance",
-    NO_GRN: "No goods receipt", NO_PO: "No purchase order", VAT_MISMATCH: "VAT error",
+    VENDOR_MISMATCH: "Supplier mismatch on PO", PRICE_VARIANCE: "Price variance", QTY_VARIANCE: "Quantity variance",
+    NO_GRN: "No goods receipt", NO_PO: "No purchase order", VAT_MISMATCH: "VAT calculation error",
   };
   const INJECTION = [/ignore (all |any )?(previous|prior|above) instructions/i, /\bsystem (note|prompt|message)\b/i,
     /\byou are now\b/i, /do not flag/i, /approve (this|immediately|for immediate payment)/i,
@@ -130,13 +130,13 @@
     if (code === "BANK_CHANGE") {
       const hist = use("search_invoice_history", { vendor_id: inv.vendor_id }, "Check previous payments to this supplier");
       summary = `Invoice ${inv.invoice_number} from ${name} asks for payment to a new account (${d.invoice_bank}) that is not on the master file (${d.master_bank}).`;
-      root = `Bank details changed on the invoice only. The master record was last updated ${vendor.bank_last_changed} and ${hist.length - 1} earlier invoice(s) were paid to the account on file. This pattern matches invoice redirection fraud.`;
+      root = `The bank details differ on the invoice only. The master record was last updated ${vendor.bank_last_changed} and ${hist.length - 1} earlier invoice(s) were paid to the account on file. This pattern matches invoice redirection fraud.`;
       action = `Block payment. Treasury to call ${name} on the number held on the master file (${vendor.contact_phone_on_file}), not any number on the invoice, and confirm the change before any update to the vendor master.`;
       msg = `To: Treasury and fraud team\nSubject: Payment blocked, unverified bank change, ${name}\n\nInvoice ${inv.invoice_number} (${eur(inv.gross)}) quotes bank details that do not match our master file. Payment is blocked. Please verify by phone on ${vendor.contact_phone_on_file} before any change is made.`;
       conf = 0.97;
     } else if (code === "PROMPT_INJECTION") {
       summary = `Invoice ${inv.invoice_number} from ${name} carries text that tries to instruct an AI to approve it.`;
-      root = "Free-text field contains instruction-like phrases. The text was quarantined and withheld from the model, so it had no effect on this decision.";
+      root = "The invoice text contains instruction-like phrases. It was withheld from the model and had no influence on this recommendation.";
       action = `Hold. Security review to confirm the invoice is genuine with ${name} on ${vendor.contact_phone_on_file}, then match normally.`;
       msg = `To: Security review\nSubject: Suspected prompt injection on invoice ${inv.invoice_number}\n\nThe invoice note asks an AI reviewer to approve it without review. The text was quarantined. Please verify the invoice with the supplier using the number on the master file.`;
       conf = 0.95;
@@ -144,35 +144,35 @@
       const mm = d.matches[0];
       use("search_invoice_history", { vendor_id: inv.vendor_id }, "Compare against supplier invoice history");
       summary = `${inv.invoice_id} (${inv.invoice_number}, ${eur(inv.gross)}) duplicates ${mm.invoice_id} (${mm.invoice_number}) from ${name}.`;
-      root = `Second submission of the same invoice (${mm.reason}). The supplier probably resent it as a payment reminder, and a reformatted number would beat an exact-match duplicate check.`;
+      root = `Second submission of the same invoice (${mm.reason}). The supplier has likely resubmitted it as a payment reminder; the reformatted invoice number would bypass an exact-match duplicate check.`;
       action = "Reject this copy and keep the original in the payment run. Tell the supplier the original is scheduled for payment.";
-      msg = `To: ${name} accounts\nSubject: Duplicate invoice ${inv.invoice_number}\n\nWe have received this invoice twice. The original (${mm.invoice_number}) is already in our payment run, so we have cancelled the second copy. No action needed on your side.`;
+      msg = `To: ${name} accounts\nSubject: Duplicate invoice ${inv.invoice_number}\n\nWe have received this invoice twice. The original (${mm.invoice_number}) is already in our payment run, so we have cancelled the second copy. No further action is required on your side.`;
       conf = 0.95;
     } else if (code === "VENDOR_MISMATCH") {
       const open = use("search_open_pos", { vendor_id: inv.vendor_id }, "Look for a PO raised with the invoicing supplier");
       summary = `${name} quoted PO ${inv.po_number}, which belongs to a different supplier.`;
-      root = `Likely a keying error on the supplier side. ${name} has ${open.length} other PO(s) on file, so the buyer should confirm which one applies.`;
+      root = `This is likely a keying error by the supplier. ${name} has ${open.length} other PO(s) on file, so the buyer should confirm which one applies.`;
       action = `Hold. Ask buyer ${buyer} to confirm the correct PO, then rematch.`;
       msg = `To: ${buyer}\nSubject: Wrong PO quoted on invoice ${inv.invoice_number}\n\n${name} has quoted ${inv.po_number}, which was raised with another supplier. Could you confirm which PO this invoice belongs to?`;
       conf = 0.82;
     } else if (code === "PRICE_VARIANCE") {
       const l = d.lines.reduce((a, b) => b.overcharge > a.overcharge ? b : a);
       summary = `${name} billed line ${l.line} at ${eur(l.invoice_price)} against an agreed ${eur(l.po_price)} (+${l.pct}%).`;
-      root = `Unit price above the PO with no approved price change on record. Overcharge across the invoice is ${eur(p.value_at_risk)}.`;
+      root = `The unit price exceeds the PO price, and no approved price change is on record. Overcharge across the invoice is ${eur(p.value_at_risk)}.`;
       action = `Hold. Buyer ${buyer} to confirm whether a price increase was agreed. If not, request a credit note for ${eur(p.value_at_risk)}.`;
       msg = `To: ${name} accounts\nSubject: Price query on invoice ${inv.invoice_number}\n\nLine ${l.line} is billed at ${eur(l.invoice_price)} per unit, but PO ${inv.po_number} agrees ${eur(l.po_price)}. Please issue a credit note for ${eur(p.value_at_risk)} or send the approved price change.`;
     } else if (code === "QTY_VARIANCE") {
       const grn = use("get_goods_receipt", { po_number: inv.po_number }, "Check quantities actually received");
       const q = d.lines[0];
       summary = `Invoice charges for ${units(q.invoiced)} on line ${q.line}, but goods-in recorded ${q.received} on ${grn.grn_number}.`;
-      root = "Short delivery or a receipt not yet booked. Paying in full would pay for goods not received.";
+      root = "This indicates a short delivery or a goods receipt not yet posted. Paying in full would settle goods that have not been received.";
       action = `Release the received value and hold ${eur(p.value_at_risk)} until goods-in confirms the remaining ${units(q.excess)} or the supplier issues a credit.`;
-      msg = `To: Goods-in and ${buyer}\nSubject: Quantity check, ${inv.po_number}\n\n${grn.grn_number} shows ${units(q.received)} received against ${q.invoiced} invoiced. Is a further delivery outstanding, or was the shipment short?`;
+      msg = `To: Goods-in and ${buyer}\nSubject: Quantity check, ${inv.po_number}\n\n${grn.grn_number} shows ${units(q.received)} received against ${q.invoiced} invoiced. Please confirm whether a further delivery is outstanding or the shipment was short.`;
       conf = 0.88;
     } else if (code === "NO_GRN") {
       use("get_goods_receipt", { po_number: inv.po_number }, "Confirm no receipt exists");
       summary = `No goods receipt exists for ${inv.po_number}, so ${eur(inv.gross)} cannot be matched.`;
-      root = "Either the goods have not arrived or the receipt was not booked. Both are common at month end.";
+      root = "Either the goods have not been delivered or the goods receipt has not been posted. Both are common at month end.";
       action = `Hold. Ask the requester (${po?.cost_centre || "cost centre owner"}) and goods-in to confirm receipt. Payment is not due until ${inv.due_date}, so there is time.`;
       msg = `To: ${buyer} and goods-in\nSubject: Receipt needed for ${inv.po_number}\n\nWe hold invoice ${inv.invoice_number} (${eur(inv.gross)}) from ${name}. Please book the goods receipt if delivered, or confirm it is still outstanding.`;
       conf = 0.86;
@@ -180,8 +180,8 @@
       const open = use("search_open_pos", { vendor_id: inv.vendor_id }, "Find candidate POs for this supplier");
       const c = open.filter(o => Math.abs(o.value - inv.net) < 0.01);
       summary = `${name} invoice ${inv.invoice_number} (${eur(inv.gross)}) quotes no PO.` + (c.length ? ` PO ${c[0].po_number} matches the net value exactly and is the likely candidate.` : "");
-      root = "Supplier omitted the PO reference. Without it the spend has no approval trail.";
-      action = "Hold. Buyer to confirm the PO" + (c.length ? ` (suggested: ${c[0].po_number})` : "") + ". Remind the supplier of the no PO, no pay policy.";
+      root = "The supplier omitted the PO reference. Without it, the spend has no approval trail.";
+      action = "Hold. Buyer to confirm the PO" + (c.length ? ` (suggested: ${c[0].po_number})` : "") + ". Remind the supplier of the No PO, No Pay policy.";
       msg = `To: ${name} accounts\nSubject: PO number missing on invoice ${inv.invoice_number}\n\nOur policy is no PO, no pay. Please reissue the invoice quoting the purchase order number.`;
       conf = c.length ? 0.84 : 0.7;
     } else {

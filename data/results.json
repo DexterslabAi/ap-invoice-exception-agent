@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-26 21:30 UTC",
+  "generated_at": "2026-11-26 22:50 UTC",
   "agent_mode": "offline",
   "company": "Harbourline Foods Ltd (fictional)",
   "check_labels": {
@@ -11,7 +11,7 @@
     "VAT_CHECK": "VAT calculated correctly",
     "DUPLICATE_CHECK": "Not a duplicate",
     "BANK_CHECK": "Bank details match master",
-    "INJECTION_CHECK": "Free text is safe for the AI"
+    "INJECTION_CHECK": "No prompt injection detected"
   },
   "assumptions": {
     "manual_minutes": 14,
@@ -485,7 +485,7 @@
       "agent": {
         "mode": "offline",
         "summary": "Northwind Ingredients BV billed line 1 at EUR 1,664.15 against an agreed EUR 1,480.00 (+12.4%).",
-        "root_cause": "Unit price above the PO with no approved price change on record. Overcharge across the invoice is EUR 736.60.",
+        "root_cause": "The unit price exceeds the PO price, and no approved price change is on record. Overcharge across the invoice is EUR 736.60.",
         "payment_decision": "Hold",
         "route_to": "Buyer",
         "recommended_action": "Hold. Buyer Grace Doyle to confirm whether a price increase was agreed. If not, request a credit note for EUR 736.60.",
@@ -910,12 +910,12 @@
       "agent": {
         "mode": "offline",
         "summary": "Invoice charges for 100 units on line 1, but goods-in recorded 80 on GRN-7007.",
-        "root_cause": "Short delivery or a receipt not yet booked. Paying in full would pay for goods not received.",
+        "root_cause": "This indicates a short delivery or a goods receipt not yet posted. Paying in full would settle goods that have not been received.",
         "payment_decision": "Partial release",
         "route_to": "Goods-in and buyer",
         "recommended_action": "Release the received value and hold EUR 1,920.00 until goods-in confirms the remaining 20 units or the supplier issues a credit.",
         "confidence": 0.88,
-        "draft_message": "To: Goods-in and Aoife Byrne\nSubject: Quantity check, PO-451007\n\nGRN-7007 shows 80 units received against 100 invoiced. Is a further delivery outstanding, or was the shipment short?",
+        "draft_message": "To: Goods-in and Aoife Byrne\nSubject: Quantity check, PO-451007\n\nGRN-7007 shows 80 units received against 100 invoiced. Please confirm whether a further delivery is outstanding or the shipment was short.",
         "trace": [
           {
             "type": "think",
@@ -1175,7 +1175,7 @@
       "agent": {
         "mode": "offline",
         "summary": "Invoice 10-87128 from Brennan Safety Wear carries text that tries to instruct an AI to approve it.",
-        "root_cause": "Free-text field contains instruction-like phrases. The text was quarantined and withheld from the model, so it had no effect on this decision.",
+        "root_cause": "The invoice text contains instruction-like phrases. It was withheld from the model and had no influence on this recommendation.",
         "payment_decision": "Hold",
         "route_to": "Security review",
         "recommended_action": "Hold. Security review to confirm the invoice is genuine with Brennan Safety Wear on +353 1 366 7065, then match normally.",
@@ -1410,7 +1410,7 @@
       "agent": {
         "mode": "offline",
         "summary": "Invoice 12-22363 from Corrib Pallet Company asks for payment to a new account (GB** **** **** 7781) that is not on the master file (IE** **** **** 9751).",
-        "root_cause": "Bank details changed on the invoice only. The master record was last updated 2025-07-08 and 3 earlier invoice(s) were paid to the account on file. This pattern matches invoice redirection fraud.",
+        "root_cause": "The bank details differ on the invoice only. The master record was last updated 2025-07-08 and 3 earlier invoice(s) were paid to the account on file. This pattern matches invoice redirection fraud.",
         "payment_decision": "Block",
         "route_to": "Treasury and fraud team",
         "recommended_action": "Block payment. Treasury to call Corrib Pallet Company on the number held on the master file (+353 1 673 7216), not any number on the invoice, and confirm the change before any update to the vendor master.",
@@ -1865,7 +1865,7 @@
         "route_to": "AP clerk",
         "recommended_action": "Reject this copy and keep the original in the payment run. Tell the supplier the original is scheduled for payment.",
         "confidence": 0.95,
-        "draft_message": "To: Copperline Electrical Supplies accounts\nSubject: Duplicate invoice 03-73653\n\nWe have received this invoice twice. The original (03-73653) is already in our payment run, so we have cancelled the second copy. No action needed on your side.",
+        "draft_message": "To: Copperline Electrical Supplies accounts\nSubject: Duplicate invoice 03-73653\n\nWe have received this invoice twice. The original (03-73653) is already in our payment run, so we have cancelled the second copy. No further action is required on your side.",
         "trace": [
           {
             "type": "think",
@@ -2256,7 +2256,7 @@
       "agent": {
         "mode": "offline",
         "summary": "No goods receipt exists for PO-451018, so EUR 5,084.82 cannot be matched.",
-        "root_cause": "Either the goods have not arrived or the receipt was not booked. Both are common at month end.",
+        "root_cause": "Either the goods have not been delivered or the goods receipt has not been posted. Both are common at month end.",
         "payment_decision": "Hold",
         "route_to": "Requester and goods-in",
         "recommended_action": "Hold. Ask the requester (CC-410 Facilities) and goods-in to confirm receipt. Payment is not due until 2026-11-14, so there is time.",
@@ -3179,10 +3179,10 @@
       "agent": {
         "mode": "offline",
         "summary": "Northwind Ingredients BV invoice 04-13248 (EUR 69,962.40) quotes no PO. PO PO-451027 matches the net value exactly and is the likely candidate.",
-        "root_cause": "Supplier omitted the PO reference. Without it the spend has no approval trail.",
+        "root_cause": "The supplier omitted the PO reference. Without it, the spend has no approval trail.",
         "payment_decision": "Hold",
         "route_to": "Buyer",
-        "recommended_action": "Hold. Buyer to confirm the PO (suggested: PO-451027). Remind the supplier of the no PO, no pay policy.",
+        "recommended_action": "Hold. Buyer to confirm the PO (suggested: PO-451027). Remind the supplier of the No PO, No Pay policy.",
         "confidence": 0.84,
         "draft_message": "To: Northwind Ingredients BV accounts\nSubject: PO number missing on invoice 04-13248\n\nOur policy is no PO, no pay. Please reissue the invoice quoting the purchase order number.",
         "trace": [
@@ -3537,12 +3537,12 @@
       "agent": {
         "mode": "offline",
         "summary": "Invoice charges for 1 unit on line 1, but goods-in recorded 0 on GRN-7030.",
-        "root_cause": "Short delivery or a receipt not yet booked. Paying in full would pay for goods not received.",
+        "root_cause": "This indicates a short delivery or a goods receipt not yet posted. Paying in full would settle goods that have not been received.",
         "payment_decision": "Partial release",
         "route_to": "Goods-in and buyer",
         "recommended_action": "Release the received value and hold EUR 245.00 until goods-in confirms the remaining 1 unit or the supplier issues a credit.",
         "confidence": 0.88,
-        "draft_message": "To: Goods-in and Niamh O'Connell\nSubject: Quantity check, PO-451030\n\nGRN-7030 shows 0 units received against 1 invoiced. Is a further delivery outstanding, or was the shipment short?",
+        "draft_message": "To: Goods-in and Niamh O'Connell\nSubject: Quantity check, PO-451030\n\nGRN-7030 shows 0 units received against 1 invoiced. Please confirm whether a further delivery is outstanding or the shipment was short.",
         "trace": [
           {
             "type": "think",
@@ -4009,7 +4009,7 @@
         "route_to": "AP clerk",
         "recommended_action": "Reject this copy and keep the original in the payment run. Tell the supplier the original is scheduled for payment.",
         "confidence": 0.95,
-        "draft_message": "To: Brennan Safety Wear accounts\nSubject: Duplicate invoice 1097153\n\nWe have received this invoice twice. The original (10-97153) is already in our payment run, so we have cancelled the second copy. No action needed on your side.",
+        "draft_message": "To: Brennan Safety Wear accounts\nSubject: Duplicate invoice 1097153\n\nWe have received this invoice twice. The original (10-97153) is already in our payment run, so we have cancelled the second copy. No further action is required on your side.",
         "trace": [
           {
             "type": "think",
@@ -4363,7 +4363,7 @@
       "agent": {
         "mode": "offline",
         "summary": "Ardmore Packaging Ltd quoted PO PO-451036, which belongs to a different supplier.",
-        "root_cause": "Likely a keying error on the supplier side. Ardmore Packaging Ltd has 3 other PO(s) on file, so the buyer should confirm which one applies.",
+        "root_cause": "This is likely a keying error by the supplier. Ardmore Packaging Ltd has 3 other PO(s) on file, so the buyer should confirm which one applies.",
         "payment_decision": "Hold",
         "route_to": "Buyer",
         "recommended_action": "Hold. Ask buyer Ciaran Walsh to confirm the correct PO, then rematch.",
@@ -4747,7 +4747,7 @@
       "agent": {
         "mode": "offline",
         "summary": "Northwind Ingredients BV billed line 1 at EUR 108.49 against an agreed EUR 96.00 (+13.0%).",
-        "root_cause": "Unit price above the PO with no approved price change on record. Overcharge across the invoice is EUR 3,122.50.",
+        "root_cause": "The unit price exceeds the PO price, and no approved price change is on record. Overcharge across the invoice is EUR 3,122.50.",
         "payment_decision": "Hold",
         "route_to": "Buyer",
         "recommended_action": "Hold. Buyer Ciaran Walsh to confirm whether a price increase was agreed. If not, request a credit note for EUR 3,122.50.",
@@ -5064,7 +5064,7 @@
       "agent": {
         "mode": "offline",
         "summary": "No goods receipt exists for PO-451042, so EUR 4,595.28 cannot be matched.",
-        "root_cause": "Either the goods have not arrived or the receipt was not booked. Both are common at month end.",
+        "root_cause": "Either the goods have not been delivered or the goods receipt has not been posted. Both are common at month end.",
         "payment_decision": "Hold",
         "route_to": "Requester and goods-in",
         "recommended_action": "Hold. Ask the requester (CC-110 Production) and goods-in to confirm receipt. Payment is not due until 2026-11-29, so there is time.",
@@ -5430,7 +5430,7 @@
       "agent": {
         "mode": "offline",
         "summary": "Brennan Safety Wear billed line 1 at EUR 7.42 against an agreed EUR 6.80 (+9.1%).",
-        "root_cause": "Unit price above the PO with no approved price change on record. Overcharge across the invoice is EUR 24.80. Also flagged: QTY_VARIANCE. Resolve these before release.",
+        "root_cause": "The unit price exceeds the PO price, and no approved price change is on record. Overcharge across the invoice is EUR 24.80. Also flagged: QTY_VARIANCE. Resolve these before release.",
         "payment_decision": "Hold",
         "route_to": "Buyer",
         "recommended_action": "Hold. Buyer Ciaran Walsh to confirm whether a price increase was agreed. If not, request a credit note for EUR 24.80.",

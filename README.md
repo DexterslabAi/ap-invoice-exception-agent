@@ -51,7 +51,7 @@ The application follows the layout of an enterprise finance system, with navigat
 | **Reports** | Key metrics, a written management briefing and charts. Each metric and chart links to the underlying invoices. |
 | **Guardrails** | The nine controls that govern the agent, with evidence from the current run and a test for the prompt-injection filter. |
 | **Audit log** | A complete, read-only record of every check, lookup and decision, with search and export. |
-| **Settings** | Configurable control limits (such as price tolerance and the dual-approval threshold) and Excel data upload. |
+| **Settings** | Configurable control parameters (such as price tolerance and the dual-approval threshold) and Excel data import. |
 
 Keyboard shortcuts on the Exceptions tab: **J** and **K** move between cases, **A** approves, **/** opens search.
 
@@ -102,7 +102,7 @@ Keyboard shortcuts on the Exceptions tab: **J** and **K** move between cases, **
 - **Live:** Claude investigates each exception using the read-only tools.
 - **Offline:** a rule-based agent uses the same tools and returns the same output. The public demo uses this mode, so it runs at no cost and without an API key.
 
-The browser application applies the same controls as the Python engine, and the automated tests confirm that every test scenario is detected. Control limits can be adjusted on the Settings tab.
+The browser application applies the same controls as the Python engine, and the automated tests confirm that every test scenario is detected. Control parameters can be adjusted on the Settings tab.
 
 ## Security and control guardrails
 

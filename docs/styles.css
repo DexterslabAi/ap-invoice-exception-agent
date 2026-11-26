@@ -69,7 +69,7 @@ button { cursor: pointer }
 .ptb .sp { flex: 1 }
 .demo-chip { font-size: 12px; color: var(--teal-ink); background: var(--teal-soft); border-radius: 999px; padding: 3px 10px; white-space: nowrap }
 .view { height: calc(100vh - var(--hh) - var(--th)); overflow: auto }
-.view.split { overflow: hidden; display: grid; grid-template-columns: 400px minmax(0, 1fr) }
+.view.split { overflow: hidden; display: grid; grid-template-columns: 440px minmax(0, 1fr) }
 .pad { padding: 18px 20px 40px; display: grid; gap: 16px; align-content: start; max-width: 1600px }
 
 /* ---------- controls ---------- */
@@ -83,10 +83,10 @@ button { cursor: pointer }
 .btn.ghost { background: transparent; border-color: transparent }
 .btn.ghost:hover { background: var(--panel-2); border-color: var(--line) }
 .btn:disabled { opacity: .45; cursor: not-allowed }
-.seg { display: inline-flex; background: var(--panel-2); border: 1px solid var(--line); border-radius: 9px; padding: 3px; gap: 2px }
-.seg button { border: 0; background: none; height: 28px; padding: 0 10px; border-radius: 6px; font-size: 12.5px; font-weight: 600; color: var(--muted); white-space: nowrap; display: inline-flex; gap: 6px; align-items: center }
+.seg { display: inline-flex; max-width: 100%; overflow-x: auto; scrollbar-width: none; background: var(--panel-2); border: 1px solid var(--line); border-radius: 9px; padding: 3px; gap: 2px }
+.seg button { flex: none; border: 0; background: none; height: 28px; padding: 0 7px; border-radius: 6px; font-size: 12.5px; font-weight: 600; color: var(--muted); white-space: nowrap; display: inline-flex; gap: 6px; align-items: center }
 .seg button[aria-pressed=true] { background: var(--panel); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08) }
-.seg .c { font-size: 11px; background: var(--line-2); border-radius: 999px; padding: 0 6px; color: var(--muted) }
+.seg .c { font-size: 11px; background: var(--line-2); border-radius: 999px; padding: 0 5px; color: var(--muted) }
 .inp, select.inp, textarea.inp { height: 34px; border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; background: var(--panel); font-size: 13.5px; outline: none }
 textarea.inp { height: auto; padding: 8px 10px; resize: vertical }
 .inp:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(20,184,166,.15) }
@@ -160,7 +160,7 @@ kbd { font: 11px/1 inherit; border: 1px solid var(--line); border-bottom-width: 
 .link::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: var(--green) }
 .link.bad::before { background: repeating-linear-gradient(90deg, var(--red), var(--red) 6px, transparent 6px, transparent 10px) }
 .link.skip::before { background: var(--line) }
-.link span { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; font-size: 11px; font-weight: 700; padding: 1px 7px; white-space: nowrap }
+.link span { position: relative; max-width: 100%; overflow: hidden; text-overflow: ellipsis; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; font-size: 11px; font-weight: 700; padding: 1px 7px; white-space: nowrap }
 .link.ok span { color: var(--green-ink); border-color: #BFE5D2 } .link.bad span { color: var(--red-ink); border-color: #F3B9BB } .link.skip span { color: var(--faint) }
 
 .finding { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; padding: 16px }
