@@ -1,0 +1,1098 @@
+[
+  {
+    "po_number": "PO-451000",
+    "vendor_id": "V-1001",
+    "buyer": "Niamh O'Connell",
+    "cost_centre": "CC-410 Facilities",
+    "created": "2026-10-09",
+    "status": "Open",
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PK-118",
+        "description": "Tray insert, food grade",
+        "qty": 1,
+        "unit_price": 0.62
+      },
+      {
+        "line": 2,
+        "sku": "PK-220",
+        "description": "Corrugated shipper 400x300",
+        "qty": 5,
+        "unit_price": 1.85
+      },
+      {
+        "line": 3,
+        "sku": "PK-310",
+        "description": "Shrink film roll 500m",
+        "qty": 1,
+        "unit_price": 42.0
+      }
+    ]
+  },
+  {
+    "po_number": "PO-451001",
+    "vendor_id": "V-1002",
+    "buyer": "Tomasz Nowak",
+    "cost_centre": "CC-210 Warehouse",
+    "created": "2026-10-11",
+    "status": "Open",
+    "lines": [
+      {
+        "line": 1,
+        "sku": "FR-014",
+        "description": "Pallet consolidation, per pallet",
+        "qty": 40,
+        "unit_price": 38.5
+      }
+    ]
+  },
+  {
+    "po_number": "PO-451002",
+    "vendor_id": "V-1003",
+    "buyer": "Grace Doyle",
+    "cost_centre": "CC-410 Facilities",
+    "created": "2026-10-09",
+    "status": "Open",
+    "lines": [
+      {
+        "line": 1,
+        "sku": "EL-900",
+        "description": "LED high bay 150W",
+        "qty": 20,
+        "unit_price": 129.0
+      },
+      {
+        "line": 2,
+        "sku": "EL-120",
+        "description": "Cable tray 3m galvanised",
+        "qty": 5,
+        "unit_price": 24.75
+      },
+      {
+        "line": 3,
+        "sku": "EL-445",
+        "description": "Motor contactor 32A",
+        "qty": 4,
+        "unit_price": 86.4
+      }
+    ]
+  },
+  {
+    "po_number": "PO-451003",
+    "vendor_id": "V-1004",
+    "buyer": "Grace Doyle",
+    "cost_centre": "CC-310 Quality",
+    "created": "2026-10-06",
+    "status": "Open",
+    "lines": [
+      {
+        "line": 1,
+        "sku": "RM-733",
+        "description": "Sunflower oil, 1000L IBC",
+        "qty": 4,
+        "unit_price": 1480.0
+      },
+      {
+        "line": 2,
+        "sku": "RM-501",
+        "description": "Organic oat flour, 25kg",
+        "qty": 500,
+        "unit_price": 31.2
+      },
+      {
+        "line": 3,
+        "sku": "RM-210",
+        "description": "Whole milk powder, 25kg",
+        "qty": 100,
+        "unit_price": 96.0
+      }
+    ]
+  },
+  {
+    "po_number": "PO-451004",
+    "vendor_id": "V-1005",
+    "buyer": "Ciaran Walsh",
+    "cost_centre": "CC-410 Facilities",
+    "created": "2026-10-25",
+    "status": "Open",
+    "lines": [
+      {
+        "line": 1,
+        "sku": "ST-150",
+        "description": "Conveyor guard panel",
+        "qty": 3,
+        "unit_price": 412.0
+      },
+      {
+        "line": 2,
+        "sku": "ST-077",
+        "description": "Stainless hopper, custom",
+        "qty": 4,
+        "unit_price": 2350.0
+      }
+    ]
+  },
+  {
+    "po_number": "PO-451005",
+    "vendor_id": "V-1006",
+    "buyer": "Niamh O'Connell",
+    "cost_centre": "CC-510 IT",
+    "created": "2026-10-25",
+    "status": "Open",
+    "lines": [
+      {
+        "line": 1,
+        "sku": "FC-010",
+        "description": "Deep clean, production hall",
+        "qty": 6,
+        "unit_price": 1850.0
+      }
+    ]
+  },
+  {
+    "po_number": "PO-451006",
+    "vendor_id": "V-1007",
+    "buyer": "Aoife Byrne",
+    "cost_centre": "CC-310 Quality",
+    "created": "2026-10-18",
+    "status": "Open",
+    "lines": [
+      {
+        "line": 1,
+        "sku": "IT-330",
+        "description": "Rugged tablet, warehouse",
+        "qty": 4,
+        "unit_price": 689.0
+      },
+      {
+        "line": 2,
+        "sku": "IT-512",
+        "description": "Barcode scanner, cordless",
+        "qty": 1,
+        "unit_price": 245.0
+      }
+    ]
+  },
+  {
+    "po_number": "PO-451007",
+    "vendor_id": "V-1008",
+    "buyer": "Aoife Byrne",
+    "cost_centre": "CC-510 IT",
+    "created": "2026-10-03",
+    "status": "Open",
+    "lines": [
+      {
+        "line": 1,
+        "sku": "RM-210",
+        "description": "Whole milk powder, 25kg",
+        "qty": 100,
+        "unit_price": 96.0
+      }
+    ]
+  },
+  {
+    "po_number": "PO-451008",
+    "vendor_id": "V-1009",
+    "buyer": "Ciaran Walsh",
+    "cost_centre": "CC-310 Quality",
+    "created": "2026-10-06",
+    "status": "Open",
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PK-118",
+        "description": "Tray insert, food grade",
+        "qty": 5,
+        "unit_price": 0.62
+      },
+      {
+        "line": 2,
+        "sku": "PK-310",
+        "description": "Shrink film roll 500m",
+        "qty": 250,
+        "unit_price": 42.0
+      }
+    ]
+  },
+  {
+    "po_number": "PO-451009",
+    "vendor_id": "V-1010",
+    "buyer": "Niamh O'Connell",
+    "cost_centre": "CC-110 Production",
+    "created": "2026-10-17",
+    "status": "Open",
+    "lines": [
+      {
+        "line": 1,
+        "sku": "SF-040",
+        "description": "Hi-vis vest, class 2",
+        "qty": 5,
+        "unit_price": 6.8
+      },
+      {
+        "line": 2,
+        "sku": "SF-091",
+        "description": "Safety boot S3",
+        "qty": 2,
+        "unit_price": 58.0
+      }
+    ]
+  },
+  {
+    "po_number": "PO-451010",
+    "vendor_id": "V-1011",
+    "buyer": "Aoife Byrne",
+    "cost_centre": "CC-110 Production",
+    "created": "2026-10-01",
+    "status": "Open",
+    "lines": [
+      {
+        "line": 1,
+        "sku": "LB-101",
+        "description": "Petri dishes, case of 500",
+        "qty": 5,
+        "unit_price": 118.0
+      }
+    ]
+  },
+  {
+    "po_number": "PO-451011",
+    "vendor_id": "V-1012",
+    "buyer": "Tomasz Nowak",
+    "cost_centre": "CC-210 Warehouse",
+    "created": "2026-10-22",
+    "status": "Open",
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PK-220",
+        "description": "Corrugated shipper 400x300",
+        "qty": 500,
+        "unit_price": 1.85
+      },
+      {
+        "line": 2,
+        "sku": "PK-118",
+        "description": "Tray insert, food grade",
+        "qty": 500,
+        "unit_price": 0.62
+      }
+    ]
+  },
+  {
+    "po_number": "PO-451012",
+    "vendor_id": "V-1001",
+    "buyer": "Aoife Byrne",
+    "cost_centre": "CC-110 Production",
+    "created": "2026-10-22",
+    "status": "Open",
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PK-310",
+        "description": "Shrink film roll 500m",
+        "qty": 40,
+        "unit_price": 42.0
+      },
+      {
+        "line": 2,
+        "sku": "PK-118",
+        "description": "Tray insert, food grade",
+        "qty": 100,
+        "unit_price": 0.62
+      }
+    ]
+  },
+  {
+    "po_number": "PO-451013",
+    "vendor_id": "V-1002",
+    "buyer": "Tomasz Nowak",
+    "cost_centre": "CC-210 Warehouse",
+    "created": "2026-10-08",
+    "status": "Open",
+    "lines": [
+      {
+        "line": 1,
+        "sku": "FR-001",
+        "description": "Full truckload Dublin to Cork",
+        "qty": 5,
+        "unit_price": 640.0
+      }
+    ]
+  },
+  {
+    "po_number": "PO-451014",
+    "vendor_id": "V-1003",
+    "buyer": "Aoife Byrne",
+    "cost_centre": "CC-110 Production",
+    "created": "2026-10-03",
+    "status": "Open",
+    "lines": [
+      {
+        "line": 1,
+        "sku": "EL-900",
+        "description": "LED high bay 150W",
+        "qty": 1,
+        "unit_price": 129.0
+      },
+      {
+        "line": 2,
+        "sku": "EL-445",
+        "description": "Motor contactor 32A",
+        "qty": 250,
+        "unit_price": 86.4
+      }
+    ]
+  },
+  {
+    "po_number": "PO-451015",
+    "vendor_id": "V-1004",
+    "buyer": "Aoife Byrne",
+    "cost_centre": "CC-410 Facilities",
+    "created": "2026-10-13",
+    "status": "Open",
+    "lines": [
+      {
+        "line": 1,
+        "sku": "RM-501",
+        "description": "Organic oat flour, 25kg",
+        "qty": 40,
+        "unit_price": 31.2
+      }
+    ]
+  },
+  {
+    "po_number": "PO-451016",
+    "vendor_id": "V-1005",
+    "buyer": "Ciaran Walsh",
+    "cost_centre": "CC-110 Production",
+    "created": "2026-10-24",
+    "status": "Open",
+    "lines": [
+      {
+        "line": 1,
+        "sku": "ST-150",
+        "description": "Conveyor guard panel",
+        "qty": 2,
+        "unit_price": 412.0
+      },
+      {
+        "line": 2,
+        "sku": "ST-077",
+        "description": "Stainless hopper, custom",
+        "qty": 3,
+        "unit_price": 2350.0
+      }
+    ]
+  },
+  {
+    "po_number": "PO-451017",
+    "vendor_id": "V-1006",
+    "buyer": "Tomasz Nowak",
+    "cost_centre": "CC-510 IT",
+    "created": "2026-10-11",
+    "status": "Open",
+    "lines": [
+      {
+        "line": 1,
+        "sku": "FC-010",
+        "description": "Deep clean, production hall",
+        "qty": 5,
+        "unit_price": 1850.0
+      }
+    ]
+  },
+  {
+    "po_number": "PO-451018",
+    "vendor_id": "V-1007",
+    "buyer": "Ciaran Walsh",
+    "cost_centre": "CC-410 Facilities",
+    "created": "2026-10-06",
+    "status": "Open",
+    "lines": [
+      {
+        "line": 1,
+        "sku": "IT-330",
+        "description": "Rugged tablet, warehouse",
+        "qty": 6,
+        "unit_price": 689.0
+      }
+    ]
+  },
+  {
+    "po_number": "PO-451019",
+    "vendor_id": "V-1008",
+    "buyer": "Tomasz Nowak",
+    "cost_centre": "CC-510 IT",
+    "created": "2026-10-20",
+    "status": "Open",
+    "lines": [
+      {
+        "line": 1,
+        "sku": "RM-210",
+        "description": "Whole milk powder, 25kg",
+        "qty": 2,
+        "unit_price": 96.0
+      }
+    ]
+  },
+  {
+    "po_number": "PO-451020",
+    "vendor_id": "V-1009",
+    "buyer": "Tomasz Nowak",
+    "cost_centre": "CC-310 Quality",
+    "created": "2026-10-22",
+    "status": "Open",
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PK-310",
+        "description": "Shrink film roll 500m",
+        "qty": 40,
+        "unit_price": 42.0
+      },
+      {
+        "line": 2,
+        "sku": "PK-220",
+        "description": "Corrugated shipper 400x300",
+        "qty": 4,
+        "unit_price": 1.85
+      },
+      {
+        "line": 3,
+        "sku": "PK-118",
+        "description": "Tray insert, food grade",
+        "qty": 10,
+        "unit_price": 0.62
+      }
+    ]
+  },
+  {
+    "po_number": "PO-451021",
+    "vendor_id": "V-1010",
+    "buyer": "Niamh O'Connell",
+    "cost_centre": "CC-210 Warehouse",
+    "created": "2026-10-04",
+    "status": "Open",
+    "lines": [
+      {
+        "line": 1,
+        "sku": "SF-040",
+        "description": "Hi-vis vest, class 2",
+        "qty": 250,
+        "unit_price": 6.8
+      }
+    ]
+  },
+  {
+    "po_number": "PO-451022",
+    "vendor_id": "V-1011",
+    "buyer": "Aoife Byrne",
+    "cost_centre": "CC-210 Warehouse",
+    "created": "2026-10-06",
+    "status": "Open",
+    "lines": [
+      {
+        "line": 1,
+        "sku": "LB-208",
+        "description": "Nitrile gloves, case",
+        "qty": 250,
+        "unit_price": 64.5
+      },
+      {
+        "line": 2,
+        "sku": "LB-101",
+        "description": "Petri dishes, case of 500",
+        "qty": 10,
+        "unit_price": 118.0
+      }
+    ]
+  },
+  {
+    "po_number": "PO-451023",
+    "vendor_id": "V-1012",
+    "buyer": "Niamh O'Connell",
+    "cost_centre": "CC-510 IT",
+    "created": "2026-10-09",
+    "status": "Open",
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PK-118",
+        "description": "Tray insert, food grade",
+        "qty": 20,
+        "unit_price": 0.62
+      },
+      {
+        "line": 2,
+        "sku": "PK-220",
+        "description": "Corrugated shipper 400x300",
+        "qty": 5,
+        "unit_price": 1.85
+      }
+    ]
+  },
+  {
+    "po_number": "PO-451024",
+    "vendor_id": "V-1001",
+    "buyer": "Niamh O'Connell",
+    "cost_centre": "CC-210 Warehouse",
+    "created": "2026-10-14",
+    "status": "Open",
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PK-220",
+        "description": "Corrugated shipper 400x300",
+        "qty": 20,
+        "unit_price": 1.85
+      },
+      {
+        "line": 2,
+        "sku": "PK-118",
+        "description": "Tray insert, food grade",
+        "qty": 4,
+        "unit_price": 0.62
+      }
+    ]
+  },
+  {
+    "po_number": "PO-451025",
+    "vendor_id": "V-1002",
+    "buyer": "Ciaran Walsh",
+    "cost_centre": "CC-510 IT",
+    "created": "2026-10-01",
+    "status": "Open",
+    "lines": [
+      {
+        "line": 1,
+        "sku": "FR-001",
+        "description": "Full truckload Dublin to Cork",
+        "qty": 6,
+        "unit_price": 640.0
+      }
+    ]
+  },
+  {
+    "po_number": "PO-451026",
+    "vendor_id": "V-1003",
+    "buyer": "Niamh O'Connell",
+    "cost_centre": "CC-110 Production",
+    "created": "2026-10-14",
+    "status": "Open",
+    "lines": [
+      {
+        "line": 1,
+        "sku": "EL-445",
+        "description": "Motor contactor 32A",
+        "qty": 10,
+        "unit_price": 86.4
+      }
+    ]
+  },
+  {
+    "po_number": "PO-451027",
+    "vendor_id": "V-1004",
+    "buyer": "Ciaran Walsh",
+    "cost_centre": "CC-210 Warehouse",
+    "created": "2026-10-04",
+    "status": "Open",
+    "lines": [
+      {
+        "line": 1,
+        "sku": "RM-210",
+        "description": "Whole milk powder, 25kg",
+        "qty": 500,
+        "unit_price": 96.0
+      },
+      {
+        "line": 2,
+        "sku": "RM-733",
+        "description": "Sunflower oil, 1000L IBC",
+        "qty": 6,
+        "unit_price": 1480.0
+      }
+    ]
+  },
+  {
+    "po_number": "PO-451028",
+    "vendor_id": "V-1005",
+    "buyer": "Aoife Byrne",
+    "cost_centre": "CC-410 Facilities",
+    "created": "2026-10-24",
+    "status": "Open",
+    "lines": [
+      {
+        "line": 1,
+        "sku": "ST-150",
+        "description": "Conveyor guard panel",
+        "qty": 3,
+        "unit_price": 412.0
+      },
+      {
+        "line": 2,
+        "sku": "ST-077",
+        "description": "Stainless hopper, custom",
+        "qty": 2,
+        "unit_price": 2350.0
+      }
+    ]
+  },
+  {
+    "po_number": "PO-451029",
+    "vendor_id": "V-1006",
+    "buyer": "Ciaran Walsh",
+    "cost_centre": "CC-410 Facilities",
+    "created": "2026-10-12",
+    "status": "Open",
+    "lines": [
+      {
+        "line": 1,
+        "sku": "FC-010",
+        "description": "Deep clean, production hall",
+        "qty": 1,
+        "unit_price": 1850.0
+      },
+      {
+        "line": 2,
+        "sku": "FC-022",
+        "description": "Washroom service, monthly",
+        "qty": 6,
+        "unit_price": 420.0
+      }
+    ]
+  },
+  {
+    "po_number": "PO-451030",
+    "vendor_id": "V-1007",
+    "buyer": "Niamh O'Connell",
+    "cost_centre": "CC-210 Warehouse",
+    "created": "2026-10-21",
+    "status": "Open",
+    "lines": [
+      {
+        "line": 1,
+        "sku": "IT-512",
+        "description": "Barcode scanner, cordless",
+        "qty": 1,
+        "unit_price": 245.0
+      },
+      {
+        "line": 2,
+        "sku": "IT-330",
+        "description": "Rugged tablet, warehouse",
+        "qty": 1,
+        "unit_price": 689.0
+      }
+    ]
+  },
+  {
+    "po_number": "PO-451031",
+    "vendor_id": "V-1008",
+    "buyer": "Grace Doyle",
+    "cost_centre": "CC-110 Production",
+    "created": "2026-10-14",
+    "status": "Open",
+    "lines": [
+      {
+        "line": 1,
+        "sku": "RM-210",
+        "description": "Whole milk powder, 25kg",
+        "qty": 40,
+        "unit_price": 96.0
+      },
+      {
+        "line": 2,
+        "sku": "RM-733",
+        "description": "Sunflower oil, 1000L IBC",
+        "qty": 5,
+        "unit_price": 1480.0
+      }
+    ]
+  },
+  {
+    "po_number": "PO-451032",
+    "vendor_id": "V-1009",
+    "buyer": "Aoife Byrne",
+    "cost_centre": "CC-310 Quality",
+    "created": "2026-10-23",
+    "status": "Open",
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PK-220",
+        "description": "Corrugated shipper 400x300",
+        "qty": 20,
+        "unit_price": 1.85
+      },
+      {
+        "line": 2,
+        "sku": "PK-118",
+        "description": "Tray insert, food grade",
+        "qty": 40,
+        "unit_price": 0.62
+      }
+    ]
+  },
+  {
+    "po_number": "PO-451033",
+    "vendor_id": "V-1010",
+    "buyer": "Niamh O'Connell",
+    "cost_centre": "CC-510 IT",
+    "created": "2026-10-10",
+    "status": "Open",
+    "lines": [
+      {
+        "line": 1,
+        "sku": "SF-091",
+        "description": "Safety boot S3",
+        "qty": 20,
+        "unit_price": 58.0
+      },
+      {
+        "line": 2,
+        "sku": "SF-040",
+        "description": "Hi-vis vest, class 2",
+        "qty": 40,
+        "unit_price": 6.8
+      }
+    ]
+  },
+  {
+    "po_number": "PO-451034",
+    "vendor_id": "V-1011",
+    "buyer": "Grace Doyle",
+    "cost_centre": "CC-110 Production",
+    "created": "2026-10-24",
+    "status": "Open",
+    "lines": [
+      {
+        "line": 1,
+        "sku": "LB-208",
+        "description": "Nitrile gloves, case",
+        "qty": 40,
+        "unit_price": 64.5
+      }
+    ]
+  },
+  {
+    "po_number": "PO-451035",
+    "vendor_id": "V-1012",
+    "buyer": "Tomasz Nowak",
+    "cost_centre": "CC-210 Warehouse",
+    "created": "2026-10-20",
+    "status": "Open",
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PK-310",
+        "description": "Shrink film roll 500m",
+        "qty": 100,
+        "unit_price": 42.0
+      },
+      {
+        "line": 2,
+        "sku": "PK-118",
+        "description": "Tray insert, food grade",
+        "qty": 5,
+        "unit_price": 0.62
+      },
+      {
+        "line": 3,
+        "sku": "PK-220",
+        "description": "Corrugated shipper 400x300",
+        "qty": 250,
+        "unit_price": 1.85
+      }
+    ]
+  },
+  {
+    "po_number": "PO-451036",
+    "vendor_id": "V-1004",
+    "buyer": "Ciaran Walsh",
+    "cost_centre": "CC-210 Warehouse",
+    "created": "2026-10-20",
+    "status": "Open",
+    "lines": [
+      {
+        "line": 1,
+        "sku": "RM-501",
+        "description": "Organic oat flour, 25kg",
+        "qty": 10,
+        "unit_price": 31.2
+      },
+      {
+        "line": 2,
+        "sku": "RM-210",
+        "description": "Whole milk powder, 25kg",
+        "qty": 5,
+        "unit_price": 96.0
+      }
+    ]
+  },
+  {
+    "po_number": "PO-451037",
+    "vendor_id": "V-1002",
+    "buyer": "Ciaran Walsh",
+    "cost_centre": "CC-210 Warehouse",
+    "created": "2026-10-25",
+    "status": "Open",
+    "lines": [
+      {
+        "line": 1,
+        "sku": "FR-001",
+        "description": "Full truckload Dublin to Cork",
+        "qty": 4,
+        "unit_price": 640.0
+      },
+      {
+        "line": 2,
+        "sku": "FR-014",
+        "description": "Pallet consolidation, per pallet",
+        "qty": 40,
+        "unit_price": 38.5
+      }
+    ]
+  },
+  {
+    "po_number": "PO-451038",
+    "vendor_id": "V-1003",
+    "buyer": "Tomasz Nowak",
+    "cost_centre": "CC-210 Warehouse",
+    "created": "2026-10-26",
+    "status": "Open",
+    "lines": [
+      {
+        "line": 1,
+        "sku": "EL-900",
+        "description": "LED high bay 150W",
+        "qty": 250,
+        "unit_price": 129.0
+      },
+      {
+        "line": 2,
+        "sku": "EL-120",
+        "description": "Cable tray 3m galvanised",
+        "qty": 5,
+        "unit_price": 24.75
+      },
+      {
+        "line": 3,
+        "sku": "EL-445",
+        "description": "Motor contactor 32A",
+        "qty": 2,
+        "unit_price": 86.4
+      }
+    ]
+  },
+  {
+    "po_number": "PO-451039",
+    "vendor_id": "V-1004",
+    "buyer": "Ciaran Walsh",
+    "cost_centre": "CC-410 Facilities",
+    "created": "2026-10-11",
+    "status": "Open",
+    "lines": [
+      {
+        "line": 1,
+        "sku": "RM-210",
+        "description": "Whole milk powder, 25kg",
+        "qty": 250,
+        "unit_price": 96.0
+      },
+      {
+        "line": 2,
+        "sku": "RM-733",
+        "description": "Sunflower oil, 1000L IBC",
+        "qty": 4,
+        "unit_price": 1480.0
+      }
+    ]
+  },
+  {
+    "po_number": "PO-451040",
+    "vendor_id": "V-1005",
+    "buyer": "Niamh O'Connell",
+    "cost_centre": "CC-210 Warehouse",
+    "created": "2026-10-16",
+    "status": "Open",
+    "lines": [
+      {
+        "line": 1,
+        "sku": "ST-077",
+        "description": "Stainless hopper, custom",
+        "qty": 4,
+        "unit_price": 2350.0
+      },
+      {
+        "line": 2,
+        "sku": "ST-150",
+        "description": "Conveyor guard panel",
+        "qty": 1,
+        "unit_price": 412.0
+      }
+    ]
+  },
+  {
+    "po_number": "PO-451041",
+    "vendor_id": "V-1006",
+    "buyer": "Ciaran Walsh",
+    "cost_centre": "CC-210 Warehouse",
+    "created": "2026-10-05",
+    "status": "Open",
+    "lines": [
+      {
+        "line": 1,
+        "sku": "FC-010",
+        "description": "Deep clean, production hall",
+        "qty": 4,
+        "unit_price": 1850.0
+      }
+    ]
+  },
+  {
+    "po_number": "PO-451042",
+    "vendor_id": "V-1007",
+    "buyer": "Grace Doyle",
+    "cost_centre": "CC-110 Production",
+    "created": "2026-10-15",
+    "status": "Open",
+    "lines": [
+      {
+        "line": 1,
+        "sku": "IT-330",
+        "description": "Rugged tablet, warehouse",
+        "qty": 4,
+        "unit_price": 689.0
+      },
+      {
+        "line": 2,
+        "sku": "IT-512",
+        "description": "Barcode scanner, cordless",
+        "qty": 4,
+        "unit_price": 245.0
+      }
+    ]
+  },
+  {
+    "po_number": "PO-451043",
+    "vendor_id": "V-1008",
+    "buyer": "Grace Doyle",
+    "cost_centre": "CC-210 Warehouse",
+    "created": "2026-10-12",
+    "status": "Open",
+    "lines": [
+      {
+        "line": 1,
+        "sku": "RM-733",
+        "description": "Sunflower oil, 1000L IBC",
+        "qty": 5,
+        "unit_price": 1480.0
+      },
+      {
+        "line": 2,
+        "sku": "RM-210",
+        "description": "Whole milk powder, 25kg",
+        "qty": 250,
+        "unit_price": 96.0
+      }
+    ]
+  },
+  {
+    "po_number": "PO-451044",
+    "vendor_id": "V-1009",
+    "buyer": "Ciaran Walsh",
+    "cost_centre": "CC-510 IT",
+    "created": "2026-10-01",
+    "status": "Open",
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PK-310",
+        "description": "Shrink film roll 500m",
+        "qty": 4,
+        "unit_price": 42.0
+      },
+      {
+        "line": 2,
+        "sku": "PK-118",
+        "description": "Tray insert, food grade",
+        "qty": 100,
+        "unit_price": 0.62
+      }
+    ]
+  },
+  {
+    "po_number": "PO-451045",
+    "vendor_id": "V-1010",
+    "buyer": "Ciaran Walsh",
+    "cost_centre": "CC-410 Facilities",
+    "created": "2026-10-22",
+    "status": "Open",
+    "lines": [
+      {
+        "line": 1,
+        "sku": "SF-040",
+        "description": "Hi-vis vest, class 2",
+        "qty": 40,
+        "unit_price": 6.8
+      }
+    ]
+  },
+  {
+    "po_number": "PO-451046",
+    "vendor_id": "V-1011",
+    "buyer": "Aoife Byrne",
+    "cost_centre": "CC-410 Facilities",
+    "created": "2026-10-11",
+    "status": "Open",
+    "lines": [
+      {
+        "line": 1,
+        "sku": "LB-208",
+        "description": "Nitrile gloves, case",
+        "qty": 40,
+        "unit_price": 64.5
+      },
+      {
+        "line": 2,
+        "sku": "LB-101",
+        "description": "Petri dishes, case of 500",
+        "qty": 10,
+        "unit_price": 118.0
+      }
+    ]
+  },
+  {
+    "po_number": "PO-451047",
+    "vendor_id": "V-1012",
+    "buyer": "Grace Doyle",
+    "cost_centre": "CC-210 Warehouse",
+    "created": "2026-10-08",
+    "status": "Open",
+    "lines": [
+      {
+        "line": 1,
+        "sku": "PK-220",
+        "description": "Corrugated shipper 400x300",
+        "qty": 5,
+        "unit_price": 1.85
+      },
+      {
+        "line": 2,
+        "sku": "PK-118",
+        "description": "Tray insert, food grade",
+        "qty": 5,
+        "unit_price": 0.62
+      },
+      {
+        "line": 3,
+        "sku": "PK-310",
+        "description": "Shrink film roll 500m",
+        "qty": 1,
+        "unit_price": 42.0
+      }
+    ]
+  }
+]
