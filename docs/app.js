@@ -31,7 +31,7 @@ const ICON = {
 const ico = (n, s = 16) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
 
 const TABS = [
-  { id: "mywork", label: "My work", icon: "inbox" }, { id: "invoices", label: "Invoices", icon: "file" },
+  { id: "exceptions", label: "Exceptions", icon: "inbox" }, { id: "invoices", label: "Invoices", icon: "file" },
   { id: "suppliers", label: "Suppliers", icon: "building" }, { id: "activity", label: "Agent run", icon: "activity" },
   { id: "reports", label: "Reports", icon: "chart" }, { id: "guardrails", label: "Guardrails", icon: "shield" },
   { id: "audit", label: "Audit log", icon: "log" }, { id: "settings", label: "Settings", icon: "settings" },
@@ -43,7 +43,7 @@ const RAGN = { r: "Red", a: "Amber", g: "Green" };
 const ROUTE_OWNER = { "Treasury and fraud team": "Treasury team", "AP clerk": "AP team", "Goods-in and buyer": "Goods-in team", "Requester and goods-in": "Goods-in team", "Security review": "Security review" };
 const initials = n => n.split(/[\s(]+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase();
 
-const S = { data: null, dsName: "", rows: [], audit: [], view: "mywork", sel: null, wsTab: "overview", ovOpen: false, wf: "open", wq: "", wsort: "priority",
+const S = { data: null, dsName: "", rows: [], audit: [], view: "exceptions", sel: null, wsTab: "overview", ovOpen: false, wf: "open", wq: "", wsort: "priority",
   checked: new Set(), iq: "", f: {}, sort: { key: "rag", dir: -1 }, supSel: null, drawerId: null, approver: "you", asOf: "", run: { token: 0, state: "idle", speed: 1 }, seenRun: false, lastValidation: null };
 
 const rag = r => !r.agent ? "g" : (SEVR[r.match.severity] >= 3 ? "r" : "a");
@@ -105,13 +105,13 @@ function kpis() {
 /* ---------------- shell ---------------- */
 function renderTabs() {
   const k = kpis();
-  $("#tabs").innerHTML = TABS.map(t => `<button class="tab" role="tab" data-act="go" data-v="${t.id}" aria-selected="${S.view === t.id}" aria-controls="main">${ico(t.icon)}${t.label}${t.id === "mywork" && k.open ? `<span class="badge">${k.open}</span>` : ""}</button>`).join("");
+  $("#tabs").innerHTML = TABS.map(t => `<button class="tab" role="tab" data-act="go" data-v="${t.id}" aria-selected="${S.view === t.id}" aria-controls="main">${ico(t.icon)}${t.label}${t.id === "exceptions" && k.open ? `<span class="badge">${k.open}</span>` : ""}</button>`).join("");
 }
 function renderToolbar() {
   const k = kpis(), v = S.view;
   const dates = S.rows.map(r => r.inv.received_date).sort();
   const T = {
-    mywork: ["My work", `${plural(k.open, "case")} ${k.open === 1 ? "needs" : "need"} a decision, ${k.overdue} overdue. Figures as of ${S.asOf}.`, `<button class="btn dark" data-act="process">${ico("play", 14)} Process new invoices</button>`],
+    exceptions: ["Exceptions", `${plural(k.open, "case")} ${k.open === 1 ? "needs" : "need"} a decision, ${k.overdue} overdue. Figures as of ${S.asOf}.`, `<button class="btn dark" data-act="process">${ico("play", 14)} Process new invoices</button>`],
     invoices: ["Invoices", `${k.n} invoices worth ${eur0(k.value)}, ${k.auto} cleared automatically`, `<button class="btn" data-act="export-inv">${ico("download", 14)} Export CSV</button>`],
     suppliers: ["Suppliers", `${S.data.vendors.length} suppliers, ranked by risk`, ""],
     activity: ["Agent run", "Replay how the agent checked each invoice, step by step", ""],
@@ -124,7 +124,7 @@ function renderToolbar() {
 }
 function go(view) { if (location.hash !== "#" + view) location.hash = view; else show(view); }
 function show(view) {
-  if (!TABS.some(t => t.id === view)) view = "mywork";
+  if (!TABS.some(t => t.id === view)) view = "exceptions";
   S.view = view; closeDrawer(true);
   $$("main > section").forEach(s => s.hidden = s.dataset.view !== view);
   renderAll();
@@ -132,7 +132,7 @@ function show(view) {
 }
 function renderAll() { renderTabs(); renderToolbar(); VIEW[S.view](); }
 
-/* ---------------- workspace (shared by My work, drawer) ---------------- */
+/* ---------------- workspace (shared by Exceptions, drawer) ---------------- */
 function docTable(rows, cols) {
   return `<table><thead><tr>${cols.map(c => `<th class="${c.r ? "r" : ""}">${c.h}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${cols.map(c => `<td class="${c.r ? "r" : ""}"><span class="${c.bad?.(r) ? "bad-cell" : ""}">${c.f(r)}</span></td>`).join("")}</tr>`).join("")}</tbody></table>`;
 }
@@ -227,7 +227,7 @@ function approve(r, decision, reason, quiet) {
   S.ovOpen = false; return true;
 }
 
-/* ---------------- My work ---------------- */
+/* ---------------- Exceptions ---------------- */
 function myRows() {
   const q = S.wq.trim().toLowerCase();
   const f = { open: r => r.wf.state === "open", second: r => r.wf.state === "pending2", due: r => (r.wf.state === "open" || r.wf.state === "pending2") && dueIn(r) <= 5, done: r => r.wf.state === "done" }[S.wf];
@@ -235,7 +235,7 @@ function myRows() {
   return S.rows.filter(r => r.agent && f(r) && (!q || [r.inv.invoice_id, r.inv.invoice_number, r.vendor?.name, r.wf.owner, ...codes(r).map(c => E.EXC_LABELS[c])].join(" ").toLowerCase().includes(q))).sort(sorts[S.wsort]);
 }
 function vMywork() {
-  const sec = $('[data-view="mywork"]'), rows = myRows(), keepScroll = $(".items", sec)?.scrollTop || 0;
+  const sec = $('[data-view="exceptions"]'), rows = myRows(), keepScroll = $(".items", sec)?.scrollTop || 0;
   if (!rows.some(r => r.inv.invoice_id === S.sel)) S.sel = rows[0]?.inv.invoice_id || null;
   const cnt = { open: S.rows.filter(r => r.wf.state === "open").length, second: S.rows.filter(r => r.wf.state === "pending2").length, due: kpis().dueSoon, done: S.rows.filter(r => r.wf.state === "done").length };
   const seg = (k, l) => `<button data-act="wf" data-k="${k}" aria-pressed="${S.wf === k}">${l}<span class="c">${cnt[k]}</span></button>`;
@@ -364,8 +364,8 @@ async function startRun() {
     await wait(70);
   }
   S.run.state = "done"; $("#runlbl").textContent = "Run again";
-  put("ok", `Done. ${c.g} cleared, ${c.x} with problems, ${c.t} lookups, ${c.gr} safety actions. The cases are waiting in My work.`);
-  const p = document.createElement("p"); p.innerHTML = `<button class="btn pri" style="margin-top:8px" data-act="go" data-v="mywork">Go to My work</button>`; term.appendChild(p); term.scrollTop = term.scrollHeight;
+  put("ok", `Done. ${c.g} cleared, ${c.x} with problems, ${c.t} lookups, ${c.gr} safety actions. The cases are waiting on the Exceptions tab.`);
+  const p = document.createElement("p"); p.innerHTML = `<button class="btn pri" style="margin-top:8px" data-act="go" data-v="exceptions">Go to Exceptions</button>`; term.appendChild(p); term.scrollTop = term.scrollHeight;
 }
 function skipRun() {
   S.run.token++; S.run.state = "done";
@@ -440,7 +440,7 @@ function vGuardrails() {
     ["shield", "The agent can only read", "It can look up invoices, POs, receipts and supplier records. It has no way to pay, change supplier details or send email.", `${look} lookups, 0 changes`, 'data-act="go" data-v="activity"'],
     ["lock", "Bank changes block payment", "If an invoice has new bank details, it can't be paid until someone calls the supplier on the number already on file.", `${n("BANK_CHANGE")} payment blocked`, first("BANK_CHANGE") ? `data-act="open" data-id="${esc(first("BANK_CHANGE"))}"` : ""],
     ["eye", "Suspicious text is held back", "Text on an invoice that tries to give the AI instructions is never shown to the AI, and the invoice goes to a security check.", `${n("PROMPT_INJECTION")} invoice held back`, first("PROMPT_INJECTION") ? `data-act="open" data-id="${esc(first("PROMPT_INJECTION"))}"` : ""],
-    ["users", "A person approves every problem", `The agent suggests, a person decides. Cases where the agent is less than ${pct(E.config.LOW_CONF)} sure are flagged for a closer look.`, `${k.open} cases waiting for a person`, 'data-act="go" data-v="mywork"'],
+    ["users", "A person approves every problem", `The agent suggests, a person decides. Cases where the agent is less than ${pct(E.config.LOW_CONF)} sure are flagged for a closer look.`, `${k.open} cases waiting for a person`, 'data-act="go" data-v="exceptions"'],
     ["users", "Two approvers for large amounts", `Anything over ${eur0(E.config.DUAL_APPROVAL)} needs two different people to approve. The same person can't approve twice.`, `${k.dual} cases need two approvers`, fa({ exc: 1, sort: "amount" })],
     ["file", "Changes need a reason", "Changing the agent's decision needs a written reason, saved in the log. A blocked invoice can never be changed to Release.", `${S.audit.filter(a => a.event === "Decision changed").length} decisions changed`, 'data-act="go" data-v="audit"'],
     ["bank", "Bank details are hidden", "Bank account numbers are hidden everywhere except the last 4 digits.", `${S.rows.length} invoices hidden`, fa({})],
@@ -560,7 +560,7 @@ async function handleFiles(files) {
 
 /* ---------------- drawer, modal, toast ---------------- */
 function openDrawer(id, force) {
-  if (S.view === "mywork" && !force) { S.sel = id; S.wsTab = "overview"; S.ovOpen = false; return vMywork(); }
+  if (S.view === "exceptions" && !force) { S.sel = id; S.wsTab = "overview"; S.ovOpen = false; return vMywork(); }
   S.drawerId = id; S.wsTab = "overview"; S.ovOpen = false; renderDrawer();
   $("#drawer").classList.add("on"); $("#drawer").setAttribute("aria-hidden", "false"); $("#scrim").classList.add("on");
   $('#drawer [data-act="close"]')?.focus();
@@ -571,11 +571,11 @@ function closeDrawer(silent) {
   $("#drawer").classList.remove("on"); $("#drawer").setAttribute("aria-hidden", "true"); $("#scrim").classList.remove("on");
   if (!silent) $(`[data-act="open"][data-id="${CSS.escape(id)}"]`)?.focus();
 }
-function refreshCase() { renderTabs(); renderToolbar(); if (S.drawerId) { renderDrawer(); if (S.view !== "mywork") VIEW[S.view](); } else VIEW[S.view](); }
+function refreshCase() { renderTabs(); renderToolbar(); if (S.drawerId) { renderDrawer(); if (S.view !== "exceptions") VIEW[S.view](); } else VIEW[S.view](); }
 function modal(html) { $("#modalbox").innerHTML = html + `<div style="margin-top:14px"><button class="btn pri" data-act="close-modal">Close</button></div>`; $("#modal").classList.add("on"); $('[data-act="close-modal"]').focus(); }
 let tt; function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => el.classList.remove("on"), 2600); }
 const rowById = id => S.rows.find(r => r.inv.invoice_id === id);
-const VIEW = { mywork: vMywork, invoices: vInvoices, suppliers: vSuppliers, activity: vActivity, reports: vReports, guardrails: vGuardrails, audit: vAudit, settings: vSettings };
+const VIEW = { exceptions: vMywork, invoices: vInvoices, suppliers: vSuppliers, activity: vActivity, reports: vReports, guardrails: vGuardrails, audit: vAudit, settings: vSettings };
 
 /* ---------------- events ---------------- */
 document.addEventListener("click", async e => {
@@ -649,7 +649,7 @@ document.addEventListener("keydown", e => {
   if (typing(document.activeElement) || e.ctrlKey || e.metaKey || e.altKey) { if (e.key === "Enter" && document.activeElement?.id === "gq") { S.iq = e.target.value; S.f = {}; e.target.value = ""; go("invoices"); } return; }
   if (e.key === "/") { e.preventDefault(); return $("#gq").focus(); }
   if (e.key === "Enter" && e.target.matches?.("[data-act]")) { e.preventDefault(); return e.target.click(); }
-  if (S.view === "mywork" && !S.drawerId) {
+  if (S.view === "exceptions" && !S.drawerId) {
     if (e.key === "j" || e.key === "ArrowDown" && e.target.closest?.(".items")) { e.preventDefault(); return stepCase(1); }
     if (e.key === "k" || e.key === "ArrowUp" && e.target.closest?.(".items")) { e.preventDefault(); return stepCase(-1); }
     if (e.key === "a" && S.sel) { const r = rowById(S.sel); if (r && r.wf.state !== "done" && approve(r)) refreshCase(); }
@@ -664,5 +664,5 @@ $("#scrim").addEventListener("click", () => closeDrawer());
 addEventListener("hashchange", () => show(location.hash.slice(1)));
 
 load(window.AP_SAMPLE, "Sample data, Harbourline Foods Ltd (fictional)");
-show(location.hash.slice(1) || "mywork");
+show(location.hash.slice(1) || "exceptions");
 }

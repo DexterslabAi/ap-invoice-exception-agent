@@ -6,7 +6,7 @@ It compares each invoice with its purchase order (PO) and goods receipt. It spot
 
 **[Open the live demo](https://dexterslabai.github.io/ap-invoice-exception-agent/)**. It runs in your browser. No sign-up or API key is needed, and all the data is made up.
 
-![My work](docs/screenshots/overview.png)
+![Exceptions](docs/screenshots/overview.png)
 
 ---
 
@@ -30,7 +30,7 @@ The tool is laid out like a real finance system, with tabs across the top.
 
 | Tab | What it does |
 |---|---|
-| **My work** | Your list of invoices that need a decision, sorted by urgency, with due dates and who owns each one. Pick a case and it opens on the right: the PO, goods receipt and invoice linked together, the agent's finding, a draft email, comments and history. Approve, change the decision or reassign it. Select several cases to approve them together. |
+| **Exceptions** | The list of invoices with problems that need a decision, sorted by urgency, with due dates and who owns each one. Pick a case and it opens on the right: the PO, goods receipt and invoice linked together, the agent's finding, a draft email, comments and history. Approve, change the decision or reassign it. Select several cases to approve them together. |
 | **Invoices** | Every invoice, with search, filters and export to CSV. |
 | **Suppliers** | Each supplier ranked by risk, with their details, invoices and problems. |
 | **Agent run** | Watch the agent check all 50 invoices, step by step. |
@@ -39,7 +39,7 @@ The tool is laid out like a real finance system, with tabs across the top.
 | **Audit log** | Every check, lookup and decision. Search it and export it. |
 | **Settings** | Change the check limits (for example the price tolerance) and re-run. Load your own Excel file. |
 
-Keyboard shortcuts on My work: **J** and **K** move between cases, **A** approves, **/** searches.
+Keyboard shortcuts on the Exceptions tab: **J** and **K** move between cases, **A** approves, **/** searches.
 
 ![Case view](docs/screenshots/case.png)
 
