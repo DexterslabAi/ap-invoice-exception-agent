@@ -59,7 +59,9 @@ def load_workbook_data(path: Path) -> dict:
         ws = wb[name]
         it = ws.iter_rows(values_only=True)
         head = [str(h) for h in next(it)]
-        return [dict(zip(head, r)) for r in it if any(v is not None for v in r)]
+        # Undo the export guard: a leading apostrophe was added to text starting with = + - @
+        clean = lambda v: v[1:] if isinstance(v, str) and len(v) > 1 and v[0] == "'" and v[1] in "=+-@" else v
+        return [dict(zip(head, map(clean, r))) for r in it if any(v is not None for v in r)]
 
     vendors = rows("Vendors")
     pos, grns, invs = {}, {}, {}

@@ -6,7 +6,7 @@ It compares each invoice with its purchase order (PO) and goods receipt. It spot
 
 **[Open the live demo](https://dexterslabai.github.io/ap-invoice-exception-agent/)**. It runs in your browser. No sign-up or API key is needed, and all the data is made up.
 
-![Executive summary](docs/screenshots/overview.png)
+![My work](docs/screenshots/overview.png)
 
 ---
 
@@ -26,14 +26,22 @@ In most finance teams, a large share of accounts payable time goes on the small 
 
 ## What you can do in the demo
 
-| Screen | What it shows |
+The tool is laid out like a real finance system, with tabs across the top.
+
+| Tab | What it does |
 |---|---|
-| **Summary** | A short written summary, a red, amber and green (RAG) status bar, and 6 key numbers. Click any number to see the invoices behind it. |
-| **Analytics** | Charts of invoices per day, problems by type, money held by decision, riskiest suppliers and which checks failed most. Click any bar to see those invoices. |
-| **Agent run** | A replay of the agent checking all 50 invoices, step by step. |
-| **Exceptions** | The list of invoices with problems. Open one to see the PO, goods receipt and invoice side by side, the agent's reasoning and a draft email. Approve the decision or change it. |
-| **Guardrails** | The 9 safety rules, with proof from the run. You can also test the AI safety filter and export the full log. |
-| **Data** | Drag and drop your own Excel file. It is checked and processed in your browser, and nothing is uploaded. |
+| **My work** | Your list of invoices that need a decision, sorted by urgency, with due dates and who owns each one. Pick a case and it opens on the right: the PO, goods receipt and invoice linked together, the agent's finding, a draft email, comments and history. Approve, change the decision or reassign it. Select several cases to approve them together. |
+| **Invoices** | Every invoice, with search, filters and export to CSV. |
+| **Suppliers** | Each supplier ranked by risk, with their details, invoices and problems. |
+| **Agent run** | Watch the agent check all 50 invoices, step by step. |
+| **Reports** | Key numbers, a short written briefing and charts. Click any number or bar to see the invoices behind it. |
+| **Guardrails** | The 9 safety rules, with proof from the run, and a box to test the suspicious text filter. |
+| **Audit log** | Every check, lookup and decision. Search it and export it. |
+| **Settings** | Change the check limits (for example the price tolerance) and re-run. Load your own Excel file. |
+
+Keyboard shortcuts on My work: **J** and **K** move between cases, **A** approves, **/** searches.
+
+![Case view](docs/screenshots/case.png)
 
 ## How it works
 

@@ -1,9 +1,10 @@
 /* Browser port of src/ap_agent/engine.py and the offline agent in agent.py.
    Same rules, same thresholds, so uploaded data is processed locally and never leaves the browser. */
 (function () {
-  const PRICE_TOL_PCT = 0.02, PRICE_TOL_ABS = 250, DUP_WINDOW = 45;
+  // Editable on the Settings tab. Defaults match src/ap_agent/engine.py and agent.py.
+  const C = { PRICE_TOL_PCT: 0.02, PRICE_TOL_ABS: 250, DUP_WINDOW: 45, DUAL_APPROVAL: 10000, LOW_CONF: 0.75 };
+  const DEFAULTS = { ...C };
   const VAT_RATES = [0, 0.09, 0.135, 0.23];
-  const DUAL_APPROVAL = 10000, LOW_CONF = 0.75;
   const RANK = { critical: 4, high: 3, medium: 2, low: 1 };
   const CHECK_LABELS = {
     PO_FOUND: "Purchase order found", VENDOR_MATCH: "Supplier matches PO", GRN_FOUND: "Goods receipt found",
@@ -57,7 +58,7 @@
     const dups = ix.invoices.filter(o => o.invoice_id !== inv.invoice_id && o.vendor_id === inv.vendor_id && new Date(o.received_date) < new Date(inv.received_date))
       .map(o => {
         const sameNo = normNo(o.invoice_number) === normNo(inv.invoice_number);
-        const sameAmt = Math.abs(o.gross - inv.gross) < 0.01 && days(o.received_date, inv.received_date) <= DUP_WINDOW;
+        const sameAmt = Math.abs(o.gross - inv.gross) < 0.01 && days(o.received_date, inv.received_date) <= C.DUP_WINDOW;
         return sameNo || sameAmt ? { invoice_id: o.invoice_id, invoice_number: o.invoice_number, gross: o.gross, reason: sameNo ? "same invoice number" : "same amount within 45 days" } : null;
       }).filter(Boolean);
     if (dups.length) { checks.DUPLICATE_CHECK = "fail"; add("DUPLICATE", "high", `Possible duplicate of ${dups[0].invoice_id} (${dups[0].reason}).`, inv.gross, { matches: dups }); }
@@ -79,7 +80,7 @@
       for (const l of inv.lines) {
         const p = pl[l.line]; if (!p) continue;
         const diff = (l.unit_price - p.unit_price) * l.qty, pct = (l.unit_price - p.unit_price) / p.unit_price;
-        if (pct > PRICE_TOL_PCT || diff > PRICE_TOL_ABS) { pIssues.push({ line: l.line, po_price: p.unit_price, invoice_price: l.unit_price, pct: Math.round(pct * 1000) / 10, overcharge: r2(diff) }); pVal += diff; }
+        if (pct > C.PRICE_TOL_PCT || diff > C.PRICE_TOL_ABS) { pIssues.push({ line: l.line, po_price: p.unit_price, invoice_price: l.unit_price, pct: Math.round(pct * 1000) / 10, overcharge: r2(diff) }); pVal += diff; }
       }
       if (pIssues.length) {
         checks.PRICE_MATCH = "fail";
@@ -195,7 +196,7 @@
     return {
       mode: "offline", summary, root_cause: root, payment_decision: DECISIONS[code], route_to: ROUTES[code],
       recommended_action: action, confidence: conf, draft_message: msg, trace,
-      approvals_required: inv.gross > DUAL_APPROVAL ? 2 : 1, human_review_required: true, low_confidence: conf < LOW_CONF,
+      approvals_required: inv.gross > C.DUAL_APPROVAL ? 2 : 1, human_review_required: true, low_confidence: conf < C.LOW_CONF,
     };
   }
 
@@ -208,5 +209,5 @@
     });
   }
 
-  window.APEngine = { runAll, scanInjection, CHECK_LABELS, EXC_LABELS, DUAL_APPROVAL, LOW_CONF, PRICE_TOL_PCT, PRICE_TOL_ABS, eur };
+  window.APEngine = { runAll, scanInjection, CHECK_LABELS, EXC_LABELS, config: C, defaults: DEFAULTS, eur };
 })();
