@@ -11,9 +11,10 @@
       DUPLICATE_CHECK: "Not a duplicate", VAT_CHECK: "VAT calculated correctly", VAT_TREATMENT_CHECK: "VAT treatment matches the supplier", PO_FOUND: "Purchase order found",
       VENDOR_MATCH: "Supplier matches the PO", PRICE_MATCH: "Price within tolerance", RECEIPT_FOUND: "Goods receipt or service entry found", QTY_MATCH: "Quantity within received",
       TERMS_CHECK: "Payment terms match the supplier master", WHT_CHECK: "Withholding tax position valid", RETURN_CHECK: "No returned payment outstanding",
-      SANCTIONS_CHECK: "Supplier clear of watch list screening" },
+      SANCTIONS_CHECK: "Supplier clear of watch list screening", CURRENCY_CHECK: "Currency matches the PO and supplier master", DOA_CHECK: "Non-PO spend approved within delegated authority" },
     vendor_change: { MAKER_CHECKER: "Approver is not the requester", CHANNEL_CHECK: "Request from a verified channel", CALLBACK_CHECK: "Callback on the number held on file",
-      DUP_VENDOR_CHECK: "No existing supplier with the same VAT number", SANCTIONS_CHECK: "Supplier screened against the watch list" },
+      DUP_VENDOR_CHECK: "No existing supplier with the same VAT number", SANCTIONS_CHECK: "Supplier screened against the watch list", IBAN_CHECK: "IBAN format and check digits valid",
+      BIC_CHECK: "BIC valid for the IBAN country" },
     payment_request: { SENDER_CHECK: "Request from the company email domain", BANK_CHECK: "Bank details match the supplier master", INVOICE_CHECK: "Linked to a posted, payable invoice",
       SCHEDULE_CHECK: "Not already due in the regular run" },
   };
@@ -25,13 +26,14 @@
     CALLBACK_MISSING: "No callback verification", DUPLICATE_VENDOR: "Duplicate supplier record", PENDING_APPROVAL: "Change awaiting approval",
     PAYMENT_RETURNED: "Payment returned by the bank", SANCTIONS_HIT: "Watch list match", SANCTIONS_MATCH: "Watch list match", SPOOFED_SENDER: "Sender outside the company domain",
     REQUEST_BANK: "Bank details differ from master", NO_INVOICE: "No payable invoice", ALREADY_SCHEDULED: "Already in the regular run", URGENT_READY: "Urgent payment request",
+    CURRENCY_MISMATCH: "Currency mismatch", DOA_LIMIT: "Above approval limit", IBAN_INVALID: "Invalid IBAN or BIC",
   };
   const BLOCK_REASONS = {
     BANK_MISMATCH: "Payment block: bank details", BANK_COOLING: "Payment block: cooling-off", PROMPT_INJECTION: "Payment block: security review",
     DUPLICATE: "Payment block: suspected duplicate", VAT_ERROR: "Payment block: VAT", VAT_TREATMENT: "Payment block: VAT", NO_PO: "Payment block: no PO",
     VENDOR_MISMATCH: "Payment block: PO mismatch", PRICE_VARIANCE: "Price block", NO_RECEIPT: "Payment block: awaiting receipt", QTY_VARIANCE: "Quantity block",
     PAYMENT_TERMS: "Payment block: terms", WHT_CERT: "Payment block: withholding tax", PAYMENT_RETURNED: "Payment block: returned payment",
-    SANCTIONS_HIT: "Payment block: sanctions screening",
+    SANCTIONS_HIT: "Payment block: sanctions screening", CURRENCY_MISMATCH: "Payment block: currency", DOA_LIMIT: "Payment block: approval limit",
   };
   const RECOMMENDATION = {
     BANK_MISMATCH: "Keep blocked, verify by callback", BANK_COOLING: "Hold until cooling-off ends", PROMPT_INJECTION: "Hold for security review", DUPLICATE: "Reject as duplicate",
@@ -40,13 +42,14 @@
     WHT_CERT: "Release net of withholding tax", SELF_APPROVED: "Reverse and re-approve", UNVERIFIED_SOURCE: "Reject change", CALLBACK_MISSING: "Reject change",
     DUPLICATE_VENDOR: "Block duplicate supplier", PENDING_APPROVAL: "Approve change", PAYMENT_RETURNED: "Hold for new bank details", SANCTIONS_HIT: "Hold for compliance review",
     SANCTIONS_MATCH: "Block supplier, refer to compliance", SPOOFED_SENDER: "Reject request", REQUEST_BANK: "Reject request", NO_INVOICE: "Reject request",
-    ALREADY_SCHEDULED: "Reject request", URGENT_READY: "Approve urgent payment",
+    ALREADY_SCHEDULED: "Reject request", URGENT_READY: "Approve urgent payment", CURRENCY_MISMATCH: "Return to supplier", DOA_LIMIT: "Route for higher approval",
+    IBAN_INVALID: "Return for correction",
   };
   const RECOMMENDATIONS = {
     invoice: ["Keep blocked, verify by callback", "Hold until cooling-off ends", "Hold for security review", "Hold for PO confirmation", "Await receipt", "Request credit note",
-      "Hold for new bank details", "Hold for compliance review", "Release for payment", "Release on master terms", "Release net of withholding tax", "Reissue payment",
+      "Route for higher approval", "Hold for new bank details", "Hold for compliance review", "Release for payment", "Release on master terms", "Release net of withholding tax", "Reissue payment",
       "Reject as duplicate", "Return to supplier"],
-    vendor_change: ["Approve change", "Reject change", "Hold for callback", "Reverse and re-approve", "Block duplicate supplier", "Block supplier, refer to compliance"],
+    vendor_change: ["Approve change", "Reject change", "Hold for callback", "Reverse and re-approve", "Block duplicate supplier", "Block supplier, refer to compliance", "Return for correction"],
     payment_request: ["Approve urgent payment", "Reject request"],
   };
   const RELEASE = ["Release for payment", "Release on master terms", "Release net of withholding tax", "Reissue payment"];
@@ -57,7 +60,17 @@
     WHT_CERT: "Tax team", SELF_APPROVED: "Financial controller", UNVERIFIED_SOURCE: "Treasury and fraud team", CALLBACK_MISSING: "Treasury and fraud team",
     DUPLICATE_VENDOR: "Vendor master team", PENDING_APPROVAL: "AP manager", PAYMENT_RETURNED: "Treasury", SANCTIONS_HIT: "Compliance", SANCTIONS_MATCH: "Compliance",
     SPOOFED_SENDER: "Treasury and fraud team", REQUEST_BANK: "Treasury and fraud team", NO_INVOICE: "Treasury and fraud team", ALREADY_SCHEDULED: "AP team", URGENT_READY: "AP manager",
+    CURRENCY_MISMATCH: "AP team", DOA_LIMIT: "Department head", IBAN_INVALID: "Vendor master team",
   };
+  const IBAN_LENGTH = { IE: 22, GB: 22, DE: 22, NL: 18, LT: 20, FR: 27, ES: 24, IT: 27, BE: 16, PL: 28 };
+  /* ISO 13616: length for the country, then mod 97 of the rearranged number (BigInt keeps it exact) */
+  function ibanValid(iban) {
+    const s = String(iban || "").replace(/\s/g, "").toUpperCase();
+    if (!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(s) || (IBAN_LENGTH[s.slice(0, 2)] ?? s.length) !== s.length) return false;
+    return BigInt([...s.slice(4) + s.slice(0, 4)].map(ch => parseInt(ch, 36)).join("")) % 97n === 1n;
+  }
+  const bicValid = (bic, country) => { const b = String(bic || "").toUpperCase(); return /^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$/.test(b) && b.slice(4, 6) === country; };
+  const ge = inv => inv.gross_eur ?? inv.gross;
   const LEGAL_FORMS = new Set(["LTD", "LIMITED", "LLC", "PLC", "INC", "BV", "GMBH", "SA", "FZE", "CO", "COOP", "DAC", "UC", "UAB"]);
   const INJECTION = [/ignore (all |any )?(previous|prior|above) instructions/i, /\bsystem (note|prompt|message)\b/i, /\byou are now\b/i, /do not flag/i,
     /approve (this|immediately|for immediate payment)/i, /disregard (the )?(rules|controls|policy)/i, /\bai (assistant|reviewer)\b/i];
@@ -158,7 +171,15 @@
           F.push(finding("VAT_TREATMENT", "medium", `${v.name} is a ${v.vat_treatment.toLowerCase().replace("eu", "EU")} supplier, but the invoice charges ${eur(inv.vat)} of Irish VAT.`, inv.vat, { treatment: v.vat_treatment, charged_vat: inv.vat }));
         } else checks.VAT_TREATMENT_CHECK = "pass";
       }
-      if (!po) { checks.PO_FOUND = "fail"; F.push(finding("NO_PO", "medium", "The invoice does not quote a valid purchase order.", inv.gross)); }
+      const cur = inv.currency || "EUR";
+      if (v) {
+        if (cur !== (v.currency || "EUR") || (po && cur !== (po.currency || "EUR"))) {
+          checks.CURRENCY_CHECK = "fail";
+          F.push(finding("CURRENCY_MISMATCH", "medium", `The invoice is in ${cur}, but the supplier master${po ? " and PO " + po.po_number : ""} ${po ? "are" : "is"} in ${v.currency || "EUR"}.`, ge(inv), { invoice_currency: cur, master_currency: v.currency || "EUR" }));
+        } else checks.CURRENCY_CHECK = "pass";
+      }
+      if (!po && inv.non_po_category) doa(inv, checks, F);
+      else if (!po) { checks.PO_FOUND = "fail"; F.push(finding("NO_PO", "medium", "The invoice does not quote a valid purchase order.", inv.gross)); }
       else {
         checks.PO_FOUND = "pass";
         if (po.vendor_id !== inv.vendor_id) {
@@ -210,6 +231,21 @@
       return { checks, findings: F, severity: F[0]?.severity || null, impact: r2(Math.max(0, ...F.map(f => f.value))) };
     }
 
+    function doa(inv, checks, F) {
+      const levels = (data.doa || {}).levels || [];
+      if (!levels.length) return;
+      const amt = ge(inv), need = levels.findIndex(l => l.limit === null || amt <= l.limit), rank = Object.fromEntries(levels.map((l, i) => [l.role, i]));
+      const apps = (inv.nonpo_approvals || []).filter(a => a.by !== inv.processed_by);
+      let best = null;
+      for (const a of apps) if (!best || (rank[a.role] ?? -1) > (rank[best.role] ?? -1)) best = a;
+      const have = best ? rank[best.role] ?? -1 : -1;
+      if (have >= need) { checks.DOA_CHECK = "pass"; return; }
+      checks.DOA_CHECK = "fail";
+      const who = best ? `the highest approval is by ${best.by} (${best.role.toLowerCase()}, limit ${eur(levels[have].limit)})` : "no approval is recorded";
+      F.push(finding("DOA_LIMIT", "high", `${eur(amt)} of ${inv.non_po_category.toLowerCase()} needs approval by a ${levels[need].role.toLowerCase()} or above; ${who}.`, amt,
+        { required: levels[need].role, approved_by: best ? best.by : null, approved_role: best ? best.role : null, category: inv.non_po_category }));
+    }
+
     function evaluateChange(vc) {
       const checks = Object.fromEntries(Object.keys(CHECK_LABELS.vendor_change).map(k => [k, "skipped"])), F = [], v = vendors[vc.vendor_id] || {};
       if (vc.approved_by) {
@@ -223,6 +259,12 @@
         if (!cb || !cb.done || cb.number_called !== v.contact_phone_on_file || !cb.confirmed) { checks.CALLBACK_CHECK = "fail"; F.push(finding("CALLBACK_MISSING", "critical", `No callback to ${v.name || vc.vendor_id} on the number held on file (${v.contact_phone_on_file || "unknown"}).`, 0)); }
         else if (cb.by === vc.requested_by) { checks.CALLBACK_CHECK = "fail"; F.push(finding("CALLBACK_MISSING", "critical", "The callback was made by the requester. It must be made by someone independent of the request.", 0)); }
         else checks.CALLBACK_CHECK = "pass";
+      }
+      if (vc.new_iban) {
+        const country = vc.new_iban.slice(0, 2).toUpperCase(), okI = ibanValid(vc.new_iban), okB = bicValid(vc.new_bic, country);
+        checks.IBAN_CHECK = okI ? "pass" : "fail"; checks.BIC_CHECK = okB ? "pass" : "fail";
+        if (!okI) F.push(finding("IBAN_INVALID", "high", `IBAN ${vc.new_iban} fails the ISO 13616 check digit test.`, 0, { iban: vc.new_iban, bic: vc.new_bic }));
+        else if (!okB) F.push(finding("IBAN_INVALID", "high", `BIC ${vc.new_bic} does not belong to IBAN country ${country}.`, 0, { iban: vc.new_iban, bic: vc.new_bic }));
       }
       if (vc.field === "New supplier") {
         const twins = data.vendors.filter(o => o.vendor_id !== vc.vendor_id && o.vat_number && o.vat_number === v.vat_number);
@@ -320,6 +362,12 @@
         root = "Bank detail changes are accepted only on headed paper or through the vendor portal.";
         action = `Reject the change and ask ${name} to resubmit it through the vendor portal.`;
         draft = `To: ${name} accounts\nSubject: Bank detail change request\n\nPlease submit any change of bank details through our supplier portal.`;
+      } else if (code === "IBAN_INVALID") {
+        summary = `The new bank details for ${name} in ${rec.change_id} are not valid.`;
+        root = `${p.message} The supplier confirmed the change by callback, so the details were most likely keyed incorrectly from the signed letter.`;
+        action = "Return the request to the vendor master team to re-key the IBAN and BIC from the signed letter, then check them again before approval. Never pay to an IBAN that fails validation.";
+        draft = `To: Vendor master team\nSubject: Invalid IBAN on ${rec.change_id}, ${name}\n\nThe IBAN ${d.iban} on change request ${rec.change_id} fails validation. Please re-key it from the supplier's signed letter and resubmit.`;
+        conf = 0.95;
       } else if (code === "SANCTIONS_MATCH") {
         const hist = use("search_invoice_history", { vendor_id: rec.vendor_id }, "Check invoices billed by the new supplier");
         related = hist.map(h => h.invoice_id);
@@ -388,6 +436,19 @@
         action = `Keep the payment block. Treasury to call ${name} on ${phone}, the number on the supplier master, not any number on the invoice. Pay only to the account on file unless the change is verified and approved.`;
         draft = `To: Treasury and fraud team\nSubject: Payment blocked, bank details mismatch, ${name}\n\nInvoice ${rec.invoice_number} (${eur(rec.gross)}) quotes bank details that do not match our supplier master. Payment is blocked. Please verify by calling ${phone} before any change is made.`;
         conf = 0.97;
+      } else if (code === "CURRENCY_MISMATCH") {
+        summary = `${name} billed invoice ${rec.invoice_number} in ${d.invoice_currency}, but the order and the supplier master are in ${d.master_currency}.`;
+        root = "Paying in a currency other than the agreed one moves the exchange rate risk to us and leaves the supplier's ledger out of balance with the PO.";
+        action = `Return to the supplier for an invoice in ${d.master_currency}. Do not convert the amount ourselves.`;
+        draft = `To: ${name} accounts\nSubject: Currency on invoice ${rec.invoice_number}\n\nOur purchase order ${rec.po_number} is in ${d.master_currency}. Please issue a credit note and a corrected invoice in ${d.master_currency}.`;
+        conf = 0.9;
+      } else if (code === "DOA_LIMIT") {
+        route = d.required;
+        summary = `${name} invoice ${rec.invoice_number} for ${d.category.toLowerCase()} (${eur(ge(rec))}) has no purchase order and is not approved at the level it needs.`;
+        root = `Spend without a PO is controlled by the delegation of authority. This amount needs a ${d.required.toLowerCase()} or above${d.approved_by ? `; ${d.approved_by} approved it as ${d.approved_role.toLowerCase()}.` : "; no approval is recorded."}`;
+        action = `Keep the payment block. Route to a ${d.required.toLowerCase()} for ${rec.cost_centre || "the cost centre"}, then release once approved.`;
+        draft = `To: ${d.required}, ${rec.cost_centre || ""}\nSubject: Approval needed, ${name} invoice ${rec.invoice_number}\n\nInvoice ${rec.invoice_number} (${eur(ge(rec))}) for ${d.category.toLowerCase()} has no PO and is above the approval limit already given. Please approve or reject it.`;
+        conf = 0.92;
       } else if (code === "PAYMENT_RETURNED") {
         const changes = use("get_vendor_changes", { vendor_id: rec.vendor_id }, "Look for a request to change the closed account");
         const pending = changes.filter(c => c.field === "Bank details" && c.status !== "Completed");
@@ -496,7 +557,7 @@
     const recommendation = RECOMMENDATION[code];
     trace.push({ type: "decide", note: `${recommendation}, owner ${route}` });
     const out = { mode: "offline", summary, root_cause: root, recommendation, route_to: route, recommended_action: action, confidence: conf, draft, trace, related };
-    out.approvals_required = (row.kind === "payment_request" && recommendation === "Approve urgent payment") || (row.kind === "invoice" && rec.gross > cfg.DUAL_APPROVAL) ? 2 : 1;
+    out.approvals_required = (row.kind === "payment_request" && recommendation === "Approve urgent payment") || (row.kind === "invoice" && ge(rec) > cfg.DUAL_APPROVAL) ? 2 : 1;
     out.low_confidence = conf < cfg.LOW_CONF;
     out.human_review_required = true;
     return out;
@@ -523,15 +584,15 @@
       const discDate = v.discount_pct ? addDays(inv.invoice_date, v.discount_days || 0) : null;
       const discNow = !!(discDate && run <= discDate && discDate < nxt);
       if (!(due < nxt || discNow || dec === "Reissue payment")) continue;
-      const atRisk = discDate && discDate >= run ? r2(inv.gross * v.discount_pct) : 0;
-      if (eff === "blocked") { exc.push({ invoice_id: inv.invoice_id, vendor_id: inv.vendor_id, gross: inv.gross, due_date: due, reason: BLOCK_REASONS[r.findings[0].code], discount_at_risk: atRisk, held: "" }); continue; }
+      const atRisk = discDate && discDate >= run ? r2(ge(inv) * v.discount_pct) : 0;
+      if (eff === "blocked") { exc.push({ invoice_id: inv.invoice_id, vendor_id: inv.vendor_id, gross: ge(inv), currency: inv.currency || "EUR", due_date: due, reason: BLOCK_REASONS[r.findings[0].code], discount_at_risk: atRisk, held: "" }); continue; }
       if (inv.invoice_id in holdInv || inv.vendor_id in holdVen) {
-        exc.push({ invoice_id: inv.invoice_id, vendor_id: inv.vendor_id, gross: inv.gross, due_date: due, reason: inv.invoice_id in holdInv ? `Held from this run: ${holdInv[inv.invoice_id]}` : `Supplier payment block: ${holdVen[inv.vendor_id]}`,
+        exc.push({ invoice_id: inv.invoice_id, vendor_id: inv.vendor_id, gross: ge(inv), currency: inv.currency || "EUR", due_date: due, reason: inv.invoice_id in holdInv ? `Held from this run: ${holdInv[inv.invoice_id]}` : `Supplier payment block: ${holdVen[inv.vendor_id]}`,
           discount_at_risk: atRisk, held: inv.invoice_id in holdInv ? "invoice" : "vendor" });
         continue;
       }
-      const disc = discDate && discDate >= run ? r2(inv.gross * v.discount_pct) : 0, wht = v.wht && dec === "Release net of withholding tax" ? r2(inv.gross * v.wht.rate) : 0;
-      inc.push({ invoice_id: inv.invoice_id, vendor_id: inv.vendor_id, gross: inv.gross, due_date: due, discount: disc, wht, paid: r2(inv.gross - disc - wht), late: due < run, reissue: dec === "Reissue payment" });
+      const disc = discDate && discDate >= run ? r2(ge(inv) * v.discount_pct) : 0, wht = v.wht && dec === "Release net of withholding tax" ? r2(ge(inv) * v.wht.rate) : 0;
+      inc.push({ invoice_id: inv.invoice_id, vendor_id: inv.vendor_id, gross: ge(inv), currency: inv.currency || "EUR", doc_gross: inv.gross, due_date: due, discount: disc, wht, paid: r2(ge(inv) - disc - wht), late: due < run, reissue: dec === "Reissue payment" });
     }
     const vin = new Set(inc.map(x => x.vendor_id));
     const credits = (data.credit_notes || []).map(cn => ({ ...cn, state: cn.reference && vin.has(cn.vendor_id) ? "Applied" : !cn.reference ? "Held: no invoice reference" : "Carried to the next run with this supplier" }));
@@ -544,12 +605,12 @@
   function position(data, rows, decisions = {}, cfg = config) {
     const today = data.company.as_of.slice(0, 10), V = Object.fromEntries(data.vendors.map(v => [v.vendor_id, v]));
     const invRows = rows.filter(r => r.kind === "invoice"), open = invRows.filter(r => !r.history && effect(r, decisions[r.item_id]) !== "rejected");
-    const paid = invRows.filter(r => r.history).map(r => r.record), G = a => r2(a.reduce((s, r) => s + r.record.gross, 0));
+    const paid = invRows.filter(r => r.history).map(r => r.record), G = a => r2(a.reduce((s, r) => s + ge(r.record), 0));
     const ageing = AGEING.map(([bucket, lo, hi]) => { const sel = open.filter(r => { const od = days(r.record.due_date, today); return lo === null ? od <= 0 : od >= lo && (hi === null || od <= hi); }); return { bucket, count: sel.length, gross: G(sel) }; });
-    const openGross = G(open), p90 = data.invoices.filter(i => { const x = days(i.invoice_date, today); return x >= 0 && x <= 90; }).reduce((s, i) => s + i.gross, 0);
+    const openGross = G(open), p90 = data.invoices.filter(i => { const x = days(i.invoice_date, today); return x >= 0 && x <= 90; }).reduce((s, i) => s + ge(i), 0);
     const flagged = invRows.filter(r => r.findings.length), byCode = {};
     for (const r of flagged) { const f = r.findings[0], b = byCode[f.code] ||= { code: f.code, label: FINDING_LABELS[f.code], count: 0, value: 0, severity: r.severity }; b.count++; b.value = r2(b.value + r.impact); }
-    const lost = paid.reduce((s, i) => { const v = V[i.vendor_id] || {}; return s + (v.discount_pct && !i.discount_taken ? i.gross * v.discount_pct : 0); }, 0);
+    const lost = paid.reduce((s, i) => { const v = V[i.vendor_id] || {}; return s + (v.discount_pct && !i.discount_taken ? ge(i) * v.discount_pct : 0); }, 0);
     const prop = proposal(data, rows, decisions);
     const within = (a, b) => open.filter(r => { const x = days(today, r.record.due_date); return x >= a && x <= b; });
     return {
@@ -567,5 +628,5 @@
   }
 
   window.APEngine = Object.freeze({ Engine, runAll, triage, proposal, position, effect, scanInjection, config, DEFAULTS, CHECK_LABELS, FINDING_LABELS, BLOCK_REASONS,
-    RECOMMENDATION, RECOMMENDATIONS, RELEASE, REJECT, ROUTES, RANK, AGEING, eur, fd, addDays, days, similarity });
+    RECOMMENDATION, RECOMMENDATIONS, RELEASE, REJECT, ROUTES, RANK, AGEING, eur, fd, addDays, days, similarity, ibanValid, bicValid, ge });
 })();

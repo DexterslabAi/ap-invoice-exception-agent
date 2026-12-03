@@ -7,7 +7,7 @@ const { chromium } = require("playwright");
 const ROOT = path.resolve(__dirname, "..", "..");
 const URL = "file://" + path.join(ROOT, "docs", "index.html");
 const GROUP = { home: "home", inbox: "work", invoices: "payables", suppliers: "payables", changes: "payables", screening: "payables", credits: "payables", proposal: "payments", urgent: "payments", runs: "payments", paycal: "payments",
-  report: "reports", evidence: "reports", agent: "reports", audit: "reports", period: "admin", roles: "admin", integrations: "admin", controls: "admin", settings: "admin" };
+  report: "reports", evidence: "reports", agent: "reports", audit: "reports", period: "admin", roles: "admin", integrations: "admin", controls: "admin", doa: "admin", settings: "admin" };
 const VIEWS = Object.keys(GROUP);
 const DESK = { viewport: { width: 1440, height: 900 } }, PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 
@@ -33,7 +33,7 @@ const checks = {
     assert.match(await page.locator(".view[data-view=home] h1").innerText(), /Good morning, Rahul/);
     assert.match(await page.locator("#role").innerText(), /AP manager/);
     assert.strictEqual(await page.locator(".home-k .kpi").count(), 6);
-    assert.match(await page.locator(".home-k .kpi").first().innerText(), /€581\.7k/);
+    assert.match(await page.locator(".home-k .kpi").first().innerText(), /€613\.1k/);
     assert.match(await page.locator("#ctx").innerText(), /PR-261126|Payment run/);
     assert.match(await page.locator(".view[data-view=home]").innerText(), /Exceptions by type/);
     assert.deepStrictEqual(errors, []);
@@ -54,7 +54,7 @@ const checks = {
   },
 
   async "no text overflows its box on phone, tablet or desktop"(b) {
-    const VIEWS_X = [...VIEWS, "inbox/INV-4222", "inbox/VC-306"];
+    const VIEWS_X = [...VIEWS, "inbox/INV-4222", "inbox/VC-306", "inbox/INV-4286", "inbox/VC-308", "inbox/INV-4283"];
     for (const width of [360, 390, 768, 820, 1024, 1180, 1280, 1440]) {
       const { page, errors } = await open(b, { viewport: { width, height: 900 }, ...(width < 800 ? { isMobile: true, hasTouch: true } : {}) });
       const clash = await page.evaluate(() => {
@@ -93,7 +93,7 @@ const checks = {
 
   async "My work lists every exception, most severe first"(b) {
     const { page, errors } = await open(b, DESK, "inbox");
-    assert.strictEqual(await page.locator(".wi").count(), 26);
+    assert.strictEqual(await page.locator(".wi").count(), 29);
     assert.match(await page.locator(".wi").first().innerText(), /PRQ-502[\s\S]*Critical/);
     assert.match(await page.locator(".wi").nth(1).innerText(), /Bank details mismatch[\s\S]*INV-4269/);
     assert.ok(!(await page.locator(".view[data-view=inbox]").innerText()).includes("Bank details changed"));
@@ -279,6 +279,27 @@ const checks = {
     assert.deepStrictEqual(errors, []);
   },
 
+  async "non-PO invoices follow the approval limits, foreign currency shows in EUR, and a bad IBAN is caught"(b) {
+    const { page, errors } = await open(b, DESK, "inbox/INV-4286");
+    assert.match(await page.locator(".op-head").innerText(), /Above approval limit|Route for higher approval/);
+    await page.locator(".view[data-view=inbox] .op-sec [data-s=evidence]").click();
+    const ev = await page.locator(".view[data-view=inbox] .op-body").innerText();
+    assert.match(ev, /Non-PO approval[\s\S]*Sinead Murphy[\s\S]*Approval required/);
+    await go(page, "doa");
+    const doa = await page.locator(".view[data-view=doa]").innerText();
+    assert.match(doa, /Budget holder[\s\S]*€5,000[\s\S]*Department head[\s\S]*€25,000/);
+    assert.match(doa, /INV-4286[\s\S]*Needs department head/);
+    assert.match(doa, /INV-4285[\s\S]*Within limit/);
+    assert.match(doa, /£4,707\.00[\s\S]*€5,422\.46/);
+    await go(page, "inbox/VC-308");
+    const vc = await page.locator(".view[data-view=inbox]").innerText();
+    assert.match(vc, /Invalid IBAN or BIC/);
+    assert.match(vc, /Return for correction/);
+    await go(page, "inbox/INV-4284");
+    assert.match(await page.locator(".view[data-view=inbox]").innerText(), /Currency mismatch/);
+    assert.deepStrictEqual(errors, []);
+  },
+
   async "the command palette finds an invoice"(b) {
     const { page } = await open(b, DESK);
     await page.keyboard.press("Control+k");
@@ -296,7 +317,7 @@ const checks = {
     assert.strictEqual(await page.locator(".view[data-view=invoices] tbody tr:not(.more)").count(), 100);
     const [dl] = await Promise.all([page.waitForEvent("download"), page.locator(".view[data-view=invoices] [data-act=export-csv]").click()]);
     const text = require("fs").readFileSync(await dl.path(), "utf8");
-    assert.strictEqual(text.trim().split("\n").length, 283);
+    assert.strictEqual(text.trim().split("\n").length, 287);
   },
 };
 

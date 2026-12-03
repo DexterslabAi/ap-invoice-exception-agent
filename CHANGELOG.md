@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.2.0 (3 December 2026)
+
+Approvals, currency and bank detail controls from the same AP review.
+- **Non-PO approval under a delegation of authority matrix:** invoices without a PO (utilities, legal fees) need approval by someone whose limit covers the amount: budget holder EUR 5,000, department head EUR 25,000, financial controller EUR 100,000, chief financial officer above. An invoice above its approver's limit is blocked and routed to the next level. The processor's own approval does not count. New Admin screen: Delegation of authority.
+- **Multi-currency:** suppliers, POs and invoices carry a currency. A UK supplier bills in GBP; amounts show in the document currency with the EUR equivalent, and approval limits, the payment run, open payables and reports use EUR at a reference rate. An invoice whose currency differs from the supplier master or PO is blocked.
+- **IBAN and BIC validation:** every supplier holds an IBAN and BIC. New bank details on a vendor master change are checked for IBAN length by country, the ISO 13616 check digits and a BIC that matches the IBAN country. A change with two digits transposed is returned for correction.
+- Excel template: new columns for currency, IBAN, BIC, non-PO category, cost centre and approval.
+- Tests: 51 Python tests and 20 browser end-to-end checks.
+
 ## 3.1.0 (3 December 2026)
 
 Payments controls expected of an SAP or Oracle grade AP tool, from an AP payments review.

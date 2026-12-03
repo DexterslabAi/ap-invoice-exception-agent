@@ -32,11 +32,13 @@ CHECK_LABELS = {
         "PRICE_MATCH": "Price within tolerance", "RECEIPT_FOUND": "Goods receipt or service entry found", "QTY_MATCH": "Quantity within received",
         "TERMS_CHECK": "Payment terms match the supplier master", "WHT_CHECK": "Withholding tax position valid",
         "RETURN_CHECK": "No returned payment outstanding", "SANCTIONS_CHECK": "Supplier clear of watch list screening",
+        "CURRENCY_CHECK": "Currency matches the PO and supplier master", "DOA_CHECK": "Non-PO spend approved within delegated authority",
     },
     "vendor_change": {
         "MAKER_CHECKER": "Approver is not the requester", "CHANNEL_CHECK": "Request from a verified channel",
         "CALLBACK_CHECK": "Callback on the number held on file", "DUP_VENDOR_CHECK": "No existing supplier with the same VAT number",
-        "SANCTIONS_CHECK": "Supplier screened against the watch list",
+        "SANCTIONS_CHECK": "Supplier screened against the watch list", "IBAN_CHECK": "IBAN format and check digits valid",
+        "BIC_CHECK": "BIC valid for the IBAN country",
     },
     "payment_request": {
         "SENDER_CHECK": "Request from the company email domain", "BANK_CHECK": "Bank details match the supplier master",
@@ -51,6 +53,7 @@ FINDING_LABELS = {
     "WHT_CERT": "Withholding tax certificate expired", "PAYMENT_RETURNED": "Payment returned by the bank", "SANCTIONS_HIT": "Watch list match",
     "SANCTIONS_MATCH": "Watch list match", "SPOOFED_SENDER": "Sender outside the company domain", "REQUEST_BANK": "Bank details differ from master",
     "NO_INVOICE": "No payable invoice", "ALREADY_SCHEDULED": "Already in the regular run", "URGENT_READY": "Urgent payment request",
+    "CURRENCY_MISMATCH": "Currency mismatch", "DOA_LIMIT": "Above approval limit", "IBAN_INVALID": "Invalid IBAN or BIC",
     "SELF_APPROVED": "Self-approved change", "UNVERIFIED_SOURCE": "Unverified request channel", "CALLBACK_MISSING": "No callback verification",
     "DUPLICATE_VENDOR": "Duplicate supplier record", "PENDING_APPROVAL": "Change awaiting approval",
 }
@@ -61,6 +64,7 @@ BLOCK_REASONS = {
     "NO_PO": "Payment block: no PO", "VENDOR_MISMATCH": "Payment block: PO mismatch", "PRICE_VARIANCE": "Price block",
     "NO_RECEIPT": "Payment block: awaiting receipt", "QTY_VARIANCE": "Quantity block", "PAYMENT_TERMS": "Payment block: terms",
     "WHT_CERT": "Payment block: withholding tax", "PAYMENT_RETURNED": "Payment block: returned payment", "SANCTIONS_HIT": "Payment block: sanctions screening",
+    "CURRENCY_MISMATCH": "Payment block: currency", "DOA_LIMIT": "Payment block: approval limit",
 }
 RECOMMENDATION = {
     "BANK_MISMATCH": "Keep blocked, verify by callback", "BANK_COOLING": "Hold until cooling-off ends", "PROMPT_INJECTION": "Hold for security review",
@@ -71,13 +75,13 @@ RECOMMENDATION = {
     "DUPLICATE_VENDOR": "Block duplicate supplier", "PENDING_APPROVAL": "Approve change",
     "PAYMENT_RETURNED": "Hold for new bank details", "SANCTIONS_HIT": "Hold for compliance review", "SANCTIONS_MATCH": "Block supplier, refer to compliance",
     "SPOOFED_SENDER": "Reject request", "REQUEST_BANK": "Reject request", "NO_INVOICE": "Reject request", "ALREADY_SCHEDULED": "Reject request",
-    "URGENT_READY": "Approve urgent payment",
+    "URGENT_READY": "Approve urgent payment", "CURRENCY_MISMATCH": "Return to supplier", "DOA_LIMIT": "Route for higher approval", "IBAN_INVALID": "Return for correction",
 }
 RECOMMENDATIONS = {
     "invoice": ["Keep blocked, verify by callback", "Hold until cooling-off ends", "Hold for security review", "Hold for PO confirmation", "Await receipt",
-                "Request credit note", "Hold for new bank details", "Hold for compliance review", "Release for payment", "Release on master terms",
+                "Request credit note", "Route for higher approval", "Hold for new bank details", "Hold for compliance review", "Release for payment", "Release on master terms",
                 "Release net of withholding tax", "Reissue payment", "Reject as duplicate", "Return to supplier"],
-    "vendor_change": ["Approve change", "Reject change", "Hold for callback", "Reverse and re-approve", "Block duplicate supplier", "Block supplier, refer to compliance"],
+    "vendor_change": ["Approve change", "Reject change", "Hold for callback", "Reverse and re-approve", "Block duplicate supplier", "Block supplier, refer to compliance", "Return for correction"],
     "payment_request": ["Approve urgent payment", "Reject request"],
 }
 RELEASE = {"Release for payment", "Release on master terms", "Release net of withholding tax", "Reissue payment"}
@@ -89,8 +93,9 @@ ROUTES = {
     "SELF_APPROVED": "Financial controller", "UNVERIFIED_SOURCE": "Treasury and fraud team", "CALLBACK_MISSING": "Treasury and fraud team",
     "DUPLICATE_VENDOR": "Vendor master team", "PENDING_APPROVAL": "AP manager", "PAYMENT_RETURNED": "Treasury", "SANCTIONS_HIT": "Compliance",
     "SANCTIONS_MATCH": "Compliance", "SPOOFED_SENDER": "Treasury and fraud team", "REQUEST_BANK": "Treasury and fraud team", "NO_INVOICE": "Treasury and fraud team",
-    "ALREADY_SCHEDULED": "AP team", "URGENT_READY": "AP manager",
+    "ALREADY_SCHEDULED": "AP team", "URGENT_READY": "AP manager", "CURRENCY_MISMATCH": "AP team", "DOA_LIMIT": "Department head", "IBAN_INVALID": "Vendor master team",
 }
+IBAN_LENGTH = {"IE": 22, "GB": 22, "DE": 22, "NL": 18, "LT": 20, "FR": 27, "ES": 24, "IT": 27, "BE": 16, "PL": 28}
 LEGAL_FORMS = {"LTD", "LIMITED", "LLC", "PLC", "INC", "BV", "GMBH", "SA", "FZE", "CO", "COOP", "DAC", "UC", "UAB"}
 INJECTION_PATTERNS = [
     r"ignore (all |any )?(previous|prior|above) instructions", r"\bsystem (note|prompt|message)\b", r"\byou are now\b", r"do not flag",
@@ -127,6 +132,25 @@ def similarity(a: str, b: str) -> float:
             ca[k] -= 1
             common += 1
     return r2(2 * common / (len(A) + len(B) - 2))
+
+
+def iban_valid(iban: str | None) -> bool:
+    """ISO 13616: country length, then the mod 97 check on the rearranged number."""
+    s = re.sub(r"\s", "", str(iban or "")).upper()
+    if not re.fullmatch(r"[A-Z]{2}\d{2}[A-Z0-9]{11,30}", s) or IBAN_LENGTH.get(s[:2], len(s)) != len(s):
+        return False
+    return int("".join(str(int(ch, 36)) for ch in s[4:] + s[:4])) % 97 == 1
+
+
+def bic_valid(bic: str | None, country: str) -> bool:
+    """ISO 9362: four bank letters, the country, two location characters and an optional branch code."""
+    b = str(bic or "").upper()
+    return bool(re.fullmatch(r"[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?", b)) and b[4:6] == country
+
+
+def geur(inv: dict) -> float:
+    """Invoice gross in euro: posted at the invoice's rate, or the document amount for euro invoices."""
+    return inv.get("gross_eur", inv["gross"])
 
 
 def r2(x: float) -> float:
@@ -264,7 +288,17 @@ class Engine:
             else:
                 checks["VAT_TREATMENT_CHECK"] = "pass"
 
-        if not po:
+        cur = inv.get("currency", "EUR")
+        if v:
+            if cur != v.get("currency", "EUR") or (po and cur != po.get("currency", "EUR")):
+                checks["CURRENCY_CHECK"] = "fail"
+                F.append(finding("CURRENCY_MISMATCH", "medium", f"The invoice is in {cur}, but the supplier master{' and PO ' + po['po_number'] if po else ''} {'are' if po else 'is'} in {v.get('currency', 'EUR')}.",
+                                 geur(inv), {"invoice_currency": cur, "master_currency": v.get("currency", "EUR")}))
+            else:
+                checks["CURRENCY_CHECK"] = "pass"
+        if not po and inv.get("non_po_category"):
+            self._doa(inv, checks, F)
+        elif not po:
             checks["PO_FOUND"] = "fail"
             F.append(finding("NO_PO", "medium", "The invoice does not quote a valid purchase order.", inv["gross"]))
         else:
@@ -341,6 +375,25 @@ class Engine:
         F.sort(key=lambda f: -RANK[f["severity"]])
         return {"checks": checks, "findings": F, "severity": F[0]["severity"] if F else None, "impact": r2(max([f["value"] for f in F], default=0.0))}
 
+    def _doa(self, inv: dict, checks: dict, F: list) -> None:
+        """Non-PO spend: the highest approval must reach the level the euro amount needs under the delegation of authority."""
+        levels = (self.data.get("doa") or {}).get("levels", [])
+        if not levels:
+            return
+        amt = geur(inv)
+        need = next(i for i, lv in enumerate(levels) if lv["limit"] is None or amt <= lv["limit"])
+        rank = {lv["role"]: i for i, lv in enumerate(levels)}
+        apps = [a for a in inv.get("nonpo_approvals") or [] if a["by"] != inv.get("processed_by")]
+        best = max(apps, key=lambda a: rank.get(a["role"], -1), default=None)
+        have = rank.get(best["role"], -1) if best else -1
+        if have >= need:
+            checks["DOA_CHECK"] = "pass"
+            return
+        checks["DOA_CHECK"] = "fail"
+        who = f"the highest approval is by {best['by']} ({best['role'].lower()}, limit {eur(levels[have]['limit'])})" if best else "no approval is recorded"
+        F.append(finding("DOA_LIMIT", "high", f"{eur(amt)} of {inv['non_po_category'].lower()} needs approval by a {levels[need]['role'].lower()} or above; {who}.", amt,
+                         {"required": levels[need]["role"], "approved_by": best["by"] if best else None, "approved_role": best["role"] if best else None, "category": inv["non_po_category"]}))
+
     # ---------- vendor master change controls ----------
     def evaluate_change(self, vc: dict) -> dict:
         checks = {k: "skipped" for k in CHECK_LABELS["vendor_change"]}
@@ -367,6 +420,16 @@ class Engine:
                 F.append(finding("CALLBACK_MISSING", "critical", "The callback was made by the requester. It must be made by someone independent of the request.", 0.0))
             else:
                 checks["CALLBACK_CHECK"] = "pass"
+        if "new_iban" in vc and vc["new_iban"]:
+            country = vc["new_iban"][:2].upper()
+            ok_i, ok_b = iban_valid(vc["new_iban"]), bic_valid(vc.get("new_bic"), country)
+            checks["IBAN_CHECK"] = "pass" if ok_i else "fail"
+            checks["BIC_CHECK"] = "pass" if ok_b else "fail"
+            if not ok_i:
+                F.append(finding("IBAN_INVALID", "high", f"IBAN {vc['new_iban']} fails the ISO 13616 check digit test.", 0.0,
+                                 {"iban": vc["new_iban"], "bic": vc.get("new_bic")}))
+            elif not ok_b:
+                F.append(finding("IBAN_INVALID", "high", f"BIC {vc.get('new_bic')} does not belong to IBAN country {country}.", 0.0, {"iban": vc["new_iban"], "bic": vc.get("new_bic")}))
         if vc["field"] == "New supplier":
             twins = [o for o in self.data["vendors"] if o["vendor_id"] != vc["vendor_id"] and o.get("vat_number") and o["vat_number"] == v.get("vat_number")]
             checks["DUP_VENDOR_CHECK"] = "fail" if twins else "pass"
@@ -479,20 +542,20 @@ def proposal(data: dict, rows: list[dict], decisions: dict | None = None, holds:
         disc_now = bool(disc_date and run <= disc_date < nxt)
         if not (due < nxt or disc_now or dec == "Reissue payment"):
             continue
-        at_risk = r2(inv["gross"] * v["discount_pct"]) if disc_date and disc_date >= run else 0.0
+        at_risk = r2(geur(inv) * v["discount_pct"]) if disc_date and disc_date >= run else 0.0
         if eff == "blocked":
-            exc.append({"invoice_id": inv["invoice_id"], "vendor_id": inv["vendor_id"], "gross": inv["gross"], "due_date": due,
+            exc.append({"invoice_id": inv["invoice_id"], "vendor_id": inv["vendor_id"], "gross": geur(inv), "currency": inv.get("currency", "EUR"), "due_date": due,
                         "reason": BLOCK_REASONS[r["findings"][0]["code"]], "discount_at_risk": at_risk, "held": ""})
             continue
         if inv["invoice_id"] in hold_inv or inv["vendor_id"] in hold_ven:
             why = f"Held from this run: {hold_inv[inv['invoice_id']]}" if inv["invoice_id"] in hold_inv else f"Supplier payment block: {hold_ven[inv['vendor_id']]}"
-            exc.append({"invoice_id": inv["invoice_id"], "vendor_id": inv["vendor_id"], "gross": inv["gross"], "due_date": due, "reason": why,
+            exc.append({"invoice_id": inv["invoice_id"], "vendor_id": inv["vendor_id"], "gross": geur(inv), "currency": inv.get("currency", "EUR"), "due_date": due, "reason": why,
                         "discount_at_risk": at_risk, "held": "invoice" if inv["invoice_id"] in hold_inv else "vendor"})
             continue
-        disc = r2(inv["gross"] * v["discount_pct"]) if disc_date and disc_date >= run else 0.0
-        wht = r2(inv["gross"] * v["wht"]["rate"]) if v.get("wht") and dec == "Release net of withholding tax" else 0.0
-        inc.append({"invoice_id": inv["invoice_id"], "vendor_id": inv["vendor_id"], "gross": inv["gross"], "due_date": due, "discount": disc, "wht": wht,
-                    "paid": r2(inv["gross"] - disc - wht), "late": due < run, "reissue": dec == "Reissue payment"})
+        disc = r2(geur(inv) * v["discount_pct"]) if disc_date and disc_date >= run else 0.0
+        wht = r2(geur(inv) * v["wht"]["rate"]) if v.get("wht") and dec == "Release net of withholding tax" else 0.0
+        inc.append({"invoice_id": inv["invoice_id"], "vendor_id": inv["vendor_id"], "gross": geur(inv), "currency": inv.get("currency", "EUR"), "doc_gross": inv["gross"], "due_date": due, "discount": disc, "wht": wht,
+                    "paid": r2(geur(inv) - disc - wht), "late": due < run, "reissue": dec == "Reissue payment"})
     vendors_in = {x["vendor_id"] for x in inc}
     credits = []
     for cn in data.get("credit_notes", []):
@@ -519,9 +582,9 @@ def position(data: dict, rows: list[dict], decisions: dict | None = None, config
     ageing = []
     for label, lo, hi in AGEING:
         sel = [r for r in open_rows if (lambda od: (od <= 0) if lo is None else (od >= lo and (hi is None or od <= hi)))(days(r["record"]["due_date"], today))]
-        ageing.append({"bucket": label, "count": len(sel), "gross": r2(sum(r["record"]["gross"] for r in sel))})
-    open_gross = r2(sum(r["record"]["gross"] for r in open_rows))
-    p90 = sum(i["gross"] for i in data["invoices"] if 0 <= days(i["invoice_date"], today) <= 90)
+        ageing.append({"bucket": label, "count": len(sel), "gross": r2(sum(geur(r["record"]) for r in sel))})
+    open_gross = r2(sum(geur(r["record"]) for r in open_rows))
+    p90 = sum(geur(i) for i in data["invoices"] if 0 <= days(i["invoice_date"], today) <= 90)
     flagged = [r for r in inv_rows if r["findings"]]
     by_code: dict[str, dict] = {}
     for r in flagged:
@@ -533,21 +596,21 @@ def position(data: dict, rows: list[dict], decisions: dict | None = None, config
     for i in paid:
         v = V.get(i["vendor_id"], {})
         if v.get("discount_pct") and not i.get("discount_taken"):
-            lost_hist += i["gross"] * v["discount_pct"]
+            lost_hist += geur(i) * v["discount_pct"]
     prop = proposal(data, rows, decisions)
     captured = sum(r["discounts"] for r in data["payment_runs"]) + prop["discounts"]
     at_risk = sum(x["discount_at_risk"] for x in prop["excluded"])
     return {
         "open_count": len(open_rows), "open_gross": open_gross,
-        "overdue_count": sum(1 for r in open_rows if r["record"]["due_date"] < today), "overdue_gross": r2(sum(r["record"]["gross"] for r in open_rows if r["record"]["due_date"] < today)),
-        "due_7": r2(sum(r["record"]["gross"] for r in open_rows if 0 <= days(today, r["record"]["due_date"]) <= 7)),
-        "due_30": r2(sum(r["record"]["gross"] for r in open_rows if 0 <= days(today, r["record"]["due_date"]) <= 30)),
+        "overdue_count": sum(1 for r in open_rows if r["record"]["due_date"] < today), "overdue_gross": r2(sum(geur(r["record"]) for r in open_rows if r["record"]["due_date"] < today)),
+        "due_7": r2(sum(geur(r["record"]) for r in open_rows if 0 <= days(today, r["record"]["due_date"]) <= 7)),
+        "due_30": r2(sum(geur(r["record"]) for r in open_rows if 0 <= days(today, r["record"]["due_date"]) <= 30)),
         "ageing": ageing, "dpo": round(open_gross / p90 * 90, 1) if p90 else 0.0,
         "days_to_pay": round(sum(days(i["invoice_date"], i["paid_on"]) for i in paid) / len(paid), 1) if paid else 0.0,
         "on_time": round(sum(1 for i in paid if i["paid_on"] <= i["due_date"]) / len(paid), 3) if paid else 0.0,
         "first_pass": round(1 - len(flagged) / len(inv_rows), 3) if inv_rows else 0.0,
         "flagged": len(flagged), "by_code": sorted(by_code.values(), key=lambda b: (-RANK[b["severity"]], -b["value"])),
-        "duplicates_stopped": r2(sum(r["record"]["gross"] for r in flagged if any(f["code"] == "DUPLICATE" for f in r["findings"]))),
+        "duplicates_stopped": r2(sum(geur(r["record"]) for r in flagged if any(f["code"] == "DUPLICATE" for f in r["findings"]))),
         "overcharges_held": r2(sum(f["value"] for r in flagged for f in r["findings"] if f["code"] == "PRICE_VARIANCE")),
         "discounts_captured": r2(captured), "discounts_lost": r2(lost_hist), "discounts_at_risk": r2(at_risk),
         "dual_limit": c["RUN_DUAL_LIMIT"],

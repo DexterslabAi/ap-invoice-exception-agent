@@ -53,7 +53,7 @@ def with_guardrails(row: dict, out: dict, config: dict | None = None) -> dict:
         out["guardrail_note"] = "Approval replaced: a payment request control failed"
         out["recommendation"] = RECOMMENDATION[row["findings"][0]["code"]]
         out["recommendation"] = RECOMMENDATION[row["findings"][0]["code"]]
-    out["approvals_required"] = 2 if (row["kind"] == "payment_request" and out["recommendation"] == "Approve urgent payment") or (row["kind"] == "invoice" and rec["gross"] > c["DUAL_APPROVAL"]) else 1
+    out["approvals_required"] = 2 if (row["kind"] == "payment_request" and out["recommendation"] == "Approve urgent payment") or (row["kind"] == "invoice" and rec.get("gross_eur", rec["gross"]) > c["DUAL_APPROVAL"]) else 1
     out["low_confidence"] = out["confidence"] < c["LOW_CONF"]
     out["human_review_required"] = True
     return out
@@ -108,6 +108,12 @@ class OfflineAgent:
                 action = f"Reject the change and ask {name} to resubmit it through the vendor portal."
                 draft = f"To: {name} accounts\nSubject: Bank detail change request\n\nPlease submit any change of bank details through our supplier portal."
                 conf = 0.9
+            elif code == "IBAN_INVALID":
+                summary = f"The new bank details for {name} in {rec['change_id']} are not valid."
+                root = f"{p['message']} The supplier confirmed the change by callback, so the details were most likely keyed incorrectly from the signed letter."
+                action = "Return the request to the vendor master team to re-key the IBAN and BIC from the signed letter, then check them again before approval. Never pay to an IBAN that fails validation."
+                draft = f"To: Vendor master team\nSubject: Invalid IBAN on {rec['change_id']}, {name}\n\nThe IBAN {d.get('iban')} on change request {rec['change_id']} fails validation. Please re-key it from the supplier's signed letter and resubmit."
+                conf = 0.95
             elif code == "SANCTIONS_MATCH":
                 hist = use("search_invoice_history", {"vendor_id": rec["vendor_id"]}, "Check invoices billed by the new supplier")
                 related = [h["invoice_id"] for h in hist]
@@ -185,6 +191,19 @@ class OfflineAgent:
                 action = f"Keep the payment block. Treasury to call {name} on {phone}, the number on the supplier master, not any number on the invoice. Pay only to the account on file unless the change is verified and approved."
                 draft = f"To: Treasury and fraud team\nSubject: Payment blocked, bank details mismatch, {name}\n\nInvoice {rec['invoice_number']} ({eur(rec['gross'])}) quotes bank details that do not match our supplier master. Payment is blocked. Please verify by calling {phone} before any change is made."
                 conf = 0.97
+            elif code == "CURRENCY_MISMATCH":
+                summary = f"{name} billed invoice {rec['invoice_number']} in {d['invoice_currency']}, but the order and the supplier master are in {d['master_currency']}."
+                root = "Paying in a currency other than the agreed one moves the exchange rate risk to us and leaves the supplier's ledger out of balance with the PO."
+                action = f"Return to the supplier for an invoice in {d['master_currency']}. Do not convert the amount ourselves."
+                draft = f"To: {name} accounts\nSubject: Currency on invoice {rec['invoice_number']}\n\nOur purchase order {rec['po_number']} is in {d['master_currency']}. Please issue a credit note and a corrected invoice in {d['master_currency']}."
+                conf = 0.9
+            elif code == "DOA_LIMIT":
+                route = d["required"]
+                summary = f"{name} invoice {rec['invoice_number']} for {d['category'].lower()} ({eur(rec.get('gross_eur', rec['gross']))}) has no purchase order and is not approved at the level it needs."
+                root = f"Spend without a PO is controlled by the delegation of authority. This amount needs a {d['required'].lower()} or above" + (f"; {d['approved_by']} approved it as {d['approved_role'].lower()}." if d.get("approved_by") else "; no approval is recorded.")
+                action = f"Keep the payment block. Route to a {d['required'].lower()} for {rec.get('cost_centre', 'the cost centre')}, then release once approved."
+                draft = f"To: {d['required']}, {rec.get('cost_centre', '')}\nSubject: Approval needed, {name} invoice {rec['invoice_number']}\n\nInvoice {rec['invoice_number']} ({eur(rec.get('gross_eur', rec['gross']))}) for {d['category'].lower()} has no PO and is above the approval limit already given. Please approve or reject it."
+                conf = 0.92
             elif code == "PAYMENT_RETURNED":
                 changes = use("get_vendor_changes", {"vendor_id": rec["vendor_id"]}, "Look for a request to change the closed account")
                 pending = [c for c in changes if c["field"] == "Bank details" and c["status"] != "Completed"]

@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-03 19:35 UTC",
+ "generated_at": "2026-12-03 20:46 UTC",
  "agent_mode": "offline",
  "company": {
   "name": "Harbourline Foods Ltd",
@@ -29,14 +29,18 @@
    "TERMS_CHECK": "Payment terms match the supplier master",
    "WHT_CHECK": "Withholding tax position valid",
    "RETURN_CHECK": "No returned payment outstanding",
-   "SANCTIONS_CHECK": "Supplier clear of watch list screening"
+   "SANCTIONS_CHECK": "Supplier clear of watch list screening",
+   "CURRENCY_CHECK": "Currency matches the PO and supplier master",
+   "DOA_CHECK": "Non-PO spend approved within delegated authority"
   },
   "vendor_change": {
    "MAKER_CHECKER": "Approver is not the requester",
    "CHANNEL_CHECK": "Request from a verified channel",
    "CALLBACK_CHECK": "Callback on the number held on file",
    "DUP_VENDOR_CHECK": "No existing supplier with the same VAT number",
-   "SANCTIONS_CHECK": "Supplier screened against the watch list"
+   "SANCTIONS_CHECK": "Supplier screened against the watch list",
+   "IBAN_CHECK": "IBAN format and check digits valid",
+   "BIC_CHECK": "BIC valid for the IBAN country"
   },
   "payment_request": {
    "SENDER_CHECK": "Request from the company email domain",
@@ -46,17 +50,17 @@
   }
  },
  "position": {
-  "open_count": 114,
-  "open_gross": 581694.67,
+  "open_count": 118,
+  "open_gross": 613127.25,
   "overdue_count": 5,
   "overdue_gross": 37085.69,
-  "due_7": 125949.2,
-  "due_30": 475950.0,
+  "due_7": 153661.78,
+  "due_30": 507382.58,
   "ageing": [
    {
     "bucket": "Not yet due",
-    "count": 109,
-    "gross": 544608.98
+    "count": 113,
+    "gross": 576041.56
    },
    {
     "bucket": "1 to 30 days",
@@ -79,11 +83,11 @@
     "gross": 0.0
    }
   ],
-  "dpo": 34.7,
+  "dpo": 35.8,
   "days_to_pay": 27.5,
   "on_time": 1.0,
-  "first_pass": 0.933,
-  "flagged": 19,
+  "first_pass": 0.927,
+  "flagged": 21,
   "by_code": [
    {
     "code": "BANK_MISMATCH",
@@ -104,6 +108,13 @@
     "label": "Suspected duplicate",
     "count": 3,
     "value": 33756.12,
+    "severity": "high"
+   },
+   {
+    "code": "DOA_LIMIT",
+    "label": "Above approval limit",
+    "count": 1,
+    "value": 18450.0,
     "severity": "high"
    },
    {
@@ -146,6 +157,13 @@
     "label": "No goods receipt or service entry",
     "count": 2,
     "value": 6786.2,
+    "severity": "medium"
+   },
+   {
+    "code": "CURRENCY_MISMATCH",
+    "label": "Currency mismatch",
+    "count": 1,
+    "value": 3720.0,
     "severity": "medium"
    },
    {
@@ -207,6 +225,8 @@
     "invoice_id": "INV-4086",
     "vendor_id": "V-1010",
     "gross": 1928.64,
+    "currency": "EUR",
+    "doc_gross": 1928.64,
     "due_date": "2026-11-28",
     "discount": 0.0,
     "wht": 0.0,
@@ -218,6 +238,8 @@
     "invoice_id": "INV-4100",
     "vendor_id": "V-1010",
     "gross": 4364.04,
+    "currency": "EUR",
+    "doc_gross": 4364.04,
     "due_date": "2026-12-01",
     "discount": 0.0,
     "wht": 0.0,
@@ -229,6 +251,8 @@
     "invoice_id": "INV-4136",
     "vendor_id": "V-1011",
     "gross": 645.0,
+    "currency": "EUR",
+    "doc_gross": 645.0,
     "due_date": "2026-11-28",
     "discount": 0.0,
     "wht": 0.0,
@@ -240,6 +264,8 @@
     "invoice_id": "INV-4142",
     "vendor_id": "V-1004",
     "gross": 2640.0,
+    "currency": "EUR",
+    "doc_gross": 2640.0,
     "due_date": "2026-11-30",
     "discount": 0.0,
     "wht": 0.0,
@@ -251,6 +277,8 @@
     "invoice_id": "INV-4148",
     "vendor_id": "V-1011",
     "gross": 988.0,
+    "currency": "EUR",
+    "doc_gross": 988.0,
     "due_date": "2026-12-01",
     "discount": 0.0,
     "wht": 0.0,
@@ -262,6 +290,8 @@
     "invoice_id": "INV-4172",
     "vendor_id": "V-1001",
     "gross": 6998.7,
+    "currency": "EUR",
+    "doc_gross": 6998.7,
     "due_date": "2026-11-26",
     "discount": 0.0,
     "wht": 0.0,
@@ -273,6 +303,8 @@
     "invoice_id": "INV-4173",
     "vendor_id": "V-1006",
     "gross": 1033.2,
+    "currency": "EUR",
+    "doc_gross": 1033.2,
     "due_date": "2026-11-26",
     "discount": 0.0,
     "wht": 0.0,
@@ -284,6 +316,8 @@
     "invoice_id": "INV-4179",
     "vendor_id": "V-1005",
     "gross": 9685.02,
+    "currency": "EUR",
+    "doc_gross": 9685.02,
     "due_date": "2026-11-27",
     "discount": 0.0,
     "wht": 0.0,
@@ -295,6 +329,8 @@
     "invoice_id": "INV-4181",
     "vendor_id": "V-1003",
     "gross": 4612.5,
+    "currency": "EUR",
+    "doc_gross": 4612.5,
     "due_date": "2026-11-28",
     "discount": 0.0,
     "wht": 0.0,
@@ -306,6 +342,8 @@
     "invoice_id": "INV-4182",
     "vendor_id": "V-1001",
     "gross": 4551.0,
+    "currency": "EUR",
+    "doc_gross": 4551.0,
     "due_date": "2026-11-28",
     "discount": 0.0,
     "wht": 0.0,
@@ -317,6 +355,8 @@
     "invoice_id": "INV-4183",
     "vendor_id": "V-1007",
     "gross": 3145.11,
+    "currency": "EUR",
+    "doc_gross": 3145.11,
     "due_date": "2026-11-28",
     "discount": 0.0,
     "wht": 0.0,
@@ -328,6 +368,8 @@
     "invoice_id": "INV-4186",
     "vendor_id": "V-1012",
     "gross": 7392.3,
+    "currency": "EUR",
+    "doc_gross": 7392.3,
     "due_date": "2026-11-28",
     "discount": 0.0,
     "wht": 0.0,
@@ -339,6 +381,8 @@
     "invoice_id": "INV-4187",
     "vendor_id": "V-1006",
     "gross": 15202.8,
+    "currency": "EUR",
+    "doc_gross": 15202.8,
     "due_date": "2026-11-29",
     "discount": 0.0,
     "wht": 0.0,
@@ -350,6 +394,8 @@
     "invoice_id": "INV-4188",
     "vendor_id": "V-1006",
     "gross": 7650.6,
+    "currency": "EUR",
+    "doc_gross": 7650.6,
     "due_date": "2026-11-29",
     "discount": 0.0,
     "wht": 0.0,
@@ -361,6 +407,8 @@
     "invoice_id": "INV-4189",
     "vendor_id": "V-1007",
     "gross": 1205.4,
+    "currency": "EUR",
+    "doc_gross": 1205.4,
     "due_date": "2026-11-29",
     "discount": 0.0,
     "wht": 0.0,
@@ -372,6 +420,8 @@
     "invoice_id": "INV-4192",
     "vendor_id": "V-1005",
     "gross": 2890.5,
+    "currency": "EUR",
+    "doc_gross": 2890.5,
     "due_date": "2026-12-01",
     "discount": 0.0,
     "wht": 0.0,
@@ -383,6 +433,8 @@
     "invoice_id": "INV-4258",
     "vendor_id": "V-1008",
     "gross": 383.76,
+    "currency": "EUR",
+    "doc_gross": 383.76,
     "due_date": "2026-12-17",
     "discount": 7.68,
     "wht": 0.0,
@@ -394,10 +446,38 @@
     "invoice_id": "INV-4268",
     "vendor_id": "V-1008",
     "gross": 4969.2,
+    "currency": "EUR",
+    "doc_gross": 4969.2,
     "due_date": "2026-12-20",
     "discount": 99.38,
     "wht": 0.0,
     "paid": 4869.82,
+    "late": false,
+    "reissue": false
+   },
+   {
+    "invoice_id": "INV-4283",
+    "vendor_id": "V-1017",
+    "gross": 5422.46,
+    "currency": "GBP",
+    "doc_gross": 4707.0,
+    "due_date": "2026-12-02",
+    "discount": 0.0,
+    "wht": 0.0,
+    "paid": 5422.46,
+    "late": false,
+    "reissue": false
+   },
+   {
+    "invoice_id": "INV-4285",
+    "vendor_id": "V-1018",
+    "gross": 3840.12,
+    "currency": "EUR",
+    "doc_gross": 3840.12,
+    "due_date": "2026-12-01",
+    "discount": 0.0,
+    "wht": 0.0,
+    "paid": 3840.12,
     "late": false,
     "reissue": false
    }
@@ -407,6 +487,7 @@
     "invoice_id": "INV-4059",
     "vendor_id": "V-1001",
     "gross": 4188.15,
+    "currency": "EUR",
     "due_date": "2026-10-21",
     "reason": "Payment block: PO mismatch",
     "discount_at_risk": 0.0,
@@ -416,6 +497,7 @@
     "invoice_id": "INV-4094",
     "vendor_id": "V-1011",
     "gross": 1202.0,
+    "currency": "EUR",
     "due_date": "2026-11-16",
     "reason": "Payment block: awaiting receipt",
     "discount_at_risk": 0.0,
@@ -425,6 +507,7 @@
     "invoice_id": "INV-4171",
     "vendor_id": "V-1007",
     "gross": 1148.82,
+    "currency": "EUR",
     "due_date": "2026-11-24",
     "reason": "Payment block: returned payment",
     "discount_at_risk": 0.0,
@@ -434,6 +517,7 @@
     "invoice_id": "INV-4195",
     "vendor_id": "V-1014",
     "gross": 18400.0,
+    "currency": "EUR",
     "due_date": "2026-12-02",
     "reason": "Payment block: withholding tax",
     "discount_at_risk": 0.0,
@@ -443,6 +527,7 @@
     "invoice_id": "INV-4250",
     "vendor_id": "V-1003",
     "gross": 25416.72,
+    "currency": "EUR",
     "due_date": "2026-11-08",
     "reason": "Payment block: suspected duplicate",
     "discount_at_risk": 0.0,
@@ -452,6 +537,7 @@
     "invoice_id": "INV-4251",
     "vendor_id": "V-1009",
     "gross": 1137.75,
+    "currency": "EUR",
     "due_date": "2027-01-01",
     "reason": "Quantity block",
     "discount_at_risk": 11.38,
@@ -461,6 +547,7 @@
     "invoice_id": "INV-4257",
     "vendor_id": "V-1008",
     "gross": 12585.36,
+    "currency": "EUR",
     "due_date": "2026-12-18",
     "reason": "Payment block: no PO",
     "discount_at_risk": 251.71,
@@ -470,8 +557,19 @@
     "invoice_id": "INV-4279",
     "vendor_id": "V-1016",
     "gross": 5130.0,
+    "currency": "EUR",
     "due_date": "2026-11-24",
     "reason": "Payment block: sanctions screening",
+    "discount_at_risk": 0.0,
+    "held": ""
+   },
+   {
+    "invoice_id": "INV-4286",
+    "vendor_id": "V-1019",
+    "gross": 18450.0,
+    "currency": "EUR",
+    "due_date": "2026-12-02",
+    "reason": "Payment block: approval limit",
     "discount_at_risk": 0.0,
     "held": ""
    }
@@ -514,12 +612,12 @@
     "state": "Applied"
    }
   ],
-  "gross": 80285.77,
+  "gross": 89548.35,
   "discounts": 107.06,
   "wht": 0.0,
   "credit_total": -1252.16,
-  "payments": 10,
-  "total": 78926.55
+  "payments": 12,
+  "total": 88189.13
  },
  "rows": [
   {
@@ -1062,7 +1160,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [
     {
@@ -1378,7 +1478,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -1466,7 +1568,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [
     {
@@ -1593,7 +1697,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -1744,7 +1850,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -1778,7 +1886,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -1902,7 +2012,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -1981,7 +2093,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2051,7 +2165,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2085,7 +2201,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2137,7 +2255,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2198,7 +2318,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2241,7 +2363,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2329,7 +2453,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2354,7 +2480,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2406,7 +2534,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2440,7 +2570,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "fail",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [
     {
@@ -2530,7 +2662,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2555,7 +2689,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2580,7 +2716,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2614,7 +2752,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2648,7 +2788,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2673,7 +2815,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2707,7 +2851,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2732,7 +2878,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2757,7 +2905,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2791,7 +2941,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2816,7 +2968,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2841,7 +2995,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2866,7 +3022,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2891,7 +3049,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2925,7 +3085,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2950,7 +3112,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2975,7 +3139,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3000,7 +3166,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3025,7 +3193,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "fail",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [
     {
@@ -3110,7 +3280,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3144,7 +3316,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3169,7 +3343,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3194,7 +3370,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3219,7 +3397,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3244,7 +3424,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3269,7 +3451,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3294,7 +3478,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3319,7 +3505,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3353,7 +3541,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3378,7 +3568,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3403,7 +3595,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3437,7 +3631,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3462,7 +3658,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3487,7 +3685,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3512,7 +3712,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3537,7 +3739,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3571,7 +3775,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3596,7 +3802,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [
     {
@@ -3690,7 +3898,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3715,7 +3925,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3749,7 +3961,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [
     {
@@ -3847,7 +4061,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3872,7 +4088,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3897,7 +4115,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3922,7 +4142,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [
     {
@@ -4004,7 +4226,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4029,7 +4253,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [
     {
@@ -4104,7 +4330,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4129,7 +4357,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4154,7 +4384,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4188,7 +4420,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4222,7 +4456,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4247,7 +4483,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4272,7 +4510,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4297,7 +4537,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4322,7 +4564,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4347,7 +4591,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4372,7 +4618,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4397,7 +4645,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4431,7 +4681,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4465,7 +4717,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4490,7 +4744,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4515,7 +4771,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [
     {
@@ -4590,7 +4848,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [
     {
@@ -4693,7 +4953,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [
     {
@@ -4787,7 +5049,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [
     {
@@ -4876,7 +5140,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4901,7 +5167,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4926,7 +5194,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [
     {
@@ -5006,7 +5276,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -5031,7 +5303,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -5056,7 +5330,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [
     {
@@ -5128,7 +5404,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -5153,7 +5431,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -5178,7 +5458,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -5203,7 +5485,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [
     {
@@ -5285,7 +5569,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -5310,7 +5596,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -5335,7 +5623,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -5360,7 +5650,9 @@
     "TERMS_CHECK": "fail",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [
     {
@@ -5436,7 +5728,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -5461,7 +5755,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -5486,7 +5782,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -5511,7 +5809,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [
     {
@@ -5604,7 +5904,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -5629,7 +5931,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -5654,7 +5958,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -5679,7 +5985,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [
     {
@@ -5764,7 +6072,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -5789,7 +6099,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -5814,7 +6126,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -5839,7 +6153,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -5864,7 +6180,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -5889,7 +6207,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "fail"
+    "SANCTIONS_CHECK": "fail",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [
     {
@@ -5975,7 +6295,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -6000,7 +6322,9 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -6025,12 +6349,216 @@
     "TERMS_CHECK": "pass",
     "WHT_CHECK": "skipped",
     "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
    "impact": 0.0,
    "agent": null
+  },
+  {
+   "item_id": "INV-4283",
+   "kind": "invoice",
+   "checks": {
+    "BANK_CHECK": "pass",
+    "COOLING_CHECK": "pass",
+    "INJECTION_CHECK": "pass",
+    "DUPLICATE_CHECK": "pass",
+    "VAT_CHECK": "pass",
+    "VAT_TREATMENT_CHECK": "pass",
+    "PO_FOUND": "pass",
+    "VENDOR_MATCH": "pass",
+    "PRICE_MATCH": "pass",
+    "RECEIPT_FOUND": "pass",
+    "QTY_MATCH": "pass",
+    "TERMS_CHECK": "pass",
+    "WHT_CHECK": "skipped",
+    "RETURN_CHECK": "pass",
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped"
+   },
+   "findings": [],
+   "severity": null,
+   "impact": 0.0,
+   "agent": null
+  },
+  {
+   "item_id": "INV-4284",
+   "kind": "invoice",
+   "checks": {
+    "BANK_CHECK": "pass",
+    "COOLING_CHECK": "pass",
+    "INJECTION_CHECK": "pass",
+    "DUPLICATE_CHECK": "pass",
+    "VAT_CHECK": "pass",
+    "VAT_TREATMENT_CHECK": "pass",
+    "PO_FOUND": "pass",
+    "VENDOR_MATCH": "pass",
+    "PRICE_MATCH": "pass",
+    "RECEIPT_FOUND": "pass",
+    "QTY_MATCH": "pass",
+    "TERMS_CHECK": "pass",
+    "WHT_CHECK": "skipped",
+    "RETURN_CHECK": "pass",
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "fail",
+    "DOA_CHECK": "skipped"
+   },
+   "findings": [
+    {
+     "code": "CURRENCY_MISMATCH",
+     "severity": "medium",
+     "message": "The invoice is in EUR, but the supplier master and PO PO-451281 are in GBP.",
+     "value": 3720.0,
+     "detail": {
+      "invoice_currency": "EUR",
+      "master_currency": "GBP"
+     }
+    }
+   ],
+   "severity": "medium",
+   "impact": 3720.0,
+   "agent": {
+    "mode": "offline",
+    "summary": "Pennine Flavour Systems Ltd billed invoice PFS-11940 in EUR, but the order and the supplier master are in GBP.",
+    "root_cause": "Paying in a currency other than the agreed one moves the exchange rate risk to us and leaves the supplier's ledger out of balance with the PO.",
+    "recommendation": "Return to supplier",
+    "route_to": "AP team",
+    "recommended_action": "Return to the supplier for an invoice in GBP. Do not convert the amount ourselves.",
+    "confidence": 0.9,
+    "draft": "To: Pennine Flavour Systems Ltd accounts\nSubject: Currency on invoice PFS-11940\n\nOur purchase order PO-451281 is in GBP. Please issue a credit note and a corrected invoice in GBP.",
+    "trace": [
+     {
+      "type": "think",
+      "note": "1 finding. Leading with currency mismatch (medium)."
+     },
+     {
+      "type": "tool",
+      "tool": "get_vendor",
+      "input": {
+       "vendor_id": "V-1017"
+      },
+      "note": "Load the supplier master record"
+     },
+     {
+      "type": "tool",
+      "tool": "get_purchase_order",
+      "input": {
+       "po_number": "PO-451281"
+      },
+      "note": "Load the PO and agreed prices"
+     },
+     {
+      "type": "decide",
+      "note": "Return to supplier, owner AP team"
+     }
+    ],
+    "related": [],
+    "approvals_required": 1,
+    "low_confidence": false,
+    "human_review_required": true
+   }
+  },
+  {
+   "item_id": "INV-4285",
+   "kind": "invoice",
+   "checks": {
+    "BANK_CHECK": "pass",
+    "COOLING_CHECK": "pass",
+    "INJECTION_CHECK": "pass",
+    "DUPLICATE_CHECK": "pass",
+    "VAT_CHECK": "pass",
+    "VAT_TREATMENT_CHECK": "pass",
+    "PO_FOUND": "skipped",
+    "VENDOR_MATCH": "skipped",
+    "PRICE_MATCH": "skipped",
+    "RECEIPT_FOUND": "skipped",
+    "QTY_MATCH": "skipped",
+    "TERMS_CHECK": "pass",
+    "WHT_CHECK": "skipped",
+    "RETURN_CHECK": "pass",
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "pass"
+   },
+   "findings": [],
+   "severity": null,
+   "impact": 0.0,
+   "agent": null
+  },
+  {
+   "item_id": "INV-4286",
+   "kind": "invoice",
+   "checks": {
+    "BANK_CHECK": "pass",
+    "COOLING_CHECK": "pass",
+    "INJECTION_CHECK": "pass",
+    "DUPLICATE_CHECK": "pass",
+    "VAT_CHECK": "pass",
+    "VAT_TREATMENT_CHECK": "pass",
+    "PO_FOUND": "skipped",
+    "VENDOR_MATCH": "skipped",
+    "PRICE_MATCH": "skipped",
+    "RECEIPT_FOUND": "skipped",
+    "QTY_MATCH": "skipped",
+    "TERMS_CHECK": "pass",
+    "WHT_CHECK": "skipped",
+    "RETURN_CHECK": "pass",
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "fail"
+   },
+   "findings": [
+    {
+     "code": "DOA_LIMIT",
+     "severity": "high",
+     "message": "\u20ac18,450.00 of legal fees needs approval by a department head or above; the highest approval is by Sinead Murphy (budget holder, limit \u20ac5,000.00).",
+     "value": 18450.0,
+     "detail": {
+      "required": "Department head",
+      "approved_by": "Sinead Murphy",
+      "approved_role": "Budget holder",
+      "category": "Legal fees"
+     }
+    }
+   ],
+   "severity": "high",
+   "impact": 18450.0,
+   "agent": {
+    "mode": "offline",
+    "summary": "Whitmore & Quinn Solicitors invoice WQ-2026-0311 for legal fees (\u20ac18,450.00) has no purchase order and is not approved at the level it needs.",
+    "root_cause": "Spend without a PO is controlled by the delegation of authority. This amount needs a department head or above; Sinead Murphy approved it as budget holder.",
+    "recommendation": "Route for higher approval",
+    "route_to": "Department head",
+    "recommended_action": "Keep the payment block. Route to a department head for CC-110 Production, then release once approved.",
+    "confidence": 0.92,
+    "draft": "To: Department head, CC-110 Production\nSubject: Approval needed, Whitmore & Quinn Solicitors invoice WQ-2026-0311\n\nInvoice WQ-2026-0311 (\u20ac18,450.00) for legal fees has no PO and is above the approval limit already given. Please approve or reject it.",
+    "trace": [
+     {
+      "type": "think",
+      "note": "1 finding. Leading with above approval limit (high)."
+     },
+     {
+      "type": "tool",
+      "tool": "get_vendor",
+      "input": {
+       "vendor_id": "V-1019"
+      },
+      "note": "Load the supplier master record"
+     },
+     {
+      "type": "decide",
+      "note": "Route for higher approval, owner Department head"
+     }
+    ],
+    "related": [],
+    "approvals_required": 2,
+    "low_confidence": false,
+    "human_review_required": true
+   }
   },
   {
    "item_id": "VC-301",
@@ -6040,7 +6568,9 @@
     "CHANNEL_CHECK": "pass",
     "CALLBACK_CHECK": "pass",
     "DUP_VENDOR_CHECK": "skipped",
-    "SANCTIONS_CHECK": "skipped"
+    "SANCTIONS_CHECK": "skipped",
+    "IBAN_CHECK": "pass",
+    "BIC_CHECK": "pass"
    },
    "findings": [],
    "severity": null,
@@ -6055,7 +6585,9 @@
     "CHANNEL_CHECK": "skipped",
     "CALLBACK_CHECK": "skipped",
     "DUP_VENDOR_CHECK": "skipped",
-    "SANCTIONS_CHECK": "skipped"
+    "SANCTIONS_CHECK": "skipped",
+    "IBAN_CHECK": "skipped",
+    "BIC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -6070,7 +6602,9 @@
     "CHANNEL_CHECK": "skipped",
     "CALLBACK_CHECK": "skipped",
     "DUP_VENDOR_CHECK": "skipped",
-    "SANCTIONS_CHECK": "skipped"
+    "SANCTIONS_CHECK": "skipped",
+    "IBAN_CHECK": "skipped",
+    "BIC_CHECK": "skipped"
    },
    "findings": [
     {
@@ -6132,7 +6666,9 @@
     "CHANNEL_CHECK": "skipped",
     "CALLBACK_CHECK": "skipped",
     "DUP_VENDOR_CHECK": "fail",
-    "SANCTIONS_CHECK": "pass"
+    "SANCTIONS_CHECK": "pass",
+    "IBAN_CHECK": "pass",
+    "BIC_CHECK": "pass"
    },
    "findings": [
     {
@@ -6206,7 +6742,9 @@
     "CHANNEL_CHECK": "pass",
     "CALLBACK_CHECK": "pass",
     "DUP_VENDOR_CHECK": "skipped",
-    "SANCTIONS_CHECK": "skipped"
+    "SANCTIONS_CHECK": "skipped",
+    "IBAN_CHECK": "pass",
+    "BIC_CHECK": "pass"
    },
    "findings": [
     {
@@ -6268,7 +6806,9 @@
     "CHANNEL_CHECK": "fail",
     "CALLBACK_CHECK": "fail",
     "DUP_VENDOR_CHECK": "skipped",
-    "SANCTIONS_CHECK": "skipped"
+    "SANCTIONS_CHECK": "skipped",
+    "IBAN_CHECK": "pass",
+    "BIC_CHECK": "pass"
    },
    "findings": [
     {
@@ -6347,7 +6887,9 @@
     "CHANNEL_CHECK": "skipped",
     "CALLBACK_CHECK": "skipped",
     "DUP_VENDOR_CHECK": "pass",
-    "SANCTIONS_CHECK": "fail"
+    "SANCTIONS_CHECK": "fail",
+    "IBAN_CHECK": "pass",
+    "BIC_CHECK": "pass"
    },
    "findings": [
     {
@@ -6410,6 +6952,73 @@
     "related": [
      "INV-4279"
     ],
+    "approvals_required": 1,
+    "low_confidence": false,
+    "human_review_required": true
+   }
+  },
+  {
+   "item_id": "VC-308",
+   "kind": "vendor_change",
+   "checks": {
+    "MAKER_CHECKER": "skipped",
+    "CHANNEL_CHECK": "pass",
+    "CALLBACK_CHECK": "pass",
+    "DUP_VENDOR_CHECK": "skipped",
+    "SANCTIONS_CHECK": "skipped",
+    "IBAN_CHECK": "fail",
+    "BIC_CHECK": "pass"
+   },
+   "findings": [
+    {
+     "code": "IBAN_INVALID",
+     "severity": "high",
+     "message": "IBAN IE16HBRN10090109106612 fails the ISO 13616 check digit test.",
+     "value": 0.0,
+     "detail": {
+      "iban": "IE16HBRN10090109106612",
+      "bic": "HBRNIE2D"
+     }
+    }
+   ],
+   "severity": "high",
+   "impact": 0.0,
+   "agent": {
+    "mode": "offline",
+    "summary": "The new bank details for Atlantic Label Printers in VC-308 are not valid.",
+    "root_cause": "IBAN IE16HBRN10090109106612 fails the ISO 13616 check digit test. The supplier confirmed the change by callback, so the details were most likely keyed incorrectly from the signed letter.",
+    "recommendation": "Return for correction",
+    "route_to": "Vendor master team",
+    "recommended_action": "Return the request to the vendor master team to re-key the IBAN and BIC from the signed letter, then check them again before approval. Never pay to an IBAN that fails validation.",
+    "confidence": 0.95,
+    "draft": "To: Vendor master team\nSubject: Invalid IBAN on VC-308, Atlantic Label Printers\n\nThe IBAN IE16HBRN10090109106612 on change request VC-308 fails validation. Please re-key it from the supplier's signed letter and resubmit.",
+    "trace": [
+     {
+      "type": "think",
+      "note": "1 finding. Leading with invalid IBAN or BIC (high)."
+     },
+     {
+      "type": "tool",
+      "tool": "get_vendor",
+      "input": {
+       "vendor_id": "V-1009"
+      },
+      "note": "Load the supplier master record"
+     },
+     {
+      "type": "tool",
+      "tool": "get_vendor_changes",
+      "input": {
+       "vendor_id": "V-1009"
+      },
+      "note": "Review earlier change requests for this supplier"
+     },
+     {
+      "type": "decide",
+      "note": "Return for correction, owner Vendor master team"
+     }
+    ],
+    "related": [],
     "approvals_required": 1,
     "low_confidence": false,
     "human_review_required": true

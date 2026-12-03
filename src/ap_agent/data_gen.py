@@ -31,6 +31,7 @@ COMPANY = {
 PEOPLE = {
     "Rahul Dilip Kumar": "AP manager", "Ciara Moran": "AP processor", "Patrick Sheehan": "Vendor master data officer",
     "David Kearney": "Treasury manager", "Niamh Walsh": "Financial controller",
+    "Sinead Murphy": "Budget holder", "Declan Ryan": "Department head",
     "Aoife Byrne": "Buyer", "Ciaran Walsh": "Buyer", "Grace Doyle": "Buyer", "Tomasz Nowak": "Buyer", "Orla Keane": "Buyer",
 }
 BUYERS = ["Aoife Byrne", "Ciaran Walsh", "Grace Doyle", "Tomasz Nowak", "Orla Keane"]
@@ -96,6 +97,44 @@ def _bank(rng: random.Random, country: str) -> str:
     return f"{country}** **** **** {rng.randint(1000, 9999)}"
 
 
+# Delegation of authority for spend without a purchase order (EUR, gross). None means no upper limit.
+DOA = {"currency": "EUR", "levels": [{"role": "Budget holder", "limit": 5000.0}, {"role": "Department head", "limit": 25000.0},
+                                     {"role": "Financial controller", "limit": 100000.0}, {"role": "Chief financial officer", "limit": None}]}
+# Euro reference rates used to post foreign currency invoices (synthetic, EUR per unit of currency).
+FX_RATES = {"as_of": "2026-11-25", "source": "Reference rates (synthetic)", "rates": {"GBP": 1.152, "USD": 0.918}}
+
+# Fictional bank codes for the synthetic IBANs and BICs.
+BANKS = {"IE": ("HBRN", "IE2D"), "NL": ("POLD", "NL2A"), "DE": ("NORD", "DEFF"), "GB": ("THMS", "GB2L"), "LT": ("BALT", "LT2X")}
+IBAN_LAYOUT = {"IE": "a4n6n8", "NL": "a4n10", "DE": "n8n10", "GB": "a4n6n8", "LT": "n5n11"}
+
+
+def iban_check(country: str, bban: str) -> str:
+    """ISO 13616 check digits: move the country code and 00 to the end, letters to numbers, 98 minus mod 97."""
+    num = "".join(str(int(ch, 36)) for ch in bban + country + "00")
+    return f"{98 - int(num) % 97:02d}"
+
+
+def make_iban(country: str, vendor_id: str, last4: str) -> str | None:
+    """Deterministic synthetic IBAN whose account number ends in the masked digits shown in the app."""
+    if country not in IBAN_LAYOUT:
+        return None
+    seed = "".join(ch for ch in vendor_id if ch.isdigit()) * 4
+    parts, pos = [], 0
+    for kind, size in [(x[0], int(x[1:])) for x in IBAN_LAYOUT[country].replace("a", " a").replace("n", " n").split()]:
+        if kind == "a":
+            parts.append(BANKS[country][0])
+        else:
+            parts.append((seed[pos:pos + size] + "0" * size)[:size])
+            pos += size
+    bban = "".join(parts)
+    bban = bban[:-4] + last4
+    return f"{country}{iban_check(country, bban)}{bban}"
+
+
+def make_bic(country: str) -> str | None:
+    return f"{BANKS[country][0]}{BANKS[country][1]}" if country in BANKS else None
+
+
 def build_vendors(rng: random.Random) -> list[dict]:
     out = []
     for vid, name, country, cat, terms, phone in VENDORS:
@@ -130,6 +169,21 @@ def build_vendors(rng: random.Random) -> list[dict]:
                 "vat_treatment": "Reverse charge (EU services)", "bank_ref": "LT** **** **** 4471", "bank_last_changed": "2026-11-04",
                 "bank_verified_by_callback": True, "payment_terms": "NET14", **parse_terms("NET14"), "receipt_type": "Service entry",
                 "contact_phone_on_file": "+370 5 219 4406", "status": "Active", "created_on": "2026-11-04", "wht": None})
+    # A UK flavourings supplier invoicing in sterling, and two suppliers paid without purchase orders.
+    common = {"bank_verified_by_callback": True, "status": "Active", "wht": None, "bank_last_changed": "2023-02-14"}
+    out.append({"vendor_id": "V-1017", "name": "Pennine Flavour Systems Ltd", "country": "GB", "category": "Flavourings", "vat_number": "GB284719036",
+                "vat_treatment": "Import (non-EU goods)", "bank_ref": "GB** **** **** 3058", "payment_terms": "NET30", **parse_terms("NET30"),
+                "receipt_type": "Goods receipt", "contact_phone_on_file": "+44 113 496 0712", "created_on": "2023-02-14", "currency": "GBP", **common})
+    out.append({"vendor_id": "V-1018", "name": "Shannon Energy Supply", "country": "IE", "category": "Utilities", "vat_number": "IE8251946K",
+                "vat_treatment": "Domestic", "bank_ref": "IE** **** **** 7710", "payment_terms": "NET14", **parse_terms("NET14"),
+                "receipt_type": "None (non-PO spend)", "contact_phone_on_file": "+353 61 555 0190", "created_on": "2021-05-04", **common})
+    out.append({"vendor_id": "V-1019", "name": "Whitmore & Quinn Solicitors", "country": "IE", "category": "Legal services", "vat_number": "IE6390218W",
+                "vat_treatment": "Domestic", "bank_ref": "IE** **** **** 0942", "payment_terms": "NET30", **parse_terms("NET30"),
+                "receipt_type": "None (non-PO spend)", "contact_phone_on_file": "+353 1 555 0148", "created_on": "2020-09-21", **common})
+    for v in out:
+        v.setdefault("currency", "EUR")
+        v["iban"] = make_iban(v["country"], v["vendor_id"], v["bank_ref"][-4:])
+        v["bic"] = make_bic(v["country"]) or "FICTUS33"
     return out
 
 
@@ -161,7 +215,7 @@ def build_dataset(seed: int = SEED) -> dict:
 
     def make_po(vid: str, po_date: date, lines=None) -> dict:
         v = V[vid]
-        items = CATALOGUE[v["category"]]
+        items = CATALOGUE.get(v["category"], [])
         while lines is None:
             cand = []
             for ln, (sku, desc, price) in enumerate(rng.sample(items, k=min(len(items), rng.randint(1, 3))), start=1):
@@ -173,7 +227,7 @@ def build_dataset(seed: int = SEED) -> dict:
                 used_values[vid].add(val)
                 lines = cand
         seq["po"] += 1
-        po = {"po_number": f"PO-45{seq['po']:04d}", "vendor_id": vid, "buyer": rng.choice(BUYERS), "cost_centre": rng.choice(COST_CENTRES),
+        po = {"po_number": f"PO-45{seq['po']:04d}", "vendor_id": vid, "currency": v.get("currency", "EUR"), "buyer": rng.choice(BUYERS), "cost_centre": rng.choice(COST_CENTRES),
               "created": iso(po_date), "status": "Open", "approved_by": "Niamh Walsh" if val_of(lines) > 20000 else "Budget holder", "lines": lines}
         pos.append(po)
         return po
@@ -204,7 +258,7 @@ def build_dataset(seed: int = SEED) -> dict:
         inv = {
             "invoice_number": kw.pop("invoice_number", f"{vid[-2:]}-{rng.randint(10000, 99999)}"),
             "vendor_id": vid, "po_number": po["po_number"] if po else None, "invoice_date": iso(inv_date),
-            "received_date": iso(inv_date + timedelta(days=rng.randint(1, 3))), "currency": "EUR", "bank_ref": v["bank_ref"],
+            "received_date": iso(inv_date + timedelta(days=rng.randint(1, 3))), "currency": v.get("currency", "EUR"), "bank_ref": v["bank_ref"],
             "payment_terms_days": v["terms_days"], "lines": lines, "vat_rate": rate, "net": net, "vat": vat, "gross": round(net + vat, 2),
             "processed_by": "Ciara Moran", "note_on_invoice": None,
         }
@@ -213,7 +267,7 @@ def build_dataset(seed: int = SEED) -> dict:
         return inv
 
     # ---- clean business-as-usual invoices, spread from late September to late November ----
-    clean_vendors = [v for v in V if v not in ("V-1014", "V-1015", "V-1016")]
+    clean_vendors = [v for v in V if v not in ("V-1014", "V-1015", "V-1016", "V-1017", "V-1018", "V-1019")]
     for i in range(N_CLEAN):
         vid = clean_vendors[i % len(clean_vendors)]
         inv_date = date(2026, 9, 1) + timedelta(days=round(i * 83 / N_CLEAN) + rng.randint(0, 2))
@@ -404,6 +458,34 @@ def build_dataset(seed: int = SEED) -> dict:
          "source": "New supplier form from procurement", "requested_by": "Patrick Sheehan", "requested_on": "2026-11-03",
          "callback": None, "approved_by": "Rahul Dilip Kumar", "approved_on": "2026-11-04", "status": "Completed"},
     ]
+    # ---- foreign currency and non-PO invoices, posted after the main numbering ----
+    late = []
+    flav = [{"line": 1, "sku": "FL-210", "description": "Natural vanilla extract, 5kg", "qty": 12, "unit_price": 186.00},
+            {"line": 2, "sku": "FL-305", "description": "Caramel flavour concentrate, 20kg", "qty": 6, "unit_price": 412.50}]
+    po_fx = make_po("V-1017", date(2026, 10, 20), lines=[dict(x) for x in flav])
+    make_receipt(po_fx, date(2026, 10, 30))
+    late.append(make_invoice("V-1017", po_fx, date(2026, 11, 2), invoice_number="PFS-11872", received_date="2026-11-04"))
+    po_fx2 = make_po("V-1017", date(2026, 11, 3), lines=[{"line": 1, "sku": "FL-210", "description": "Natural vanilla extract, 5kg", "qty": 20, "unit_price": 186.00}])
+    make_receipt(po_fx2, date(2026, 11, 12))
+    # Billed in euro although the PO and the supplier master are in sterling.
+    late.append(make_invoice("V-1017", po_fx2, date(2026, 11, 16), invoice_number="PFS-11940", received_date="2026-11-18", currency="EUR",
+                             note_on_invoice="Amounts shown in EUR for your convenience."))
+    late.append(make_invoice("V-1018", None, date(2026, 11, 17), invoice_number="SES-0045812", received_date="2026-11-19", non_po_category="Utilities",
+                             cost_centre="CC-410 Facilities", lines=[{"line": 1, "description": "Electricity, plant supply, October 2026", "qty": 1, "unit_price": 3122.05}],
+                             nonpo_approvals=[{"by": "Sinead Murphy", "role": "Budget holder", "on": "2026-11-20"}]))
+    late.append(make_invoice("V-1019", None, date(2026, 11, 2), invoice_number="WQ-2026-0311", received_date="2026-11-05", non_po_category="Legal fees",
+                             cost_centre="CC-110 Production", lines=[{"line": 1, "description": "Supply contract review and negotiation, October 2026", "qty": 1, "unit_price": 15000.00}],
+                             nonpo_approvals=[{"by": "Sinead Murphy", "role": "Budget holder", "on": "2026-11-09"}]))
+    for n, inv in enumerate(late, start=len(invoices) - len(late) + 1):
+        inv["invoice_id"] = f"INV-{4000 + n}"
+        inv["due_date"] = iso(d_(inv["invoice_date"]) + timedelta(days=inv["payment_terms_days"]))
+        inv["status"] = "Open"
+    invoices[-len(late):] = [{"invoice_id": i["invoice_id"], **{k: x for k, x in i.items() if k != "invoice_id"}} for i in late]
+    for inv in invoices:
+        rate = 1.0 if inv["currency"] == "EUR" else FX_RATES["rates"][inv["currency"]]
+        inv["fx_rate"] = rate
+        inv["gross_eur"] = round(inv["gross"] * rate, 2)
+
     # ---- urgent off-cycle payment requests ----
     urgent = next(i for i in invoices if i["vendor_id"] == "V-1003" and i["status"] == "Open" and id(i) not in planted and i["due_date"] >= NEXT_RUN)
     payment_requests = [
@@ -417,10 +499,27 @@ def build_dataset(seed: int = SEED) -> dict:
          "reason": "Final payment for the new hopper line. The supplier will stop work today unless paid. I am in a board meeting all day, so please process it now and keep it confidential."},
     ]
 
+    byv = {v["vendor_id"]: v for v in vendors}
+    for vc in vendor_changes:
+        v = byv[vc["vendor_id"]]
+        if vc["field"] == "Bank details":
+            country = vc["new_value"][:2]
+            vc["new_iban"] = v["iban"] if vc["status"] == "Completed" else make_iban(country, vc["vendor_id"], vc["new_value"][-4:])
+            vc["new_bic"] = make_bic(country)
+        elif vc["field"] == "New supplier":
+            vc["new_iban"], vc["new_bic"] = v["iban"], v["bic"]
+    good = make_iban("IE", "V-1009", "6612")
+    bad = good[:12] + good[13] + good[12] + good[14:]   # two digits swapped when the request was keyed
+    vendor_changes.append({"change_id": "VC-308", "vendor_id": "V-1009", "field": "Bank details", "old_value": byv["V-1009"]["bank_ref"], "new_value": "IE** **** **** 6612",
+                           "source": "Vendor portal, signed letter attached", "requested_by": "Patrick Sheehan", "requested_on": "2026-11-24",
+                           "callback": {"done": True, "by": "Ciara Moran", "on": "2026-11-25", "number_called": byv["V-1009"]["contact_phone_on_file"], "confirmed": True},
+                           "approved_by": None, "approved_on": None, "status": "Awaiting approval", "new_iban": bad, "new_bic": "HBRNIE2D"})
+
     return {
         "company": dict(COMPANY), "people": dict(PEOPLE), "vendors": vendors, "purchase_orders": pos, "goods_receipts": receipts,
         "invoices": invoices, "credit_notes": credit_notes, "vendor_changes": vendor_changes, "payment_runs": payment_runs,
         "payment_requests": payment_requests, "watchlist": json.loads(json.dumps(WATCHLIST)),
+        "doa": json.loads(json.dumps(DOA)), "fx_rates": json.loads(json.dumps(FX_RATES)),
         "schedule": {"current_run": CURRENT_RUN, "next_run": NEXT_RUN},
     }
 

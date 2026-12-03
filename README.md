@@ -44,6 +44,9 @@ Most accounts payable effort goes into the minority of invoices that fail matchi
 | **Vendor master changes** | Approver is not the requester, request from a verified channel, callback to the number held on file, no existing supplier with the same VAT number, supplier screened against the watch list | A bank change by email with no callback; a terms change approved by the person who requested it |
 | **Sanctions screening** | Every supplier name compared with a watch list after legal forms (Ltd, LLC, UAB) are removed; 80% similarity or more is a potential match and blocks payment | A freight forwarder set up in November without screening, 86% similar to a watch list entry (the list is fictional) |
 | **Bank returns** | pain.002 acknowledgement and camt.054 settlement for every payment file; a returned payment blocks the invoice until it is reissued to a verified account | A payment returned with reason AC04 (account closed) while the supplier's new account is awaiting approval |
+| **Non-PO approval** | Invoices without a PO need approval under the delegation of authority matrix (budget holder EUR 5,000, department head EUR 25,000, financial controller EUR 100,000, CFO above); the processor cannot approve their own invoice | EUR 18,450 of legal fees approved only by a budget holder |
+| **Foreign currency** | Invoice currency matches the supplier master and PO; GBP and USD converted to EUR at the reference rate for approval limits, the payment run and reports | A GBP supplier billing in EUR against a GBP purchase order |
+| **IBAN and BIC** | New bank details pass the IBAN length and ISO 13616 check digit test, and the BIC matches the IBAN country, before a change can be approved | A bank change with two digits swapped in the IBAN |
 | **Urgent payments** | Request from the company email domain, account on the supplier master, a posted and payable invoice, not already due in the regular run; two approvers, then treasury release | A genuine request when a supplier puts the account on stop; an email from a lookalike domain asking for EUR 48,650 to be paid today to a new account |
 
 Every threshold can be changed on the **Settings** tab, and the controls re-run immediately.
@@ -90,6 +93,7 @@ The application is built as a working tool rather than a dashboard. It follows f
 | **Admin** | Period close | AP close checks, then close and reopen with a written reason. |
 | | Users and roles | Users, a permissions matrix and the segregation of duties rules. |
 | | Integrations | ERP extract, invoice capture, bank payment files (ISO 20022 pain.001 and camt.054), vendor portal, identity provider and Claude API. Simulated in the demo. |
+| | Delegation of authority | Approval limits for invoices without a PO, the result for each one, and the exchange rates used for foreign currency invoices. |
 | | Controls | The guardrails that govern the agent, with live evidence and a test for the prompt-injection filter. |
 | | Settings | Control parameters and Excel or CSV upload. |
 
@@ -119,7 +123,8 @@ Keyboard shortcuts: **Ctrl+K** opens the command palette; in My work, **J** and 
 | **Settings and Excel upload** | |
 | ![Settings](docs/screenshots/17-settings-excel-upload.png) | ![Urgent payment fraud](docs/screenshots/21-urgent-payment-fraud.png) |
 | ![Sanctions screening](docs/screenshots/22-sanctions-screening.png) | ![Bank returns](docs/screenshots/23-bank-status-and-returns.png) |
-| ![Hold from the run](docs/screenshots/24-proposal-hold.png) | |
+| ![Hold from the run](docs/screenshots/24-proposal-hold.png) | ![Delegation of authority](docs/screenshots/25-delegation-of-authority.png) |
+| ![Non-PO approval](docs/screenshots/26-non-po-approval.png) | ![Invalid IBAN](docs/screenshots/27-invalid-iban.png) |
 
 | Mobile home | Mobile work queue | Mobile payment proposal |
 |---|---|---|
@@ -205,18 +210,19 @@ pytest -q
 cd docs && python -m http.server 8000   # then open http://localhost:8000
 ```
 
-To use your own data, fill in `docs/ap-data-template.xlsx` (sheets Vendors, PurchaseOrders, Receipts, Invoices, CreditNotes and VendorChanges) and upload it on the **Settings** tab, or upload a CSV with the Invoices columns.
+To use your own data, fill in `docs/ap-data-template.xlsx` (sheets Vendors, PurchaseOrders, Receipts, Invoices, CreditNotes, VendorChanges, BankReturns and PaymentRequests) and upload it on the **Settings** tab, or upload a CSV with the Invoices columns.
 
 ## Tests and quality gates
 
-`pytest -q` runs 44 tests:
+`pytest -q` runs 51 tests:
 
 - **Engine:** every planted scenario is caught exactly once, clean invoices pass every check, invoice totals agree with their lines, the payment proposal never pays a blocked invoice, a rejected duplicate leaves the run, withholding tax is deducted on release, and no date falls on the 13th.
 - **Agent:** complete recommendations for every exception, no release on bank, duplicate or injection findings, duplicates routed for human review, dual approval above the limit, the callback number comes from the supplier master, and the tools are read only.
 - **Payments:** a hold or supplier block moves invoices out of the run but never releases a blocked one, a returned payment stays blocked until reissued, screening flags only the close match and its threshold is a setting, a genuine urgent request passes, a lookalike-domain request is rejected, and a request for an invoice already in the run is caught.
+- **Approvals, currency and bank details:** non-PO invoices pass or fail against the approval limits, foreign currency invoices are converted for the run, a currency mismatch is blocked, and IBAN and BIC checks catch a transposed IBAN.
 - **Excel:** the template round trip gives the same exceptions, and exports neutralise formula injection.
 - **Browser and Python match:** the browser engine and the Python engine produce identical findings, agent output, payment proposal (including an edited proposal) and position.
-- **Browser end to end:** 19 checks in headless Chromium cover Home, every screen on desktop and phone with no sideways scroll, no text overflowing its box and no menu tab hidden under the search button at eight screen widths from 360 to 1440 px, phone links to items, the work queue, object page sections, segregation of duties, a duplicate reviewed and rejected, a false positive released by override, no release on a bank mismatch, dual approval, the payment run from proposal to release and bank acknowledgement, holding an invoice and blocking a supplier with approvals cleared, an urgent payment through two approvals and treasury release, an impersonation request rejected, screening and returned payments kept out of the run, the audit log and evidence pack, the command palette, and list paging with full CSV export.
+- **Browser end to end:** 20 checks in headless Chromium cover Home, every screen on desktop and phone with no sideways scroll, no text overflowing its box and no menu tab hidden under the search button at eight screen widths from 360 to 1440 px, phone links to items, the work queue, object page sections, segregation of duties, a duplicate reviewed and rejected, a false positive released by override, no release on a bank mismatch, dual approval, the payment run from proposal to release and bank acknowledgement, holding an invoice and blocking a supplier with approvals cleared, an urgent payment through two approvals and treasury release, an impersonation request rejected, screening and returned payments kept out of the run, the audit log and evidence pack, the command palette, list paging with full CSV export, and non-PO approval limits, foreign currency and IBAN validation.
 - **Accessibility:** axe-core scans every screen, the item drawer and a dialog on desktop and phone against WCAG 2.2 level AA. Any violation fails the build.
 
 Every push and pull request runs two GitHub Actions workflows:
@@ -274,7 +280,7 @@ docs/
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md). Current version: **3.1.0**.
+See [CHANGELOG.md](CHANGELOG.md). Current version: **3.2.0**.
 
 ## Roadmap
 
