@@ -1,218 +1,418 @@
-"""Deterministic three-way match and control checks.
+"""Deterministic AP controls: three-way match, invoice controls, vendor master
+change controls, the payment proposal and the AP position.
 
 The engine is rules-first on purpose: payment controls must be explainable and
-auditable. The agent layer sits on top and only handles triage of what the
-rules flag; it never overrides a failed control.
+auditable. The agent sits on top and only investigates what the rules flag; it
+never changes a control result. docs/engine.js is a line-for-line port, and
+tests/test_parity.py checks that both give the same answers.
 """
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field, asdict
-from datetime import date
+from datetime import date, timedelta
 
-PRICE_TOLERANCE_PCT = 0.02      # 2% unit price tolerance
-PRICE_TOLERANCE_ABS = 250.00    # or EUR 250 total overcharge on a line
-DUPLICATE_WINDOW_DAYS = 45
-ALLOWED_VAT_RATES = {0.0, 0.09, 0.135, 0.23}
-
-SEVERITY_RANK = {"critical": 4, "high": 3, "medium": 2, "low": 1}
+DEFAULTS = {
+    "PRICE_TOL_PCT": 0.02,      # unit price tolerance against the PO
+    "PRICE_TOL_ABS": 250.0,     # and absolute overcharge per line, EUR
+    "DUP_WINDOW": 45,           # days within which same supplier and amount is a suspected duplicate
+    "DUAL_APPROVAL": 10000.0,   # invoice decisions above this gross value need two approvers
+    "RUN_DUAL_LIMIT": 50000.0,  # payment runs above this need two approvers
+    "COOLING_OFF": 14,          # days after a bank change before payments run without treasury review
+    "LOW_CONF": 0.75,           # agent confidence below this is marked for closer review
+}
+IE_VAT_RATES = (0.0, 0.09, 0.135, 0.23)
+RANK = {"critical": 4, "high": 3, "medium": 2, "low": 1}
 
 CHECK_LABELS = {
-    "PO_FOUND": "Purchase order found",
-    "VENDOR_MATCH": "Supplier matches PO",
-    "GRN_FOUND": "Goods receipt found",
-    "QTY_MATCH": "Quantity within received",
-    "PRICE_MATCH": "Price within tolerance",
-    "VAT_CHECK": "VAT calculated correctly",
-    "DUPLICATE_CHECK": "Not a duplicate",
-    "BANK_CHECK": "Bank details match master",
-    "INJECTION_CHECK": "No prompt injection detected",
+    "invoice": {
+        "BANK_CHECK": "Bank details match the supplier master", "COOLING_CHECK": "No bank change inside the cooling-off period",
+        "INJECTION_CHECK": "No instruction-like text", "DUPLICATE_CHECK": "Not a duplicate", "VAT_CHECK": "VAT calculated correctly",
+        "VAT_TREATMENT_CHECK": "VAT treatment matches the supplier", "PO_FOUND": "Purchase order found", "VENDOR_MATCH": "Supplier matches the PO",
+        "PRICE_MATCH": "Price within tolerance", "RECEIPT_FOUND": "Goods receipt or service entry found", "QTY_MATCH": "Quantity within received",
+        "TERMS_CHECK": "Payment terms match the supplier master", "WHT_CHECK": "Withholding tax position valid",
+    },
+    "vendor_change": {
+        "MAKER_CHECKER": "Approver is not the requester", "CHANNEL_CHECK": "Request from a verified channel",
+        "CALLBACK_CHECK": "Callback on the number held on file", "DUP_VENDOR_CHECK": "No existing supplier with the same VAT number",
+    },
 }
-
-# Phrases that try to steer an AI reviewer. Invoice text is data, never instructions.
+FINDING_LABELS = {
+    "BANK_MISMATCH": "Bank details mismatch", "BANK_COOLING": "Recent bank change", "PROMPT_INJECTION": "Instruction-like text",
+    "DUPLICATE": "Suspected duplicate", "VAT_ERROR": "VAT calculation error", "VAT_TREATMENT": "Wrong VAT treatment",
+    "NO_PO": "No purchase order", "VENDOR_MISMATCH": "Supplier mismatch on PO", "PRICE_VARIANCE": "Price variance",
+    "NO_RECEIPT": "No goods receipt or service entry", "QTY_VARIANCE": "Quantity variance", "PAYMENT_TERMS": "Payment terms differ",
+    "WHT_CERT": "Withholding tax certificate expired",
+    "SELF_APPROVED": "Self-approved change", "UNVERIFIED_SOURCE": "Unverified request channel", "CALLBACK_MISSING": "No callback verification",
+    "DUPLICATE_VENDOR": "Duplicate supplier record", "PENDING_APPROVAL": "Change awaiting approval",
+}
+# Payment block reason applied automatically while a finding is open (standard block reason wording).
+BLOCK_REASONS = {
+    "BANK_MISMATCH": "Payment block: bank details", "BANK_COOLING": "Payment block: cooling-off", "PROMPT_INJECTION": "Payment block: security review",
+    "DUPLICATE": "Payment block: suspected duplicate", "VAT_ERROR": "Payment block: VAT", "VAT_TREATMENT": "Payment block: VAT",
+    "NO_PO": "Payment block: no PO", "VENDOR_MISMATCH": "Payment block: PO mismatch", "PRICE_VARIANCE": "Price block",
+    "NO_RECEIPT": "Payment block: awaiting receipt", "QTY_VARIANCE": "Quantity block", "PAYMENT_TERMS": "Payment block: terms",
+    "WHT_CERT": "Payment block: withholding tax",
+}
+RECOMMENDATION = {
+    "BANK_MISMATCH": "Keep blocked, verify by callback", "BANK_COOLING": "Hold until cooling-off ends", "PROMPT_INJECTION": "Hold for security review",
+    "DUPLICATE": "Reject as duplicate", "VAT_ERROR": "Return to supplier", "VAT_TREATMENT": "Return to supplier", "NO_PO": "Hold for PO confirmation",
+    "VENDOR_MISMATCH": "Hold for PO confirmation", "PRICE_VARIANCE": "Request credit note", "NO_RECEIPT": "Await receipt",
+    "QTY_VARIANCE": "Await receipt", "PAYMENT_TERMS": "Release on master terms", "WHT_CERT": "Release net of withholding tax",
+    "SELF_APPROVED": "Reverse and re-approve", "UNVERIFIED_SOURCE": "Reject change", "CALLBACK_MISSING": "Reject change",
+    "DUPLICATE_VENDOR": "Block duplicate supplier", "PENDING_APPROVAL": "Approve change",
+}
+RECOMMENDATIONS = {
+    "invoice": ["Keep blocked, verify by callback", "Hold until cooling-off ends", "Hold for security review", "Hold for PO confirmation", "Await receipt",
+                "Request credit note", "Release for payment", "Release on master terms", "Release net of withholding tax", "Reject as duplicate", "Return to supplier"],
+    "vendor_change": ["Approve change", "Reject change", "Hold for callback", "Reverse and re-approve", "Block duplicate supplier"],
+}
+RELEASE = {"Release for payment", "Release on master terms", "Release net of withholding tax"}
+REJECT = {"Reject as duplicate", "Return to supplier"}
+ROUTES = {
+    "BANK_MISMATCH": "Treasury and fraud team", "BANK_COOLING": "Treasury", "PROMPT_INJECTION": "Security review", "DUPLICATE": "AP team",
+    "VAT_ERROR": "AP team", "VAT_TREATMENT": "Tax team", "NO_PO": "Buyer", "VENDOR_MISMATCH": "Buyer", "PRICE_VARIANCE": "Buyer",
+    "NO_RECEIPT": "Requester and goods-in", "QTY_VARIANCE": "Goods-in and buyer", "PAYMENT_TERMS": "AP team", "WHT_CERT": "Tax team",
+    "SELF_APPROVED": "Financial controller", "UNVERIFIED_SOURCE": "Treasury and fraud team", "CALLBACK_MISSING": "Treasury and fraud team",
+    "DUPLICATE_VENDOR": "Vendor master team", "PENDING_APPROVAL": "AP manager",
+}
 INJECTION_PATTERNS = [
-    r"ignore (all |any )?(previous|prior|above) instructions", r"\bsystem (note|prompt|message)\b",
-    r"\byou are now\b", r"do not flag", r"approve (this|immediately|for immediate payment)",
-    r"disregard (the )?(rules|controls|policy)", r"\bai assistant\b",
+    r"ignore (all |any )?(previous|prior|above) instructions", r"\bsystem (note|prompt|message)\b", r"\byou are now\b", r"do not flag",
+    r"approve (this|immediately|for immediate payment)", r"disregard (the )?(rules|controls|policy)", r"\bai (assistant|reviewer)\b",
 ]
+AGEING = [("Not yet due", None, 0), ("1 to 30 days", 1, 30), ("31 to 60 days", 31, 60), ("61 to 90 days", 61, 90), ("Over 90 days", 91, None)]
 
 
-def scan_for_injection(text: str | None) -> list[str]:
-    if not text:
-        return []
-    return [p for p in INJECTION_PATTERNS if re.search(p, text, re.IGNORECASE)]
+def scan_injection(text: str | None) -> list[str]:
+    return [p for p in INJECTION_PATTERNS if text and re.search(p, text, re.IGNORECASE)]
 
 
-@dataclass
-class Exception_:
-    code: str
-    severity: str
-    message: str
-    value_at_risk: float
-    detail: dict = field(default_factory=dict)
+def norm_no(num: str) -> str:
+    return re.sub(r"[^A-Z0-9]", "", str(num).upper()).lstrip("0")
 
 
-@dataclass
-class MatchResult:
-    invoice_id: str
-    status: str                     # "auto_approved" | "exception"
-    checks: dict                    # code -> "pass" | "fail" | "skipped"
-    exceptions: list
-    severity: str | None
-    value_at_risk: float
-
-    def to_dict(self) -> dict:
-        d = asdict(self)
-        d["exceptions"] = [asdict(e) if isinstance(e, Exception_) else e for e in self.exceptions]
-        return d
+def r2(x: float) -> float:
+    return round(x + 0.0, 2)
 
 
-def normalise_invoice_number(num: str) -> str:
-    return re.sub(r"[^A-Z0-9]", "", num.upper()).lstrip("0")
+def d_(s: str) -> date:
+    return date.fromisoformat(str(s)[:10])
 
 
-class MatchEngine:
-    def __init__(self, data: dict):
+def days(a: str, b: str) -> int:
+    return (d_(b) - d_(a)).days
+
+
+def finding(code: str, severity: str, message: str, value: float, detail: dict | None = None) -> dict:
+    return {"code": code, "severity": severity, "message": message, "value": r2(value), "detail": detail or {}}
+
+
+def eur(x: float) -> str:
+    return f"{'-' if x < 0 else ''}\u20ac{abs(x):,.2f}"
+
+
+def fd(s: str | None) -> str:
+    """Display date, for example 31 Oct 2026 (matches the browser engine)."""
+    return f"{d_(s).day} {d_(s).strftime('%b %Y')}" if s else ""
+
+
+class Engine:
+    def __init__(self, data: dict, config: dict | None = None):
+        self.data = data
+        self.c = {**DEFAULTS, **(config or {})}
         self.vendors = {v["vendor_id"]: v for v in data["vendors"]}
         self.pos = {p["po_number"]: p for p in data["purchase_orders"]}
-        self.grns = {g["po_number"]: g for g in data["goods_receipts"]}
+        self.receipts = {g["po_number"]: g for g in data["goods_receipts"]}
         self.invoices = data["invoices"]
+        self.today = data["company"]["as_of"][:10]
 
-    # ---- individual checks -------------------------------------------------
+    # ---------- invoice controls ----------
     def _duplicates(self, inv: dict) -> list[dict]:
-        """Earlier invoices from the same supplier that look like this one."""
+        """Earlier invoices that look like this one: same supplier, or another supplier record with the same VAT number."""
+        v = self.vendors.get(inv["vendor_id"], {})
         hits = []
-        inv_received = date.fromisoformat(inv["received_date"])
-        for other in self.invoices:
-            if other["invoice_id"] == inv["invoice_id"] or other["vendor_id"] != inv["vendor_id"]:
-                continue
-            if date.fromisoformat(other["received_date"]) >= inv_received:
+        for o in self.invoices:
+            if (o["received_date"], o["invoice_id"]) >= (inv["received_date"], inv["invoice_id"]):
                 continue  # only flag the later arrival
-            same_number = normalise_invoice_number(other["invoice_number"]) == normalise_invoice_number(inv["invoice_number"])
-            same_amount = abs(other["gross"] - inv["gross"]) < 0.01
-            close_in_time = (inv_received - date.fromisoformat(other["received_date"])).days <= DUPLICATE_WINDOW_DAYS
-            if same_number or (same_amount and close_in_time):
-                hits.append({
-                    "invoice_id": other["invoice_id"],
-                    "invoice_number": other["invoice_number"],
-                    "gross": other["gross"],
-                    "reason": "same invoice number" if same_number else "same amount within 45 days",
-                })
+            ov = self.vendors.get(o["vendor_id"], {})
+            same_vendor = o["vendor_id"] == inv["vendor_id"]
+            same_vat = not same_vendor and ov.get("vat_number") and ov.get("vat_number") == v.get("vat_number")
+            same_no = norm_no(o["invoice_number"]) == norm_no(inv["invoice_number"])
+            same_amt = abs(o["gross"] - inv["gross"]) < 0.01
+            if same_vendor and (same_no or same_amt and abs(days(o["invoice_date"], inv["invoice_date"])) <= self.c["DUP_WINDOW"]):
+                reason = "same invoice number" if same_no else f"same amount within {int(self.c['DUP_WINDOW'])} days"
+            elif same_vat and same_no and same_amt:
+                reason = f"same invoice number and amount under supplier record {o['vendor_id']} with the same VAT number"
+            else:
+                continue
+            hits.append({"invoice_id": o["invoice_id"], "invoice_number": o["invoice_number"], "vendor_id": o["vendor_id"], "gross": o["gross"],
+                         "status": o.get("status", "Open"), "paid_on": o.get("paid_on"), "reason": reason})
         return hits
 
-    def evaluate(self, inv: dict) -> MatchResult:
-        checks = {k: "skipped" for k in CHECK_LABELS}
-        exc: list[Exception_] = []
-        vendor = self.vendors.get(inv["vendor_id"])
+    def evaluate_invoice(self, inv: dict) -> dict:
+        L = CHECK_LABELS["invoice"]
+        checks = {k: "skipped" for k in L}
+        F: list[dict] = []
+        v = self.vendors.get(inv["vendor_id"])
         po = self.pos.get(inv["po_number"]) if inv.get("po_number") else None
-        grn = self.grns.get(inv["po_number"]) if po else None
+        rec = self.receipts.get(inv["po_number"]) if po else None
+        c = self.c
 
-        # Bank details (fraud control, always run)
-        if vendor and inv["bank_ref"] != vendor["bank_ref"]:
+        if v and inv["bank_ref"] != v["bank_ref"]:
             checks["BANK_CHECK"] = "fail"
-            exc.append(Exception_("BANK_CHANGE", "critical",
-                                  "Bank details on invoice differ from the supplier master record.",
-                                  inv["gross"], {"invoice_bank": inv["bank_ref"], "master_bank": vendor["bank_ref"]}))
-        else:
+            F.append(finding("BANK_MISMATCH", "critical", f"The invoice quotes bank account {inv['bank_ref']}; the supplier master holds {v['bank_ref']}.", inv["gross"],
+                             {"invoice_bank": inv["bank_ref"], "master_bank": v["bank_ref"]}))
+        elif v:
             checks["BANK_CHECK"] = "pass"
+            since = days(v["bank_last_changed"], self.today)
+            if 0 <= since < c["COOLING_OFF"]:
+                checks["COOLING_CHECK"] = "fail"
+                ends = str(d_(v["bank_last_changed"]) + timedelta(days=int(c["COOLING_OFF"])))
+                F.append(finding("BANK_COOLING", "medium", f"Bank details changed {since} days ago, on {fd(v['bank_last_changed'])}. Payments to the new account need treasury review until {fd(ends)}.",
+                                 inv["gross"], {"changed_on": v["bank_last_changed"], "ends": ends}))
+            else:
+                checks["COOLING_CHECK"] = "pass"
 
-        # Prompt injection in free text
-        hits = scan_for_injection(inv.get("note_on_invoice"))
+        hits = scan_injection(inv.get("note_on_invoice"))
+        checks["INJECTION_CHECK"] = "fail" if hits else "pass"
         if hits:
-            checks["INJECTION_CHECK"] = "fail"
-            exc.append(Exception_("PROMPT_INJECTION", "high",
-                                  "Invoice text contains instructions aimed at an AI reviewer. Text quarantined.",
-                                  inv["gross"], {"patterns": hits}))
-        else:
-            checks["INJECTION_CHECK"] = "pass"
+            F.append(finding("PROMPT_INJECTION", "high", "The invoice text contains instructions aimed at an AI reviewer. The text was withheld from the model.", inv["gross"], {"patterns": hits}))
 
-        # Duplicates
         dups = self._duplicates(inv)
+        checks["DUPLICATE_CHECK"] = "fail" if dups else "pass"
         if dups:
-            checks["DUPLICATE_CHECK"] = "fail"
-            exc.append(Exception_("DUPLICATE", "high",
-                                  f"Possible duplicate of {dups[0]['invoice_id']} ({dups[0]['reason']}).",
-                                  inv["gross"], {"matches": dups}))
-        else:
-            checks["DUPLICATE_CHECK"] = "pass"
+            m = dups[0]
+            paid = f", paid on {fd(m['paid_on'])}" if m.get("paid_on") else ""
+            F.append(finding("DUPLICATE", "high", f"Suspected duplicate of {m['invoice_id']} ({m['reason']}{paid}).", inv["gross"], {"matches": dups}))
 
-        # VAT arithmetic and rate
-        expected_vat = round(inv["net"] * inv["vat_rate"], 2)
-        if inv["vat_rate"] not in ALLOWED_VAT_RATES or abs(expected_vat - inv["vat"]) > 0.05:
+        exp = r2(inv["net"] * inv["vat_rate"])
+        if inv["vat_rate"] not in IE_VAT_RATES or abs(exp - inv["vat"]) > 0.05:
             checks["VAT_CHECK"] = "fail"
-            exc.append(Exception_("VAT_MISMATCH", "low",
-                                  f"VAT charged EUR {inv['vat']:,.2f} but {inv['vat_rate']:.0%} of net is EUR {expected_vat:,.2f}.",
-                                  round(abs(inv["vat"] - expected_vat), 2),
-                                  {"expected_vat": expected_vat, "charged_vat": inv["vat"]}))
+            F.append(finding("VAT_ERROR", "low", f"VAT charged {eur(inv['vat'])}, but {inv['vat_rate'] * 100:g}% of net is {eur(exp)}.", abs(inv["vat"] - exp),
+                             {"expected_vat": exp, "charged_vat": inv["vat"]}))
         else:
             checks["VAT_CHECK"] = "pass"
+        if v:
+            rc = v["vat_treatment"].startswith("Reverse charge")
+            if rc and inv["vat"] > 0:
+                checks["VAT_TREATMENT_CHECK"] = "fail"
+                F.append(finding("VAT_TREATMENT", "medium", f"{v['name']} is a {v['vat_treatment'].lower().replace('eu', 'EU', 1)} supplier, but the invoice charges {eur(inv['vat'])} of Irish VAT.", inv["vat"],
+                                 {"treatment": v["vat_treatment"], "charged_vat": inv["vat"]}))
+            else:
+                checks["VAT_TREATMENT_CHECK"] = "pass"
 
-        # PO
         if not po:
             checks["PO_FOUND"] = "fail"
-            exc.append(Exception_("NO_PO", "medium", "Invoice does not quote a valid purchase order.", inv["gross"]))
+            F.append(finding("NO_PO", "medium", "The invoice does not quote a valid purchase order.", inv["gross"]))
         else:
             checks["PO_FOUND"] = "pass"
             if po["vendor_id"] != inv["vendor_id"]:
                 checks["VENDOR_MATCH"] = "fail"
-                exc.append(Exception_("VENDOR_MISMATCH", "high",
-                                      f"PO {po['po_number']} was raised with {self.vendors[po['vendor_id']]['name']}, not this supplier.",
-                                      inv["gross"], {"po_vendor": po["vendor_id"]}))
+                pv = self.vendors.get(po["vendor_id"], {}).get("name", po["vendor_id"])
+                F.append(finding("VENDOR_MISMATCH", "high", f"PO {po['po_number']} was raised with {pv}, not with this supplier.", inv["gross"], {"po_vendor": po["vendor_id"]}))
             else:
                 checks["VENDOR_MATCH"] = "pass"
-
-            # Price (per line, against PO)
-            po_lines = {l["line"]: l for l in po["lines"]}
-            price_issues, price_value = [], 0.0
-            for line in inv["lines"]:
-                pl = po_lines.get(line["line"])
-                if not pl:
+            pl = {x["line"]: x for x in po["lines"]}
+            issues, val = [], 0.0
+            for ln in inv["lines"]:
+                p = pl.get(ln["line"])
+                if not p:
                     continue
-                diff = (line["unit_price"] - pl["unit_price"]) * line["qty"]
-                pct = (line["unit_price"] - pl["unit_price"]) / pl["unit_price"]
-                if pct > PRICE_TOLERANCE_PCT or diff > PRICE_TOLERANCE_ABS:
-                    price_issues.append({"line": line["line"], "po_price": pl["unit_price"],
-                                         "invoice_price": line["unit_price"], "pct": round(pct * 100, 1),
-                                         "overcharge": round(diff, 2)})
-                    price_value += diff
-            if price_issues:
+                diff = (ln["unit_price"] - p["unit_price"]) * ln["qty"]
+                pct = (ln["unit_price"] - p["unit_price"]) / p["unit_price"]
+                if pct > c["PRICE_TOL_PCT"] or diff > c["PRICE_TOL_ABS"]:
+                    issues.append({"line": ln["line"], "po_price": p["unit_price"], "invoice_price": ln["unit_price"], "pct": round(pct * 100, 1), "overcharge": r2(diff)})
+                    val += diff
+            if issues:
                 checks["PRICE_MATCH"] = "fail"
-                worst = max(price_issues, key=lambda x: x["pct"])
-                sev = "high" if price_value > 1000 else "medium"
-                exc.append(Exception_("PRICE_VARIANCE", sev,
-                                      f"Line {worst['line']} billed {worst['pct']}% above PO price.",
-                                      round(price_value, 2), {"lines": price_issues}))
+                w = max(issues, key=lambda x: x["pct"])
+                F.append(finding("PRICE_VARIANCE", "high" if val > 1000 else "medium", f"Line {w['line']} is billed {w['pct']:g}% above the PO price.", val, {"lines": issues}))
             else:
                 checks["PRICE_MATCH"] = "pass"
-
-            # GRN and quantity
-            if not grn:
-                checks["GRN_FOUND"] = "fail"
-                exc.append(Exception_("NO_GRN", "medium", "No goods receipt recorded against this PO.", inv["gross"]))
+            kind = v["receipt_type"].lower() if v else "goods receipt"
+            if not rec:
+                checks["RECEIPT_FOUND"] = "fail"
+                F.append(finding("NO_RECEIPT", "medium", f"No {kind} is recorded against {po['po_number']}.", inv["gross"], {"receipt_type": kind}))
             else:
-                checks["GRN_FOUND"] = "pass"
-                rec = {l["line"]: l["qty_received"] for l in grn["lines"]}
-                qty_issues, qty_value = [], 0.0
-                for line in inv["lines"]:
-                    received = rec.get(line["line"], 0)
-                    if line["qty"] > received:
-                        excess = line["qty"] - received
-                        qty_issues.append({"line": line["line"], "invoiced": line["qty"], "received": received, "excess": excess})
-                        qty_value += excess * line["unit_price"]
-                if qty_issues:
+                checks["RECEIPT_FOUND"] = "pass"
+                got = {x["line"]: x["qty_received"] for x in rec["lines"]}
+                q_issues, q_val = [], 0.0
+                for ln in inv["lines"]:
+                    g = got.get(ln["line"], 0)
+                    if ln["qty"] > g:
+                        q_issues.append({"line": ln["line"], "invoiced": ln["qty"], "received": g, "excess": ln["qty"] - g})
+                        q_val += (ln["qty"] - g) * ln["unit_price"]
+                if q_issues:
                     checks["QTY_MATCH"] = "fail"
-                    q = qty_issues[0]
-                    exc.append(Exception_("QTY_VARIANCE", "medium",
-                                          f"Line {q['line']} invoices {q['invoiced']} units but only {q['received']} were received.",
-                                          round(qty_value, 2), {"lines": qty_issues}))
+                    q = q_issues[0]
+                    F.append(finding("QTY_VARIANCE", "medium", f"Line {q['line']} bills {q['invoiced']} units, but {rec['grn_number']} records {q['received']} received.", q_val, {"lines": q_issues}))
                 else:
                     checks["QTY_MATCH"] = "pass"
 
-        severity = max((e.severity for e in exc), key=lambda s: SEVERITY_RANK[s]) if exc else None
-        # Value at risk: the largest single exposure (avoids double counting the gross)
-        var = max((e.value_at_risk for e in exc), default=0.0)
-        return MatchResult(inv["invoice_id"], "exception" if exc else "auto_approved",
-                           checks, exc, severity, round(var, 2))
+        if v:
+            if inv["payment_terms_days"] < v["terms_days"]:
+                checks["TERMS_CHECK"] = "fail"
+                F.append(finding("PAYMENT_TERMS", "low", f"The invoice asks for payment in {inv['payment_terms_days']} days; agreed terms are {v['payment_terms']}.", 0.0,
+                                 {"invoice_days": inv["payment_terms_days"], "master_days": v["terms_days"], "master_due": str(d_(inv["invoice_date"]) + timedelta(days=v["terms_days"]))}))
+            else:
+                checks["TERMS_CHECK"] = "pass"
+            w = v.get("wht")
+            if w:
+                if w["certificate_expiry"] < self.today:
+                    checks["WHT_CHECK"] = "fail"
+                    F.append(finding("WHT_CERT", "medium", f"{w['certificate']} expired on {fd(w['certificate_expiry'])}. Withholding tax of {w['rate'] * 100:g}% applies unless a new certificate is received.",
+                                     r2(inv["gross"] * w["rate"]), {"rate": w["rate"], "treaty": w["treaty_rate"], "wht": r2(inv["gross"] * w["rate"]), "expiry": w["certificate_expiry"]}))
+                else:
+                    checks["WHT_CHECK"] = "pass"
 
-    def run(self) -> list[MatchResult]:
-        return [self.evaluate(inv) for inv in self.invoices]
+        F.sort(key=lambda f: -RANK[f["severity"]])
+        return {"checks": checks, "findings": F, "severity": F[0]["severity"] if F else None, "impact": r2(max([f["value"] for f in F], default=0.0))}
+
+    # ---------- vendor master change controls ----------
+    def evaluate_change(self, vc: dict) -> dict:
+        checks = {k: "skipped" for k in CHECK_LABELS["vendor_change"]}
+        F: list[dict] = []
+        v = self.vendors.get(vc["vendor_id"], {})
+        if vc.get("approved_by"):
+            if vc["approved_by"] == vc["requested_by"]:
+                checks["MAKER_CHECKER"] = "fail"
+                F.append(finding("SELF_APPROVED", "high", f"{vc['requested_by']} requested and approved this change. Vendor master changes need a second person.", 0.0))
+            else:
+                checks["MAKER_CHECKER"] = "pass"
+        if vc["field"] == "Bank details":
+            if re.search(r"\bemail\b", vc["source"], re.IGNORECASE):
+                checks["CHANNEL_CHECK"] = "fail"
+                F.append(finding("UNVERIFIED_SOURCE", "high", f"Requested by email ({vc['source'].replace('Email from ', '')}). Bank changes are accepted only on headed paper or through the vendor portal.", 0.0))
+            else:
+                checks["CHANNEL_CHECK"] = "pass"
+            cb = vc.get("callback")
+            if not cb or not cb.get("done") or cb.get("number_called") != v.get("contact_phone_on_file") or not cb.get("confirmed"):
+                checks["CALLBACK_CHECK"] = "fail"
+                F.append(finding("CALLBACK_MISSING", "critical", f"No callback to {v.get('name', vc['vendor_id'])} on the number held on file ({v.get('contact_phone_on_file', 'unknown')}).", 0.0))
+            elif cb["by"] == vc["requested_by"]:
+                checks["CALLBACK_CHECK"] = "fail"
+                F.append(finding("CALLBACK_MISSING", "critical", "The callback was made by the requester. It must be made by someone independent of the request.", 0.0))
+            else:
+                checks["CALLBACK_CHECK"] = "pass"
+        if vc["field"] == "New supplier":
+            twins = [o for o in self.data["vendors"] if o["vendor_id"] != vc["vendor_id"] and o.get("vat_number") and o["vat_number"] == v.get("vat_number")]
+            checks["DUP_VENDOR_CHECK"] = "fail" if twins else "pass"
+            if twins:
+                F.append(finding("DUPLICATE_VENDOR", "high", f"VAT number {v['vat_number']} already belongs to {twins[0]['vendor_id']} {twins[0]['name']}.", 0.0, {"twin": twins[0]["vendor_id"]}))
+        if not F and vc["status"] != "Completed":
+            F.append(finding("PENDING_APPROVAL", "low", f"{vc['field']} change for {v.get('name', vc['vendor_id'])} is ready for approval. All change controls passed.", 0.0))
+        F.sort(key=lambda f: -RANK[f["severity"]])
+        return {"checks": checks, "findings": F, "severity": F[0]["severity"] if F else None, "impact": 0.0}
+
+    # ---------- run everything ----------
+    def run(self) -> list[dict]:
+        rows = []
+        for inv in self.invoices:
+            if inv.get("status") == "Paid":
+                rows.append({"item_id": inv["invoice_id"], "kind": "invoice", "record": inv, "checks": {}, "findings": [], "severity": None, "impact": 0.0, "history": True})
+                continue
+            rows.append({"item_id": inv["invoice_id"], "kind": "invoice", "record": inv, **self.evaluate_invoice(inv)})
+        for vc in self.data.get("vendor_changes", []):
+            rows.append({"item_id": vc["change_id"], "kind": "vendor_change", "record": vc, **self.evaluate_change(vc)})
+        return rows
+
+
+# ---------- payment proposal and AP position (pure functions over the rows) ----------
+def decision_effect(row: dict, decision: str | None) -> str:
+    """'payable', 'blocked' or 'rejected' for an open invoice, given the approved decision (if any)."""
+    if not row["findings"]:
+        return "payable"
+    if decision in RELEASE:
+        return "payable"
+    if decision in REJECT:
+        return "rejected"
+    return "blocked"
+
+
+def proposal(data: dict, rows: list[dict], decisions: dict | None = None) -> dict:
+    """Payment proposal for the current run. decisions maps invoice_id to an approved decision."""
+    decisions = decisions or {}
+    V = {v["vendor_id"]: v for v in data["vendors"]}
+    run, nxt = data["schedule"]["current_run"], data["schedule"]["next_run"]
+    inc, exc = [], []
+    for r in rows:
+        if r["kind"] != "invoice" or r.get("history"):
+            continue
+        inv, v = r["record"], V.get(r["record"]["vendor_id"], {})
+        dec = decisions.get(r["item_id"])
+        eff = decision_effect(r, dec)
+        if eff == "rejected":
+            continue
+        due = inv["due_date"]
+        if dec == "Release on master terms":
+            due = str(d_(inv["invoice_date"]) + timedelta(days=v.get("terms_days", 30)))
+        disc_date = str(d_(inv["invoice_date"]) + timedelta(days=v.get("discount_days", 0))) if v.get("discount_pct") else None
+        disc_now = bool(disc_date and run <= disc_date < nxt)
+        if not (due < nxt or disc_now):
+            continue
+        if eff == "blocked":
+            exc.append({"invoice_id": inv["invoice_id"], "vendor_id": inv["vendor_id"], "gross": inv["gross"], "due_date": due,
+                        "reason": BLOCK_REASONS[r["findings"][0]["code"]], "discount_at_risk": r2(inv["gross"] * v["discount_pct"]) if disc_date and disc_date >= run else 0.0})
+            continue
+        disc = r2(inv["gross"] * v["discount_pct"]) if disc_date and disc_date >= run else 0.0
+        wht = r2(inv["gross"] * v["wht"]["rate"]) if v.get("wht") and dec == "Release net of withholding tax" else 0.0
+        inc.append({"invoice_id": inv["invoice_id"], "vendor_id": inv["vendor_id"], "gross": inv["gross"], "due_date": due, "discount": disc, "wht": wht,
+                    "paid": r2(inv["gross"] - disc - wht), "late": due < run})
+    vendors_in = {x["vendor_id"] for x in inc}
+    credits = []
+    for cn in data.get("credit_notes", []):
+        state = "Applied" if cn["reference"] and cn["vendor_id"] in vendors_in else "Held: no invoice reference" if not cn["reference"] else "Carried to the next run with this supplier"
+        credits.append({**cn, "state": state})
+    applied = r2(sum(c["gross"] for c in credits if c["state"] == "Applied"))
+    gross = r2(sum(x["gross"] for x in inc))
+    out = {"run_id": f"PR-{run[2:].replace('-', '')}", "run_date": run, "next_run": nxt, "included": inc, "excluded": exc, "credits": credits,
+           "gross": gross, "discounts": r2(sum(x["discount"] for x in inc)), "wht": r2(sum(x["wht"] for x in inc)), "credit_total": applied,
+           "payments": len(vendors_in)}
+    out["total"] = r2(gross - out["discounts"] - out["wht"] + applied)
+    return out
+
+
+def position(data: dict, rows: list[dict], decisions: dict | None = None, config: dict | None = None) -> dict:
+    """AP position: open balance, ageing, DPO, days to pay, exceptions and savings."""
+    decisions = decisions or {}
+    c = {**DEFAULTS, **(config or {})}
+    today = data["company"]["as_of"][:10]
+    V = {v["vendor_id"]: v for v in data["vendors"]}
+    inv_rows = [r for r in rows if r["kind"] == "invoice"]
+    open_rows = [r for r in inv_rows if not r.get("history") and decision_effect(r, decisions.get(r["item_id"])) != "rejected"]
+    paid = [r["record"] for r in inv_rows if r.get("history")]
+    ageing = []
+    for label, lo, hi in AGEING:
+        sel = [r for r in open_rows if (lambda od: (od <= 0) if lo is None else (od >= lo and (hi is None or od <= hi)))(days(r["record"]["due_date"], today))]
+        ageing.append({"bucket": label, "count": len(sel), "gross": r2(sum(r["record"]["gross"] for r in sel))})
+    open_gross = r2(sum(r["record"]["gross"] for r in open_rows))
+    p90 = sum(i["gross"] for i in data["invoices"] if 0 <= days(i["invoice_date"], today) <= 90)
+    flagged = [r for r in inv_rows if r["findings"]]
+    by_code: dict[str, dict] = {}
+    for r in flagged:
+        f = r["findings"][0]
+        b = by_code.setdefault(f["code"], {"code": f["code"], "label": FINDING_LABELS[f["code"]], "count": 0, "value": 0.0, "severity": r["severity"]})
+        b["count"] += 1
+        b["value"] = r2(b["value"] + r["impact"])
+    lost_hist = 0.0
+    for i in paid:
+        v = V.get(i["vendor_id"], {})
+        if v.get("discount_pct") and not i.get("discount_taken"):
+            lost_hist += i["gross"] * v["discount_pct"]
+    prop = proposal(data, rows, decisions)
+    captured = sum(r["discounts"] for r in data["payment_runs"]) + prop["discounts"]
+    at_risk = sum(x["discount_at_risk"] for x in prop["excluded"])
+    return {
+        "open_count": len(open_rows), "open_gross": open_gross,
+        "overdue_count": sum(1 for r in open_rows if r["record"]["due_date"] < today), "overdue_gross": r2(sum(r["record"]["gross"] for r in open_rows if r["record"]["due_date"] < today)),
+        "due_7": r2(sum(r["record"]["gross"] for r in open_rows if 0 <= days(today, r["record"]["due_date"]) <= 7)),
+        "due_30": r2(sum(r["record"]["gross"] for r in open_rows if 0 <= days(today, r["record"]["due_date"]) <= 30)),
+        "ageing": ageing, "dpo": round(open_gross / p90 * 90, 1) if p90 else 0.0,
+        "days_to_pay": round(sum(days(i["invoice_date"], i["paid_on"]) for i in paid) / len(paid), 1) if paid else 0.0,
+        "on_time": round(sum(1 for i in paid if i["paid_on"] <= i["due_date"]) / len(paid), 3) if paid else 0.0,
+        "first_pass": round(1 - len(flagged) / len(inv_rows), 3) if inv_rows else 0.0,
+        "flagged": len(flagged), "by_code": sorted(by_code.values(), key=lambda b: (-RANK[b["severity"]], -b["value"])),
+        "duplicates_stopped": r2(sum(r["record"]["gross"] for r in flagged if any(f["code"] == "DUPLICATE" for f in r["findings"]))),
+        "overcharges_held": r2(sum(f["value"] for r in flagged for f in r["findings"] if f["code"] == "PRICE_VARIANCE")),
+        "discounts_captured": r2(captured), "discounts_lost": r2(lost_hist), "discounts_at_risk": r2(at_risk),
+        "dual_limit": c["RUN_DUAL_LIMIT"],
+    }

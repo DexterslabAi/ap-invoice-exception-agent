@@ -1,0 +1,36 @@
+# Changelog
+
+## 3.0.0 (3 December 2026)
+
+Rebuilt as **AP Control Centre**, to the same enterprise standard as R2R Control Centre, after an end-to-end review of the Procure to Pay process.
+
+### Layout
+- Shell bar with six areas (Home, My work, Payables, Payments, Reports, Admin), each with section tabs, and a context line showing company, period, payment run status, open payables and period lock on every screen.
+- **Home** gives the holistic payables position: open and overdue payables, DPO, first-pass match rate, open exceptions, the payment run, cash requirement by payment run, ageing, exceptions by type, savings and the items that need attention.
+- Worklist and object page for every exception, with a three-way match view (PO, goods receipt or service entry, invoice and line comparison).
+
+### Terminology and outcomes
+- "Bank details changed" on an invoice is now **Bank details mismatch** (the invoice account differs from the supplier master). A genuine, verified change shows separately as **Recent bank change** with a 14-day cooling-off period.
+- Duplicates go on payment block and are **held for review**. The outcome is Reject as duplicate, or Release when a person confirms a false positive with a written reason. Nothing is rejected automatically.
+- Payment block reasons follow common ERP practice: price block, quantity block, and payment block with the reason.
+
+### New controls
+- Cross-supplier duplicates (a second supplier record with the same VAT number), service entry for services, VAT treatment (reverse charge for EU goods and non-EU services), payment terms against the master, withholding tax certificate expiry, and bank change cooling-off.
+- Vendor master change checks: maker-checker, verified request channel, callback to the number on file, duplicate supplier record.
+
+### Payments
+- Payment proposal with early payment discounts, credit notes netted, withholding tax deducted and every blocked invoice listed with its block reason.
+- Proposal, approval and release by three different people; two approvers above EUR 50,000. Release marks the invoices as paid and adds the run to the history (simulated pain.001 file).
+- Payment runs history and a payment calendar with Irish public holidays.
+
+### Admin and reports
+- AP report with RAG headline figures, a written briefing, ageing by supplier and open items by owner; audit evidence pack in Excel with a SHA-256 fingerprint.
+- AP period close, users and roles with segregation of duties rules, integrations (ERP, invoice capture, bank files, vendor portal, identity provider), controls and settings with Excel or CSV upload.
+
+### Data and quality
+- Larger synthetic data set: 281 invoices from 1 September, 8 released payment runs, credit notes and vendor master changes. Invoice totals always agree with their lines.
+- 34 Python tests, including word-for-word parity between the browser and Python engines, and 13 browser end-to-end checks. axe-core (WCAG 2.2 AA), ESLint, Ruff and Lighthouse run in GitHub Actions.
+
+## 2.x
+
+Payables Control: invoice exception agent with an exceptions queue, three-way match, suppliers, agent run, reports, guardrails, audit log and settings.

@@ -1,7 +1,9 @@
-"""Excel import/export in the same four-sheet layout the web app accepts.
+"""Excel import and export in the layout the web app accepts.
 
-Sheets: Vendors, PurchaseOrders, GoodsReceipts, Invoices. Order and invoice
-lines are one row per line, with header fields repeated on each row.
+Sheets: Vendors, PurchaseOrders, Receipts, Invoices, CreditNotes, VendorChanges.
+Order, receipt and invoice lines are one row per line, with header fields
+repeated on each row. The web app also accepts the Invoices sheet on its own as
+a CSV file, matched against the demo master data.
 """
 from __future__ import annotations
 
@@ -10,12 +12,15 @@ from pathlib import Path
 from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Font, PatternFill
 
-VENDOR_COLS = ["vendor_id", "name", "country", "category", "vat_number", "bank_ref",
-               "bank_last_changed", "payment_terms_days", "contact_phone_on_file"]
+VENDOR_COLS = ["vendor_id", "name", "country", "category", "vat_number", "vat_treatment", "bank_ref", "bank_last_changed", "payment_terms",
+               "receipt_type", "contact_phone_on_file", "wht_rate", "wht_certificate_expiry"]
 PO_COLS = ["po_number", "vendor_id", "buyer", "cost_centre", "created", "line", "sku", "description", "qty", "unit_price"]
-GRN_COLS = ["grn_number", "po_number", "received_on", "received_by", "line", "qty_received"]
-INV_COLS = ["invoice_id", "invoice_number", "vendor_id", "po_number", "invoice_date", "received_date", "due_date",
-            "bank_ref", "vat_rate", "vat", "note_on_invoice", "line", "description", "qty", "unit_price"]
+REC_COLS = ["grn_number", "type", "po_number", "received_on", "received_by", "line", "qty_received"]
+INV_COLS = ["invoice_id", "invoice_number", "vendor_id", "po_number", "invoice_date", "received_date", "payment_terms_days", "bank_ref", "vat_rate", "vat",
+            "status", "paid_on", "processed_by", "note_on_invoice", "line", "description", "qty", "unit_price"]
+CN_COLS = ["credit_id", "vendor_id", "credit_number", "date", "reference", "reason", "net", "vat", "gross"]
+VC_COLS = ["change_id", "vendor_id", "field", "old_value", "new_value", "source", "requested_by", "requested_on", "callback_by", "callback_on",
+           "number_called", "callback_confirmed", "approved_by", "approved_on", "status"]
 
 
 def _safe(v):
@@ -25,16 +30,25 @@ def _safe(v):
     return v
 
 
+def _vendor_row(v: dict) -> list:
+    w = v.get("wht") or {}
+    return [v.get(c) for c in VENDOR_COLS[:11]] + [w.get("rate"), w.get("certificate_expiry")]
+
+
+def _vc_row(c: dict) -> list:
+    cb = c.get("callback") or {}
+    return [c.get(k) for k in VC_COLS[:8]] + [cb.get("by"), cb.get("on"), cb.get("number_called"), "Y" if cb.get("confirmed") else "", c.get("approved_by"), c.get("approved_on"), c["status"]]
+
+
 def export_template(data: dict, path: Path) -> None:
     wb = Workbook()
     sheets = [
-        ("Vendors", VENDOR_COLS, [[v.get(c) for c in VENDOR_COLS] for v in data["vendors"]]),
-        ("PurchaseOrders", PO_COLS, [[p[c] for c in PO_COLS[:5]] + [l[c] for c in PO_COLS[5:]]
-                                    for p in data["purchase_orders"] for l in p["lines"]]),
-        ("GoodsReceipts", GRN_COLS, [[g[c] for c in GRN_COLS[:4]] + [l["line"], l["qty_received"]]
-                                     for g in data["goods_receipts"] for l in g["lines"]]),
-        ("Invoices", INV_COLS, [[i.get(c) for c in INV_COLS[:11]] + [l["line"], l["description"], l["qty"], l["unit_price"]]
-                                for i in data["invoices"] for l in i["lines"]]),
+        ("Vendors", VENDOR_COLS, [_vendor_row(v) for v in data["vendors"]]),
+        ("PurchaseOrders", PO_COLS, [[p[c] for c in PO_COLS[:5]] + [x[c] for c in PO_COLS[5:]] for p in data["purchase_orders"] for x in p["lines"]]),
+        ("Receipts", REC_COLS, [[g[c] for c in REC_COLS[:5]] + [x["line"], x["qty_received"]] for g in data["goods_receipts"] for x in g["lines"]]),
+        ("Invoices", INV_COLS, [[i.get(c) for c in INV_COLS[:14]] + [x["line"], x["description"], x["qty"], x["unit_price"]] for i in data["invoices"] for x in i["lines"]]),
+        ("CreditNotes", CN_COLS, [[c.get(k) for k in CN_COLS] for c in data.get("credit_notes", [])]),
+        ("VendorChanges", VC_COLS, [_vc_row(c) for c in data.get("vendor_changes", [])]),
     ]
     wb.remove(wb.active)
     for name, cols, rows in sheets:
@@ -42,7 +56,7 @@ def export_template(data: dict, path: Path) -> None:
         ws.append(cols)
         for cell in ws[1]:
             cell.font = Font(bold=True, color="FFFFFF")
-            cell.fill = PatternFill("solid", fgColor="0C2D33")
+            cell.fill = PatternFill("solid", fgColor="0D1B2E")
         for r in rows:
             ws.append([_safe(v) for v in r])
         for col in ws.columns:
@@ -52,30 +66,47 @@ def export_template(data: dict, path: Path) -> None:
     wb.save(path)
 
 
-def load_workbook_data(path: Path) -> dict:
+def load_workbook_data(path: Path, base: dict) -> dict:
+    """Read a filled template. Company, people, schedule and payment run history come from base."""
+    from .data_gen import parse_terms
     wb = load_workbook(path, data_only=True)
 
     def rows(name):
-        ws = wb[name]
-        it = ws.iter_rows(values_only=True)
+        if name not in wb.sheetnames:
+            return []
+        it = wb[name].iter_rows(values_only=True)
         head = [str(h) for h in next(it)]
-        # Undo the export guard: a leading apostrophe was added to text starting with = + - @
         clean = lambda v: v[1:] if isinstance(v, str) and len(v) > 1 and v[0] == "'" and v[1] in "=+-@" else v
-        return [dict(zip(head, map(clean, r))) for r in it if any(v is not None for v in r)]
+        return [dict(zip(head, map(clean, r), strict=False)) for r in it if any(v is not None for v in r)]
 
-    vendors = rows("Vendors")
-    pos, grns, invs = {}, {}, {}
+    s = lambda v: "" if v is None else str(v)
+    vendors = []
+    for r in rows("Vendors"):
+        v = {k: r.get(k) for k in VENDOR_COLS[:11]}
+        v.update(parse_terms(s(r["payment_terms"]) or "NET30"))
+        v.update({"bank_verified_by_callback": True, "status": "Active", "created_on": "", "wht": None})
+        if r.get("wht_rate"):
+            v["wht"] = {"type": "Royalties", "rate": float(r["wht_rate"]), "treaty_rate": 0.0, "certificate": "Certificate of residence", "certificate_expiry": s(r.get("wht_certificate_expiry"))}
+        vendors.append(v)
+    pos, recs, invs = {}, {}, {}
     for r in rows("PurchaseOrders"):
-        p = pos.setdefault(r["po_number"], {k: r[k] for k in PO_COLS[:5]} | {"status": "Open", "lines": []})
+        p = pos.setdefault(r["po_number"], {k: r[k] for k in PO_COLS[:5]} | {"status": "Open", "approved_by": "", "lines": []})
         p["lines"].append({k: r[k] for k in PO_COLS[5:]})
-    for r in rows("GoodsReceipts"):
-        g = grns.setdefault(r["grn_number"], {k: r[k] for k in GRN_COLS[:4]} | {"lines": []})
+    for r in rows("Receipts"):
+        g = recs.setdefault(r["grn_number"], {k: r[k] for k in REC_COLS[:5]} | {"lines": []})
         g["lines"].append({"line": r["line"], "qty_received": r["qty_received"]})
     for r in rows("Invoices"):
-        i = invs.setdefault(r["invoice_id"], {k: r[k] for k in INV_COLS[:11]} | {"currency": "EUR", "lines": []})
+        i = invs.setdefault(r["invoice_id"], {k: r.get(k) for k in INV_COLS[:14]} | {"currency": "EUR", "lines": []})
         i["lines"].append({k: r[k] for k in ("line", "description", "qty", "unit_price")})
+    from datetime import date, timedelta
     for i in invs.values():
-        i["net"] = round(sum(l["qty"] * l["unit_price"] for l in i["lines"]), 2)
-        i["gross"] = round(i["net"] + i["vat"], 2)
-    return {"company": "Uploaded data", "vendors": vendors, "purchase_orders": list(pos.values()),
-            "goods_receipts": list(grns.values()), "invoices": list(invs.values())}
+        i["net"] = round(sum(x["qty"] * x["unit_price"] for x in i["lines"]), 2)
+        i["gross"] = round(i["net"] + float(i["vat"] or 0), 2)
+        i["status"] = i.get("status") or "Open"
+        i["due_date"] = str(date.fromisoformat(s(i["invoice_date"])[:10]) + timedelta(days=int(i["payment_terms_days"] or 30)))
+    changes = [{**{k: r.get(k) for k in VC_COLS[:8]}, "callback": {"done": True, "by": r["callback_by"], "on": s(r.get("callback_on")), "number_called": r.get("number_called"),
+                "confirmed": s(r.get("callback_confirmed")).upper() in ("Y", "YES", "TRUE", "1")} if r.get("callback_by") else None,
+                "approved_by": r.get("approved_by"), "approved_on": r.get("approved_on"), "status": r["status"]} for r in rows("VendorChanges")]
+    return {**{k: base[k] for k in ("company", "people", "schedule")}, "payment_runs": [], "vendors": vendors, "purchase_orders": list(pos.values()),
+            "goods_receipts": list(recs.values()), "invoices": list(invs.values()), "credit_notes": [{k: r.get(k) for k in CN_COLS} for r in rows("CreditNotes")],
+            "vendor_changes": changes}

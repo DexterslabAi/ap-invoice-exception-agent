@@ -1,0 +1,19 @@
+{
+  "name": "ap-control-centre",
+  "version": "3.0.0",
+  "private": true,
+  "description": "Quality checks for the AP Control Centre web app",
+  "scripts": {
+    "lint": "eslint docs tests/ui",
+    "test:ui": "node tests/ui/ui_check.js",
+    "test:a11y": "node tests/ui/a11y_check.js",
+    "lighthouse": "lhci autorun"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@lhci/cli": "0.15.1",
+    "axe-core": "4.11.0",
+    "eslint": "10.15.0",
+    "globals": "17.14.0"
+  }
+}

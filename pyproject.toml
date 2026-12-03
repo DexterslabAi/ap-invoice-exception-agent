@@ -1,0 +1,24 @@
+[project]
+name = "ap-invoice-exception-agent"
+version = "3.0.0"
+description = "AP Control Centre: an AI agent that screens supplier invoices, vendor master changes and the payment run against P2P controls, with human approval and an audit trail."
+requires-python = ">=3.10"
+dependencies = ["anthropic>=0.40", "openpyxl>=3.1"]
+
+[project.optional-dependencies]
+test = ["pytest>=8.0"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 240
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B"]
+ignore = ["E741", "E731"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/ap_agent/agent.py" = ["E501"]  # supplier email and message templates read better on one line

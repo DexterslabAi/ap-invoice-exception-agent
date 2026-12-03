@@ -1,0 +1,201 @@
+/* End-to-end checks of the AP Control Centre web app in headless Chromium.
+   Run directly with `node tests/ui/ui_check.js` or through pytest (tests/test_ui.py). */
+const path = require("path");
+const assert = require("assert");
+const { chromium } = require("playwright");
+
+const ROOT = path.resolve(__dirname, "..", "..");
+const URL = "file://" + path.join(ROOT, "docs", "index.html");
+const GROUP = { home: "home", inbox: "work", invoices: "payables", suppliers: "payables", changes: "payables", credits: "payables", proposal: "payments", runs: "payments", paycal: "payments",
+  report: "reports", evidence: "reports", agent: "reports", audit: "reports", period: "admin", roles: "admin", integrations: "admin", controls: "admin", settings: "admin" };
+const VIEWS = Object.keys(GROUP);
+const DESK = { viewport: { width: 1440, height: 900 } }, PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
+
+async function open(browser, opts, hash = "home", user = "RK") {
+  const page = await browser.newPage({ acceptDownloads: true, reducedMotion: "reduce", ...opts });
+  const errors = [];
+  page.on("pageerror", e => errors.push(e.message));
+  page.on("console", m => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
+  await page.goto(URL + "#" + hash);
+  await page.waitForSelector(hash.startsWith("inbox") ? ".wi" : `.view[data-view=${hash || "home"}] h1`);
+  if (user !== "RK") await page.selectOption("#user", user);
+  return { page, errors };
+}
+const go = (page, hash) => page.evaluate(h => { location.hash = h; }, hash).then(() => page.waitForTimeout(150));
+const as = (page, u) => page.selectOption("#user", u).then(() => page.waitForTimeout(100));
+const wf = (page, id) => page.evaluate(i => { const r = APApp.state().byId[i]; return { state: r.wf.state, approvals: r.wf.approvals.slice(), decision: r.wf.decision || null }; }, id);
+const reopen = (page, id) => go(page, "home").then(() => go(page, "inbox/" + id));
+const approveBtn = page => page.locator(".view[data-view=inbox] .op-head button[data-act=approve]");
+
+const checks = {
+  async "opens on Home with the payables position"(b) {
+    const { page, errors } = await open(b, DESK);
+    assert.match(await page.locator(".view[data-view=home] h1").innerText(), /Good morning, Rahul/);
+    assert.match(await page.locator("#role").innerText(), /AP manager/);
+    assert.strictEqual(await page.locator(".home-k .kpi").count(), 6);
+    assert.match(await page.locator(".home-k .kpi").first().innerText(), /€575\.4k/);
+    assert.match(await page.locator("#ctx").innerText(), /PR-261126|Payment run/);
+    assert.match(await page.locator(".view[data-view=home]").innerText(), /Exceptions by type/);
+    assert.deepStrictEqual(errors, []);
+  },
+
+  async "every tab renders on desktop and phone without errors or sideways scroll"(b) {
+    for (const opts of [DESK, PHONE]) {
+      const { page, errors } = await open(b, opts);
+      for (const v of VIEWS) {
+        await go(page, v);
+        assert.strictEqual(await page.locator(".nav a[aria-current=page]").getAttribute("data-g"), GROUP[v], v);
+        if (v !== "inbox") assert.ok(await page.locator(`.view[data-view=${v}] h1`).count(), `${v} has a heading`);
+        assert.ok(!(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)), `${v} scrolls sideways at ${opts.viewport.width}px`);
+      }
+      assert.deepStrictEqual(errors, []);
+      await page.close();
+    }
+  },
+
+  async "My work lists every exception, most severe first"(b) {
+    const { page, errors } = await open(b, DESK, "inbox");
+    assert.strictEqual(await page.locator(".wi").count(), 21);
+    assert.match(await page.locator(".wi").first().innerText(), /INV-4269/);
+    assert.match(await page.locator(".wi").first().innerText(), /Bank details mismatch/);
+    assert.ok(!(await page.locator(".view[data-view=inbox]").innerText()).includes("Bank details changed"));
+    assert.deepStrictEqual(errors, []);
+  },
+
+  async "object page sections all render"(b) {
+    const { page, errors } = await open(b, DESK, "inbox/INV-4222");
+    const n = await page.locator(".op-sec button").count();
+    assert.ok(n >= 6);
+    for (let i = 0; i < n; i++) {
+      await page.locator(".op-sec button").nth(i).click();
+      assert.strictEqual(await page.locator(".op-sec button").nth(i).getAttribute("aria-selected"), "true");
+      assert.ok((await page.locator(".op-body").innerText()).length > 20);
+    }
+    await page.locator(".op-sec button", { hasText: "Three-way match" }).click();
+    assert.ok(await page.locator(".mflow .mnode").count() === 3);
+    assert.deepStrictEqual(errors, []);
+  },
+
+  async "segregation of duties: the processor cannot approve, the AP manager can"(b) {
+    const { page } = await open(b, DESK, "inbox/INV-4269", "CM");
+    assert.ok(await approveBtn(page).isDisabled());
+    await as(page, "PS");
+    assert.ok(await approveBtn(page).isDisabled(), "vendor master officer cannot approve invoices");
+    await as(page, "RK");
+    assert.ok(!(await approveBtn(page).isDisabled()));
+  },
+
+  async "a suspected duplicate is held for review, then rejected and leaves the run"(b) {
+    const { page, errors } = await open(b, DESK, "inbox/INV-4250");
+    const before = await page.evaluate(() => APApp.proposal().excluded.map(x => x.invoice_id));
+    assert.ok(before.includes("INV-4250"), "duplicate is on payment block in the proposal");
+    await approveBtn(page).click();
+    assert.strictEqual((await wf(page, "INV-4250")).state, "pending2", "over the dual limit, one approval is not enough");
+    await as(page, "NW");
+    await reopen(page, "INV-4250");
+    await approveBtn(page).click();
+    const s = await wf(page, "INV-4250");
+    assert.strictEqual(s.state, "done"); assert.strictEqual(s.decision, "Reject as duplicate");
+    const p = await page.evaluate(() => APApp.proposal());
+    assert.ok(![...p.included, ...p.excluded].some(x => x.invoice_id === "INV-4250"));
+    assert.deepStrictEqual(errors, []);
+  },
+
+  async "a false positive duplicate can be released by override with a reason"(b) {
+    const { page } = await open(b, DESK, "inbox/INV-4218");
+    await page.locator(".view[data-view=inbox] .op-head button[data-act=override]").click();
+    const opts = await page.locator("#ov-to option").allInnerTexts();
+    assert.ok(opts.includes("Release for payment"), opts.join());
+    await page.selectOption("#ov-to", "Release for payment");
+    await page.locator("[data-act=ov-save]").click();
+    assert.match(await page.locator("#ov-err").innerText(), /reason/i);
+    await page.fill("#ov-why", "Supplier confirmed two separate deliveries; credit checked.");
+    await page.locator("[data-act=ov-save]").click();
+    const s = await wf(page, "INV-4218");
+    assert.strictEqual(s.decision, "Release for payment");
+  },
+
+  async "release is not offered on a bank details mismatch"(b) {
+    const { page } = await open(b, DESK, "inbox/INV-4269");
+    await page.locator(".view[data-view=inbox] .op-head button[data-act=override]").click();
+    const opts = await page.locator("#ov-to option").allInnerTexts();
+    assert.ok(!opts.some(o => /^Release/.test(o)), opts.join());
+  },
+
+  async "large invoice decisions need two approvers"(b) {
+    const { page } = await open(b, DESK, "inbox/INV-4226");
+    await approveBtn(page).click();
+    assert.strictEqual((await wf(page, "INV-4226")).state, "pending2");
+    await reopen(page, "INV-4226");
+    assert.match(await page.locator(".op-head h2").innerText(), /INV-4226/);
+    assert.ok(await approveBtn(page).isDisabled(), "the first approver cannot give the second approval");
+    await as(page, "NW");
+    await approveBtn(page).click();
+    assert.strictEqual((await wf(page, "INV-4226")).state, "done");
+  },
+
+  async "payment run: proposer, approvers and releaser are different people"(b) {
+    const { page, errors } = await open(b, DESK, "proposal", "CM");
+    const approve = page.locator("[data-act=run-approve]"), release = page.locator("[data-act=run-release]");
+    assert.ok(await approve.isDisabled(), "the proposer cannot approve");
+    await as(page, "DK");
+    assert.ok(await approve.isDisabled(), "treasury does not approve runs");
+    await as(page, "RK");
+    await approve.click();
+    assert.strictEqual(await page.evaluate(() => APApp.state().pr.state), "proposed", "above the dual limit one approval is not enough");
+    await as(page, "NW");
+    await approve.click();
+    assert.strictEqual(await page.evaluate(() => APApp.state().pr.state), "approved");
+    assert.ok(await release.isDisabled(), "an approver cannot release");
+    await as(page, "DK");
+    await release.click();
+    const st = await page.evaluate(() => ({ pr: APApp.state().pr.state, paid: APApp.state().byId["INV-4086"].record.status }));
+    assert.deepStrictEqual(st, { pr: "released", paid: "Paid" });
+    await go(page, "runs");
+    assert.match(await page.locator(".view[data-view=runs] tbody tr").first().innerText(), /Released/);
+    assert.deepStrictEqual(errors, []);
+  },
+
+  async "the audit log records decisions with a hash chain and the evidence pack downloads"(b) {
+    const { page, errors } = await open(b, DESK, "inbox/INV-4228");
+    await approveBtn(page).click();
+    await go(page, "audit");
+    assert.match(await page.locator(".view[data-view=audit]").innerText(), /INV-4228/);
+    await go(page, "evidence");
+    const [dl] = await Promise.all([page.waitForEvent("download"), page.locator("[data-act=evidence-dl]").first().click()]);
+    assert.match(dl.suggestedFilename(), /\.xlsx$/);
+    assert.deepStrictEqual(errors, []);
+  },
+
+  async "the command palette finds an invoice"(b) {
+    const { page } = await open(b, DESK);
+    await page.keyboard.press("Control+k");
+    await page.fill("#pq", "INV-4269");
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(200);
+    assert.strictEqual(await page.evaluate(() => APApp.state().sel), "INV-4269");
+    assert.match(await page.locator(".op-head h2").innerText(), /INV-4269/);
+  },
+
+  async "the invoice list pages and exports every row"(b) {
+    const { page } = await open(b, DESK, "invoices");
+    assert.strictEqual(await page.locator(".view[data-view=invoices] tbody tr:not(.more)").count(), 50);
+    await page.locator("[data-act=more]").click();
+    assert.strictEqual(await page.locator(".view[data-view=invoices] tbody tr:not(.more)").count(), 100);
+    const [dl] = await Promise.all([page.waitForEvent("download"), page.locator(".view[data-view=invoices] [data-act=export-csv]").click()]);
+    const text = require("fs").readFileSync(await dl.path(), "utf8");
+    assert.strictEqual(text.trim().split("\n").length, 282);
+  },
+};
+
+(async () => {
+  const browser = await chromium.launch();
+  let failed = 0;
+  for (const [name, fn] of Object.entries(checks)) {
+    try { await fn(browser); console.log("ok   " + name); }
+    catch (e) { failed++; console.log("FAIL " + name + "\n     " + (e.message || e).split("\n").join("\n     ")); }
+  }
+  await browser.close();
+  console.log(`${Object.keys(checks).length - failed} of ${Object.keys(checks).length} checks passed`);
+  process.exit(failed ? 1 : 0);
+})();

@@ -1,122 +1,178 @@
-# AP Invoice Exception Agent
+# AP Control Centre
 
-**An AI agent that validates supplier invoices before payment.** The demo application is called **Payables Control**.
+[![Tests](https://github.com/DexterslabAi/ap-invoice-exception-agent/actions/workflows/tests.yml/badge.svg)](https://github.com/DexterslabAi/ap-invoice-exception-agent/actions/workflows/tests.yml)
+[![Quality gates](https://github.com/DexterslabAi/ap-invoice-exception-agent/actions/workflows/quality.yml/badge.svg)](https://github.com/DexterslabAi/ap-invoice-exception-agent/actions/workflows/quality.yml)
+![Accessibility: WCAG 2.2 AA](https://img.shields.io/badge/accessibility-WCAG%202.2%20AA-1D8150)
+![Lighthouse accessibility 100](https://img.shields.io/badge/Lighthouse%20accessibility-100-1D8150)
+![Data: synthetic](https://img.shields.io/badge/data-synthetic-2453C6)
 
-The agent performs a three-way match between each invoice, its purchase order (PO) and the goods receipt. It identifies exceptions such as price variances, duplicate invoices and unauthorised bank detail changes. For each exception, it determines the root cause, recommends an action and drafts the supplier or internal communication. An authorised approver then confirms or overrides the decision.
+**An AI agent that checks every supplier invoice, vendor master change and payment run before money leaves the bank.** AP Control Centre is the web app built on this agent, covering the Procure to Pay (P2P) process from invoice receipt to the released payment file.
+
+A rules engine screens each open invoice against 13 controls (three-way match, duplicates, bank details, VAT, payment terms, withholding tax) and each vendor master change against 4 more. Failed invoices go on an automatic payment block. For each exception, the agent investigates with read-only tools, finds the root cause, recommends an action, drafts the supplier or internal message and routes it to the owner. A person approves, overrides or reassigns the decision. The weekly payment run is then proposed, approved and released by three different people.
 
 **[Open the live demo](https://dexterslabai.github.io/ap-invoice-exception-agent/)**. The demo runs in the browser, requires no sign-in or API key, and uses synthetic data only.
 
-[![Demo of Payables Control](docs/demo/demo.gif)](https://dexterslabai.github.io/ap-invoice-exception-agent/)
+[![Demo of AP Control Centre](docs/demo/demo.gif)](https://dexterslabai.github.io/ap-invoice-exception-agent/)
 
-*An 80-second walkthrough of the application. [Watch the full-quality video (MP4)](docs/demo/demo.mp4) or [open the live demo](https://dexterslabai.github.io/ap-invoice-exception-agent/).*
+*A 50-second walkthrough: Home, a bank details mismatch, a duplicate invoice reviewed and rejected, a vendor bank change with no callback, and the payment run approved and released. [Watch the full-quality video (MP4)](docs/demo/demo.mp4) or [open the live demo](https://dexterslabai.github.io/ap-invoice-exception-agent/).*
 
 ---
 
 ## Business problem
 
-In most finance operations, a disproportionate share of accounts payable effort goes into the minority of invoices that fail matching. Each exception requires the team to locate the PO and goods receipt, compare line items, identify the responsible owner and follow up. Under month-end pressure, duplicate payments and fraudulent bank detail changes can go undetected.
+Most accounts payable effort goes into the minority of invoices that fail matching, and most payment losses come from a handful of events: a duplicate paid twice, a bank account changed by a fraudulent email, an overcharge nobody spotted. Teams find these late, chase them by email and approve the payment run without a clear view of what is held back and why.
 
-| | Manual process | With the agent |
+| | Manual process | With AP Control Centre |
 |---|---|---|
-| Invoices with no exceptions | Reviewed manually or by basic system rules | Cleared automatically after 9 control checks (72% in the demo) |
-| Invoices with exceptions | Approximately 14 minutes each to investigate | Approximately 3 minutes to review the agent's findings and approve |
-| Duplicate invoice with a reformatted number | Frequently missed | Detected |
-| Bank details changed on the invoice | Relies on manual detection | Payment blocked; the agent cannot release it |
-| Audit evidence | Spread across emails and spreadsheets | A single log of every check and decision |
+| Clean invoices | Reviewed by basic system rules, often by hand | Cleared after 13 control checks (94% first-pass match rate in the demo) |
+| Invoice exceptions | Locate the PO, receipt and supplier record, then chase the owner | Three-way match evidence, root cause, owner and draft message, ready to approve |
+| Duplicate invoices | Exact matches only; reformatted numbers and second supplier records are missed | Same supplier, reformatted number and cross-supplier (same VAT number) duplicates are held for review |
+| Bank details | Relies on someone noticing the change | Any mismatch with the supplier master blocks payment; changes need a callback to the number on file and a 14-day cooling-off |
+| Payment run | One approval, limited view of blocked items | Proposal with discounts, credit notes, withholding tax and every blocked invoice listed; proposer, approvers and treasury release are separate people |
+| Audit evidence | Spread across email, spreadsheets and the ERP | One log of every check, lookup and decision, exported as an Excel evidence pack with a SHA-256 fingerprint |
 
-*Time figures are planning assumptions for the demo, not measured results.*
+*Figures come from the synthetic demo data set, not from a live client.*
 
-## Three-way match
+## What the controls check
 
-Every invoice is checked against both supporting documents:
-
-| Comparison | What is checked | Exception raised |
+| Area | Checks | Example exceptions in the demo |
 |---|---|---|
-| **Invoice to purchase order** | The PO exists, belongs to the same supplier, and the invoiced unit price is within tolerance (2% or EUR 250 per line by default) | No PO, wrong supplier on PO, price variance |
-| **Invoice to goods receipt** | Goods have been received, and the invoiced quantity does not exceed the quantity received | No goods receipt, quantity variance |
-| **Invoice controls** | VAT is calculated correctly, the invoice is not a duplicate, bank details match the supplier master record, and free text contains no instructions aimed at the AI | VAT error, duplicate, bank detail change, prompt injection |
+| **Three-way match** | PO found, supplier matches the PO, price within tolerance (2% or EUR 250 per line), goods receipt or service entry posted, quantity within what was received | Sunflower oil billed at EUR 1,612 against EUR 1,480 on the PO; a short delivery; cleaning services with no service entry |
+| **Duplicates** | Same supplier and amount within 45 days, reformatted invoice numbers, a second supplier record with the same VAT number | A paid invoice sent again as a reminder; 07-48216 resent as 0748216; the same invoice billed through a duplicate supplier record |
+| **Bank and fraud** | Bank details match the supplier master, no payment inside the cooling-off period after a bank change, no instruction-like text | An invoice asking for payment to a new GB account; free text telling an AI reviewer to approve it |
+| **Tax and terms** | VAT arithmetic, VAT treatment (reverse charge for EU goods and non-EU services), payment terms match the master, withholding tax certificate valid | 25% VAT charged; Irish VAT on an EU reverse charge supplier; 14-day terms on a NET30 supplier; an expired US treaty certificate |
+| **Vendor master changes** | Approver is not the requester, request from a verified channel, callback to the number held on file, no existing supplier with the same VAT number | A bank change by email with no callback; a terms change approved by the person who requested it |
 
-Price is validated against the PO and quantity against the goods receipt, which is the standard three-way match used in accounts payable. In each case view, the three documents are shown side by side with any mismatched values highlighted.
+Every threshold can be changed on the **Settings** tab, and the controls re-run immediately.
+
+### Outcomes
+
+| Finding | Payment block | Agent recommendation | Owner |
+|---|---|---|---|
+| Bank details mismatch | Yes | Keep blocked, verify by callback | Treasury and fraud team |
+| Suspected duplicate | Yes | Reject as duplicate (or Release if a person confirms a false positive, with a written reason) | AP team |
+| Price or quantity variance | Yes (price block, quantity block) | Request credit note, or await receipt | Buyer, goods-in |
+| No PO, supplier mismatch on PO | Yes | Hold for PO confirmation | Buyer |
+| VAT error or wrong VAT treatment | Yes | Return to supplier | AP team, tax team |
+| Payment terms differ | Yes | Release on master terms | AP team |
+| Withholding tax certificate expired | Yes | Release net of withholding tax | Tax team |
+| Recent bank change | Yes | Hold until cooling-off ends | Treasury |
+
+The agent never auto-rejects. A suspected duplicate stays on payment block until a person decides.
 
 ## Application overview
 
-The application follows the layout of an enterprise finance system, with navigation tabs across the top. It is fully responsive and works on mobile devices.
+The application is built as a working tool rather than a dashboard. It follows familiar enterprise finance patterns: a shell bar with six areas, a context line that always shows the company, period, payment run status, open payables and period lock, worklists, object pages with header facts, sections and an action toolbar, and list reports with filter bars and an export toolbar. It is fully responsive and works on mobile devices.
 
-| Tab | Purpose |
-|---|---|
-| **Exceptions** | The approver's work queue: invoices awaiting a decision, prioritised by risk, with due dates and action owners. Selecting a case opens the PO, goods receipt and invoice side by side, along with the agent's findings, a draft communication, comments and history. Approvers can confirm, override (with a mandatory reason) or reassign a case, and approve several cases at once. |
-| **Invoices** | All invoices, with search, filters and CSV export. |
-| **Suppliers** | Suppliers ranked by risk score, with master data, invoice history and open exceptions. |
-| **Agent run** | A step-by-step replay of the agent processing all 50 invoices. |
-| **Reports** | Key metrics, a written management briefing and charts. Each metric and chart links to the underlying invoices. |
-| **Guardrails** | The nine controls that govern the agent, with evidence from the current run and a test for the prompt-injection filter. |
-| **Audit log** | A complete, read-only record of every check, lookup and decision, with search and export. |
-| **Settings** | Configurable control parameters (such as price tolerance and the dual-approval threshold) and Excel data import. |
+| Area | Screen | Purpose |
+|---|---|---|
+| **Home** | Home | Payables position: open and overdue payables, days payable outstanding (DPO), first-pass match rate, open exceptions, the payment run, cash requirement by payment run, ageing, exceptions by type, savings (duplicates stopped, overcharges held, discounts captured and at risk) and the items that need attention. A **Run agent** button on every screen replays the agent. |
+| **My work** | My work | The exception queue, prioritised by severity and value. Each item opens an object page with the agent's recommendation, control results, the three-way match (PO, receipt, invoice and line comparison), the draft message, the agent's steps, related items, comments and history. |
+| **Payables** | Invoices | Every invoice with payment status (scheduled, in run, paid, payment block with the reason) and control results. |
+| | Suppliers | The vendor master with terms, VAT treatment, masked bank account, last bank change, open balance and risk. |
+| | Vendor master changes | Bank, terms, address and new supplier requests with channel, callback and approver. |
+| | Credit notes | Credit notes and whether they are applied in the run. |
+| **Payments** | Payment proposal | The current run: included invoices, early payment discounts, credit notes, withholding tax, net payment, and every blocked invoice with its block reason. Approve and release with segregation of duties. |
+| | Payment runs | Released runs with proposer, approvers and releaser. |
+| | Payment calendar | Weekly runs and AP close milestones, moved before Irish public holidays. |
+| **Reports** | AP report | RAG-rated headline figures, a written AP manager briefing, ageing by supplier and open items by owner. |
+| | Audit evidence pack | One Excel workbook for audit (decisions, control results, payment run, vendor changes, settings and the full log) with a SHA-256 fingerprint of the audit log. |
+| | Agent activity | A replay of the agent reviewing every flagged item, tool call by tool call. |
+| | Audit log | Every rule result, lookup, recommendation and human decision, with CSV export. |
+| **Admin** | Period close | AP close checks, then close and reopen with a written reason. |
+| | Users and roles | Users, a permissions matrix and the segregation of duties rules. |
+| | Integrations | ERP extract, invoice capture, bank payment files (ISO 20022 pain.001 and camt.054), vendor portal, identity provider and Claude API. Simulated in the demo. |
+| | Controls | The guardrails that govern the agent, with live evidence and a test for the prompt-injection filter. |
+| | Settings | Control parameters and Excel or CSV upload. |
 
-Keyboard shortcuts on the Exceptions tab: **J** and **K** move between cases, **A** approves, **/** opens search.
+Keyboard shortcuts: **Ctrl+K** opens the command palette; in My work, **J** and **K** move between items, **A** approves and **/** filters.
 
-![Case view](docs/screenshots/case.png)
+![Home](docs/screenshots/00-home.png)
 
 ## Screenshots
 
-| Reports | Suppliers |
+| My work: bank details mismatch | Three-way match: price and quantity variance |
 |---|---|
-| ![Reports](docs/screenshots/reports.png) | ![Suppliers](docs/screenshots/suppliers.png) |
-| **Agent run** | **Guardrails** |
-| ![Agent run](docs/screenshots/agent-run.png) | ![Guardrails](docs/screenshots/guardrails.png) |
-| **Audit log** | **Settings** |
-| ![Audit log](docs/screenshots/audit-log.png) | ![Settings](docs/screenshots/settings.png) |
+| ![Work queue](docs/screenshots/01-work-queue.png) | ![Three-way match](docs/screenshots/02-three-way-match.png) |
+| **Duplicate held for review** | **Vendor bank change with no callback** |
+| ![Duplicate review](docs/screenshots/03-duplicate-review.png) | ![Vendor change](docs/screenshots/04-vendor-change-callback.png) |
+| **Payment proposal** | **Payment runs** |
+| ![Payment proposal](docs/screenshots/05-payment-proposal.png) | ![Payment runs](docs/screenshots/06-payment-runs.png) |
+| **Payment calendar** | **AP report** |
+| ![Payment calendar](docs/screenshots/07-payment-calendar.png) | ![AP report](docs/screenshots/08-ap-report.png) |
+| **Invoices** | **Suppliers** |
+| ![Invoices](docs/screenshots/09-invoices.png) | ![Suppliers](docs/screenshots/10-suppliers.png) |
+| **Vendor master changes** | **Agent activity** |
+| ![Vendor master changes](docs/screenshots/11-vendor-master-changes.png) | ![Agent activity](docs/screenshots/12-agent-activity.png) |
+| **Audit evidence pack** | **Period close** |
+| ![Audit evidence pack](docs/screenshots/13-audit-evidence-pack.png) | ![Period close](docs/screenshots/14-period-close.png) |
+| **Users and roles** | **Controls** |
+| ![Users and roles](docs/screenshots/15-users-and-roles.png) | ![Controls](docs/screenshots/16-controls.png) |
+| **Settings and Excel upload** | |
+| ![Settings](docs/screenshots/17-settings-excel-upload.png) | |
+
+| Mobile home | Mobile work queue | Mobile payment proposal |
+|---|---|---|
+| <img src="docs/screenshots/18-mobile-home.png" width="260" alt="Mobile home"> | <img src="docs/screenshots/19-mobile-queue.png" width="260" alt="Mobile work queue"> | <img src="docs/screenshots/20-mobile-payment-proposal.png" width="260" alt="Mobile payment proposal"> |
 
 ## Architecture
 
 ```
- Excel upload or ERP extract
+ Excel or CSV upload, or ERP extract (vendors, POs, receipts, invoices, credit notes, vendor changes)
         |
         v
  +------------------+
- |  Rules engine    |  9 deterministic controls: PO match, supplier match, goods
- |  engine.py       |  receipt, quantity, price tolerance, VAT, duplicates,
- +------------------+  bank details, prompt-injection screening
+ |  Rules engine    |  13 invoice checks and 4 vendor change checks; automatic payment blocks
+ |  engine.py       |
+ +------------------+
         |
         | exceptions only
         v
  +------------------+
- |  AI agent        |  Investigates using read-only tools: invoice, PO, goods
- |  agent.py        |  receipt, supplier record and invoice history
+ |  AI agent        |  Investigates with read-only tools: invoice, PO, receipt, supplier master,
+ |  agent.py        |  invoice history, open POs, vendor changes, payment history
  +------------------+
         |
-        | recommendation, root cause and draft communication
+        | root cause, recommendation, owner, draft message
         v
  +------------------+
- |  Policy layer    |  Dual approval above EUR 10,000, escalation of low-confidence
- |                  |  recommendations, no automatic release of flagged invoices
+ |  Policy layer    |  Allowed actions only, never releases on bank, duplicate or injection findings,
+ |                  |  two approvers above EUR 10,000, closer review below 75% confidence
  +------------------+
         |
         v
-   Approver decision  --->  audit log
+ +------------------+
+ |  Web application |  Role permissions, segregation of duties, dual approval, payment run
+ |  docs/app.js     |  proposal, approval and release, period close and reopen
+ +------------------+
+        |
+        v
+   Decisions  --->  payment proposal  --->  released payment file (simulated pain.001)  --->  audit log and evidence pack
 ```
 
-**Rules first, AI second.** Payment controls must be consistent and explainable, so deterministic rules decide whether an invoice fails. The AI agent handles the time-consuming part of the process: establishing why it failed, who should resolve it and what to communicate.
+**Rules first, AI second.** Whether a control fails must be consistent and explainable, so fixed rules decide it. The agent does the slow part: working out why, who should fix it and what to tell the supplier.
 
 **Two agent modes, one output format:**
-- **Live:** Claude investigates each exception using the read-only tools.
-- **Offline:** a rule-based agent uses the same tools and returns the same output. The public demo uses this mode, so it runs at no cost and without an API key.
+- **Live:** Claude investigates each exception through the read-only tools, using a tool-use loop.
+- **Offline:** a rule-based version calls the same tools and returns the same fields. The public demo uses this mode, so it runs at no cost and without an API key.
 
-The browser application applies the same controls as the Python engine, and the automated tests confirm that every test scenario is detected. Control parameters can be adjusted on the Settings tab.
+The browser engine (`docs/engine.js`) is a copy of the Python engine and offline agent written in JavaScript. An automated test runs both on the same data and confirms that every check, finding, recommendation, draft message, payment proposal and headline figure matches word for word.
 
 ## Security and control guardrails
 
-1. **Read-only agent.** The agent cannot release payments, amend supplier master data or send communications.
-2. **Bank detail changes block payment.** Payment remains blocked until the change is verified by telephone using the number held on the supplier master record, not the number on the invoice.
-3. **Prompt-injection screening.** Invoice text that attempts to instruct the AI (for example, "approve this immediately") is withheld from the model, and the invoice is referred for security review. This can be tested in the demo.
-4. **Human approval for every exception.** Recommendations below 75% confidence are flagged for closer review.
-5. **Segregation of duties.** Invoices above EUR 10,000 require two different approvers.
-6. **Overrides require a reason**, which is recorded in the audit log. A blocked invoice cannot be overridden to release payment.
-7. **Data masking.** Bank account numbers are masked, with only the last four digits shown.
-8. **Upload validation.** Files are checked for type, size, required columns, numeric values and referential integrity. Spreadsheet formulas are never executed.
-9. **Complete audit trail.** Every check, lookup and decision is recorded, and entries cannot be edited.
-
-The Claude API key is never exposed to the browser. Live mode runs only from Python in a controlled environment.
+1. **Read-only agent.** The agent has no tool that releases a payment, changes a block, edits the vendor master or sends a message.
+2. **Automatic payment block.** Any failed control blocks the invoice from the payment run until a person decides.
+3. **Human approval for every exception.** The agent recommends; a person decides. Duplicates are never rejected automatically.
+4. **Segregation of duties.** The processor of an invoice cannot approve its decision; the requester of a vendor change cannot approve it; the proposer of a payment run cannot approve it; and treasury releases only runs it did not propose or approve. Try it in the demo by switching user in the top bar.
+5. **Dual approval.** Invoice decisions above EUR 10,000 and payment runs above EUR 50,000 (both adjustable in Settings) need two approvers.
+6. **Bank change verification.** Verification uses only the phone number on the supplier master, never one from the invoice or an email. Payments to a new account are held for a 14-day cooling-off period.
+7. **No release on high-risk findings.** Release is not offered on a bank details mismatch or instruction-like text, even by override.
+8. **Prompt-injection screening.** Invoice text that tries to instruct the AI is withheld from the model and shown only to the human reviewer.
+9. **Overrides need a reason**, which is written to the audit log. If an override changes a decision that already has a first approval, that approval is cleared.
+10. **Complete audit trail.** Every rule result, lookup, recommendation and decision is recorded and cannot be edited.
+11. **Period close.** Closing the AP period stops approvals and payment run changes; closing with open exceptions, and every reopening, needs a written reason.
+12. **Audit evidence pack.** The full state exports to one Excel workbook, with a SHA-256 fingerprint of the audit log.
+13. **Data stays in the browser.** Uploaded files are processed on the device; spreadsheet formulas are neutralised on export. The Claude API key is never exposed to the browser.
 
 ## Running locally
 
@@ -128,30 +184,53 @@ pip install -r requirements.txt
 # Offline agent (no API key required)
 PYTHONPATH=src python -m ap_agent.pipeline
 
-# Live agent using Claude
+# Live agent using Claude (model set by AP_AGENT_MODEL)
 export ANTHROPIC_API_KEY=your-key-here
 PYTHONPATH=src python -m ap_agent.pipeline --live
 
 # Run the tests
-PYTHONPATH=src pytest -q
+pytest -q
 
 # Run the web application
 cd docs && python -m http.server 8000   # then open http://localhost:8000
 ```
 
-To process your own data, populate `docs/ap-data-template.xlsx` (four sheets: Vendors, PurchaseOrders, GoodsReceipts and Invoices) and upload it on the **Settings** tab.
+To use your own data, fill in `docs/ap-data-template.xlsx` (sheets Vendors, PurchaseOrders, Receipts, Invoices, CreditNotes and VendorChanges) and upload it on the **Settings** tab, or upload a CSV with the Invoices columns.
+
+## Tests and quality gates
+
+`pytest -q` runs 34 tests:
+
+- **Engine:** every planted scenario is caught exactly once, clean invoices pass every check, invoice totals agree with their lines, the payment proposal never pays a blocked invoice, a rejected duplicate leaves the run, withholding tax is deducted on release, and no date falls on the 13th.
+- **Agent:** complete recommendations for every exception, no release on bank, duplicate or injection findings, duplicates routed for human review, dual approval above the limit, the callback number comes from the supplier master, and the tools are read only.
+- **Excel:** the template round trip gives the same exceptions, and exports neutralise formula injection.
+- **Browser and Python match:** the browser engine and the Python engine produce identical findings, agent output, payment proposal and position.
+- **Browser end to end:** 13 checks in headless Chromium cover Home, every screen on desktop and phone with no sideways scroll, the work queue, object page sections, segregation of duties, a duplicate reviewed and rejected, a false positive released by override, no release on a bank mismatch, dual approval, the payment run from proposal to release, the audit log and evidence pack, the command palette, and list paging with full CSV export.
+- **Accessibility:** axe-core scans every screen, the item drawer and a dialog on desktop and phone against WCAG 2.2 level AA. Any violation fails the build.
+
+Every push and pull request runs two GitHub Actions workflows:
+
+| Workflow | Job | Fails when |
+|---|---|---|
+| Tests | Unit, parity, browser and accessibility tests | Any test fails |
+| Quality gates | Lint | ESLint (JavaScript) or Ruff (Python) reports an issue |
+| | Accessibility | axe-core finds a WCAG 2.2 AA violation on any screen |
+| | Lighthouse | Accessibility is below 100, best practices below 95, SEO below 90 or performance below 60 (median of three runs) |
+
+Run them locally with `npm ci`, then `npx eslint .`, `ruff check src tests`, `node tests/ui/a11y_check.js` and `npx lhci autorun`.
 
 ## Test data
 
-The demo uses synthetic data for a fictional Irish food manufacturer, Harbourline Foods Ltd, comprising 12 suppliers, 48 purchase orders and 50 invoices. Fourteen invoices contain test scenarios covering:
+The demo uses synthetic data for a fictional Irish food manufacturer, **Harbourline Foods Ltd** (IE01), in EUR. The position is shown on payment day, Thursday 26 November 2026, 10:00. The data set holds 14 supplier records, 281 invoices received since 1 September (112 open), 8 released weekly payment runs, 3 credit notes and 6 vendor master changes, with planted scenarios including:
 
-- price and quantity variances
-- a missing purchase order and missing goods receipts
-- an exact duplicate and a duplicate with a reformatted invoice number
-- an invoice quoting another supplier's purchase order
-- a VAT calculation error
-- an unauthorised bank detail change
-- a prompt-injection attempt in the invoice text
+- an invoice asking for payment to a bank account that is not on the supplier master, and a matching bank change requested by email with no callback
+- an exact duplicate of a paid invoice, a duplicate with a reformatted number, and a duplicate billed through a second supplier record with the same VAT number
+- price, quantity, and price and quantity variances, plus a 1% uplift that must pass
+- no goods receipt, no service entry, no PO, and an invoice quoting another supplier's PO
+- a VAT calculation error, Irish VAT charged by an EU reverse charge supplier, and terms that differ from the master
+- an expired withholding tax certificate on a US royalty invoice
+- a first payment to a recently changed bank account inside the cooling-off period
+- invoice text that tries to instruct the AI, and a terms change approved by its own requester
 
 No client, employer or personal data is used.
 
@@ -159,30 +238,38 @@ No client, employer or personal data is used.
 
 ```
 src/ap_agent/
-  data_gen.py    generates the synthetic data set and test scenarios
-  engine.py      the nine control checks, including the three-way match
+  data_gen.py    generates the synthetic data set and planted scenarios
+  engine.py      the 17 control checks, payment proposal and payables position
   tools.py       the read-only tools available to the agent
   agent.py       the Claude agent, the offline agent and the policy layer
   excel_io.py    Excel template import and export
   pipeline.py    end-to-end processing
-tests/           automated tests for every test scenario
+tests/           engine, agent, Excel, matching, browser and accessibility tests
+.github/         GitHub Actions: tests and quality gates (lint, accessibility, Lighthouse)
+package.json     ESLint, axe-core and Lighthouse CI for the quality gates
+CHANGELOG.md     release notes
 docs/
   index.html     the web application (hosted on GitHub Pages)
-  app.js         screens, approvals, comments and upload
+  app.js         screens, approvals, payment run, upload and audit log
   engine.js      the same controls and offline agent, running in the browser
   styles.css     styling
   sample-data.js the synthetic data set used by the demo
+  vendor/        SheetJS for reading Excel in the browser
   ap-data-template.xlsx   Excel template for your own data
   screenshots/   images used in this README
   demo/          demo video (GIF and MP4)
 ```
 
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md). Current version: **3.0.0**.
+
 ## Roadmap
 
-- PDF invoice capture, using Claude to extract invoice data
+- E-invoicing intake through PEPPOL and direct extracts from SAP S/4HANA, Oracle and Dynamics through read-only APIs
+- Supplier statement reconciliation
 - An MCP server exposing the tools to Claude Desktop
-- Accuracy evaluation against a labelled set of 200 invoices
 
 ---
 
-Built by **Rahul Dilip Kumar**, Programme Manager, Finance Technology and Transformation. [GitHub: DexterslabAi](https://github.com/DexterslabAi)
+Built by Rahul Dilip Kumar ([DexterslabAi](https://github.com/DexterslabAi)). Synthetic data only.

@@ -1,0 +1,10 @@
+/* Runs docs/engine.js in Node on a data set read from stdin and prints the results as JSON (used by tests/test_parity.py). */
+const fs = require("fs"), path = require("path"), vm = require("vm");
+const ctx = { window: {}, console };
+vm.createContext(ctx);
+vm.runInContext(fs.readFileSync(path.join(__dirname, "../../docs/engine.js"), "utf8"), ctx);
+const data = JSON.parse(fs.readFileSync(0, "utf8"));
+const X = ctx.window.APEngine, rows = X.runAll(data);
+const strip = r => ({ item_id: r.item_id, kind: r.kind, checks: r.checks, severity: r.severity, impact: r.impact,
+  findings: r.findings.map(f => ({ code: f.code, severity: f.severity, message: f.message, value: f.value })), agent: r.agent || null });
+process.stdout.write(JSON.stringify({ rows: rows.map(strip), proposal: X.proposal(data, rows), position: X.position(data, rows) }));

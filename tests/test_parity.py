@@ -1,0 +1,57 @@
+"""The browser engine (docs/engine.js) must reach the same conclusions as the Python engine, word for word."""
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from ap_agent.engine import position, proposal
+
+ROOT = Path(__file__).resolve().parents[1]
+FIELDS = ["summary", "root_cause", "recommendation", "route_to", "recommended_action", "confidence", "draft",
+          "approvals_required", "low_confidence", "human_review_required", "related", "trace"]
+
+
+def _norm(x):
+    if isinstance(x, dict):
+        return {k: _norm(v) for k, v in x.items()}
+    if isinstance(x, list):
+        return [_norm(v) for v in x]
+    if isinstance(x, float) and x.is_integer():
+        return int(x)
+    if isinstance(x, float):
+        return round(x, 4)
+    return x
+
+
+@pytest.fixture(scope="module")
+def js(data):
+    if shutil.which("node") is None:
+        pytest.skip("Node.js not installed")
+    out = subprocess.run(["node", str(ROOT / "tests" / "ui" / "engine_dump.js")], input=json.dumps(data), capture_output=True, text=True, check=True)
+    return json.loads(out.stdout)
+
+
+def test_controls_match(js, rows):
+    j = {r["item_id"]: r for r in js["rows"]}
+    assert len(j) == len(rows)
+    for r in rows:
+        x = j[r["item_id"]]
+        assert x["checks"] == r["checks"] and x["severity"] == r["severity"], r["item_id"]
+        assert abs(x["impact"] - r["impact"]) < 0.01, r["item_id"]
+        assert [(f["code"], f["severity"], f["message"]) for f in x["findings"]] == [(f["code"], f["severity"], f["message"]) for f in r["findings"]], r["item_id"]
+
+
+def test_agent_output_matches(js, rows, triage):
+    j = {r["item_id"]: r for r in js["rows"]}
+    for r in rows:
+        if r["findings"]:
+            a = triage(r)
+            for k in FIELDS:
+                assert _norm(json.loads(json.dumps(a.get(k)))) == _norm(j[r["item_id"]]["agent"].get(k)), (r["item_id"], k)
+
+
+def test_payment_proposal_and_position_match(js, data, rows):
+    assert _norm(js["proposal"]) == _norm(json.loads(json.dumps(proposal(data, rows))))
+    assert _norm(js["position"]) == _norm(json.loads(json.dumps(position(data, rows))))
