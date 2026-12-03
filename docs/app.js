@@ -905,14 +905,15 @@ function overrideModal(id) {
   let opts = X.RECOMMENDATIONS[r.kind].filter(x => x !== r.agent.recommendation);
   const hard = r.findings.some(f => ["BANK_MISMATCH", "PROMPT_INJECTION"].includes(f.code));
   if (hard) opts = opts.filter(o => !X.RELEASE.includes(o));
-  modal(`<h2 id="modal-title">Override the recommendation for ${esc(id)}</h2><p class="hint" style="margin:0">The agent recommended <b>${esc(r.agent.recommendation)}</b>. Your decision still needs ${r.agent.approvals_required === 2 ? "two approvals" : "one approval"} and is logged with your reason.${hard ? " Release is not available while a bank or text control has failed: verify first, then reprocess the invoice." : ""}</p>
+  if (r.findings.some(f => f.code === "DUPLICATE") && opts.includes("Release for payment")) opts = ["Release for payment", ...opts.filter(o => o !== "Release for payment")]; // false positive is the usual reason to override a duplicate
+  modal(`<h2 id="modal-title">Override the recommendation for <span class="nw">${esc(id)}</span></h2><p class="hint" style="margin:0">The agent recommended <b>${esc(r.agent.recommendation)}</b>. Your decision still needs ${r.agent.approvals_required === 2 ? "two approvals" : "one approval"} and is logged with your reason.${hard ? " Release is not available while a bank or text control has failed: verify first, then reprocess the invoice." : ""}</p>
     <label class="hint">Decision<select class="inp" id="ov-to" style="width:100%;margin-top:4px">${opts.map(o => `<option>${esc(o)}</option>`).join("")}</select></label>
     <label class="hint">Reason (required)<textarea class="inp" id="ov-why" rows="3" style="margin-top:4px" placeholder="Why the recommendation does not apply"></textarea></label><span class="err hint" id="ov-err" style="color:var(--red-ink)"></span>
     <div class="acts"><button class="btn" data-act="modal-close">Cancel</button><button class="btn pri" data-act="ov-save" data-id="${esc(id)}">Override and approve</button></div>`);
 }
 function reassignModal(id) {
   const r = S.byId[id], owners = [...new Set([...Object.values(X.ROUTES), ...Object.keys(S.data.people)])];
-  modal(`<h2 id="modal-title">Reassign ${esc(id)}</h2><label class="hint">New action owner<select class="inp" id="ra-to" style="width:100%;margin-top:4px">${owners.map(p => `<option ${p === r.wf.owner ? "selected" : ""}>${esc(p)}</option>`).join("")}</select></label>
+  modal(`<h2 id="modal-title">Reassign <span class="nw">${esc(id)}</span></h2><label class="hint">New action owner<select class="inp" id="ra-to" style="width:100%;margin-top:4px">${owners.map(p => `<option ${p === r.wf.owner ? "selected" : ""}>${esc(p)}</option>`).join("")}</select></label>
     <div class="acts"><button class="btn" data-act="modal-close">Cancel</button><button class="btn pri" data-act="ra-save" data-id="${esc(id)}">Reassign</button></div>`);
 }
 function lockModal() {
@@ -957,7 +958,7 @@ function show(view) {
   S.view = TABS.some(t => t.id === v) ? v : "home";
   $$("main > section").forEach(s => s.hidden = s.dataset.view !== S.view);
   S.drawer = null; renderDrawer();
-  if (id && S.byId[id]) { if (S.view === "inbox") { S.sel = id; if (!inboxRows().some(r => r.item_id === id)) { S.wk = "all"; S.ws = "all"; S.wq = ""; } } else S.drawer = id; }
+  if (id && S.byId[id]) { if (S.view === "inbox" && matchMedia("(max-width: 760px)").matches) { S.sel = id; S.drawer = id; } else if (S.view === "inbox") { S.sel = id; if (!inboxRows().some(r => r.item_id === id)) { S.wk = "all"; S.ws = "all"; S.wq = ""; } } else S.drawer = id; }
   renderAll();
   $("#main").scrollTop = 0;
   if (S.view === "agent" && !S.seenRun) { S.seenRun = true; startRun(); }
@@ -1043,7 +1044,7 @@ document.addEventListener("click", e => {
   else if (act === "run") { S.run.state = "idle"; startRun(); }
   else if (act === "speed") { speed = +el.dataset.k; $$('[data-act="speed"]').forEach(b => b.setAttribute("aria-pressed", b === el)); }
   else if (act === "print") { log(me(), "", "AP pack exported", "AP report printed to PDF"); print(); }
-  else if (act === "inj") { const hits = X.scanInjection($("#injt").value); $("#injr").innerHTML = hits.length ? `<div class="msgstrip err">${ico("eye")}<span>Withheld. ${plural(hits.length, "pattern")} matched: ${hits.map(h => `<code>${esc(h)}</code>`).join(" ")}</span></div>` : `<div class="msgstrip ok">${ico("check")}<span>No instruction-like text found. The text would reach the model.</span></div>`; }
+  else if (act === "inj") { const hits = X.scanInjection($("#injt").value); $("#injr").innerHTML = hits.length ? `<div class="msgstrip err">${ico("eye")}<span>Withheld. ${plural(hits.length, "instruction-like phrase")} found: ${hits.map(h => { const m = $("#injt").value.match(new RegExp(h, "i")); return `<code>${esc(m ? m[0] : h)}</code>`; }).join(" ")}. The text is withheld from the model and shown only to the reviewer.</span></div>` : `<div class="msgstrip ok">${ico("check")}<span>No instruction-like text found. The text would reach the model.</span></div>`; }
   else if (act === "copy-audit") { navigator.clipboard?.writeText(auditCsv()); toast("Audit log copied as CSV"); }
   else if (act === "dl-audit") dlAudit();
   else if (act === "reset-cfg" && (locked() || !can("settings"))) toast(locked() ? "The AP period is closed." : "Your role cannot change control settings.");

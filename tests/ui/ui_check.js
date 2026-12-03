@@ -53,6 +53,44 @@ const checks = {
     }
   },
 
+  async "no text overflows its box on phone, tablet or desktop"(b) {
+    const VIEWS_X = [...VIEWS, "inbox/INV-4222", "inbox/VC-306"];
+    for (const width of [360, 390, 768, 820, 1024, 1180, 1280, 1440]) {
+      const { page, errors } = await open(b, { viewport: { width, height: 900 }, ...(width < 800 ? { isMobile: true, hasTouch: true } : {}) });
+      const clash = await page.evaluate(() => {
+        const last = [...document.querySelectorAll("#nav a")].pop().getBoundingClientRect(), next = document.querySelector("#nav").nextElementSibling.getBoundingClientRect();
+        return last.top < next.bottom && next.top < last.bottom && last.right > next.left + 1;
+      });
+      assert.ok(!clash, `menu tabs run under the search button at ${width}px`);
+      for (const v of VIEWS_X) {
+        await go(page, v);
+        const bad = await page.evaluate(() => {
+          const root = [...document.querySelectorAll(".view")].find(x => !x.hidden), out = [];
+          const skip = ".tbl-wrap,.seg,.subnav,nav,.wl-items,.term,.mcal,.op-sec,svg";
+          for (const el of [...root.querySelectorAll("*"), ...document.querySelectorAll("header.shell *, #ctx *")]) {
+            const cs = window.getComputedStyle(el);
+            if (cs.display === "none" || el.closest(skip)) continue;
+            const r = el.getBoundingClientRect();
+            if (!r.width) continue;
+            if (cs.overflowX === "visible" && el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 2) out.push(`${el.className || el.tagName}: ${(el.innerText || "").slice(0, 30)}`);
+            else if (r.right > window.innerWidth + 1 && !el.closest(".drawer,.modal,.palette")) out.push(`off screen ${el.className || el.tagName}`);
+          }
+          return out.slice(0, 5);
+        });
+        assert.deepStrictEqual(bad, [], `${v} at ${width}px`);
+      }
+      assert.deepStrictEqual(errors, []);
+      await page.close();
+    }
+  },
+
+  async "a phone link to an item opens it"(b) {
+    const { page, errors } = await open(b, PHONE, "inbox/INV-4269");
+    assert.ok(await page.locator("#drawer").evaluate(d => !d.inert));
+    assert.match(await page.locator("#drawer h2").innerText(), /INV-4269/);
+    assert.deepStrictEqual(errors, []);
+  },
+
   async "My work lists every exception, most severe first"(b) {
     const { page, errors } = await open(b, DESK, "inbox");
     assert.strictEqual(await page.locator(".wi").count(), 21);
@@ -105,7 +143,7 @@ const checks = {
     const { page } = await open(b, DESK, "inbox/INV-4218");
     await page.locator(".view[data-view=inbox] .op-head button[data-act=override]").click();
     const opts = await page.locator("#ov-to option").allInnerTexts();
-    assert.ok(opts.includes("Release for payment"), opts.join());
+    assert.strictEqual(opts[0], "Release for payment", "a false positive is the usual reason to override a duplicate");
     await page.selectOption("#ov-to", "Release for payment");
     await page.locator("[data-act=ov-save]").click();
     assert.match(await page.locator("#ov-err").innerText(), /reason/i);

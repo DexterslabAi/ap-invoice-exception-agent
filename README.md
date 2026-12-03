@@ -205,7 +205,7 @@ To use your own data, fill in `docs/ap-data-template.xlsx` (sheets Vendors, Purc
 - **Agent:** complete recommendations for every exception, no release on bank, duplicate or injection findings, duplicates routed for human review, dual approval above the limit, the callback number comes from the supplier master, and the tools are read only.
 - **Excel:** the template round trip gives the same exceptions, and exports neutralise formula injection.
 - **Browser and Python match:** the browser engine and the Python engine produce identical findings, agent output, payment proposal and position.
-- **Browser end to end:** 13 checks in headless Chromium cover Home, every screen on desktop and phone with no sideways scroll, the work queue, object page sections, segregation of duties, a duplicate reviewed and rejected, a false positive released by override, no release on a bank mismatch, dual approval, the payment run from proposal to release, the audit log and evidence pack, the command palette, and list paging with full CSV export.
+- **Browser end to end:** 15 checks in headless Chromium cover Home, every screen on desktop and phone with no sideways scroll, no text overflowing its box and no menu tab hidden under the search button at eight screen widths from 360 to 1440 px, phone links to items, the work queue, object page sections, segregation of duties, a duplicate reviewed and rejected, a false positive released by override, no release on a bank mismatch, dual approval, the payment run from proposal to release, the audit log and evidence pack, the command palette, and list paging with full CSV export.
 - **Accessibility:** axe-core scans every screen, the item drawer and a dialog on desktop and phone against WCAG 2.2 level AA. Any violation fails the build.
 
 Every push and pull request runs two GitHub Actions workflows:
@@ -262,7 +262,7 @@ docs/
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md). Current version: **3.0.0**.
+See [CHANGELOG.md](CHANGELOG.md). Current version: **3.0.1**.
 
 ## Roadmap
 

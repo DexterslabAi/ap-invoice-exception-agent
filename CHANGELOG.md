@@ -1,5 +1,17 @@
 # Changelog
 
+## 3.0.1 (3 December 2026)
+
+Mobile and tablet audit fixes.
+- Payment run steps (Proposed, Approved, Released) on the Home card no longer overflow their boxes on phones; the icon sits above the label.
+- Top bar on laptops and tablets (761 to 1366 px): the search box no longer covers the Reports and Admin tabs. Labels collapse in order (search text, then the Run agent label, then the app name), and between 761 and 900 px the tabs move to their own row.
+- Object page header and agent recommendation no longer squeeze on tablets (768 to 1380 px): actions wrap below the title and the recommendation stacks.
+- On phones, a link to an item in My work (for example from a supplier page) now opens the item instead of showing the list only.
+- Supplier and item panels: the close button stays top right, and header figures sit in a tidy two-column grid on phones.
+- Overriding a suspected duplicate now offers Release for payment first, as a false positive is the usual reason to override.
+- The prompt-injection test on the Controls page shows the phrases it found, not the technical patterns.
+- New browser checks: no text overflows its box and the menu tabs never run under the search button, at eight widths from 360 to 1440 px, and phone links open the item. Browser end-to-end checks grow to 15.
+
 ## 3.0.0 (3 December 2026)
 
 Rebuilt as **AP Control Centre**, to the same enterprise standard as R2R Control Centre, after an end-to-end review of the Procure to Pay process.

@@ -1,6 +1,6 @@
 {
   "name": "ap-control-centre",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "private": true,
   "description": "Quality checks for the AP Control Centre web app",
   "scripts": {

@@ -629,3 +629,53 @@ button.cev:hover { outline: 1px solid var(--blue) }
 .mlist li { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; font-size: 13px }
 tr.more td { text-align: center; padding: 10px }
 .mcal td.hol .dn, .mcal td.out .dn { color: var(--grey-ink) }
+.steps.sm li { grid-template-columns: 22px minmax(0, 1fr); column-gap: 6px }
+.steps.sm .sd { width: 20px; height: 20px }
+.steps li b { overflow-wrap: anywhere }
+@media (max-width: 760px) {
+  .steps.sm { gap: 6px; padding: 10px 12px }
+  .steps.sm li { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; row-gap: 4px; padding: 8px 4px }
+  .steps.sm li > span:not(.sd) { grid-column: 1 }
+  .runsum { gap: 10px; align-items: start }
+  .runsum b { font-size: 16px }
+}
+@media (max-width: 1380px) {
+  .op-title { flex-wrap: wrap }
+  .op-title > div:first-child { flex: 1 1 100% }
+  .op-actions { margin-left: 0; width: 100%; justify-content: flex-start }
+}
+@media (max-width: 1180px) {
+  .decision { grid-template-columns: minmax(0, 1fr) }
+  .view.split { grid-template-columns: 300px minmax(0, 1fr) }
+}
+@media (max-width: 960px) { .view.split .kv { grid-template-columns: minmax(0, 1fr); gap: 2px 0 } .view.split .kv dd { margin-bottom: 8px } }
+.drawer .op-head { position: relative; padding-right: 56px }
+.drawer [data-act=close-drawer] { position: absolute; top: 8px; right: 8px }
+@media (max-width: 760px) {
+  .op-kf { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px }
+  .kf { margin-right: 0; padding-right: 0; border-right: 0; border-bottom: 1px solid var(--line-2) }
+  .kf .v { white-space: normal; overflow-wrap: anywhere }
+}
+.op-title h2 .mono, .wi .mono { white-space: nowrap }
+/* Shell bar: tabs never shrink under the search box; lower-priority labels collapse first */
+@media (min-width: 761px) {
+  .nav { flex: none }
+  .cmdk { flex: 0 1 330px; width: auto; min-width: 36px; max-width: none }
+}
+@media (min-width: 761px) and (max-width: 1280px) {
+  .runbtn { padding: 0 10px } .runbtn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
+  .nav a { padding: 0 11px }
+}
+@media (min-width: 761px) and (max-width: 1060px) {
+  .brand b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
+  .shell { gap: 10px; padding: 0 14px } .nav { margin-left: 4px } .nav a { padding: 0 9px }
+  .who select { max-width: 130px; text-overflow: ellipsis }
+}
+@media (min-width: 761px) and (max-width: 900px) {
+  .shell { height: auto; flex-wrap: wrap; padding: 8px 14px 0; row-gap: 6px }
+  .brand b { position: static; width: auto; height: auto; overflow: visible; clip: auto }
+  .nav { order: 5; width: 100%; margin: 0 -14px; padding: 0 6px; height: 42px; flex: 1 0 100% }
+  .cmdk { margin-left: auto; flex: none; width: 36px }
+}
+@media (min-width: 761px) and (max-width: 1180px) { .cmdk { flex: none; width: 36px; margin-left: auto } .who select { max-width: none } }
+@media (max-width: 1366px) { .ctx .src { display: none } }
