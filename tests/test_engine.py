@@ -7,7 +7,8 @@ EXPECTED = {"BANK_MISMATCH": 1, "BANK_COOLING": 1, "DUPLICATE": 3, "PRICE_VARIAN
             "VENDOR_MISMATCH": 2, "VAT_ERROR": 1, "VAT_TREATMENT": 1, "PAYMENT_TERMS": 1, "WHT_CERT": 1, "PROMPT_INJECTION": 1,
             "SELF_APPROVED": 1, "DUPLICATE_VENDOR": 1, "PENDING_APPROVAL": 1, "CALLBACK_MISSING": 1, "UNVERIFIED_SOURCE": 1,
             "PAYMENT_RETURNED": 1, "SANCTIONS_HIT": 1, "SANCTIONS_MATCH": 1, "SPOOFED_SENDER": 1, "REQUEST_BANK": 1, "NO_INVOICE": 1, "URGENT_READY": 1,
-            "CURRENCY_MISMATCH": 1, "DOA_LIMIT": 1, "IBAN_INVALID": 1}
+            "CURRENCY_MISMATCH": 1, "DOA_LIMIT": 1, "IBAN_INVALID": 1,
+            "QUERY_READY": 6, "STATEMENT_GAP": 1, "QUERY_SENDER": 2, "QUERY_BANK_CHANGE": 1, "QUERY_INJECTION": 1}
 
 
 def test_every_planted_scenario_is_caught_exactly(flagged):
@@ -118,7 +119,7 @@ def test_dataset_is_deterministic():
 
 def test_severity_ranks(rows):
     c = Counter(r["severity"] for r in rows if r["findings"])
-    assert c["critical"] == 5
+    assert c["critical"] == 6
 
 
 def test_invoice_totals_agree_with_lines(data):

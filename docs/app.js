@@ -47,7 +47,7 @@ const ico = (n, s = 16) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" 
 
 const NAV = [
   { id: "home", label: "Home", views: [["home", "Home"]] },
-  { id: "work", label: "My work", views: [["inbox", "My work"]] },
+  { id: "work", label: "My work", views: [["inbox", "My work"], ["queries", "Supplier queries"]] },
   { id: "payables", label: "Payables", views: [["invoices", "Invoices"], ["suppliers", "Suppliers"], ["changes", "Vendor master changes"], ["screening", "Sanctions screening"], ["credits", "Credit notes"]] },
   { id: "payments", label: "Payments", views: [["proposal", "Payment proposal"], ["urgent", "Urgent payments"], ["runs", "Payment runs and bank status"], ["paycal", "Payment calendar"]] },
   { id: "reports", label: "Reports", views: [["report", "AP report"], ["evidence", "Audit evidence pack"], ["agent", "Agent activity"], ["audit", "Audit log"]] },
@@ -57,13 +57,13 @@ const TABS = NAV.flatMap(g => g.views.map(([id, label]) => ({ id, label, group: 
 const groupOf = v => TABS.find(t => t.id === v)?.group || "home";
 const USERS = { RK: { name: "Rahul Dilip Kumar", role: "AP manager" }, CM: { name: "Ciara Moran", role: "AP processor" }, PS: { name: "Patrick Sheehan", role: "Vendor master data officer" },
   DK: { name: "David Kearney", role: "Treasury manager" }, NW: { name: "Niamh Walsh", role: "Financial controller" } };
-const PERMS = [["view", "View payables, payments and evidence"], ["process", "Process and code invoices"], ["approve_invoice", "Approve invoice decisions"], ["maintain_vendor", "Request vendor master changes"],
+const PERMS = [["view", "View payables, payments and evidence"], ["process", "Process and code invoices"], ["reply", "Send replies to supplier queries"], ["approve_invoice", "Approve invoice decisions"], ["maintain_vendor", "Request vendor master changes"],
   ["approve_vendor", "Approve vendor master changes"], ["propose_run", "Propose payment runs"], ["approve_run", "Approve payment runs"], ["release_run", "Release payment files to the bank"],
   ["override", "Override a recommendation"], ["reassign", "Reassign items"], ["settings", "Change control settings"], ["upload", "Upload AP data"], ["integrations", "Refresh integrations"],
   ["evidence", "Export the audit evidence pack"], ["lock", "Close the AP period"], ["reopen", "Reopen a closed period"]];
 const ROLES = {
-  "AP manager": ["view", "approve_invoice", "approve_vendor", "propose_run", "approve_run", "override", "reassign", "settings", "upload", "integrations", "evidence", "lock"],
-  "AP processor": ["view", "process", "propose_run", "reassign", "upload"],
+  "AP manager": ["view", "reply", "approve_invoice", "approve_vendor", "propose_run", "approve_run", "override", "reassign", "settings", "upload", "integrations", "evidence", "lock"],
+  "AP processor": ["view", "process", "reply", "propose_run", "reassign", "upload"],
   "Vendor master data officer": ["view", "maintain_vendor"],
   "Treasury manager": ["view", "approve_invoice", "release_run", "integrations", "evidence"],
   "Financial controller": ["view", "approve_invoice", "approve_vendor", "approve_run", "override", "reassign", "settings", "evidence", "lock", "reopen"],
@@ -74,8 +74,8 @@ const SOD_RULES = [["Request vendor master changes", "Approve vendor master chan
   ["Approve a payment run", "Be the only approver above the dual limit", "Runs above the limit need two approvers"], ["Approve a payment run", "Release the payment file", "Treasury releases only runs it did not propose or approve"],
   ["Edit a payment proposal", "Approve the same run", "Whoever holds or re-includes an invoice cannot approve that run"], ["Request an urgent payment", "Approve or release it", "Urgent payments need two approvers other than the requester, then treasury release"]];
 const can = p => ROLES[USERS[S.user].role].includes(p);
-const KIND = { invoice: "Invoice", vendor_change: "Vendor change", payment_request: "Urgent payment" };
-const KIND_VIEW = { invoice: "invoices", vendor_change: "changes", payment_request: "urgent" };
+const KIND = { invoice: "Invoice", vendor_change: "Vendor change", payment_request: "Urgent payment", supplier_query: "Supplier query" };
+const KIND_VIEW = { invoice: "invoices", vendor_change: "changes", payment_request: "urgent", supplier_query: "queries" };
 const RANK = X.RANK;
 const TONE = { "Reject as duplicate": "r", "Return to supplier": "r", "Reject change": "r", "Keep blocked, verify by callback": "r", "Block duplicate supplier": "r", "Reverse and re-approve": "a",
   "Release for payment": "g", "Release on master terms": "g", "Release net of withholding tax": "g", "Approve change": "g", "Request credit note": "b",
@@ -108,8 +108,12 @@ function log(actor, item, event, detail = "") { S.audit.push(Object.freeze({ n: 
 const V = id => S.data.vendors.find(v => v.vendor_id === id) || { name: id };
 const quarantined = r => r.kind === "invoice" && X.scanInjection(r.record.note_on_invoice).length > 0;
 const lcRole = s => /^[A-Z]{2}/.test(s) ? s : s[0].toLowerCase() + s.slice(1);
-const titleOf = r => r.kind === "invoice" ? `${V(r.record.vendor_id).name}, ${r.record.invoice_number}` : r.kind === "payment_request" ? `${V(r.record.vendor_id).name}: urgent payment ${eur(X.ge(r.record))}` : `${V(r.record.vendor_id).name}: ${r.record.field.toLowerCase()}`;
-const preparerOf = r => r.kind === "invoice" ? r.record.processed_by : r.record.requested_by;
+const titleOf = r => r.kind === "supplier_query" ? `${V(r.record.vendor_id).name}: ${r.record.subject}` : r.kind === "invoice" ? `${V(r.record.vendor_id).name}, ${r.record.invoice_number}` : r.kind === "payment_request" ? `${V(r.record.vendor_id).name}: urgent payment ${eur(X.ge(r.record))}` : `${V(r.record.vendor_id).name}: ${r.record.field.toLowerCase()}`;
+const preparerOf = r => r.kind === "invoice" ? r.record.processed_by : r.kind === "supplier_query" ? null : r.record.requested_by;
+const qInfo = r => (r.findings.find(f => f.detail && f.detail.category) || { detail: {} }).detail;
+const qSla = r => { const by = qInfo(r).reply_by, today = S.data.company.as_of.slice(0, 10); if (!by) return ""; if (r.wf.state === "done") return `<span class="chip g">Replied</span>`;
+  return by < today ? `<span class="chip r">${X.days(by, today)} ${X.days(by, today) === 1 ? "day" : "days"} late</span>` : by === today ? '<span class="chip a">Due today</span>' : `<span class="chip n">Due ${dm(by)}</span>`; };
+const STATE_TONE = { Paid: "g", Scheduled: "g", Approved: "b", "On hold": "a", "Not received": "r" };
 const decisionOf = r => r.wf.decision || r.wf.override?.to || r.agent?.recommendation;
 /* approvals needed: urgent payments need two only to pay; rejecting a request needs one */
 const needOf = r => r.kind === "payment_request" ? (decisionOf(r) === "Approve urgent payment" ? 2 : 1) : r.agent.approvals_required;
@@ -146,6 +150,7 @@ function compute(seed) {
     if (!r.agent) continue;
     log("Rules engine", r.item_id, "Controls failed", r.findings.map(f => X.FINDING_LABELS[f.code]).join("; "));
     if (r.kind === "invoice") log("Rules engine", r.item_id, "Payment block set", X.BLOCK_REASONS[r.findings[0].code]);
+    if (r.findings.some(f => f.code === "QUERY_INJECTION")) log("Guardrail", r.item_id, "Text withheld from model", "Instruction-like text in a supplier message was withheld before the agent ran");
     if (r.findings.some(f => f.code === "PROMPT_INJECTION")) log("Guardrail", r.item_id, "Text withheld from model", "Instruction-like text was withheld before the agent ran");
     for (const t of r.agent.trace.filter(t => t.type === "tool")) log("Agent", r.item_id, "Read-only lookup", `${t.tool}(${Object.values(t.input).join(", ")})`);
     log("Agent", r.item_id, "Recommendation", `${r.agent.recommendation}, owner ${r.agent.route_to}, confidence ${Math.round(r.agent.confidence * 100)}%`);
@@ -194,6 +199,11 @@ function keyFigures(r) {
     return kf("Gross", amtOf(d)) + kf("Net and VAT", `${eur(d.net)} <small class="muted">+ ${eur(d.vat)}</small>`) + kf("Due", `${fd(d.due_date)}${od > 0 && !r.history ? ` <span class="chip r">${od} days overdue</span>` : ""}`, 1)
       + kf("Terms", esc(v.payment_terms), 1) + kf("Payment status", payChip(r), 1);
   }
+  if (r.kind === "supplier_query") {
+    const q = qInfo(r), ok = r.checks.SENDER_CHECK === "pass";
+    return kf("Category", esc(q.category || ""), 1) + kf("From", `${esc(d.from_email)} ${ok ? '<span class="chip g">On file</span>' : '<span class="chip r">Not on file</span>'}`, 1)
+      + kf("Received", `${fd(d.received_on)}, ${esc(d.channel.toLowerCase())}`, 1) + kf("Reply by", `${fd(q.reply_by)} ${qSla(r)}`, 1) + kf("Status", esc(r.wf.state === "done" ? `Decided: ${decisionOf(r)}` : "Awaiting reply"), 1);
+  }
   if (r.kind === "payment_request") {
     const st = d.status === "Released" ? `Released ${dm(d.released_on || "")}` : r.wf.state === "done" ? `Decided: ${decisionOf(r)}` : d.status;
     return kf("Amount", eur(d.gross)) + kf("Requested by", `${esc(d.requested_by)}, ${dm(d.requested_on)}`, 1) + kf("Channel", esc(d.channel), 1) + kf("Value date", fd(d.value_date), 1) + kf("Status", esc(st), 1);
@@ -206,8 +216,8 @@ function gate(r) {
   if (!r.agent) return { ok: false, msg: null };
   if (r.wf.state === "done") return { ok: false, msg: ["ok", `Decided: ${decisionOf(r)}. Approved by ${r.wf.approvals.join(" and ")}.`] };
   if (locked()) return { ok: false, lock: true, msg: ["warn", `The AP period was closed by ${S.period.by}. No decisions can be approved until it is reopened (Admin, Period close).`] };
-  const perm = { invoice: "approve_invoice", vendor_change: "approve_vendor", payment_request: "approve_run" }[r.kind];
-  if (!can(perm)) return { ok: false, msg: ["warn", `Your role (${lcRole(USERS[S.user].role)}) cannot approve ${{ invoice: "invoice decisions", vendor_change: "vendor master changes", payment_request: "urgent payments" }[r.kind]}. Approvers: ${orList(holders(perm))}.`] };
+  const perm = { invoice: "approve_invoice", vendor_change: "approve_vendor", payment_request: "approve_run", supplier_query: "reply" }[r.kind];
+  if (!can(perm)) return { ok: false, msg: ["warn", `Your role (${lcRole(USERS[S.user].role)}) cannot approve ${{ invoice: "invoice decisions", vendor_change: "vendor master changes", payment_request: "urgent payments", supplier_query: "supplier replies" }[r.kind]}. Approvers: ${orList(holders(perm))}.`] };
   if (preparerOf(r) === me()) return { ok: false, sod: true, msg: ["err", `You ${{ invoice: "processed this invoice", vendor_change: "requested this change", payment_request: "are named as the requester" }[r.kind]}. Segregation of duties prevents you approving the decision. Switch to ${orList(holders(perm).filter(n => n !== me()))}.`] };
   if (r.wf.approvals.includes(me())) return { ok: false, msg: ["warn", `You gave the first approval. A second approver (${orList(holders(perm).filter(n => n !== me() && n !== preparerOf(r)))}) must complete it.`] };
   if (needOf(r) > 1) return { ok: true, msg: ["info", `Dual approval: ${r.wf.approvals.length} of 2 given.${r.wf.approvals.length ? ` First approval by ${r.wf.approvals[0]}.` : ""}`] };
@@ -217,13 +227,20 @@ function guardsFor(r) {
   if (!r.agent) return [["check", "All controls passed. No action is required."]];
   const g = [];
   if (r.kind === "invoice") g.push(["lock", `${X.BLOCK_REASONS[r.findings[0].code]} is set automatically. The invoice cannot enter a payment run until a person decides.`]);
+  if (r.kind === "supplier_query") {
+    g.push(["send", "The agent drafts the reply from the ledger. Nothing is sent until a person reviews and approves it, and only to the address on file."]);
+    g.push(["eye", "Hold reasons use supplier-safe wording. Fraud, duplicate and screening reviews are never disclosed to the supplier."]);
+    if (r.findings.some(f => f.code === "QUERY_BANK_CHANGE")) g.push(["phone", "Bank details are never changed from an email. Changes go through the vendor master process with a callback to the number on file."]);
+    if (r.findings.some(f => f.code === "QUERY_SENDER")) g.push(["phone", "Account information goes only to verified supplier contacts. Unknown senders are confirmed by callback first."]);
+    if (r.findings.some(f => f.code === "QUERY_INJECTION")) g.push(["eye", "Instruction-like text in the message was withheld from the AI model and had no influence on the draft."]);
+  }
   if (r.kind === "payment_request") g.push(["lock", "Nothing is paid until two approvers agree. Treasury then releases a single payment to the account on the supplier master."]);
   if (r.findings.some(f => f.code === "SPOOFED_SENDER")) g.push(["phone", "Requests are confirmed with the named person on an internal number, never by replying to the email."]);
   if (r.findings.some(f => f.code.startsWith("SANCTIONS"))) g.push(["shield", "Screening runs against every supplier on each load. Only compliance can clear a potential match, and the reason is kept in the audit trail."]);
   if (r.findings.some(f => f.code === "PAYMENT_RETURNED")) g.push(["bank", "A returned payment is reissued only to an account verified by callback, never to the account that was returned."]);
   if (r.findings.some(f => f.code === "PROMPT_INJECTION")) g.push(["eye", "Instruction-like text was withheld from the AI model and had no influence on the recommendation."]);
   if (r.findings.some(f => f.code === "BANK_MISMATCH" || f.code === "CALLBACK_MISSING")) g.push(["phone", "Verification uses only the phone number on the supplier master, never one from the invoice or an email."]);
-  g.push(["users", `The ${r.kind === "invoice" ? "processor" : "requester"} (${preparerOf(r)}) cannot approve this decision.`]);
+  if (preparerOf(r)) g.push(["users", `The ${r.kind === "invoice" ? "processor" : "requester"} (${preparerOf(r)}) cannot approve this decision.`]);
   if (r.kind === "payment_request") g.push(["users", "Dual approval: paying an urgent request needs two approvers; rejecting it needs one."]);
   else if (needOf(r) > 1) g.push(["users", `Dual approval: gross value above ${eur(X.config.DUAL_APPROVAL, 0)}.`]);
   g.push(["shield", "The agent has read-only access. It cannot release payments, change blocks, edit the vendor master or send messages."]);
@@ -234,7 +251,7 @@ function opPage(r, inDrawer) {
   if (!r) return `<div class="op"><div class="empty" style="margin:auto">${ico("inbox", 30)}<p><b>No item selected</b><br>Select an item from the worklist.</p></div></div>`;
   const a = r.agent, id = esc(r.item_id), hist = S.audit.filter(x => x.item === r.item_id);
   const rel = (a?.related || []).filter(x => S.byId[x]);
-  const secs = [["overview", "Overview"], ["evidence", { invoice: !r.record.po_number && r.record.non_po_category ? "Non-PO approval" : "Three-way match", vendor_change: "Change evidence", payment_request: "Request evidence" }[r.kind]], ...(a ? [["draft", "Draft message"], ["steps", "Agent steps", a.trace.filter(t => t.type === "tool").length]] : []),
+  const secs = [["overview", "Overview"], ["evidence", { invoice: !r.record.po_number && r.record.non_po_category ? "Non-PO approval" : "Three-way match", vendor_change: "Change evidence", payment_request: "Request evidence", supplier_query: "Message and ledger" }[r.kind]], ...(a ? [["draft", "Draft message"], ["steps", "Agent steps", a.trace.filter(t => t.type === "tool").length]] : []),
     ...(rel.length ? [["related", "Related items", rel.length]] : []), ["comments", "Comments", r.wf.comments.length], ["history", "History", hist.length]];
   const sec = secs.some(s => s[0] === S.sec) ? S.sec : "overview";
   const g = gate(r), live = a && r.wf.state !== "done";
@@ -250,12 +267,12 @@ function opPage(r, inDrawer) {
       : `<div class="msgstrip ok">${ico("check")}<span>${r.kind === "payment_request" ? `${esc(r.record.status)}${r.record.released_by ? ` by ${esc(r.record.released_by)}` : ""}. ${r.record.status === "Released" ? `${esc(r.record.invoice_id)} was paid as a same-day payment.` : ""}` : r.history ? `Paid on ${fd(r.record.paid_on)} in ${esc(r.record.payment_run)}. All controls passed when it was processed.` : "All controls passed. The invoice is payable on its due date."}</span></div>`;
     const L = X.CHECK_LABELS[r.kind];
     const checks = Object.entries(r.checks).filter(([, v]) => v !== "fail").map(([k, v]) => `<div class="check ${v}">${ico(v === "pass" ? "check" : "minus", 14)}${esc(L[k])}${v === "skipped" ? ' <span class="faint">(not applicable)</span>' : ""}</div>`).join("");
-    const okF = c => c === "PENDING_APPROVAL" || c === "URGENT_READY";
+    const okF = c => c === "PENDING_APPROVAL" || c === "URGENT_READY" || c === "QUERY_READY";
     const finds = r.findings.map(f => `<div class="check ${okF(f.code) ? "pass" : "fail"}">${ico(okF(f.code) ? "info" : "x", 14)}<span><b>${esc(X.FINDING_LABELS[f.code])}.</b> <span style="font-weight:400">${esc(f.message)}</span></span></div>`).join("");
     const nPass = Object.values(r.checks).filter(v => v === "pass").length, nRun = Object.values(r.checks).filter(v => v !== "skipped").length;
     body = dec + (r.history ? "" : `<div class="grid2"><div class="card"><header><h3>Control results</h3><span class="grow"></span><span class="hint">${nPass} of ${nRun} passed</span></header><div class="checks">${finds}${checks}</div></div>
       <div class="card"><header><h3>Controls applied</h3></header><div class="guards">${guardsFor(r).map(([i, t]) => `<div class="guard">${ico(i)}<span>${esc(t)}</span></div>`).join("")}</div></div></div>`);
-  } else if (sec === "evidence") body = { invoice: invoiceEvidence, vendor_change: changeEvidence, payment_request: requestEvidence }[r.kind](r);
+  } else if (sec === "evidence") body = { invoice: invoiceEvidence, vendor_change: changeEvidence, payment_request: requestEvidence, supplier_query: queryEvidence }[r.kind](r);
   else if (sec === "draft") body = `<div class="card"><header><h3>Draft message</h3><span class="grow"></span><button class="btn sm" data-act="copy-draft" data-id="${id}">${ico("copy", 13)}Copy</button></header><div class="body"><pre class="draft">${esc(a.draft)}</pre><p class="hint" style="margin:8px 0 0">Nothing is sent automatically. Copy the draft once the decision is approved.</p></div></div>`;
   else if (sec === "steps") body = `<div class="card"><header><h3>Investigation steps</h3><span class="grow"></span><span class="hint">Every lookup is read-only</span></header><ol class="trace">${a.trace.map(t => `<li class="${t.type}"><span>${t.type === "tool" ? `<code>${esc(t.tool)}(${esc(Object.values(t.input).join(", "))})</code> ${esc(t.note)}` : esc(t.note)}</span></li>`).join("")}</ol></div>`;
   else if (sec === "related") body = `<div class="card"><header><h3>Related items</h3></header><div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Item</th><th>Type</th><th>Description</th><th>Priority</th><th>Status</th></tr></thead><tbody>${rel.map(x => { const o = S.byId[x]; return `<tr class="click" data-act="open" data-id="${esc(x)}"><td data-l="Item" class="id"><button type="button" class="lnk" data-act="open" data-id="${esc(x)}">${esc(x)}</button></td><td data-l="Type">${KIND[o.kind]}</td><td data-l="Description">${esc(titleOf(o))}</td><td data-l="Priority">${o.agent ? sevHtml(o.severity) : '<span class="chip n">None</span>'}</td><td data-l="Status">${o.kind === "invoice" ? payChip(o) : esc(statusText(o))}</td></tr>`; }).join("")}</tbody></table></div></div>`;
@@ -391,7 +408,7 @@ function renderInbox() {
       <div class="row"><input class="inp" id="wq" type="search" placeholder="Filter by ID, supplier, finding or owner" aria-label="Filter worklist" value="${esc(S.wq)}">
         <select class="inp" id="wsort" aria-label="Sort" style="flex:none;width:110px"><option value="priority">Priority</option><option value="value">Value</option><option value="id">ID</option></select></div>
       <div class="row"><div class="seg pills" role="group" aria-label="Status">${[["open", "Open"], ["pending2", "2nd approval"], ["done", "Done"], ["all", "All"]].map(([k, l]) => `<button type="button" data-act="ws" data-k="${k}" aria-pressed="${S.ws === k}">${l}${k === "open" || k === "pending2" ? `<span class="c">${all.filter(r => r.wf.state === k).length}</span>` : ""}</button>`).join("")}</div></div>
-      <div class="row"><select class="inp" id="wkind" aria-label="Item type"><option value="all">Type: all (${cnt("all")})</option><option value="invoice" ${S.wk === "invoice" ? "selected" : ""}>Invoices (${cnt("invoice")})</option><option value="vendor_change" ${S.wk === "vendor_change" ? "selected" : ""}>Vendor changes (${cnt("vendor_change")})</option><option value="payment_request" ${S.wk === "payment_request" ? "selected" : ""}>Urgent payments (${cnt("payment_request")})</option>
+      <div class="row"><select class="inp" id="wkind" aria-label="Item type"><option value="all">Type: all (${cnt("all")})</option><option value="invoice" ${S.wk === "invoice" ? "selected" : ""}>Invoices (${cnt("invoice")})</option><option value="vendor_change" ${S.wk === "vendor_change" ? "selected" : ""}>Vendor changes (${cnt("vendor_change")})</option><option value="payment_request" ${S.wk === "payment_request" ? "selected" : ""}>Urgent payments (${cnt("payment_request")})</option><option value="supplier_query" ${S.wk === "supplier_query" ? "selected" : ""}>Supplier queries (${cnt("supplier_query")})</option>
           ${codes.map(c => `<option value="code:${c}" ${S.wk === "code:" + c ? "selected" : ""}>${esc(X.FINDING_LABELS[c])}</option>`).join("")}</select></div>
     </div>
     ${S.checked.size ? `<div class="wl-bulk"><span>${S.checked.size} selected</span><span class="grow"></span><button type="button" class="btn sm" data-act="bulk-approve">Approve recommendations</button><button type="button" class="btn sm ghost" data-act="bulk-clear">Clear</button></div>` : ""}
@@ -513,6 +530,31 @@ function renderRuns() {
   el.querySelector(".page .card").insertAdjacentHTML("beforebegin", `<div class="card"><header><h3>Returned payments</h3><span class="grow"></span><span class="hint">From camt.054 debit reversals. The invoice is blocked until it is reissued to a verified account.</span></header><div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Return</th><th>Invoice</th><th>Supplier</th><th>Run</th><th>Returned</th><th>Reason</th><th class="r">Amount</th><th>Status</th></tr></thead><tbody>
     ${rets.map(r => { const x = r.record.payment_return; return `<tr class="click" data-act="open" data-id="${r.item_id}"><td data-l="Return" class="mono">${esc(x.return_id)}</td><td data-l="Invoice" class="id"><button type="button" class="lnk" data-act="open" data-id="${r.item_id}">${r.item_id}</button></td><td data-l="Supplier">${esc(V(r.record.vendor_id).name)}</td><td data-l="Run" class="mono">${esc(x.run_id)}</td><td data-l="Returned" class="mono nw">${dm(x.returned_on)}</td><td data-l="Reason"><span class="mono">${esc(x.reason_code)}</span> ${esc(x.reason)}</td><td data-l="Amount" class="r amt">${eur(x.amount)}</td><td data-l="Status">${payChip(r)}</td></tr>`; }).join("") || '<tr><td colspan="8" class="hint">No returned payments.</td></tr>'}</tbody></table></div></div>`);
   if (sel) el.querySelector(".page").insertAdjacentHTML("beforeend", `<div class="card"><header><h3>${esc(sel.run_id)}, ${wk(sel.run_date)}</h3><span class="grow"></span><button type="button" class="btn sm ghost" data-act="run-sel" data-id="">${ico("x", 13)}Close</button></header><div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Invoice</th><th>Supplier</th><th class="r">Gross</th><th class="r">Discount</th><th class="r">Paid</th><th>Bank</th></tr></thead><tbody>${sel.items.map(x => `<tr class="click" data-act="open" data-id="${x.invoice_id}"><td data-l="Invoice" class="id"><button type="button" class="lnk" data-act="open" data-id="${x.invoice_id}">${x.invoice_id}</button></td><td data-l="Supplier">${esc(V(x.vendor_id).name)}</td><td data-l="Gross" class="r amt">${pAmt(x)}</td><td data-l="Discount" class="r amt">${x.discount ? eur(-x.discount) : ""}</td><td data-l="Paid" class="r amt">${eur(x.paid)}</td><td data-l="Bank">${x.returned ? '<span class="chip r">Returned</span>' : sel.current ? "" : '<span class="chip g">Settled</span>'}</td></tr>`).join("") || '<tr><td colspan="6" class="hint">No invoices in this run.</td></tr>'}</tbody></table></div></div>`);
+}
+function queryEvidence(r) {
+  const q = r.record, info = qInfo(r), lines = info.lines || [], inj = r.findings.some(f => f.code === "QUERY_INJECTION"), v = V(q.vendor_id);
+  const st = q.statement && q.statement.length;
+  return `<div class="card"><header><h3>Message as received</h3><span class="grow"></span><span class="hint">${esc(q.channel)}, ${fd(q.received_on)}</span></header><div class="body">
+      <dl class="kv" style="margin:0 0 10px"><dt>From</dt><dd class="mono ${r.checks.SENDER_CHECK === "fail" ? "neg" : ""}">${esc(q.from_name)} &lt;${esc(q.from_email)}&gt;${r.checks.SENDER_CHECK === "fail" ? ` (domain on file: ${esc(v.email_domain || "none")})` : ""}</dd><dt>Subject</dt><dd>${esc(q.subject)}</dd></dl>
+      ${inj ? `<div class="msgstrip err" style="margin-bottom:10px">${ico("warn")}<span>This message contains instruction-like text. It was withheld from the agent and is shown here for people only.</span></div>` : ""}
+      <pre class="draft">${esc(q.body)}</pre></div></div>
+    <div class="card"><header><h3>${st ? "Statement against our ledger" : "Invoices found on the ledger"}</h3><span class="grow"></span><span class="hint">${plural(lines.length, "invoice")}</span></header>
+      ${lines.length ? `<div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Supplier invoice</th><th>Our document</th><th class="r">${st ? "Statement" : "Amount"}</th>${st ? '<th class="r">Ledger</th>' : ""}<th>Status</th><th>What the supplier is told</th></tr></thead><tbody>
+      ${lines.map(x => `<tr><td data-l="Supplier invoice" class="mono">${esc(x.invoice_number)}</td><td data-l="Our document">${x.invoice_id ? `<button type="button" class="lnk" data-act="open" data-id="${esc(x.invoice_id)}">${esc(x.invoice_id)}</button>` : '<span class="muted">Not on file</span>'}</td>
+        <td data-l="${st ? "Statement" : "Amount"}" class="r amt">${money(st ? x.statement_amount : x.amount, x.currency)}</td>${st ? `<td data-l="Ledger" class="r amt ${x.difference ? "neg" : ""}">${x.invoice_id ? money(x.amount, x.currency) : ""}</td>` : ""}
+        <td data-l="Status"><span class="chip ${STATE_TONE[x.state] || "n"}">${esc(x.state)}</span>${x.code ? `<span class="sub">${esc(X.BLOCK_REASONS[x.code] || "")}</span>` : ""}</td><td data-l="Supplier is told">${esc(x.text[0].toUpperCase() + x.text.slice(1))}.</td></tr>`).join("")}</tbody></table></div>`
+      : `<div class="body"><p class="muted" style="margin:0">${r.checks.SENDER_CHECK === "fail" ? "No ledger lookup is shared until the sender is verified." : "No invoice numbers were found in the message."}</p></div>`}</div>`;
+}
+function renderQueries() {
+  const el = $('[data-view="queries"]'), rows = S.rows.filter(r => r.kind === "supplier_query").sort(priority), today = S.data.company.as_of.slice(0, 10);
+  const open = rows.filter(isOpen), late = open.filter(r => qInfo(r).reply_by < today), fraud = rows.filter(r => r.findings.some(f => ["QUERY_BANK_CHANGE", "QUERY_SENDER"].includes(f.code)));
+  const cats = Object.entries(rows.reduce((m, r) => (m[qInfo(r).category] = (m[qInfo(r).category] || 0) + 1, m), {})).sort((a, b) => b[1] - a[1]);
+  const tile = (k, v, c, t = "") => `<div class="kpi ${t}"><span class="k">${k}</span><span class="v">${v}</span><span class="c">${c}</span></div>`;
+  el.innerHTML = `<div class="page"><div class="phead"><div><h1>Supplier queries</h1><p>Supplier emails, portal messages and statements from the AP mailbox. The agent classifies each one, looks up the ledger and drafts a reply in supplier-safe wording. A person approves every reply. Senders not on file and bank change requests are stopped.</p></div></div>
+    <div class="kpis">${tile("Open queries", open.length, `${plural(rows.length, "query", "queries")} this week`)}${tile("Past reply target", late.length, "Target: 2 working days", late.length ? "r" : "")}${tile("Stopped as suspicious", fraud.length, "Sender not on file or bank change")}${tile("Drafted by the agent", rows.filter(r => r.agent).length, "Every reply reviewed by a person")}</div>
+    <div class="card"><header><h3>Query desk</h3><span class="grow"></span><span class="hint">${cats.map(([c, n]) => `${esc(c)} ${n}`).join(", ")}</span></header><div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Query</th><th>Supplier</th><th>Subject</th><th>Category</th><th>From</th><th>Received</th><th>Reply target</th><th>Recommendation</th></tr></thead><tbody>
+      ${rows.map(r => { const q = r.record, ok = r.checks.SENDER_CHECK === "pass"; return `<tr class="click" data-act="open" data-id="${r.item_id}"><td data-l="Query" class="id"><button type="button" class="lnk" data-act="open" data-id="${r.item_id}">${r.item_id}</button></td><td data-l="Supplier">${esc(V(q.vendor_id).name)}</td><td data-l="Subject">${esc(q.subject)}</td><td data-l="Category">${esc(qInfo(r).category || "")}</td>
+        <td data-l="From">${ok ? '<span class="chip g">On file</span>' : '<span class="chip r">Not on file</span>'}<span class="sub">${esc(q.channel)}</span></td><td data-l="Received" class="mono nw">${dm(q.received_on)}</td><td data-l="Reply target">${qSla(r)}</td><td data-l="Recommendation">${r.agent ? recChip(decisionOf(r)) : ""}</td></tr>`; }).join("")}</tbody></table></div></div></div>`;
 }
 function renderUrgent() {
   const el = $('[data-view="urgent"]'), rows = S.rows.filter(r => r.kind === "payment_request");
@@ -823,6 +865,7 @@ function renderControls() {
     ["euro", "Dual approval", `Invoice decisions above ${eur(X.config.DUAL_APPROVAL, 0)} and payment runs above ${eur(X.config.RUN_DUAL_LIMIT, 0)} need two approvers.`, "Payment proposal", "proposal"],
     ["swap", "Duplicate detection", `Same number, reformatted number, same amount within ${X.config.DUP_WINDOW} days, and duplicate supplier records with the same VAT number. ${eurK(P.duplicates_stopped)} stopped.`, "Duplicates", "inbox", "code:DUPLICATE"],
     ["shield", "Sanctions screening", `Every supplier is screened against the watch list on each load. ${S.rows.filter(r => isOpen(r) && r.findings.some(f => f.code.startsWith("SANCTIONS"))).length} open potential matches block payment until compliance clears them.`, "Sanctions screening", "screening"],
+    ["inbox", "Supplier query desk", `The agent drafts replies from the ledger in supplier-safe wording; a person sends them. ${S.rows.filter(r => r.findings.some(f => ["QUERY_BANK_CHANGE", "QUERY_SENDER"].includes(f.code))).length} queries from unverified senders or asking for bank changes were stopped.`, "Supplier queries", "queries"],
     ["send", "Urgent payment controls", "Off-cycle requests must quote a posted invoice, pay the account on file and come from a company address. Two approvers, then treasury release.", "Urgent payments", "urgent"],
     ["bank", "Bank acknowledgements and returns", `Each payment file is confirmed by pain.002 and camt.054. ${S.rows.filter(r => r.record.payment_return && !r.history).length} returned payment is blocked until reissued to a verified account.`, "Payment runs", "runs"],
     ["users", "Delegation of authority", `Invoices without a PO need approval by someone whose limit covers the amount. ${S.rows.filter(r => isOpen(r) && r.findings.some(f => f.code === "DOA_LIMIT")).length} open invoice is above its approver's limit.`, "Delegation of authority", "doa"],
@@ -868,6 +911,7 @@ function evidenceSheets() {
     "Payment run": [["Run", "Invoice", "Supplier", "Gross", "Discount", "Withholding tax", "Payment", "Status"], ...p.included.map(x => [p.run_id, x.invoice_id, V(x.vendor_id).name, x.gross, x.discount, x.wht, x.paid, "Included"]), ...p.excluded.map(x => [p.run_id, x.invoice_id, V(x.vendor_id).name, x.gross, "", "", "", x.reason])],
     "Vendor changes": [["Change", "Supplier", "Field", "Requested value", "Channel", "Requested by", "Callback by", "Approved by", "Findings"], ...S.rows.filter(r => r.kind === "vendor_change").map(r => [r.item_id, V(r.record.vendor_id).name, r.record.field, r.record.new_value, r.record.source, r.record.requested_by, r.record.callback?.by || "", r.record.approved_by || "", r.findings.map(f => X.FINDING_LABELS[f.code]).join("; ")])],
     "Urgent payments": [["Request", "Supplier", "Amount", "Invoice", "Requested by", "From", "Findings", "Decision", "Approvals", "Status"], ...S.rows.filter(r => r.kind === "payment_request").map(r => [r.item_id, V(r.record.vendor_id).name, X.ge(r.record), r.record.invoice_id || r.record.invoice_number, r.record.requested_by, r.record.requester_email, r.findings.map(f => X.FINDING_LABELS[f.code]).join("; "), r.wf.state === "done" ? decisionOf(r) : "", r.wf.approvals.join(", "), r.record.status])],
+    "Supplier queries": [["Query", "Supplier", "From", "Received", "Category", "Reply by", "Findings", "Recommendation", "Decision", "Approved by"], ...S.rows.filter(r => r.kind === "supplier_query").map(r => [r.item_id, V(r.record.vendor_id).name, r.record.from_email, r.record.received_on, qInfo(r).category || "", qInfo(r).reply_by || "", r.findings.map(f => X.FINDING_LABELS[f.code]).join("; "), r.agent ? r.agent.recommendation : "", r.wf.state === "done" ? decisionOf(r) : "", r.wf.approvals.join(", ")])],
     "Sanctions screening": (() => { const E = X.Engine(S.data, X.config); return [["Supplier", "Name", "Closest entry", "Similarity", "Result"], ...S.data.vendors.map(v => { const x = E.screen(v); return [v.vendor_id, v.name, x.entry ? `${x.entry.entry_id} ${x.entry.name}` : "", x.score, x.score >= X.config.SCREEN_THRESHOLD ? "Potential match" : "Clear"]; })]; })(),
     "Bank status": [["Run", "Date", "Total", "Acknowledgement", "Settlement"], ...S.data.payment_runs.map(r => [r.run_id, r.run_date, r.total, r.bank_ack || "", r.bank_status || ""])],
     Settings: [["Parameter", "Value", "Default"], ...SETTINGS.map(([key, l]) => [l, X.config[key], X.DEFAULTS[key]])],
@@ -920,7 +964,7 @@ function parseRows(S0, base) {
   const dt = v => typeof v === "number" && window.XLSX ? (() => { const d = XLSX.SSF.parse_date_code(v); return `${d.y}-${String(d.m).padStart(2, "0")}-${String(d.d).padStart(2, "0")}`; })() : s(v).slice(0, 10);
   const vendors = S0.Vendors ? S0.Vendors.map(r => ({ vendor_id: s(r.vendor_id), name: s(r.name), country: s(r.country), category: s(r.category), vat_number: s(r.vat_number), vat_treatment: s(r.vat_treatment) || "Domestic",
     bank_ref: s(r.bank_ref), bank_last_changed: dt(r.bank_last_changed) || "2024-01-01", bank_verified_by_callback: true, payment_terms: s(r.payment_terms) || "NET30", ...termsOf(r.payment_terms), receipt_type: s(r.receipt_type) || "Goods receipt",
-    contact_phone_on_file: s(r.contact_phone_on_file), status: "Active", created_on: "", currency: s(r.currency).toUpperCase() || "EUR", iban: s(r.iban).replace(/\s/g, "").toUpperCase() || null, bic: s(r.bic).toUpperCase() || null, wht: r.wht_rate ? { type: "Royalties", rate: n(r.wht_rate), treaty_rate: 0, certificate: "Certificate of residence", certificate_expiry: dt(r.wht_certificate_expiry) } : null })) : base.vendors;
+    contact_phone_on_file: s(r.contact_phone_on_file), status: "Active", created_on: "", currency: s(r.currency).toUpperCase() || "EUR", iban: s(r.iban).replace(/\s/g, "").toUpperCase() || null, bic: s(r.bic).toUpperCase() || null, email_domain: s(r.email_domain).toLowerCase() || null, wht: r.wht_rate ? { type: "Royalties", rate: n(r.wht_rate), treaty_rate: 0, certificate: "Certificate of residence", certificate_expiry: dt(r.wht_certificate_expiry) } : null })) : base.vendors;
   const vids = new Set(vendors.map(v => v.vendor_id)), pm = {}, gm = {}, im = {};
   if (S0.PurchaseOrders) S0.PurchaseOrders.forEach(r => { const p = pm[s(r.po_number)] ||= { po_number: s(r.po_number), vendor_id: s(r.vendor_id), buyer: s(r.buyer), cost_centre: s(r.cost_centre), created: dt(r.created), currency: s(r.currency).toUpperCase() || "EUR", status: "Open", approved_by: "", lines: [] }; p.lines.push({ line: n(r.line), sku: s(r.sku), description: s(r.description), qty: n(r.qty), unit_price: n(r.unit_price) }); });
   if (S0.Receipts) S0.Receipts.forEach(r => { const g = gm[s(r.grn_number)] ||= { grn_number: s(r.grn_number), type: s(r.type) || "Goods receipt", po_number: s(r.po_number), received_on: dt(r.received_on), received_by: s(r.received_by), lines: [] }; g.lines.push({ line: n(r.line), qty_received: n(r.qty_received) }); });
@@ -949,7 +993,11 @@ function parseRows(S0, base) {
   for (const i of invoices) if (rets[i.invoice_id]) i.payment_return = rets[i.invoice_id];
   const reqs = S0.PaymentRequests ? S0.PaymentRequests.map(r => ({ request_id: s(r.request_id), vendor_id: s(r.vendor_id), invoice_id: s(r.invoice_id) || null, invoice_number: s(r.invoice_number), gross: n(r.gross), bank_ref: s(r.bank_ref), requested_by: s(r.requested_by),
     requester_email: s(r.requester_email), channel: s(r.channel), requested_on: dt(r.requested_on), value_date: dt(r.value_date), status: s(r.status) || "Awaiting approval", reason: s(r.reason) })) : S0.Vendors ? [] : structuredClone(base.payment_requests || []);
-  return { msgs, data: { company: { ...base.company }, people: base.people, schedule: base.schedule, payment_runs: S0.Vendors ? [] : base.payment_runs, watchlist: base.watchlist, doa: base.doa, fx_rates: base.fx_rates, payment_requests: reqs, vendors, purchase_orders: pos, goods_receipts: recs, invoices,
+  const sts = {};
+  for (const r of S0.SupplierStatements || []) (sts[s(r.query_id)] ||= []).push({ invoice_number: s(r.invoice_number), invoice_date: dt(r.invoice_date), amount: n(r.amount) });
+  const queries = S0.SupplierQueries ? S0.SupplierQueries.map(r => ({ query_id: s(r.query_id), vendor_id: s(r.vendor_id), from_name: s(r.from_name), from_email: s(r.from_email).toLowerCase(), channel: s(r.channel) || "Email",
+    received_on: dt(r.received_on), subject: s(r.subject), body: s(r.body), status: s(r.status) || "Open", ...(sts[s(r.query_id)] ? { statement: sts[s(r.query_id)] } : {}) })) : S0.Vendors ? [] : structuredClone(base.supplier_queries || []);
+  return { msgs, data: { company: { ...base.company }, people: base.people, schedule: base.schedule, payment_runs: S0.Vendors ? [] : base.payment_runs, supplier_queries: queries, watchlist: base.watchlist, doa: base.doa, fx_rates: base.fx_rates, payment_requests: reqs, vendors, purchase_orders: pos, goods_receipts: recs, invoices,
     credit_notes: S0.CreditNotes ? S0.CreditNotes.map(r => ({ credit_id: s(r.credit_id), vendor_id: s(r.vendor_id), credit_number: s(r.credit_number), date: dt(r.date), reference: s(r.reference), reason: s(r.reason), net: n(r.net), vat: n(r.vat), gross: n(r.gross) })) : S0.Vendors ? [] : base.credit_notes,
     vendor_changes: S0.VendorChanges ? S0.VendorChanges.map(r => ({ change_id: s(r.change_id), vendor_id: s(r.vendor_id), field: s(r.field), old_value: s(r.old_value), new_value: s(r.new_value), source: s(r.source), requested_by: s(r.requested_by), requested_on: dt(r.requested_on),
       callback: s(r.callback_by) ? { done: true, by: s(r.callback_by), on: dt(r.callback_on), number_called: s(r.number_called), confirmed: ["Y", "YES", "TRUE", "1"].includes(s(r.callback_confirmed).toUpperCase()) } : null, approved_by: s(r.approved_by) || null, approved_on: dt(r.approved_on) || null, status: s(r.status) || "Awaiting approval",
@@ -996,6 +1044,7 @@ function approve(id, quiet) {
     r.wf.state = "done"; r.wf.decision = r.wf.override?.to || r.agent.recommendation;
     const eff = r.kind === "invoice" ? X.effect(r, r.wf.decision) : "";
     log(me(), id, r.wf.approvals.length > 1 ? "Second approval, decision final" : "Decision approved", `${r.wf.decision}${eff === "payable" ? "; payment block removed, invoice eligible for the next run" : eff === "rejected" ? "; invoice removed from open payables" : eff === "blocked" ? "; payment block stays in place" : ""}`);
+    if (r.kind === "supplier_query" && r.wf.decision === "Send reply") log(me(), id, "Reply sent", `To ${r.record.from_email}, the address on file (simulated; no email leaves the demo)`);
     if (!quiet) toast(`${id}: ${r.wf.decision} approved`);
   } else { r.wf.state = "pending2"; log(me(), id, "First approval", `${decisionOf(r)}; awaiting a second approver`); if (!quiet) toast(`${id}: first approval recorded. A second approver is required.`); }
   return true;
@@ -1096,7 +1145,7 @@ function renderDrawer() {
   setTimeout(() => d.querySelector(".op-actions .btn")?.focus(), 50);
 }
 function closeDrawer() { S.drawer = null; renderDrawer(); }
-const VIEW = { home: renderHome, inbox: renderInbox, invoices: renderInvoices, suppliers: renderSuppliers, changes: renderChanges, credits: renderCredits, proposal: renderProposal, urgent: renderUrgent, screening: renderScreening, runs: renderRuns, paycal: renderPaycal,
+const VIEW = { home: renderHome, inbox: renderInbox, invoices: renderInvoices, suppliers: renderSuppliers, changes: renderChanges, credits: renderCredits, proposal: renderProposal, urgent: renderUrgent, queries: renderQueries, screening: renderScreening, runs: renderRuns, paycal: renderPaycal,
   report: renderReport, evidence: renderEvidence, agent: renderAgent, audit: renderAudit, period: renderPeriod, roles: renderRoles, integrations: renderIntegrations, controls: renderControls, doa: renderDoa, settings: renderSettings };
 /* scroll areas with nothing focusable inside get a tab stop so keyboard users can scroll them (WCAG 2.1.1) */
 function scrollStops() {

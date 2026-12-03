@@ -1,6 +1,7 @@
 """Excel import and export in the layout the web app accepts.
 
-Sheets: Vendors, PurchaseOrders, Receipts, Invoices, CreditNotes, VendorChanges, BankReturns, PaymentRequests.
+Sheets: Vendors, PurchaseOrders, Receipts, Invoices, CreditNotes, VendorChanges, BankReturns, PaymentRequests,
+SupplierQueries and SupplierStatements.
 Order, receipt and invoice lines are one row per line, with header fields
 repeated on each row. The web app also accepts the Invoices sheet on its own as
 a CSV file, matched against the demo master data.
@@ -13,7 +14,7 @@ from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Font, PatternFill
 
 VENDOR_COLS = ["vendor_id", "name", "country", "category", "vat_number", "vat_treatment", "bank_ref", "bank_last_changed", "payment_terms",
-               "receipt_type", "contact_phone_on_file", "wht_rate", "wht_certificate_expiry", "currency", "iban", "bic"]
+               "receipt_type", "contact_phone_on_file", "wht_rate", "wht_certificate_expiry", "currency", "iban", "bic", "email_domain"]
 PO_COLS = ["po_number", "vendor_id", "buyer", "cost_centre", "created", "currency", "line", "sku", "description", "qty", "unit_price"]
 REC_COLS = ["grn_number", "type", "po_number", "received_on", "received_by", "line", "qty_received"]
 INV_COLS = ["invoice_id", "invoice_number", "vendor_id", "po_number", "invoice_date", "received_date", "payment_terms_days", "bank_ref", "vat_rate", "vat",
@@ -25,6 +26,8 @@ VC_COLS = ["change_id", "vendor_id", "field", "old_value", "new_value", "source"
 RET_COLS = ["return_id", "invoice_id", "run_id", "returned_on", "reason_code", "reason", "amount", "message"]
 PRQ_COLS = ["request_id", "vendor_id", "invoice_id", "invoice_number", "gross", "bank_ref", "requested_by", "requester_email", "channel", "requested_on",
             "value_date", "status", "reason"]
+SQ_COLS = ["query_id", "vendor_id", "from_name", "from_email", "channel", "received_on", "subject", "body", "status"]
+SST_COLS = ["query_id", "invoice_number", "invoice_date", "amount"]
 
 
 def _safe(v):
@@ -36,7 +39,7 @@ def _safe(v):
 
 def _vendor_row(v: dict) -> list:
     w = v.get("wht") or {}
-    return [v.get(c) for c in VENDOR_COLS[:11]] + [w.get("rate"), w.get("certificate_expiry"), v.get("currency", "EUR"), v.get("iban"), v.get("bic")]
+    return [v.get(c) for c in VENDOR_COLS[:11]] + [w.get("rate"), w.get("certificate_expiry"), v.get("currency", "EUR"), v.get("iban"), v.get("bic"), v.get("email_domain")]
 
 
 def _vc_row(c: dict) -> list:
@@ -60,6 +63,8 @@ def export_template(data: dict, path: Path) -> None:
         ("VendorChanges", VC_COLS, [_vc_row(c) for c in data.get("vendor_changes", [])]),
         ("BankReturns", RET_COLS, [[i["invoice_id"] if k == "invoice_id" else i["payment_return"].get(k) for k in RET_COLS] for i in data["invoices"] if i.get("payment_return")]),
         ("PaymentRequests", PRQ_COLS, [[c.get(k) for k in PRQ_COLS] for c in data.get("payment_requests", [])]),
+        ("SupplierQueries", SQ_COLS, [[q.get(k) for k in SQ_COLS] for q in data.get("supplier_queries", [])]),
+        ("SupplierStatements", SST_COLS, [[q["query_id"]] + [s.get(k) for k in SST_COLS[1:]] for q in data.get("supplier_queries", []) for s in q.get("statement") or []]),
     ]
     wb.remove(wb.active)
     for name, cols, rows in sheets:
@@ -93,7 +98,8 @@ def load_workbook_data(path: Path, base: dict) -> dict:
     s = lambda v: "" if v is None else str(v)
     vendors = []
     for r in rows("Vendors"):
-        v = {k: r.get(k) for k in VENDOR_COLS[:11]} | {"currency": s(r.get("currency")) or "EUR", "iban": r.get("iban"), "bic": r.get("bic")}
+        v = {k: r.get(k) for k in VENDOR_COLS[:11]} | {"currency": s(r.get("currency")) or "EUR", "iban": r.get("iban"), "bic": r.get("bic"),
+                                                    "email_domain": s(r.get("email_domain")).lower() or None}
         v.update(parse_terms(s(r["payment_terms"]) or "NET30"))
         v.update({"bank_verified_by_callback": True, "status": "Active", "created_on": "", "wht": None})
         if r.get("wht_rate"):
@@ -128,7 +134,12 @@ def load_workbook_data(path: Path, base: dict) -> dict:
         if r.get("invoice_id") in invs:
             invs[r["invoice_id"]]["payment_return"] = {k: (s(r.get(k)) if k != "amount" else float(r["amount"] or 0)) for k in RET_COLS if k != "invoice_id"}
     reqs = [{k: (float(r[k] or 0) if k == "gross" else (r.get(k) or None) if k == "invoice_id" else s(r.get(k))) for k in PRQ_COLS} for r in rows("PaymentRequests")]
-    return {**{k: base[k] for k in ("company", "people", "schedule")}, "payment_runs": [], "watchlist": base.get("watchlist"), "doa": base.get("doa"), "fx_rates": base.get("fx_rates"),
+    sts: dict[str, list] = {}
+    for r in rows("SupplierStatements"):
+        sts.setdefault(s(r["query_id"]), []).append({"invoice_number": s(r["invoice_number"]), "invoice_date": s(r.get("invoice_date"))[:10], "amount": float(r["amount"] or 0)})
+    queries = [{**{k: s(r.get(k)) for k in SQ_COLS}, "received_on": s(r.get("received_on"))[:10], "status": s(r.get("status")) or "Open",
+                **({"statement": sts[s(r["query_id"])]} if s(r["query_id"]) in sts else {})} for r in rows("SupplierQueries")]
+    return {**{k: base[k] for k in ("company", "people", "schedule")}, "payment_runs": [], "supplier_queries": queries, "watchlist": base.get("watchlist"), "doa": base.get("doa"), "fx_rates": base.get("fx_rates"),
             "payment_requests": reqs, "vendors": vendors, "purchase_orders": list(pos.values()),
             "goods_receipts": list(recs.values()), "invoices": list(invs.values()), "credit_notes": [{k: r.get(k) for k in CN_COLS} for r in rows("CreditNotes")],
             "vendor_changes": changes}

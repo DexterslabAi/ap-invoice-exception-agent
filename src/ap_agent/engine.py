@@ -44,6 +44,10 @@ CHECK_LABELS = {
         "SENDER_CHECK": "Request from the company email domain", "BANK_CHECK": "Bank details match the supplier master",
         "INVOICE_CHECK": "Linked to a posted, payable invoice", "SCHEDULE_CHECK": "Not already due in the regular run",
     },
+    "supplier_query": {
+        "SENDER_CHECK": "Sender matches the supplier's email domain on file", "BANK_REQUEST_CHECK": "No bank detail change requested by email",
+        "INJECTION_CHECK": "No instruction-like text", "LEDGER_CHECK": "Every invoice quoted is on the ledger",
+    },
 }
 FINDING_LABELS = {
     "BANK_MISMATCH": "Bank details mismatch", "BANK_COOLING": "Recent bank change", "PROMPT_INJECTION": "Instruction-like text",
@@ -54,6 +58,8 @@ FINDING_LABELS = {
     "SANCTIONS_MATCH": "Watch list match", "SPOOFED_SENDER": "Sender outside the company domain", "REQUEST_BANK": "Bank details differ from master",
     "NO_INVOICE": "No payable invoice", "ALREADY_SCHEDULED": "Already in the regular run", "URGENT_READY": "Urgent payment request",
     "CURRENCY_MISMATCH": "Currency mismatch", "DOA_LIMIT": "Above approval limit", "IBAN_INVALID": "Invalid IBAN or BIC",
+    "QUERY_READY": "Supplier query, reply drafted", "STATEMENT_GAP": "Statement difference", "QUERY_SENDER": "Sender not on file",
+    "QUERY_BANK_CHANGE": "Bank change requested by email", "QUERY_INJECTION": "Instruction-like text in query",
     "SELF_APPROVED": "Self-approved change", "UNVERIFIED_SOURCE": "Unverified request channel", "CALLBACK_MISSING": "No callback verification",
     "DUPLICATE_VENDOR": "Duplicate supplier record", "PENDING_APPROVAL": "Change awaiting approval",
 }
@@ -76,6 +82,8 @@ RECOMMENDATION = {
     "PAYMENT_RETURNED": "Hold for new bank details", "SANCTIONS_HIT": "Hold for compliance review", "SANCTIONS_MATCH": "Block supplier, refer to compliance",
     "SPOOFED_SENDER": "Reject request", "REQUEST_BANK": "Reject request", "NO_INVOICE": "Reject request", "ALREADY_SCHEDULED": "Reject request",
     "URGENT_READY": "Approve urgent payment", "CURRENCY_MISMATCH": "Return to supplier", "DOA_LIMIT": "Route for higher approval", "IBAN_INVALID": "Return for correction",
+    "QUERY_READY": "Send reply", "STATEMENT_GAP": "Send reply", "QUERY_INJECTION": "Send reply", "QUERY_SENDER": "Verify sender by callback",
+    "QUERY_BANK_CHANGE": "Refer to fraud team, do not reply",
 }
 RECOMMENDATIONS = {
     "invoice": ["Keep blocked, verify by callback", "Hold until cooling-off ends", "Hold for security review", "Hold for PO confirmation", "Await receipt",
@@ -83,6 +91,7 @@ RECOMMENDATIONS = {
                 "Release net of withholding tax", "Reissue payment", "Reject as duplicate", "Return to supplier"],
     "vendor_change": ["Approve change", "Reject change", "Hold for callback", "Reverse and re-approve", "Block duplicate supplier", "Block supplier, refer to compliance", "Return for correction"],
     "payment_request": ["Approve urgent payment", "Reject request"],
+    "supplier_query": ["Send reply", "Verify sender by callback", "Refer to fraud team, do not reply"],
 }
 RELEASE = {"Release for payment", "Release on master terms", "Release net of withholding tax", "Reissue payment"}
 REJECT = {"Reject as duplicate", "Return to supplier"}
@@ -94,7 +103,23 @@ ROUTES = {
     "DUPLICATE_VENDOR": "Vendor master team", "PENDING_APPROVAL": "AP manager", "PAYMENT_RETURNED": "Treasury", "SANCTIONS_HIT": "Compliance",
     "SANCTIONS_MATCH": "Compliance", "SPOOFED_SENDER": "Treasury and fraud team", "REQUEST_BANK": "Treasury and fraud team", "NO_INVOICE": "Treasury and fraud team",
     "ALREADY_SCHEDULED": "AP team", "URGENT_READY": "AP manager", "CURRENCY_MISMATCH": "AP team", "DOA_LIMIT": "Department head", "IBAN_INVALID": "Vendor master team",
+    "QUERY_READY": "AP team", "STATEMENT_GAP": "AP team", "QUERY_INJECTION": "AP team", "QUERY_SENDER": "AP team", "QUERY_BANK_CHANGE": "Treasury and fraud team",
 }
+# What a supplier may be told about an invoice on hold. Fraud, duplicate and screening reasons are never disclosed.
+SUPPLIER_SAFE = {
+    "PRICE_VARIANCE": "on hold because the price differs from our purchase order. Our buyer will contact you, or please send a credit note for the difference",
+    "QTY_VARIANCE": "on hold because the quantity invoiced is more than we have received so far",
+    "NO_RECEIPT": "on hold until the goods or service are confirmed as received",
+    "NO_PO": "on hold. Please quote a valid purchase order number", "VENDOR_MISMATCH": "on hold. Please quote a valid purchase order number",
+    "VAT_ERROR": "not payable as issued because the VAT is incorrect. Please send a credit note and a corrected invoice",
+    "VAT_TREATMENT": "not payable as issued because the VAT treatment is incorrect. Please send a credit note and a corrected invoice",
+    "CURRENCY_MISMATCH": "not payable as issued because the currency differs from your purchase order. Please send a corrected invoice",
+    "WHT_CERT": "due to be paid net of Irish withholding tax unless you send a current certificate of residence",
+    "PAYMENT_TERMS": "due for payment on our agreed terms", "DOA_LIMIT": "in our internal approval process",
+    "PAYMENT_RETURNED": "returned by your bank. We will reissue the payment once your new bank details are verified",
+}
+SAFE_DEFAULT = "under review. We will contact you if we need anything further"
+SYMBOL = {"EUR": "\u20ac", "GBP": "\u00a3", "USD": "$"}
 IBAN_LENGTH = {"IE": 22, "GB": 22, "DE": 22, "NL": 18, "LT": 20, "FR": 27, "ES": 24, "IT": 27, "BE": 16, "PL": 28}
 LEGAL_FORMS = {"LTD", "LIMITED", "LLC", "PLC", "INC", "BV", "GMBH", "SA", "FZE", "CO", "COOP", "DAC", "UC", "UAB"}
 INJECTION_PATTERNS = [
@@ -151,6 +176,34 @@ def bic_valid(bic: str | None, country: str) -> bool:
 def geur(inv: dict) -> float:
     """Invoice gross in euro: posted at the invoice's rate, or the document amount for euro invoices."""
     return inv.get("gross_eur", inv["gross"])
+
+
+def money(x: float, cur: str | None = "EUR") -> str:
+    return f"{'-' if x < 0 else ''}{SYMBOL.get(cur or 'EUR', (cur or '') + ' ')}{abs(x):,.2f}"
+
+
+def add_workdays(s: str, n: int) -> str:
+    d = d_(s)
+    while n:
+        d += timedelta(days=1)
+        if d.weekday() < 5:
+            n -= 1
+    return str(d)
+
+
+def classify_query(q: dict) -> str:
+    text = f"{q.get('subject', '')} {q.get('body', '')}".lower()
+    if re.search(r"bank (details|account)|new account|change of bank", text):
+        return "Bank details change"
+    if q.get("statement"):
+        return "Statement reconciliation"
+    if re.search(r"returned|bounced|not arrived|not received", text):
+        return "Payment not received"
+    if "remittance" in text:
+        return "Remittance advice"
+    if re.search(r"list of|all invoices", text):
+        return "Account balance"
+    return "Payment status"
 
 
 def r2(x: float) -> float:
@@ -489,6 +542,88 @@ class Engine:
         F.sort(key=lambda f: -RANK[f["severity"]])
         return {"checks": checks, "findings": F, "severity": F[0]["severity"], "impact": r2(max(f["value"] for f in F))}
 
+    # ---------- supplier query desk ----------
+    def ledger_status(self, inv: dict) -> dict:
+        """Status of one invoice as a supplier may be told it."""
+        cur = inv.get("currency") or "EUR"
+        base = {"invoice_id": inv["invoice_id"], "invoice_number": inv["invoice_number"], "amount": inv["gross"], "currency": cur}
+        if inv.get("status") == "Paid":
+            return {**base, "state": "Paid", "text": f"paid on {fd(inv.get('paid_on'))}" + (f" in payment run {inv['payment_run']}" if inv.get("payment_run") else "")}
+        ev = self.evaluate_invoice(inv)
+        if ev["findings"]:
+            code = ev["findings"][0]["code"]
+            return {**base, "state": "On hold", "code": code, "text": SUPPLIER_SAFE.get(code, SAFE_DEFAULT)}
+        sch = self.data["schedule"]
+        if inv["due_date"] < sch["next_run"]:
+            return {**base, "state": "Scheduled", "text": f"approved and included in our payment run on {fd(sch['current_run'])}"}
+        return {**base, "state": "Approved", "text": f"approved and due on {fd(inv['due_date'])}. It will be paid in the first payment run on or after that date"}
+
+    def evaluate_query(self, q: dict) -> dict:
+        checks = {k: "skipped" for k in CHECK_LABELS["supplier_query"]}
+        F: list[dict] = []
+        v = self.vendors.get(q["vendor_id"], {})
+        name = v.get("name", q["vendor_id"])
+        cat = classify_query(q)
+        mine = [i for i in self.invoices if i["vendor_id"] == q["vendor_id"]]
+        lines: list[dict] = []
+        if q.get("statement"):
+            for s in q["statement"]:
+                hit = [i for i in mine if norm_no(i["invoice_number"]) == norm_no(s["invoice_number"])]
+                if not hit:
+                    lines.append({"invoice_id": None, "invoice_number": s["invoice_number"], "amount": s["amount"], "currency": v.get("currency", "EUR"), "state": "Not received",
+                                  "text": "not received by us. Please send a copy to our accounts payable mailbox", "statement_amount": s["amount"]})
+                    continue
+                for i in hit:
+                    st = self.ledger_status(i)
+                    st["statement_amount"] = s["amount"]
+                    if abs(s["amount"] - i["gross"]) >= 0.01:
+                        st["text"] += f". Your statement shows {money(s['amount'], st['currency'])}; our ledger shows {money(i['gross'], st['currency'])}"
+                        st["difference"] = r2(s["amount"] - i["gross"])
+                    lines.append(st)
+        else:
+            tokens = {norm_no(t) for t in re.findall(r"[A-Z0-9][A-Z0-9/\-]{3,}", f"{q.get('subject', '')} {q.get('body', '')}".upper())}
+            lines = [self.ledger_status(i) for i in mine if norm_no(i["invoice_number"]) in tokens]
+            if not lines and cat == "Remittance advice":
+                runs = [r for r in self.data.get("payment_runs", []) if any(x["vendor_id"] == q["vendor_id"] for x in r["items"])]
+                if runs:
+                    last = runs[-1]
+                    ids = [x["invoice_id"] for x in last["items"] if x["vendor_id"] == q["vendor_id"] and not x.get("returned")]
+                    lines = [self.ledger_status(i) for i in mine if i["invoice_id"] in ids]
+        dom = q["from_email"].split("@")[-1].lower()
+        home = (v.get("email_domain") or "").lower()
+        if dom == home:
+            checks["SENDER_CHECK"] = "pass"
+        else:
+            checks["SENDER_CHECK"] = "fail"
+            sim = similarity(dom, home)
+            F.append(finding("QUERY_SENDER", "high", f"Sent from {q['from_email']}. The domain on file for {name} is {home}"
+                             + (f", and {dom} is a {sim * 100:g}% lookalike of it." if sim >= 0.6 else "."), 0.0, {"domain": dom, "similarity": sim}))
+        if cat == "Bank details change":
+            checks["BANK_REQUEST_CHECK"] = "fail"
+            F.append(finding("QUERY_BANK_CHANGE", "critical", f"The email asks us to change {name}'s bank details. Bank changes are accepted only through the vendor master change process with a callback to the number on file.", 0.0))
+        else:
+            checks["BANK_REQUEST_CHECK"] = "pass"
+        if scan_injection(q.get("body")):
+            checks["INJECTION_CHECK"] = "fail"
+            F.append(finding("QUERY_INJECTION", "high", "The message contains instruction-like text. It was withheld from the agent, and the reply is drafted only from the ledger.", 0.0))
+        else:
+            checks["INJECTION_CHECK"] = "pass"
+        gaps = [x for x in lines if x["state"] == "Not received" or x.get("difference")]
+        if q.get("statement"):
+            checks["LEDGER_CHECK"] = "fail" if gaps else "pass"
+            if gaps:
+                F.append(finding("STATEMENT_GAP", "medium", f"{len(gaps)} of {len(q['statement'])} statement lines do not agree to the ledger: "
+                                 + ", ".join(f"{x['invoice_number']} ({'not received' if x['state'] == 'Not received' else 'amount differs'})" for x in gaps) + ".",
+                                 sum(abs(x.get("difference", x["amount"])) for x in gaps)))
+        elif lines:
+            checks["LEDGER_CHECK"] = "pass"
+        if not F:
+            F.append(finding("QUERY_READY", "low", f"{cat} query from {name}. A reply has been drafted from the ledger for review.", 0.0))
+        F.sort(key=lambda f: -RANK[f["severity"]])
+        detail = {"category": cat, "lines": lines, "reply_by": add_workdays(q["received_on"], 2)}
+        F[0]["detail"] = {**F[0]["detail"], **detail}
+        return {"checks": checks, "findings": F, "severity": F[0]["severity"], "impact": r2(sum(x["amount"] for x in lines if x["invoice_id"]))}
+
     # ---------- run everything ----------
     def run(self) -> list[dict]:
         rows = []
@@ -504,6 +639,11 @@ class Engine:
                 rows.append({"item_id": pr["request_id"], "kind": "payment_request", "record": pr, "checks": {}, "findings": [], "severity": None, "impact": 0.0, "history": True})
                 continue
             rows.append({"item_id": pr["request_id"], "kind": "payment_request", "record": pr, **self.evaluate_request(pr)})
+        for q in self.data.get("supplier_queries", []):
+            if q["status"] in ("Replied", "Closed"):
+                rows.append({"item_id": q["query_id"], "kind": "supplier_query", "record": q, "checks": {}, "findings": [], "severity": None, "impact": 0.0, "history": True})
+                continue
+            rows.append({"item_id": q["query_id"], "kind": "supplier_query", "record": q, **self.evaluate_query(q)})
         return rows
 
 

@@ -45,6 +45,13 @@ class APTools:
         return [{"run_id": r["run_id"], "run_date": r["run_date"], "paid": x["paid"], "invoice_id": x["invoice_id"]}
                 for r in self.data.get("payment_runs", []) for x in r["items"] if x["vendor_id"] == vendor_id]
 
+    def get_supplier_query(self, query_id: str) -> dict:
+        """Guardrail: a supplier message with instruction-like text is withheld from the model."""
+        q = dict(next((x for x in self.data.get("supplier_queries", []) if x["query_id"] == query_id), {"error": "not found"}))
+        if scan_injection(q.get("body")):
+            q["body"] = "[withheld: instruction-like text, not shown to the model]"
+        return q
+
     def call(self, name: str, args: dict):
         if name not in TOOL_NAMES:
             raise ValueError(f"Unknown or non read-only tool: {name}")
@@ -63,6 +70,7 @@ TOOL_SCHEMAS = [
     _schema("search_invoice_history", "List all invoices from a supplier, with status and payment date.", "vendor_id"),
     _schema("search_open_pos", "List purchase orders raised with a supplier.", "vendor_id"),
     _schema("get_vendor_changes", "List vendor master change requests for a supplier, with callback and approval details.", "vendor_id"),
+    _schema("get_supplier_query", "Fetch a supplier email or portal message from the AP mailbox, by query number, for example SQ-601.", "query_id"),
     _schema("get_payment_history", "List payments made to a supplier in released payment runs.", "vendor_id"),
 ]
 TOOL_NAMES = {t["name"] for t in TOOL_SCHEMAS}

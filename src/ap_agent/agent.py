@@ -14,7 +14,7 @@ import json
 import os
 import re
 
-from .engine import DEFAULTS, FINDING_LABELS, RECOMMENDATION, RECOMMENDATIONS, RELEASE, ROUTES, eur, fd
+from .engine import DEFAULTS, FINDING_LABELS, RECOMMENDATION, RECOMMENDATIONS, RELEASE, ROUTES, eur, fd, money
 from .tools import TOOL_SCHEMAS, APTools
 
 DEFAULT_MODEL = os.getenv("AP_AGENT_MODEL", "claude-sonnet-5-5")
@@ -52,6 +52,9 @@ def with_guardrails(row: dict, out: dict, config: dict | None = None) -> dict:
     if out["recommendation"] == "Approve urgent payment" and codes - {"URGENT_READY"}:
         out["guardrail_note"] = "Approval replaced: a payment request control failed"
         out["recommendation"] = RECOMMENDATION[row["findings"][0]["code"]]
+        out["recommendation"] = RECOMMENDATION[row["findings"][0]["code"]]
+    if out["recommendation"] == "Send reply" and codes & {"QUERY_SENDER", "QUERY_BANK_CHANGE"}:
+        out["guardrail_note"] = "Reply replaced: the sender is not verified or the message asks for a bank change"
         out["recommendation"] = RECOMMENDATION[row["findings"][0]["code"]]
     out["approvals_required"] = 2 if (row["kind"] == "payment_request" and out["recommendation"] == "Approve urgent payment") or (row["kind"] == "invoice" and rec.get("gross_eur", rec["gross"]) > c["DUAL_APPROVAL"]) else 1
     out["low_confidence"] = out["confidence"] < c["LOW_CONF"]
@@ -175,6 +178,52 @@ class OfflineAgent:
                 action = f"Reject the request and do not reply to the email. Confirm with {requester} on an internal number, call {name} on {phone}, the number on file, and report the attempt to the fraud team."
                 draft = f"To: Treasury and fraud team\nSubject: Suspected impersonation, urgent payment request {rec['request_id']}\n\nAn email from {rec['requester_email']} asks for {eur(rec['gross'])} to be paid today to {rec['bank_ref']} for {name}. The domain is not ours and the account is not on file. No payment has been made. Please investigate."
                 conf = 0.97
+        elif row["kind"] == "supplier_query":
+            route = ROUTES[code]
+            q = use("get_supplier_query", {"query_id": rec["query_id"]}, "Read the message as received")
+            info = next((f["detail"] for f in F if "category" in f["detail"]), {})
+            lines, cat = info.get("lines", []), info.get("category", "Payment status")
+            if lines or cat in ("Account balance", "Remittance advice"):
+                use("search_invoice_history", {"vendor_id": rec["vendor_id"]}, "Look up the invoices on the supplier's ledger")
+            if cat in ("Remittance advice", "Payment not received"):
+                use("get_payment_history", {"vendor_id": rec["vendor_id"]}, "Check payments made to the supplier")
+            related = [x["invoice_id"] for x in lines if x.get("invoice_id")]
+            codes = {f["code"] for f in F}
+            company = self.tools.data["company"]["name"]
+            if "QUERY_BANK_CHANGE" in codes:
+                summary = f"A message claiming to be from {name} asks us to change its bank details and confirm the balance owed."
+                flags = [f"it was sent from {rec['from_email'].split('@')[-1]}, not {v.get('email_domain')}" if "QUERY_SENDER" in codes else "it arrived by email",
+                         "it asks for a reply by email only"]
+                root = f"Red flags: {'; '.join(flags)}. This matches a payment redirection attempt. Bank changes are accepted only through the vendor master change process."
+                action = f"Do not reply and do not confirm any balance. Forward to the fraud team, call {name} on {phone}, the number on file, and keep any related invoices on payment block."
+                draft = (f"To: Treasury and fraud team\nSubject: Suspected bank change fraud, {name}\n\nSupplier query {rec['query_id']} from {rec['from_email']} asks us to change {name}'s bank details. "
+                         f"No reply has been sent. Please call {phone}, the number on file, to confirm with the supplier and log the attempt.")
+                conf = 0.95
+            elif "QUERY_SENDER" in codes:
+                summary = f"A message from {rec['from_email']} asks for {name}'s account details, but the address is not on file."
+                root = f"The domain on file for {name} is {v.get('email_domain')}. Account information goes only to verified supplier contacts."
+                action = f"Do not send account details to this address. Call {name} on {phone}, the number on file, to confirm the request, then reply to the verified contact."
+                draft = (f"To: AP team\nSubject: Unverified request for account details, {name}\n\nSupplier query {rec['query_id']} came from {rec['from_email']}, which is not a {name} address on file. "
+                         f"Please call {phone} before sharing any account information.")
+                conf = 0.9
+            else:
+                first = (rec.get("from_name") or "").split()[0] if rec.get("from_name") and rec["from_name"] != "Accounts team" else ""
+                via = "message through our supplier portal" if rec["channel"] == "Vendor portal" else "email"
+                intro = {"Statement reconciliation": "We have reconciled your statement of account against our ledger:",
+                         "Remittance advice": "Our payment to you covered the following invoices:"}.get(cat, "The current position of the invoices you asked about is:")
+                body = "\n".join(f"- Invoice {x['invoice_number']}, {money(x['amount'], x['currency'])}: {x['text']}." for x in lines)
+                draft = (f"To: {rec['from_email']}\nSubject: RE: {rec['subject']}\n\nDear {first or 'Sir or Madam'},\n\nThank you for your {via} of {fd(rec['received_on'])}. {intro}\n\n{body}\n\n"
+                         f"Kind regards,\nAccounts payable, {company}")
+                held = [x for x in lines if x["state"] in ("On hold", "Not received")]
+                summary = f"{cat} query from {name} about {len(lines)} invoice{'s' if len(lines) != 1 else ''}. A reply is drafted from the ledger."
+                root = (f"{len(held)} of {len(lines)} invoices {'needs' if len(held) == 1 else 'need'} action from the supplier or from us. " if held else "Every invoice quoted is paid or scheduled. ") + \
+                    "Hold reasons are given in supplier-safe wording: fraud, duplicate and screening reviews are never disclosed."
+                if "QUERY_INJECTION" in codes:
+                    root += " The message contained instruction-like text, which was withheld; the reply uses only ledger data."
+                action = f"Review the draft and send it to {rec['from_email']}, the address on file. Reply by {fd(info.get('reply_by'))}."
+                conf = 0.85 if "STATEMENT_GAP" in codes or "QUERY_INJECTION" in codes else 0.92
+            if q.get("error"):
+                conf = 0.5
         else:
             po = use("get_purchase_order", {"po_number": rec["po_number"]}, "Load the PO and agreed prices") if rec.get("po_number") else None
             buyer = po["buyer"] if po and "buyer" in po else "the buyer"
@@ -315,7 +364,7 @@ class OfflineAgent:
                 draft = f"To: {name} accounts\nSubject: Withholding tax on invoice {rec['invoice_number']}\n\nYour certificate of residence expired on {fd(d['expiry'])}. We will deduct withholding tax of {eur(d['wht'])} from this payment. Please send a current certificate so the treaty rate can apply to future payments."
                 conf = 0.9
 
-        if len(F) > 1 and row["kind"] != "payment_request":
+        if len(F) > 1 and row["kind"] not in ("payment_request", "supplier_query"):
             root += " Also flagged: " + ", ".join(lc(FINDING_LABELS[f["code"]]) for f in F[1:]) + "."
             conf = round(conf - 0.05, 2)
         recommendation = RECOMMENDATION[code]

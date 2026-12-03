@@ -6,7 +6,7 @@ const { chromium } = require("playwright");
 
 const ROOT = path.resolve(__dirname, "..", "..");
 const URL = "file://" + path.join(ROOT, "docs", "index.html");
-const GROUP = { home: "home", inbox: "work", invoices: "payables", suppliers: "payables", changes: "payables", screening: "payables", credits: "payables", proposal: "payments", urgent: "payments", runs: "payments", paycal: "payments",
+const GROUP = { home: "home", inbox: "work", queries: "work", invoices: "payables", suppliers: "payables", changes: "payables", screening: "payables", credits: "payables", proposal: "payments", urgent: "payments", runs: "payments", paycal: "payments",
   report: "reports", evidence: "reports", agent: "reports", audit: "reports", period: "admin", roles: "admin", integrations: "admin", controls: "admin", doa: "admin", settings: "admin" };
 const VIEWS = Object.keys(GROUP);
 const DESK = { viewport: { width: 1440, height: 900 } }, PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
@@ -54,7 +54,7 @@ const checks = {
   },
 
   async "no text overflows its box on phone, tablet or desktop"(b) {
-    const VIEWS_X = [...VIEWS, "inbox/INV-4222", "inbox/VC-306", "inbox/INV-4286", "inbox/VC-308", "inbox/INV-4283"];
+    const VIEWS_X = [...VIEWS, "inbox/INV-4222", "inbox/VC-306", "inbox/INV-4286", "inbox/VC-308", "inbox/INV-4283", "inbox/SQ-603", "inbox/SQ-604"];
     for (const width of [360, 390, 768, 820, 1024, 1180, 1280, 1440]) {
       const { page, errors } = await open(b, { viewport: { width, height: 900 }, ...(width < 800 ? { isMobile: true, hasTouch: true } : {}) });
       const clash = await page.evaluate(() => {
@@ -93,7 +93,7 @@ const checks = {
 
   async "My work lists every exception, most severe first"(b) {
     const { page, errors } = await open(b, DESK, "inbox");
-    assert.strictEqual(await page.locator(".wi").count(), 29);
+    assert.strictEqual(await page.locator(".wi").count(), 39);
     assert.match(await page.locator(".wi").first().innerText(), /PRQ-502[\s\S]*Critical/);
     assert.match(await page.locator(".wi").nth(1).innerText(), /Bank details mismatch[\s\S]*INV-4269/);
     assert.ok(!(await page.locator(".view[data-view=inbox]").innerText()).includes("Bank details changed"));
@@ -297,6 +297,30 @@ const checks = {
     assert.match(vc, /Return for correction/);
     await go(page, "inbox/INV-4284");
     assert.match(await page.locator(".view[data-view=inbox]").innerText(), /Currency mismatch/);
+    assert.deepStrictEqual(errors, []);
+  },
+
+  async "supplier queries get a ledger-based draft, suspicious senders are stopped, and a person sends the reply"(b) {
+    const { page, errors } = await open(b, DESK, "queries");
+    const desk = await page.locator(".view[data-view=queries]").innerText();
+    assert.match(desk, /SQ-604[\s\S]*Refer to fraud team, do not reply/);
+    assert.match(desk, /SQ-609[\s\S]*Not on file/);
+    await go(page, "inbox/SQ-601");
+    await page.locator(".view[data-view=inbox] .op-sec [data-s=draft]").click();
+    const draft = await page.locator(".view[data-view=inbox] .op-body").innerText();
+    assert.match(draft, /To: accounts@ardmorepackaging\.ie/);
+    assert.match(draft, /VAT is incorrect/);
+    await go(page, "inbox/SQ-603");
+    await page.locator(".view[data-view=inbox] .op-sec [data-s=evidence]").click();
+    assert.match(await page.locator(".view[data-view=inbox] .op-body").innerText(), /02-30418[\s\S]*Not received/);
+    await reopen(page, "SQ-601");
+    await approveBtn(page).click();
+    assert.strictEqual((await wf(page, "SQ-601")).state, "done");
+    await go(page, "audit");
+    assert.match(await page.locator(".view[data-view=audit]").innerText(), /Reply sent/);
+    await go(page, "inbox/SQ-603");
+    await page.locator(".view[data-view=inbox] .op-sec [data-s=draft]").click();
+    assert.doesNotMatch(await page.locator(".view[data-view=inbox] .op-body pre").innerText(), /fraud|duplicate|sanction|watch list|cooling/i);
     assert.deepStrictEqual(errors, []);
   },
 

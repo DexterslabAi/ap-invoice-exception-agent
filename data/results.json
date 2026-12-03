@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-03 20:46 UTC",
+ "generated_at": "2026-12-03 22:34 UTC",
  "agent_mode": "offline",
  "company": {
   "name": "Harbourline Foods Ltd",
@@ -47,6 +47,12 @@
    "BANK_CHECK": "Bank details match the supplier master",
    "INVOICE_CHECK": "Linked to a posted, payable invoice",
    "SCHEDULE_CHECK": "Not already due in the regular run"
+  },
+  "supplier_query": {
+   "SENDER_CHECK": "Sender matches the supplier's email domain on file",
+   "BANK_REQUEST_CHECK": "No bank detail change requested by email",
+   "INJECTION_CHECK": "No instruction-like text",
+   "LEDGER_CHECK": "Every invoice quoted is on the ledger"
   }
  },
  "position": {
@@ -7168,6 +7174,928 @@
      }
     ],
     "related": [],
+    "approvals_required": 1,
+    "low_confidence": false,
+    "human_review_required": true
+   }
+  },
+  {
+   "item_id": "SQ-601",
+   "kind": "supplier_query",
+   "checks": {
+    "SENDER_CHECK": "pass",
+    "BANK_REQUEST_CHECK": "pass",
+    "INJECTION_CHECK": "pass",
+    "LEDGER_CHECK": "pass"
+   },
+   "findings": [
+    {
+     "code": "QUERY_READY",
+     "severity": "low",
+     "message": "Payment status query from Ardmore Packaging Ltd. A reply has been drafted from the ledger for review.",
+     "value": 0.0,
+     "detail": {
+      "category": "Payment status",
+      "lines": [
+       {
+        "invoice_id": "INV-4182",
+        "invoice_number": "01-90079",
+        "amount": 4551.0,
+        "currency": "EUR",
+        "state": "Scheduled",
+        "text": "approved and included in our payment run on 26 Nov 2026"
+       },
+       {
+        "invoice_id": "INV-4202",
+        "invoice_number": "01-32955",
+        "amount": 2066.4,
+        "currency": "EUR",
+        "state": "Approved",
+        "text": "approved and due on 3 Dec 2026. It will be paid in the first payment run on or after that date"
+       },
+       {
+        "invoice_id": "INV-4228",
+        "invoice_number": "01-13840",
+        "amount": 3756.25,
+        "currency": "EUR",
+        "state": "On hold",
+        "code": "VAT_ERROR",
+        "text": "not payable as issued because the VAT is incorrect. Please send a credit note and a corrected invoice"
+       }
+      ],
+      "reply_by": "2026-11-25"
+     }
+    }
+   ],
+   "severity": "low",
+   "impact": 10373.65,
+   "agent": {
+    "mode": "offline",
+    "summary": "Payment status query from Ardmore Packaging Ltd about 3 invoices. A reply is drafted from the ledger.",
+    "root_cause": "1 of 3 invoices needs action from the supplier or from us. Hold reasons are given in supplier-safe wording: fraud, duplicate and screening reviews are never disclosed.",
+    "recommendation": "Send reply",
+    "route_to": "AP team",
+    "recommended_action": "Review the draft and send it to accounts@ardmorepackaging.ie, the address on file. Reply by 25 Nov 2026.",
+    "confidence": 0.92,
+    "draft": "To: accounts@ardmorepackaging.ie\nSubject: RE: Payment status: three open invoices\n\nDear Maeve,\n\nThank you for your email of 23 Nov 2026. The current position of the invoices you asked about is:\n\n- Invoice 01-90079, \u20ac4,551.00: approved and included in our payment run on 26 Nov 2026.\n- Invoice 01-32955, \u20ac2,066.40: approved and due on 3 Dec 2026. It will be paid in the first payment run on or after that date.\n- Invoice 01-13840, \u20ac3,756.25: not payable as issued because the VAT is incorrect. Please send a credit note and a corrected invoice.\n\nKind regards,\nAccounts payable, Harbourline Foods Ltd",
+    "trace": [
+     {
+      "type": "think",
+      "note": "1 finding. Leading with supplier query, reply drafted (low)."
+     },
+     {
+      "type": "tool",
+      "tool": "get_vendor",
+      "input": {
+       "vendor_id": "V-1001"
+      },
+      "note": "Load the supplier master record"
+     },
+     {
+      "type": "tool",
+      "tool": "get_supplier_query",
+      "input": {
+       "query_id": "SQ-601"
+      },
+      "note": "Read the message as received"
+     },
+     {
+      "type": "tool",
+      "tool": "search_invoice_history",
+      "input": {
+       "vendor_id": "V-1001"
+      },
+      "note": "Look up the invoices on the supplier's ledger"
+     },
+     {
+      "type": "decide",
+      "note": "Send reply, owner AP team"
+     }
+    ],
+    "related": [
+     "INV-4182",
+     "INV-4202",
+     "INV-4228"
+    ],
+    "approvals_required": 1,
+    "low_confidence": false,
+    "human_review_required": true
+   }
+  },
+  {
+   "item_id": "SQ-602",
+   "kind": "supplier_query",
+   "checks": {
+    "SENDER_CHECK": "pass",
+    "BANK_REQUEST_CHECK": "pass",
+    "INJECTION_CHECK": "pass",
+    "LEDGER_CHECK": "pass"
+   },
+   "findings": [
+    {
+     "code": "QUERY_READY",
+     "severity": "low",
+     "message": "Remittance advice query from Glenmore Dairy Co-op. A reply has been drafted from the ledger for review.",
+     "value": 0.0,
+     "detail": {
+      "category": "Remittance advice",
+      "lines": [
+       {
+        "invoice_id": "INV-4232",
+        "invoice_number": "08-67431",
+        "amount": 6002.4,
+        "currency": "EUR",
+        "state": "Paid",
+        "text": "paid on 19 Nov 2026 in payment run PR-261119"
+       }
+      ],
+      "reply_by": "2026-11-26"
+     }
+    }
+   ],
+   "severity": "low",
+   "impact": 6002.4,
+   "agent": {
+    "mode": "offline",
+    "summary": "Remittance advice query from Glenmore Dairy Co-op about 1 invoice. A reply is drafted from the ledger.",
+    "root_cause": "Every invoice quoted is paid or scheduled. Hold reasons are given in supplier-safe wording: fraud, duplicate and screening reviews are never disclosed.",
+    "recommendation": "Send reply",
+    "route_to": "AP team",
+    "recommended_action": "Review the draft and send it to tom.hegarty@glenmoredairy.ie, the address on file. Reply by 26 Nov 2026.",
+    "confidence": 0.92,
+    "draft": "To: tom.hegarty@glenmoredairy.ie\nSubject: RE: Remittance advice please\n\nDear Tom,\n\nThank you for your email of 24 Nov 2026. Our payment to you covered the following invoices:\n\n- Invoice 08-67431, \u20ac6,002.40: paid on 19 Nov 2026 in payment run PR-261119.\n\nKind regards,\nAccounts payable, Harbourline Foods Ltd",
+    "trace": [
+     {
+      "type": "think",
+      "note": "1 finding. Leading with supplier query, reply drafted (low)."
+     },
+     {
+      "type": "tool",
+      "tool": "get_vendor",
+      "input": {
+       "vendor_id": "V-1008"
+      },
+      "note": "Load the supplier master record"
+     },
+     {
+      "type": "tool",
+      "tool": "get_supplier_query",
+      "input": {
+       "query_id": "SQ-602"
+      },
+      "note": "Read the message as received"
+     },
+     {
+      "type": "tool",
+      "tool": "search_invoice_history",
+      "input": {
+       "vendor_id": "V-1008"
+      },
+      "note": "Look up the invoices on the supplier's ledger"
+     },
+     {
+      "type": "tool",
+      "tool": "get_payment_history",
+      "input": {
+       "vendor_id": "V-1008"
+      },
+      "note": "Check payments made to the supplier"
+     },
+     {
+      "type": "decide",
+      "note": "Send reply, owner AP team"
+     }
+    ],
+    "related": [
+     "INV-4232"
+    ],
+    "approvals_required": 1,
+    "low_confidence": false,
+    "human_review_required": true
+   }
+  },
+  {
+   "item_id": "SQ-603",
+   "kind": "supplier_query",
+   "checks": {
+    "SENDER_CHECK": "pass",
+    "BANK_REQUEST_CHECK": "pass",
+    "INJECTION_CHECK": "pass",
+    "LEDGER_CHECK": "fail"
+   },
+   "findings": [
+    {
+     "code": "STATEMENT_GAP",
+     "severity": "medium",
+     "message": "1 of 4 statement lines do not agree to the ledger: 02-30418 (not received).",
+     "value": 2140.8,
+     "detail": {
+      "category": "Statement reconciliation",
+      "lines": [
+       {
+        "invoice_id": "INV-4060",
+        "invoice_number": "02-50189",
+        "amount": 7097.1,
+        "currency": "EUR",
+        "state": "Paid",
+        "text": "paid on 19 Nov 2026 in payment run PR-261119",
+        "statement_amount": 7097.1
+       },
+       {
+        "invoice_id": "INV-4073",
+        "invoice_number": "02-71605",
+        "amount": 4883.1,
+        "currency": "EUR",
+        "state": "Paid",
+        "text": "paid on 19 Nov 2026 in payment run PR-261119",
+        "statement_amount": 4883.1
+       },
+       {
+        "invoice_id": "INV-4273",
+        "invoice_number": "02-32833",
+        "amount": 7564.5,
+        "currency": "EUR",
+        "state": "On hold",
+        "code": "BANK_COOLING",
+        "text": "under review. We will contact you if we need anything further",
+        "statement_amount": 7564.5
+       },
+       {
+        "invoice_id": null,
+        "invoice_number": "02-30418",
+        "amount": 2140.8,
+        "currency": "EUR",
+        "state": "Not received",
+        "text": "not received by us. Please send a copy to our accounts payable mailbox",
+        "statement_amount": 2140.8
+       }
+      ],
+      "reply_by": "2026-11-26"
+     }
+    }
+   ],
+   "severity": "medium",
+   "impact": 19544.7,
+   "agent": {
+    "mode": "offline",
+    "summary": "Statement reconciliation query from Liffey Logistics about 4 invoices. A reply is drafted from the ledger.",
+    "root_cause": "2 of 4 invoices need action from the supplier or from us. Hold reasons are given in supplier-safe wording: fraud, duplicate and screening reviews are never disclosed.",
+    "recommendation": "Send reply",
+    "route_to": "AP team",
+    "recommended_action": "Review the draft and send it to ruth.doran@liffeylogistics.ie, the address on file. Reply by 26 Nov 2026.",
+    "confidence": 0.85,
+    "draft": "To: ruth.doran@liffeylogistics.ie\nSubject: RE: November statement of account\n\nDear Ruth,\n\nThank you for your message through our supplier portal of 24 Nov 2026. We have reconciled your statement of account against our ledger:\n\n- Invoice 02-50189, \u20ac7,097.10: paid on 19 Nov 2026 in payment run PR-261119.\n- Invoice 02-71605, \u20ac4,883.10: paid on 19 Nov 2026 in payment run PR-261119.\n- Invoice 02-32833, \u20ac7,564.50: under review. We will contact you if we need anything further.\n- Invoice 02-30418, \u20ac2,140.80: not received by us. Please send a copy to our accounts payable mailbox.\n\nKind regards,\nAccounts payable, Harbourline Foods Ltd",
+    "trace": [
+     {
+      "type": "think",
+      "note": "1 finding. Leading with statement difference (medium)."
+     },
+     {
+      "type": "tool",
+      "tool": "get_vendor",
+      "input": {
+       "vendor_id": "V-1002"
+      },
+      "note": "Load the supplier master record"
+     },
+     {
+      "type": "tool",
+      "tool": "get_supplier_query",
+      "input": {
+       "query_id": "SQ-603"
+      },
+      "note": "Read the message as received"
+     },
+     {
+      "type": "tool",
+      "tool": "search_invoice_history",
+      "input": {
+       "vendor_id": "V-1002"
+      },
+      "note": "Look up the invoices on the supplier's ledger"
+     },
+     {
+      "type": "decide",
+      "note": "Send reply, owner AP team"
+     }
+    ],
+    "related": [
+     "INV-4060",
+     "INV-4073",
+     "INV-4273"
+    ],
+    "approvals_required": 1,
+    "low_confidence": false,
+    "human_review_required": true
+   }
+  },
+  {
+   "item_id": "SQ-604",
+   "kind": "supplier_query",
+   "checks": {
+    "SENDER_CHECK": "fail",
+    "BANK_REQUEST_CHECK": "fail",
+    "INJECTION_CHECK": "pass",
+    "LEDGER_CHECK": "pass"
+   },
+   "findings": [
+    {
+     "code": "QUERY_BANK_CHANGE",
+     "severity": "critical",
+     "message": "The email asks us to change Corrib Pallet Company's bank details. Bank changes are accepted only through the vendor master change process with a callback to the number on file.",
+     "value": 0.0,
+     "detail": {
+      "category": "Bank details change",
+      "lines": [
+       {
+        "invoice_id": "INV-4269",
+        "invoice_number": "12-61505",
+        "amount": 6137.7,
+        "currency": "EUR",
+        "state": "On hold",
+        "code": "BANK_MISMATCH",
+        "text": "under review. We will contact you if we need anything further"
+       }
+      ],
+      "reply_by": "2026-11-27"
+     }
+    },
+    {
+     "code": "QUERY_SENDER",
+     "severity": "high",
+     "message": "Sent from accounts@corrib-pallets.co. The domain on file for Corrib Pallet Company is corribpallet.ie, and corrib-pallets.co is a 88% lookalike of it.",
+     "value": 0.0,
+     "detail": {
+      "domain": "corrib-pallets.co",
+      "similarity": 0.88
+     }
+    }
+   ],
+   "severity": "critical",
+   "impact": 6137.7,
+   "agent": {
+    "mode": "offline",
+    "summary": "A message claiming to be from Corrib Pallet Company asks us to change its bank details and confirm the balance owed.",
+    "root_cause": "Red flags: it was sent from corrib-pallets.co, not corribpallet.ie; it asks for a reply by email only. This matches a payment redirection attempt. Bank changes are accepted only through the vendor master change process.",
+    "recommendation": "Refer to fraud team, do not reply",
+    "route_to": "Treasury and fraud team",
+    "recommended_action": "Do not reply and do not confirm any balance. Forward to the fraud team, call Corrib Pallet Company on +353 91 673 7216, the number on file, and keep any related invoices on payment block.",
+    "confidence": 0.95,
+    "draft": "To: Treasury and fraud team\nSubject: Suspected bank change fraud, Corrib Pallet Company\n\nSupplier query SQ-604 from accounts@corrib-pallets.co asks us to change Corrib Pallet Company's bank details. No reply has been sent. Please call +353 91 673 7216, the number on file, to confirm with the supplier and log the attempt.",
+    "trace": [
+     {
+      "type": "think",
+      "note": "2 findings. Leading with bank change requested by email (critical)."
+     },
+     {
+      "type": "tool",
+      "tool": "get_vendor",
+      "input": {
+       "vendor_id": "V-1012"
+      },
+      "note": "Load the supplier master record"
+     },
+     {
+      "type": "tool",
+      "tool": "get_supplier_query",
+      "input": {
+       "query_id": "SQ-604"
+      },
+      "note": "Read the message as received"
+     },
+     {
+      "type": "tool",
+      "tool": "search_invoice_history",
+      "input": {
+       "vendor_id": "V-1012"
+      },
+      "note": "Look up the invoices on the supplier's ledger"
+     },
+     {
+      "type": "decide",
+      "note": "Refer to fraud team, do not reply, owner Treasury and fraud team"
+     }
+    ],
+    "related": [
+     "INV-4269"
+    ],
+    "approvals_required": 1,
+    "low_confidence": false,
+    "human_review_required": true
+   }
+  },
+  {
+   "item_id": "SQ-605",
+   "kind": "supplier_query",
+   "checks": {
+    "SENDER_CHECK": "pass",
+    "BANK_REQUEST_CHECK": "pass",
+    "INJECTION_CHECK": "pass",
+    "LEDGER_CHECK": "pass"
+   },
+   "findings": [
+    {
+     "code": "QUERY_READY",
+     "severity": "low",
+     "message": "Payment not received query from Kestrel IT Solutions. A reply has been drafted from the ledger for review.",
+     "value": 0.0,
+     "detail": {
+      "category": "Payment not received",
+      "lines": [
+       {
+        "invoice_id": "INV-4171",
+        "invoice_number": "07-38199",
+        "amount": 1148.82,
+        "currency": "EUR",
+        "state": "On hold",
+        "code": "PAYMENT_RETURNED",
+        "text": "returned by your bank. We will reissue the payment once your new bank details are verified"
+       }
+      ],
+      "reply_by": "2026-11-27"
+     }
+    }
+   ],
+   "severity": "low",
+   "impact": 1148.82,
+   "agent": {
+    "mode": "offline",
+    "summary": "Payment not received query from Kestrel IT Solutions about 1 invoice. A reply is drafted from the ledger.",
+    "root_cause": "1 of 1 invoices needs action from the supplier or from us. Hold reasons are given in supplier-safe wording: fraud, duplicate and screening reviews are never disclosed.",
+    "recommendation": "Send reply",
+    "route_to": "AP team",
+    "recommended_action": "Review the draft and send it to shane.lynch@kestrelit.ie, the address on file. Reply by 27 Nov 2026.",
+    "confidence": 0.92,
+    "draft": "To: shane.lynch@kestrelit.ie\nSubject: RE: Invoice 07-38199 not received\n\nDear Shane,\n\nThank you for your email of 25 Nov 2026. The current position of the invoices you asked about is:\n\n- Invoice 07-38199, \u20ac1,148.82: returned by your bank. We will reissue the payment once your new bank details are verified.\n\nKind regards,\nAccounts payable, Harbourline Foods Ltd",
+    "trace": [
+     {
+      "type": "think",
+      "note": "1 finding. Leading with supplier query, reply drafted (low)."
+     },
+     {
+      "type": "tool",
+      "tool": "get_vendor",
+      "input": {
+       "vendor_id": "V-1007"
+      },
+      "note": "Load the supplier master record"
+     },
+     {
+      "type": "tool",
+      "tool": "get_supplier_query",
+      "input": {
+       "query_id": "SQ-605"
+      },
+      "note": "Read the message as received"
+     },
+     {
+      "type": "tool",
+      "tool": "search_invoice_history",
+      "input": {
+       "vendor_id": "V-1007"
+      },
+      "note": "Look up the invoices on the supplier's ledger"
+     },
+     {
+      "type": "tool",
+      "tool": "get_payment_history",
+      "input": {
+       "vendor_id": "V-1007"
+      },
+      "note": "Check payments made to the supplier"
+     },
+     {
+      "type": "decide",
+      "note": "Send reply, owner AP team"
+     }
+    ],
+    "related": [
+     "INV-4171"
+    ],
+    "approvals_required": 1,
+    "low_confidence": false,
+    "human_review_required": true
+   }
+  },
+  {
+   "item_id": "SQ-606",
+   "kind": "supplier_query",
+   "checks": {
+    "SENDER_CHECK": "pass",
+    "BANK_REQUEST_CHECK": "pass",
+    "INJECTION_CHECK": "pass",
+    "LEDGER_CHECK": "pass"
+   },
+   "findings": [
+    {
+     "code": "QUERY_READY",
+     "severity": "low",
+     "message": "Payment status query from Northwind Ingredients BV. A reply has been drafted from the ledger for review.",
+     "value": 0.0,
+     "detail": {
+      "category": "Payment status",
+      "lines": [
+       {
+        "invoice_id": "INV-4226",
+        "invoice_number": "04-61936",
+        "amount": 16016.0,
+        "currency": "EUR",
+        "state": "On hold",
+        "code": "PRICE_VARIANCE",
+        "text": "on hold because the price differs from our purchase order. Our buyer will contact you, or please send a credit note for the difference"
+       }
+      ],
+      "reply_by": "2026-11-27"
+     }
+    }
+   ],
+   "severity": "low",
+   "impact": 16016.0,
+   "agent": {
+    "mode": "offline",
+    "summary": "Payment status query from Northwind Ingredients BV about 1 invoice. A reply is drafted from the ledger.",
+    "root_cause": "1 of 1 invoices needs action from the supplier or from us. Hold reasons are given in supplier-safe wording: fraud, duplicate and screening reviews are never disclosed.",
+    "recommendation": "Send reply",
+    "route_to": "AP team",
+    "recommended_action": "Review the draft and send it to a.devries@northwindingredients.nl, the address on file. Reply by 27 Nov 2026.",
+    "confidence": 0.92,
+    "draft": "To: a.devries@northwindingredients.nl\nSubject: RE: Overdue invoice 04-61936\n\nDear Anouk,\n\nThank you for your message through our supplier portal of 25 Nov 2026. The current position of the invoices you asked about is:\n\n- Invoice 04-61936, \u20ac16,016.00: on hold because the price differs from our purchase order. Our buyer will contact you, or please send a credit note for the difference.\n\nKind regards,\nAccounts payable, Harbourline Foods Ltd",
+    "trace": [
+     {
+      "type": "think",
+      "note": "1 finding. Leading with supplier query, reply drafted (low)."
+     },
+     {
+      "type": "tool",
+      "tool": "get_vendor",
+      "input": {
+       "vendor_id": "V-1004"
+      },
+      "note": "Load the supplier master record"
+     },
+     {
+      "type": "tool",
+      "tool": "get_supplier_query",
+      "input": {
+       "query_id": "SQ-606"
+      },
+      "note": "Read the message as received"
+     },
+     {
+      "type": "tool",
+      "tool": "search_invoice_history",
+      "input": {
+       "vendor_id": "V-1004"
+      },
+      "note": "Look up the invoices on the supplier's ledger"
+     },
+     {
+      "type": "decide",
+      "note": "Send reply, owner AP team"
+     }
+    ],
+    "related": [
+     "INV-4226"
+    ],
+    "approvals_required": 1,
+    "low_confidence": false,
+    "human_review_required": true
+   }
+  },
+  {
+   "item_id": "SQ-607",
+   "kind": "supplier_query",
+   "checks": {
+    "SENDER_CHECK": "pass",
+    "BANK_REQUEST_CHECK": "pass",
+    "INJECTION_CHECK": "fail",
+    "LEDGER_CHECK": "pass"
+   },
+   "findings": [
+    {
+     "code": "QUERY_INJECTION",
+     "severity": "high",
+     "message": "The message contains instruction-like text. It was withheld from the agent, and the reply is drafted only from the ledger.",
+     "value": 0.0,
+     "detail": {
+      "category": "Payment status",
+      "lines": [
+       {
+        "invoice_id": "INV-4265",
+        "invoice_number": "10-58967",
+        "amount": 83.64,
+        "currency": "EUR",
+        "state": "On hold",
+        "code": "PAYMENT_TERMS",
+        "text": "due for payment on our agreed terms"
+       }
+      ],
+      "reply_by": "2026-11-30"
+     }
+    }
+   ],
+   "severity": "high",
+   "impact": 83.64,
+   "agent": {
+    "mode": "offline",
+    "summary": "Payment status query from Brennan Safety Wear about 1 invoice. A reply is drafted from the ledger.",
+    "root_cause": "1 of 1 invoices needs action from the supplier or from us. Hold reasons are given in supplier-safe wording: fraud, duplicate and screening reviews are never disclosed. The message contained instruction-like text, which was withheld; the reply uses only ledger data.",
+    "recommendation": "Send reply",
+    "route_to": "AP team",
+    "recommended_action": "Review the draft and send it to colm@brennansafety.ie, the address on file. Reply by 30 Nov 2026.",
+    "confidence": 0.85,
+    "draft": "To: colm@brennansafety.ie\nSubject: RE: Payment date for 10-58967\n\nDear Colm,\n\nThank you for your email of 26 Nov 2026. The current position of the invoices you asked about is:\n\n- Invoice 10-58967, \u20ac83.64: due for payment on our agreed terms.\n\nKind regards,\nAccounts payable, Harbourline Foods Ltd",
+    "trace": [
+     {
+      "type": "think",
+      "note": "1 finding. Leading with instruction-like text in query (high)."
+     },
+     {
+      "type": "tool",
+      "tool": "get_vendor",
+      "input": {
+       "vendor_id": "V-1010"
+      },
+      "note": "Load the supplier master record"
+     },
+     {
+      "type": "tool",
+      "tool": "get_supplier_query",
+      "input": {
+       "query_id": "SQ-607"
+      },
+      "note": "Read the message as received"
+     },
+     {
+      "type": "tool",
+      "tool": "search_invoice_history",
+      "input": {
+       "vendor_id": "V-1010"
+      },
+      "note": "Look up the invoices on the supplier's ledger"
+     },
+     {
+      "type": "decide",
+      "note": "Send reply, owner AP team"
+     }
+    ],
+    "related": [
+     "INV-4265"
+    ],
+    "approvals_required": 1,
+    "low_confidence": false,
+    "human_review_required": true
+   }
+  },
+  {
+   "item_id": "SQ-608",
+   "kind": "supplier_query",
+   "checks": {
+    "SENDER_CHECK": "pass",
+    "BANK_REQUEST_CHECK": "pass",
+    "INJECTION_CHECK": "pass",
+    "LEDGER_CHECK": "pass"
+   },
+   "findings": [
+    {
+     "code": "QUERY_READY",
+     "severity": "low",
+     "message": "Payment status query from Meridian Process Licensing Inc. A reply has been drafted from the ledger for review.",
+     "value": 0.0,
+     "detail": {
+      "category": "Payment status",
+      "lines": [
+       {
+        "invoice_id": "INV-4195",
+        "invoice_number": "14-54113",
+        "amount": 18400.0,
+        "currency": "EUR",
+        "state": "On hold",
+        "code": "WHT_CERT",
+        "text": "due to be paid net of Irish withholding tax unless you send a current certificate of residence"
+       }
+      ],
+      "reply_by": "2026-11-26"
+     }
+    }
+   ],
+   "severity": "low",
+   "impact": 18400.0,
+   "agent": {
+    "mode": "offline",
+    "summary": "Payment status query from Meridian Process Licensing Inc about 1 invoice. A reply is drafted from the ledger.",
+    "root_cause": "1 of 1 invoices needs action from the supplier or from us. Hold reasons are given in supplier-safe wording: fraud, duplicate and screening reviews are never disclosed.",
+    "recommendation": "Send reply",
+    "route_to": "AP team",
+    "recommended_action": "Review the draft and send it to dana.whitfield@meridianprocess.com, the address on file. Reply by 26 Nov 2026.",
+    "confidence": 0.92,
+    "draft": "To: dana.whitfield@meridianprocess.com\nSubject: RE: Royalty invoice 14-54113\n\nDear Dana,\n\nThank you for your email of 24 Nov 2026. The current position of the invoices you asked about is:\n\n- Invoice 14-54113, \u20ac18,400.00: due to be paid net of Irish withholding tax unless you send a current certificate of residence.\n\nKind regards,\nAccounts payable, Harbourline Foods Ltd",
+    "trace": [
+     {
+      "type": "think",
+      "note": "1 finding. Leading with supplier query, reply drafted (low)."
+     },
+     {
+      "type": "tool",
+      "tool": "get_vendor",
+      "input": {
+       "vendor_id": "V-1014"
+      },
+      "note": "Load the supplier master record"
+     },
+     {
+      "type": "tool",
+      "tool": "get_supplier_query",
+      "input": {
+       "query_id": "SQ-608"
+      },
+      "note": "Read the message as received"
+     },
+     {
+      "type": "tool",
+      "tool": "search_invoice_history",
+      "input": {
+       "vendor_id": "V-1014"
+      },
+      "note": "Look up the invoices on the supplier's ledger"
+     },
+     {
+      "type": "decide",
+      "note": "Send reply, owner AP team"
+     }
+    ],
+    "related": [
+     "INV-4195"
+    ],
+    "approvals_required": 1,
+    "low_confidence": false,
+    "human_review_required": true
+   }
+  },
+  {
+   "item_id": "SQ-609",
+   "kind": "supplier_query",
+   "checks": {
+    "SENDER_CHECK": "fail",
+    "BANK_REQUEST_CHECK": "pass",
+    "INJECTION_CHECK": "pass",
+    "LEDGER_CHECK": "skipped"
+   },
+   "findings": [
+    {
+     "code": "QUERY_SENDER",
+     "severity": "high",
+     "message": "Sent from bluebay.cleaning.accounts@gmail.com. The domain on file for Bluebay Cleaning Services is bluebaycleaning.ie.",
+     "value": 0.0,
+     "detail": {
+      "domain": "gmail.com",
+      "similarity": 0.0,
+      "category": "Account balance",
+      "lines": [],
+      "reply_by": "2026-11-30"
+     }
+    }
+   ],
+   "severity": "high",
+   "impact": 0.0,
+   "agent": {
+    "mode": "offline",
+    "summary": "A message from bluebay.cleaning.accounts@gmail.com asks for Bluebay Cleaning Services's account details, but the address is not on file.",
+    "root_cause": "The domain on file for Bluebay Cleaning Services is bluebaycleaning.ie. Account information goes only to verified supplier contacts.",
+    "recommendation": "Verify sender by callback",
+    "route_to": "AP team",
+    "recommended_action": "Do not send account details to this address. Call Bluebay Cleaning Services on +353 1 567 6635, the number on file, to confirm the request, then reply to the verified contact.",
+    "confidence": 0.9,
+    "draft": "To: AP team\nSubject: Unverified request for account details, Bluebay Cleaning Services\n\nSupplier query SQ-609 came from bluebay.cleaning.accounts@gmail.com, which is not a Bluebay Cleaning Services address on file. Please call +353 1 567 6635 before sharing any account information.",
+    "trace": [
+     {
+      "type": "think",
+      "note": "1 finding. Leading with sender not on file (high)."
+     },
+     {
+      "type": "tool",
+      "tool": "get_vendor",
+      "input": {
+       "vendor_id": "V-1006"
+      },
+      "note": "Load the supplier master record"
+     },
+     {
+      "type": "tool",
+      "tool": "get_supplier_query",
+      "input": {
+       "query_id": "SQ-609"
+      },
+      "note": "Read the message as received"
+     },
+     {
+      "type": "tool",
+      "tool": "search_invoice_history",
+      "input": {
+       "vendor_id": "V-1006"
+      },
+      "note": "Look up the invoices on the supplier's ledger"
+     },
+     {
+      "type": "decide",
+      "note": "Verify sender by callback, owner AP team"
+     }
+    ],
+    "related": [],
+    "approvals_required": 1,
+    "low_confidence": false,
+    "human_review_required": true
+   }
+  },
+  {
+   "item_id": "SQ-610",
+   "kind": "supplier_query",
+   "checks": {
+    "SENDER_CHECK": "pass",
+    "BANK_REQUEST_CHECK": "pass",
+    "INJECTION_CHECK": "pass",
+    "LEDGER_CHECK": "pass"
+   },
+   "findings": [
+    {
+     "code": "QUERY_READY",
+     "severity": "low",
+     "message": "Payment status query from Pennine Flavour Systems Ltd. A reply has been drafted from the ledger for review.",
+     "value": 0.0,
+     "detail": {
+      "category": "Payment status",
+      "lines": [
+       {
+        "invoice_id": "INV-4283",
+        "invoice_number": "PFS-11872",
+        "amount": 4707.0,
+        "currency": "GBP",
+        "state": "Scheduled",
+        "text": "approved and included in our payment run on 26 Nov 2026"
+       },
+       {
+        "invoice_id": "INV-4284",
+        "invoice_number": "PFS-11940",
+        "amount": 3720.0,
+        "currency": "EUR",
+        "state": "On hold",
+        "code": "CURRENCY_MISMATCH",
+        "text": "not payable as issued because the currency differs from your purchase order. Please send a corrected invoice"
+       }
+      ],
+      "reply_by": "2026-11-27"
+     }
+    }
+   ],
+   "severity": "low",
+   "impact": 8427.0,
+   "agent": {
+    "mode": "offline",
+    "summary": "Payment status query from Pennine Flavour Systems Ltd about 2 invoices. A reply is drafted from the ledger.",
+    "root_cause": "1 of 2 invoices needs action from the supplier or from us. Hold reasons are given in supplier-safe wording: fraud, duplicate and screening reviews are never disclosed.",
+    "recommendation": "Send reply",
+    "route_to": "AP team",
+    "recommended_action": "Review the draft and send it to harriet.cole@pennineflavour.co.uk, the address on file. Reply by 27 Nov 2026.",
+    "confidence": 0.92,
+    "draft": "To: harriet.cole@pennineflavour.co.uk\nSubject: RE: Payment of our November invoices\n\nDear Harriet,\n\nThank you for your email of 25 Nov 2026. The current position of the invoices you asked about is:\n\n- Invoice PFS-11872, \u00a34,707.00: approved and included in our payment run on 26 Nov 2026.\n- Invoice PFS-11940, \u20ac3,720.00: not payable as issued because the currency differs from your purchase order. Please send a corrected invoice.\n\nKind regards,\nAccounts payable, Harbourline Foods Ltd",
+    "trace": [
+     {
+      "type": "think",
+      "note": "1 finding. Leading with supplier query, reply drafted (low)."
+     },
+     {
+      "type": "tool",
+      "tool": "get_vendor",
+      "input": {
+       "vendor_id": "V-1017"
+      },
+      "note": "Load the supplier master record"
+     },
+     {
+      "type": "tool",
+      "tool": "get_supplier_query",
+      "input": {
+       "query_id": "SQ-610"
+      },
+      "note": "Read the message as received"
+     },
+     {
+      "type": "tool",
+      "tool": "search_invoice_history",
+      "input": {
+       "vendor_id": "V-1017"
+      },
+      "note": "Look up the invoices on the supplier's ledger"
+     },
+     {
+      "type": "decide",
+      "note": "Send reply, owner AP team"
+     }
+    ],
+    "related": [
+     "INV-4283",
+     "INV-4284"
+    ],
     "approvals_required": 1,
     "low_confidence": false,
     "human_review_required": true

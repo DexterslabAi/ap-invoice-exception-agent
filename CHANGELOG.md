@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.3.0 (3 December 2026)
+
+Supplier query desk, the most common AI use case in AP shared services.
+- **Supplier queries:** a new screen under My work for supplier emails, vendor portal messages and statements of account. The agent classifies each query (payment status, remittance advice, statement reconciliation, payment not received, account balance, bank details change), looks up every invoice quoted on the ledger and drafts a reply.
+- **Supplier-safe wording:** replies say what the supplier can act on (price differs from the PO, VAT incorrect, send a corrected invoice, paid on a date in a named run) and never disclose fraud, duplicate or screening reviews.
+- **Controls:** a person approves every reply, which goes only to the address on file. A sender whose domain is not on the supplier master is stopped until verified by callback. An email asking to change bank details is referred to the fraud team with no reply. Instruction-like text in a message is withheld from the agent.
+- **Statement reconciliation:** each statement line is matched to the ledger, showing paid, scheduled and held items, amount differences and invoices we never received.
+- Reply target of two working days, with overdue queries shown on the desk. New permission to send supplier replies (AP processor and AP manager), a new sheet in the audit evidence pack, and two new Excel template sheets (SupplierQueries, SupplierStatements).
+- Tests: 56 Python tests and 21 browser end-to-end checks.
+
 ## 3.2.0 (3 December 2026)
 
 Approvals, currency and bank detail controls from the same AP review.

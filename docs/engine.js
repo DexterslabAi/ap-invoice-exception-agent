@@ -17,6 +17,8 @@
       BIC_CHECK: "BIC valid for the IBAN country" },
     payment_request: { SENDER_CHECK: "Request from the company email domain", BANK_CHECK: "Bank details match the supplier master", INVOICE_CHECK: "Linked to a posted, payable invoice",
       SCHEDULE_CHECK: "Not already due in the regular run" },
+    supplier_query: { SENDER_CHECK: "Sender matches the supplier's email domain on file", BANK_REQUEST_CHECK: "No bank detail change requested by email",
+      INJECTION_CHECK: "No instruction-like text", LEDGER_CHECK: "Every invoice quoted is on the ledger" },
   };
   const FINDING_LABELS = {
     BANK_MISMATCH: "Bank details mismatch", BANK_COOLING: "Recent bank change", PROMPT_INJECTION: "Instruction-like text", DUPLICATE: "Suspected duplicate",
@@ -27,6 +29,8 @@
     PAYMENT_RETURNED: "Payment returned by the bank", SANCTIONS_HIT: "Watch list match", SANCTIONS_MATCH: "Watch list match", SPOOFED_SENDER: "Sender outside the company domain",
     REQUEST_BANK: "Bank details differ from master", NO_INVOICE: "No payable invoice", ALREADY_SCHEDULED: "Already in the regular run", URGENT_READY: "Urgent payment request",
     CURRENCY_MISMATCH: "Currency mismatch", DOA_LIMIT: "Above approval limit", IBAN_INVALID: "Invalid IBAN or BIC",
+    QUERY_READY: "Supplier query, reply drafted", STATEMENT_GAP: "Statement difference", QUERY_SENDER: "Sender not on file",
+    QUERY_BANK_CHANGE: "Bank change requested by email", QUERY_INJECTION: "Instruction-like text in query",
   };
   const BLOCK_REASONS = {
     BANK_MISMATCH: "Payment block: bank details", BANK_COOLING: "Payment block: cooling-off", PROMPT_INJECTION: "Payment block: security review",
@@ -44,6 +48,8 @@
     SANCTIONS_MATCH: "Block supplier, refer to compliance", SPOOFED_SENDER: "Reject request", REQUEST_BANK: "Reject request", NO_INVOICE: "Reject request",
     ALREADY_SCHEDULED: "Reject request", URGENT_READY: "Approve urgent payment", CURRENCY_MISMATCH: "Return to supplier", DOA_LIMIT: "Route for higher approval",
     IBAN_INVALID: "Return for correction",
+    QUERY_READY: "Send reply", STATEMENT_GAP: "Send reply", QUERY_INJECTION: "Send reply", QUERY_SENDER: "Verify sender by callback",
+    QUERY_BANK_CHANGE: "Refer to fraud team, do not reply",
   };
   const RECOMMENDATIONS = {
     invoice: ["Keep blocked, verify by callback", "Hold until cooling-off ends", "Hold for security review", "Hold for PO confirmation", "Await receipt", "Request credit note",
@@ -51,6 +57,7 @@
       "Reject as duplicate", "Return to supplier"],
     vendor_change: ["Approve change", "Reject change", "Hold for callback", "Reverse and re-approve", "Block duplicate supplier", "Block supplier, refer to compliance", "Return for correction"],
     payment_request: ["Approve urgent payment", "Reject request"],
+    supplier_query: ["Send reply", "Verify sender by callback", "Refer to fraud team, do not reply"],
   };
   const RELEASE = ["Release for payment", "Release on master terms", "Release net of withholding tax", "Reissue payment"];
   const REJECT = ["Reject as duplicate", "Return to supplier"];
@@ -61,7 +68,23 @@
     DUPLICATE_VENDOR: "Vendor master team", PENDING_APPROVAL: "AP manager", PAYMENT_RETURNED: "Treasury", SANCTIONS_HIT: "Compliance", SANCTIONS_MATCH: "Compliance",
     SPOOFED_SENDER: "Treasury and fraud team", REQUEST_BANK: "Treasury and fraud team", NO_INVOICE: "Treasury and fraud team", ALREADY_SCHEDULED: "AP team", URGENT_READY: "AP manager",
     CURRENCY_MISMATCH: "AP team", DOA_LIMIT: "Department head", IBAN_INVALID: "Vendor master team",
+    QUERY_READY: "AP team", STATEMENT_GAP: "AP team", QUERY_INJECTION: "AP team", QUERY_SENDER: "AP team", QUERY_BANK_CHANGE: "Treasury and fraud team",
   };
+  /* what a supplier may be told about an invoice on hold; fraud, duplicate and screening reasons are never disclosed */
+  const SUPPLIER_SAFE = {
+    PRICE_VARIANCE: "on hold because the price differs from our purchase order. Our buyer will contact you, or please send a credit note for the difference",
+    QTY_VARIANCE: "on hold because the quantity invoiced is more than we have received so far",
+    NO_RECEIPT: "on hold until the goods or service are confirmed as received",
+    NO_PO: "on hold. Please quote a valid purchase order number", VENDOR_MISMATCH: "on hold. Please quote a valid purchase order number",
+    VAT_ERROR: "not payable as issued because the VAT is incorrect. Please send a credit note and a corrected invoice",
+    VAT_TREATMENT: "not payable as issued because the VAT treatment is incorrect. Please send a credit note and a corrected invoice",
+    CURRENCY_MISMATCH: "not payable as issued because the currency differs from your purchase order. Please send a corrected invoice",
+    WHT_CERT: "due to be paid net of Irish withholding tax unless you send a current certificate of residence",
+    PAYMENT_TERMS: "due for payment on our agreed terms", DOA_LIMIT: "in our internal approval process",
+    PAYMENT_RETURNED: "returned by your bank. We will reissue the payment once your new bank details are verified",
+  };
+  const SAFE_DEFAULT = "under review. We will contact you if we need anything further";
+  const SYMBOL = { EUR: "€", GBP: "£", USD: "$" };
   const IBAN_LENGTH = { IE: 22, GB: 22, DE: 22, NL: 18, LT: 20, FR: 27, ES: 24, IT: 27, BE: 16, PL: 28 };
   /* ISO 13616: length for the country, then mod 97 of the rearranged number (BigInt keeps it exact) */
   function ibanValid(iban) {
@@ -81,6 +104,17 @@
   const days = (a, b) => Math.round((D(b) - D(a)) / 864e5);
   const addDays = (s, n) => new Date(D(s) + n * 864e5).toISOString().slice(0, 10);
   const eur = x => (x < 0 ? "-" : "") + "€" + Math.abs(x).toLocaleString("en-IE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const money = (x, cur = "EUR") => (x < 0 ? "-" : "") + (SYMBOL[cur || "EUR"] ?? (cur || "") + " ") + Math.abs(x).toLocaleString("en-IE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const addWorkdays = (s, n) => { let t = D(s); while (n) { t += 864e5; const w = new Date(t).getUTCDay(); if (w !== 0 && w !== 6) n--; } return new Date(t).toISOString().slice(0, 10); };
+  function classifyQuery(q) {
+    const text = `${q.subject || ""} ${q.body || ""}`.toLowerCase();
+    if (/bank (details|account)|new account|change of bank/.test(text)) return "Bank details change";
+    if (q.statement && q.statement.length) return "Statement reconciliation";
+    if (/returned|bounced|not arrived|not received/.test(text)) return "Payment not received";
+    if (text.includes("remittance")) return "Remittance advice";
+    if (/list of|all invoices/.test(text)) return "Account balance";
+    return "Payment status";
+  }
   const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const fd = s => { if (!s) return ""; const d = new Date(D(s)); return `${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
   const g = x => String(+(x * 100).toFixed(2));
@@ -306,6 +340,69 @@
       return { checks, findings: F, severity: F[0].severity, impact: r2(Math.max(...F.map(f => f.value))) };
     }
 
+    function ledgerStatus(inv) {
+      const cur = inv.currency || "EUR", base = { invoice_id: inv.invoice_id, invoice_number: inv.invoice_number, amount: inv.gross, currency: cur };
+      if (inv.status === "Paid") return { ...base, state: "Paid", text: `paid on ${fd(inv.paid_on)}${inv.payment_run ? ` in payment run ${inv.payment_run}` : ""}` };
+      const ev = evaluateInvoice(inv);
+      if (ev.findings.length) { const code = ev.findings[0].code; return { ...base, state: "On hold", code, text: SUPPLIER_SAFE[code] || SAFE_DEFAULT }; }
+      const sch = data.schedule;
+      if (inv.due_date < sch.next_run) return { ...base, state: "Scheduled", text: `approved and included in our payment run on ${fd(sch.current_run)}` };
+      return { ...base, state: "Approved", text: `approved and due on ${fd(inv.due_date)}. It will be paid in the first payment run on or after that date` };
+    }
+
+    function evaluateQuery(q) {
+      const checks = Object.fromEntries(Object.keys(CHECK_LABELS.supplier_query).map(k => [k, "skipped"])), F = [], v = vendors[q.vendor_id] || {}, name = v.name || q.vendor_id;
+      const cat = classifyQuery(q), mine = data.invoices.filter(i => i.vendor_id === q.vendor_id);
+      let lines = [];
+      if (q.statement && q.statement.length) {
+        for (const s of q.statement) {
+          const hit = mine.filter(i => normNo(i.invoice_number) === normNo(s.invoice_number));
+          if (!hit.length) { lines.push({ invoice_id: null, invoice_number: s.invoice_number, amount: s.amount, currency: v.currency || "EUR", state: "Not received", text: "not received by us. Please send a copy to our accounts payable mailbox", statement_amount: s.amount }); continue; }
+          for (const i of hit) {
+            const st = ledgerStatus(i);
+            st.statement_amount = s.amount;
+            if (Math.abs(s.amount - i.gross) >= 0.01) { st.text += `. Your statement shows ${money(s.amount, st.currency)}; our ledger shows ${money(i.gross, st.currency)}`; st.difference = r2(s.amount - i.gross); }
+            lines.push(st);
+          }
+        }
+      } else {
+        const tokens = new Set((`${q.subject || ""} ${q.body || ""}`.toUpperCase().match(/[A-Z0-9][A-Z0-9/-]{3,}/g) || []).map(normNo));
+        lines = mine.filter(i => tokens.has(normNo(i.invoice_number))).map(ledgerStatus);
+        if (!lines.length && cat === "Remittance advice") {
+          const runs = (data.payment_runs || []).filter(r => r.items.some(x => x.vendor_id === q.vendor_id));
+          if (runs.length) {
+            const ids = runs.at(-1).items.filter(x => x.vendor_id === q.vendor_id && !x.returned).map(x => x.invoice_id);
+            lines = mine.filter(i => ids.includes(i.invoice_id)).map(ledgerStatus);
+          }
+        }
+      }
+      const dom = q.from_email.split("@").at(-1).toLowerCase(), home = (v.email_domain || "").toLowerCase();
+      if (dom === home) checks.SENDER_CHECK = "pass";
+      else {
+        checks.SENDER_CHECK = "fail";
+        const sim = similarity(dom, home);
+        F.push(finding("QUERY_SENDER", "high", `Sent from ${q.from_email}. The domain on file for ${name} is ${home}${sim >= 0.6 ? `, and ${dom} is a ${g(sim)}% lookalike of it.` : "."}`, 0, { domain: dom, similarity: sim }));
+      }
+      if (cat === "Bank details change") {
+        checks.BANK_REQUEST_CHECK = "fail";
+        F.push(finding("QUERY_BANK_CHANGE", "critical", `The email asks us to change ${name}'s bank details. Bank changes are accepted only through the vendor master change process with a callback to the number on file.`, 0));
+      } else checks.BANK_REQUEST_CHECK = "pass";
+      if (scanInjection(q.body).length) {
+        checks.INJECTION_CHECK = "fail";
+        F.push(finding("QUERY_INJECTION", "high", "The message contains instruction-like text. It was withheld from the agent, and the reply is drafted only from the ledger.", 0));
+      } else checks.INJECTION_CHECK = "pass";
+      const gaps = lines.filter(x => x.state === "Not received" || x.difference);
+      if (q.statement && q.statement.length) {
+        checks.LEDGER_CHECK = gaps.length ? "fail" : "pass";
+        if (gaps.length) F.push(finding("STATEMENT_GAP", "medium", `${gaps.length} of ${q.statement.length} statement lines do not agree to the ledger: ${gaps.map(x => `${x.invoice_number} (${x.state === "Not received" ? "not received" : "amount differs"})`).join(", ")}.`,
+          gaps.reduce((s, x) => s + Math.abs(x.difference ?? x.amount), 0)));
+      } else if (lines.length) checks.LEDGER_CHECK = "pass";
+      if (!F.length) F.push(finding("QUERY_READY", "low", `${cat} query from ${name}. A reply has been drafted from the ledger for review.`, 0));
+      F.sort(bySev);
+      F[0].detail = { ...F[0].detail, category: cat, lines, reply_by: addWorkdays(q.received_on, 2) };
+      return { checks, findings: F, severity: F[0].severity, impact: r2(lines.filter(x => x.invoice_id).reduce((s, x) => s + x.amount, 0)) };
+    }
+
     function run() {
       const rows = data.invoices.map(inv => inv.status === "Paid"
         ? { item_id: inv.invoice_id, kind: "invoice", record: inv, checks: {}, findings: [], severity: null, impact: 0, history: true }
@@ -314,9 +411,12 @@
       for (const pr of data.payment_requests || []) rows.push(["Released", "Rejected"].includes(pr.status)
         ? { item_id: pr.request_id, kind: "payment_request", record: pr, checks: {}, findings: [], severity: null, impact: 0, history: true }
         : { item_id: pr.request_id, kind: "payment_request", record: pr, ...evaluateRequest(pr) });
+      for (const q of data.supplier_queries || []) rows.push(["Replied", "Closed"].includes(q.status)
+        ? { item_id: q.query_id, kind: "supplier_query", record: q, checks: {}, findings: [], severity: null, impact: 0, history: true }
+        : { item_id: q.query_id, kind: "supplier_query", record: q, ...evaluateQuery(q) });
       return rows;
     }
-    return { run, evaluateInvoice, evaluateChange, evaluateRequest, screen, vendors, pos, receipts, today };
+    return { run, evaluateInvoice, evaluateChange, evaluateRequest, evaluateQuery, ledgerStatus, screen, vendors, pos, receipts, today };
   }
 
   /* ---------- offline agent: read-only tools and playbooks (mirrors agent.py) ---------- */
@@ -329,6 +429,7 @@
       search_invoice_history: a => data.invoices.filter(i => i.vendor_id === a.vendor_id),
       search_open_pos: a => data.purchase_orders.filter(p => p.vendor_id === a.vendor_id).map(p => ({ po_number: p.po_number, buyer: p.buyer, value: r2(p.lines.reduce((s, l) => s + l.qty * l.unit_price, 0)) })),
       get_vendor_changes: a => (data.vendor_changes || []).filter(c => c.vendor_id === a.vendor_id),
+      get_supplier_query: a => { const q = { ...((data.supplier_queries || []).find(x => x.query_id === a.query_id) || { error: "not found" }) }; if (scanInjection(q.body).length) q.body = "[withheld: instruction-like text, not shown to the model]"; return q; },
       get_payment_history: a => (data.payment_runs || []).flatMap(r => r.items.filter(x => x.vendor_id === a.vendor_id).map(x => ({ run_id: r.run_id, run_date: r.run_date, paid: x.paid, invoice_id: x.invoice_id }))),
     };
   }
@@ -423,6 +524,41 @@
         draft = `To: Treasury and fraud team\nSubject: Suspected impersonation, urgent payment request ${rec.request_id}\n\nAn email from ${rec.requester_email} asks for ${eur(rec.gross)} to be paid today to ${rec.bank_ref} for ${name}. The domain is not ours and the account is not on file. No payment has been made. Please investigate.`;
         conf = 0.97;
       }
+    } else if (row.kind === "supplier_query") {
+      const q = use("get_supplier_query", { query_id: rec.query_id }, "Read the message as received");
+      const info = (F.find(f => "category" in f.detail) || { detail: {} }).detail, lines = info.lines || [], cat = info.category || "Payment status";
+      if (lines.length || ["Account balance", "Remittance advice"].includes(cat)) use("search_invoice_history", { vendor_id: rec.vendor_id }, "Look up the invoices on the supplier's ledger");
+      if (["Remittance advice", "Payment not received"].includes(cat)) use("get_payment_history", { vendor_id: rec.vendor_id }, "Check payments made to the supplier");
+      related = lines.filter(x => x.invoice_id).map(x => x.invoice_id);
+      const codes = new Set(F.map(f => f.code)), company = data.company.name;
+      if (codes.has("QUERY_BANK_CHANGE")) {
+        summary = `A message claiming to be from ${name} asks us to change its bank details and confirm the balance owed.`;
+        const flags = [codes.has("QUERY_SENDER") ? `it was sent from ${rec.from_email.split("@").at(-1)}, not ${v.email_domain}` : "it arrived by email", "it asks for a reply by email only"];
+        root = `Red flags: ${flags.join("; ")}. This matches a payment redirection attempt. Bank changes are accepted only through the vendor master change process.`;
+        action = `Do not reply and do not confirm any balance. Forward to the fraud team, call ${name} on ${phone}, the number on file, and keep any related invoices on payment block.`;
+        draft = `To: Treasury and fraud team\nSubject: Suspected bank change fraud, ${name}\n\nSupplier query ${rec.query_id} from ${rec.from_email} asks us to change ${name}'s bank details. No reply has been sent. Please call ${phone}, the number on file, to confirm with the supplier and log the attempt.`;
+        conf = 0.95;
+      } else if (codes.has("QUERY_SENDER")) {
+        summary = `A message from ${rec.from_email} asks for ${name}'s account details, but the address is not on file.`;
+        root = `The domain on file for ${name} is ${v.email_domain}. Account information goes only to verified supplier contacts.`;
+        action = `Do not send account details to this address. Call ${name} on ${phone}, the number on file, to confirm the request, then reply to the verified contact.`;
+        draft = `To: AP team\nSubject: Unverified request for account details, ${name}\n\nSupplier query ${rec.query_id} came from ${rec.from_email}, which is not a ${name} address on file. Please call ${phone} before sharing any account information.`;
+        conf = 0.9;
+      } else {
+        const first = rec.from_name && rec.from_name !== "Accounts team" ? rec.from_name.split(/\s+/)[0] : "";
+        const via = rec.channel === "Vendor portal" ? "message through our supplier portal" : "email";
+        const intro = { "Statement reconciliation": "We have reconciled your statement of account against our ledger:", "Remittance advice": "Our payment to you covered the following invoices:" }[cat] || "The current position of the invoices you asked about is:";
+        const body = lines.map(x => `- Invoice ${x.invoice_number}, ${money(x.amount, x.currency)}: ${x.text}.`).join("\n");
+        draft = `To: ${rec.from_email}\nSubject: RE: ${rec.subject}\n\nDear ${first || "Sir or Madam"},\n\nThank you for your ${via} of ${fd(rec.received_on)}. ${intro}\n\n${body}\n\nKind regards,\nAccounts payable, ${company}`;
+        const held = lines.filter(x => ["On hold", "Not received"].includes(x.state));
+        summary = `${cat} query from ${name} about ${lines.length} invoice${lines.length !== 1 ? "s" : ""}. A reply is drafted from the ledger.`;
+        root = (held.length ? `${held.length} of ${lines.length} invoices ${held.length === 1 ? "needs" : "need"} action from the supplier or from us. ` : "Every invoice quoted is paid or scheduled. ")
+          + "Hold reasons are given in supplier-safe wording: fraud, duplicate and screening reviews are never disclosed.";
+        if (codes.has("QUERY_INJECTION")) root += " The message contained instruction-like text, which was withheld; the reply uses only ledger data.";
+        action = `Review the draft and send it to ${rec.from_email}, the address on file. Reply by ${fd(info.reply_by)}.`;
+        conf = codes.has("STATEMENT_GAP") || codes.has("QUERY_INJECTION") ? 0.85 : 0.92;
+      }
+      if (q.error) conf = 0.5;
     } else {
       const po = rec.po_number ? use("get_purchase_order", { po_number: rec.po_number }, "Load the PO and agreed prices") : null;
       const buyer = po?.buyer || "the buyer";
@@ -553,7 +689,7 @@
         draft = `To: ${name} accounts\nSubject: Withholding tax on invoice ${rec.invoice_number}\n\nYour certificate of residence expired on ${fd(d.expiry)}. We will deduct withholding tax of ${eur(d.wht)} from this payment. Please send a current certificate so the treaty rate can apply to future payments.`;
       }
     }
-    if (F.length > 1 && row.kind !== "payment_request") { root += ` Also flagged: ${F.slice(1).map(f => lc(FINDING_LABELS[f.code])).join(", ")}.`; conf = r2(conf - 0.05); }
+    if (F.length > 1 && !["payment_request", "supplier_query"].includes(row.kind)) { root += ` Also flagged: ${F.slice(1).map(f => lc(FINDING_LABELS[f.code])).join(", ")}.`; conf = r2(conf - 0.05); }
     const recommendation = RECOMMENDATION[code];
     trace.push({ type: "decide", note: `${recommendation}, owner ${route}` });
     const out = { mode: "offline", summary, root_cause: root, recommendation, route_to: route, recommended_action: action, confidence: conf, draft, trace, related };
@@ -628,5 +764,5 @@
   }
 
   window.APEngine = Object.freeze({ Engine, runAll, triage, proposal, position, effect, scanInjection, config, DEFAULTS, CHECK_LABELS, FINDING_LABELS, BLOCK_REASONS,
-    RECOMMENDATION, RECOMMENDATIONS, RELEASE, REJECT, ROUTES, RANK, AGEING, eur, fd, addDays, days, similarity, ibanValid, bicValid, ge });
+    RECOMMENDATION, RECOMMENDATIONS, RELEASE, REJECT, ROUTES, RANK, AGEING, SUPPLIER_SAFE, eur, money, fd, addDays, days, similarity, ibanValid, bicValid, ge });
 })();

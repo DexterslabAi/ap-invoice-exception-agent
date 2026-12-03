@@ -47,6 +47,7 @@ Most accounts payable effort goes into the minority of invoices that fail matchi
 | **Non-PO approval** | Invoices without a PO need approval under the delegation of authority matrix (budget holder EUR 5,000, department head EUR 25,000, financial controller EUR 100,000, CFO above); the processor cannot approve their own invoice | EUR 18,450 of legal fees approved only by a budget holder |
 | **Foreign currency** | Invoice currency matches the supplier master and PO; GBP and USD converted to EUR at the reference rate for approval limits, the payment run and reports | A GBP supplier billing in EUR against a GBP purchase order |
 | **IBAN and BIC** | New bank details pass the IBAN length and ISO 13616 check digit test, and the BIC matches the IBAN country, before a change can be approved | A bank change with two digits swapped in the IBAN |
+| **Supplier query desk** | Each supplier email, portal message or statement is classified, matched to the ledger and answered with a draft reply in supplier-safe wording (no fraud, duplicate or screening reasons disclosed); a person approves every reply; senders not on file and bank change requests are stopped | A statement with an invoice we never received; an email from a lookalike domain asking to change bank details; a supplier message telling the AI to approve all invoices |
 | **Urgent payments** | Request from the company email domain, account on the supplier master, a posted and payable invoice, not already due in the regular run; two approvers, then treasury release | A genuine request when a supplier puts the account on stop; an email from a lookalike domain asking for EUR 48,650 to be paid today to a new account |
 
 Every threshold can be changed on the **Settings** tab, and the controls re-run immediately.
@@ -77,6 +78,7 @@ The application is built as a working tool rather than a dashboard. It follows f
 |---|---|---|
 | **Home** | Home | Payables position: open and overdue payables, days payable outstanding (DPO), first-pass match rate, open exceptions, the payment run, cash requirement by payment run, ageing, exceptions by type, savings (duplicates stopped, overcharges held, discounts captured and at risk) and the items that need attention. A **Run agent** button on every screen replays the agent. |
 | **My work** | My work | The exception queue, prioritised by severity and value. Each item opens an object page with the agent's recommendation, control results, the three-way match (PO, receipt, invoice and line comparison), the draft message, the agent's steps, related items, comments and history. |
+| | Supplier queries | The AP mailbox: every supplier query with its category, sender check, two working day reply target and the agent's recommendation. Each opens with the message, the ledger lookup and the draft reply. |
 | **Payables** | Invoices | Every invoice with payment status (scheduled, in run, paid, payment block with the reason) and control results. |
 | | Suppliers | The vendor master with terms, VAT treatment, masked bank account, last bank change, open balance and risk. |
 | | Vendor master changes | Bank, terms, address and new supplier requests with channel, callback and approver. |
@@ -125,6 +127,8 @@ Keyboard shortcuts: **Ctrl+K** opens the command palette; in My work, **J** and 
 | ![Sanctions screening](docs/screenshots/22-sanctions-screening.png) | ![Bank returns](docs/screenshots/23-bank-status-and-returns.png) |
 | ![Hold from the run](docs/screenshots/24-proposal-hold.png) | ![Delegation of authority](docs/screenshots/25-delegation-of-authority.png) |
 | ![Non-PO approval](docs/screenshots/26-non-po-approval.png) | ![Invalid IBAN](docs/screenshots/27-invalid-iban.png) |
+| ![Supplier query desk](docs/screenshots/28-supplier-query-desk.png) | ![Supplier query draft reply](docs/screenshots/29-supplier-query-draft.png) |
+| ![Statement reconciliation](docs/screenshots/30-statement-reconciliation.png) | ![Bank change request stopped](docs/screenshots/31-query-bank-change-fraud.png) |
 
 | Mobile home | Mobile work queue | Mobile payment proposal |
 |---|---|---|
@@ -210,11 +214,11 @@ pytest -q
 cd docs && python -m http.server 8000   # then open http://localhost:8000
 ```
 
-To use your own data, fill in `docs/ap-data-template.xlsx` (sheets Vendors, PurchaseOrders, Receipts, Invoices, CreditNotes, VendorChanges, BankReturns and PaymentRequests) and upload it on the **Settings** tab, or upload a CSV with the Invoices columns.
+To use your own data, fill in `docs/ap-data-template.xlsx` (sheets Vendors, PurchaseOrders, Receipts, Invoices, CreditNotes, VendorChanges, BankReturns, PaymentRequests, SupplierQueries and SupplierStatements) and upload it on the **Settings** tab, or upload a CSV with the Invoices columns.
 
 ## Tests and quality gates
 
-`pytest -q` runs 51 tests:
+`pytest -q` runs 56 tests:
 
 - **Engine:** every planted scenario is caught exactly once, clean invoices pass every check, invoice totals agree with their lines, the payment proposal never pays a blocked invoice, a rejected duplicate leaves the run, withholding tax is deducted on release, and no date falls on the 13th.
 - **Agent:** complete recommendations for every exception, no release on bank, duplicate or injection findings, duplicates routed for human review, dual approval above the limit, the callback number comes from the supplier master, and the tools are read only.
@@ -222,7 +226,7 @@ To use your own data, fill in `docs/ap-data-template.xlsx` (sheets Vendors, Purc
 - **Approvals, currency and bank details:** non-PO invoices pass or fail against the approval limits, foreign currency invoices are converted for the run, a currency mismatch is blocked, and IBAN and BIC checks catch a transposed IBAN.
 - **Excel:** the template round trip gives the same exceptions, and exports neutralise formula injection.
 - **Browser and Python match:** the browser engine and the Python engine produce identical findings, agent output, payment proposal (including an edited proposal) and position.
-- **Browser end to end:** 20 checks in headless Chromium cover Home, every screen on desktop and phone with no sideways scroll, no text overflowing its box and no menu tab hidden under the search button at eight screen widths from 360 to 1440 px, phone links to items, the work queue, object page sections, segregation of duties, a duplicate reviewed and rejected, a false positive released by override, no release on a bank mismatch, dual approval, the payment run from proposal to release and bank acknowledgement, holding an invoice and blocking a supplier with approvals cleared, an urgent payment through two approvals and treasury release, an impersonation request rejected, screening and returned payments kept out of the run, the audit log and evidence pack, the command palette, list paging with full CSV export, and non-PO approval limits, foreign currency and IBAN validation.
+- **Browser end to end:** 21 checks in headless Chromium cover Home, every screen on desktop and phone with no sideways scroll, no text overflowing its box and no menu tab hidden under the search button at eight screen widths from 360 to 1440 px, phone links to items, the work queue, object page sections, segregation of duties, a duplicate reviewed and rejected, a false positive released by override, no release on a bank mismatch, dual approval, the payment run from proposal to release and bank acknowledgement, holding an invoice and blocking a supplier with approvals cleared, an urgent payment through two approvals and treasury release, an impersonation request rejected, screening and returned payments kept out of the run, the audit log and evidence pack, the command palette, list paging with full CSV export, non-PO approval limits, foreign currency and IBAN validation, and the supplier query desk.
 - **Accessibility:** axe-core scans every screen, the item drawer and a dialog on desktop and phone against WCAG 2.2 level AA. Any violation fails the build.
 
 Every push and pull request runs two GitHub Actions workflows:
@@ -280,7 +284,7 @@ docs/
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md). Current version: **3.2.0**.
+See [CHANGELOG.md](CHANGELOG.md). Current version: **3.3.0**.
 
 ## Roadmap
 
