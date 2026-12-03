@@ -5,7 +5,8 @@ from ap_agent.engine import BLOCK_REASONS, decision_effect, position, proposal, 
 
 EXPECTED = {"BANK_MISMATCH": 1, "BANK_COOLING": 1, "DUPLICATE": 3, "PRICE_VARIANCE": 2, "QTY_VARIANCE": 2, "NO_RECEIPT": 2, "NO_PO": 1,
             "VENDOR_MISMATCH": 2, "VAT_ERROR": 1, "VAT_TREATMENT": 1, "PAYMENT_TERMS": 1, "WHT_CERT": 1, "PROMPT_INJECTION": 1,
-            "SELF_APPROVED": 1, "DUPLICATE_VENDOR": 1, "PENDING_APPROVAL": 1, "CALLBACK_MISSING": 1, "UNVERIFIED_SOURCE": 1}
+            "SELF_APPROVED": 1, "DUPLICATE_VENDOR": 1, "PENDING_APPROVAL": 1, "CALLBACK_MISSING": 1, "UNVERIFIED_SOURCE": 1,
+            "PAYMENT_RETURNED": 1, "SANCTIONS_HIT": 1, "SANCTIONS_MATCH": 1, "SPOOFED_SENDER": 1, "REQUEST_BANK": 1, "NO_INVOICE": 1, "URGENT_READY": 1}
 
 
 def test_every_planted_scenario_is_caught_exactly(flagged):
@@ -15,7 +16,7 @@ def test_every_planted_scenario_is_caught_exactly(flagged):
 def test_clean_invoices_pass_every_check(rows):
     open_inv = [r for r in rows if r["kind"] == "invoice" and not r.get("history")]
     clean = [r for r in open_inv if not r["findings"]]
-    assert len(open_inv) - len(clean) == 17
+    assert len(open_inv) - len(clean) == 19
     assert len(clean) > 80
     assert all(all(v in ("pass", "skipped") for v in r["checks"].values()) for r in clean)
 
@@ -97,7 +98,7 @@ def test_withholding_tax_is_deducted_on_release(data, rows, flagged):
 
 def test_position_figures_are_consistent(data, rows):
     P = position(data, rows)
-    assert P["flagged"] == 17
+    assert P["flagged"] == 19
     assert abs(sum(b["gross"] for b in P["ageing"]) - P["open_gross"]) < 0.05
     assert 20 < P["dpo"] < 60 and 0 < P["first_pass"] <= 1
     assert P["duplicates_stopped"] > 0
@@ -116,7 +117,7 @@ def test_dataset_is_deterministic():
 
 def test_severity_ranks(rows):
     c = Counter(r["severity"] for r in rows if r["findings"])
-    assert c["critical"] == 2
+    assert c["critical"] == 5
 
 
 def test_invoice_totals_agree_with_lines(data):

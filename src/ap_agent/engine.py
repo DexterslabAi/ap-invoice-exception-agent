@@ -19,6 +19,7 @@ DEFAULTS = {
     "RUN_DUAL_LIMIT": 50000.0,  # payment runs above this need two approvers
     "COOLING_OFF": 14,          # days after a bank change before payments run without treasury review
     "LOW_CONF": 0.75,           # agent confidence below this is marked for closer review
+    "SCREEN_THRESHOLD": 0.8,    # name similarity at or above this is a potential watch list match
 }
 IE_VAT_RATES = (0.0, 0.09, 0.135, 0.23)
 RANK = {"critical": 4, "high": 3, "medium": 2, "low": 1}
@@ -30,10 +31,16 @@ CHECK_LABELS = {
         "VAT_TREATMENT_CHECK": "VAT treatment matches the supplier", "PO_FOUND": "Purchase order found", "VENDOR_MATCH": "Supplier matches the PO",
         "PRICE_MATCH": "Price within tolerance", "RECEIPT_FOUND": "Goods receipt or service entry found", "QTY_MATCH": "Quantity within received",
         "TERMS_CHECK": "Payment terms match the supplier master", "WHT_CHECK": "Withholding tax position valid",
+        "RETURN_CHECK": "No returned payment outstanding", "SANCTIONS_CHECK": "Supplier clear of watch list screening",
     },
     "vendor_change": {
         "MAKER_CHECKER": "Approver is not the requester", "CHANNEL_CHECK": "Request from a verified channel",
         "CALLBACK_CHECK": "Callback on the number held on file", "DUP_VENDOR_CHECK": "No existing supplier with the same VAT number",
+        "SANCTIONS_CHECK": "Supplier screened against the watch list",
+    },
+    "payment_request": {
+        "SENDER_CHECK": "Request from the company email domain", "BANK_CHECK": "Bank details match the supplier master",
+        "INVOICE_CHECK": "Linked to a posted, payable invoice", "SCHEDULE_CHECK": "Not already due in the regular run",
     },
 }
 FINDING_LABELS = {
@@ -41,7 +48,9 @@ FINDING_LABELS = {
     "DUPLICATE": "Suspected duplicate", "VAT_ERROR": "VAT calculation error", "VAT_TREATMENT": "Wrong VAT treatment",
     "NO_PO": "No purchase order", "VENDOR_MISMATCH": "Supplier mismatch on PO", "PRICE_VARIANCE": "Price variance",
     "NO_RECEIPT": "No goods receipt or service entry", "QTY_VARIANCE": "Quantity variance", "PAYMENT_TERMS": "Payment terms differ",
-    "WHT_CERT": "Withholding tax certificate expired",
+    "WHT_CERT": "Withholding tax certificate expired", "PAYMENT_RETURNED": "Payment returned by the bank", "SANCTIONS_HIT": "Watch list match",
+    "SANCTIONS_MATCH": "Watch list match", "SPOOFED_SENDER": "Sender outside the company domain", "REQUEST_BANK": "Bank details differ from master",
+    "NO_INVOICE": "No payable invoice", "ALREADY_SCHEDULED": "Already in the regular run", "URGENT_READY": "Urgent payment request",
     "SELF_APPROVED": "Self-approved change", "UNVERIFIED_SOURCE": "Unverified request channel", "CALLBACK_MISSING": "No callback verification",
     "DUPLICATE_VENDOR": "Duplicate supplier record", "PENDING_APPROVAL": "Change awaiting approval",
 }
@@ -51,7 +60,7 @@ BLOCK_REASONS = {
     "DUPLICATE": "Payment block: suspected duplicate", "VAT_ERROR": "Payment block: VAT", "VAT_TREATMENT": "Payment block: VAT",
     "NO_PO": "Payment block: no PO", "VENDOR_MISMATCH": "Payment block: PO mismatch", "PRICE_VARIANCE": "Price block",
     "NO_RECEIPT": "Payment block: awaiting receipt", "QTY_VARIANCE": "Quantity block", "PAYMENT_TERMS": "Payment block: terms",
-    "WHT_CERT": "Payment block: withholding tax",
+    "WHT_CERT": "Payment block: withholding tax", "PAYMENT_RETURNED": "Payment block: returned payment", "SANCTIONS_HIT": "Payment block: sanctions screening",
 }
 RECOMMENDATION = {
     "BANK_MISMATCH": "Keep blocked, verify by callback", "BANK_COOLING": "Hold until cooling-off ends", "PROMPT_INJECTION": "Hold for security review",
@@ -60,21 +69,29 @@ RECOMMENDATION = {
     "QTY_VARIANCE": "Await receipt", "PAYMENT_TERMS": "Release on master terms", "WHT_CERT": "Release net of withholding tax",
     "SELF_APPROVED": "Reverse and re-approve", "UNVERIFIED_SOURCE": "Reject change", "CALLBACK_MISSING": "Reject change",
     "DUPLICATE_VENDOR": "Block duplicate supplier", "PENDING_APPROVAL": "Approve change",
+    "PAYMENT_RETURNED": "Hold for new bank details", "SANCTIONS_HIT": "Hold for compliance review", "SANCTIONS_MATCH": "Block supplier, refer to compliance",
+    "SPOOFED_SENDER": "Reject request", "REQUEST_BANK": "Reject request", "NO_INVOICE": "Reject request", "ALREADY_SCHEDULED": "Reject request",
+    "URGENT_READY": "Approve urgent payment",
 }
 RECOMMENDATIONS = {
     "invoice": ["Keep blocked, verify by callback", "Hold until cooling-off ends", "Hold for security review", "Hold for PO confirmation", "Await receipt",
-                "Request credit note", "Release for payment", "Release on master terms", "Release net of withholding tax", "Reject as duplicate", "Return to supplier"],
-    "vendor_change": ["Approve change", "Reject change", "Hold for callback", "Reverse and re-approve", "Block duplicate supplier"],
+                "Request credit note", "Hold for new bank details", "Hold for compliance review", "Release for payment", "Release on master terms",
+                "Release net of withholding tax", "Reissue payment", "Reject as duplicate", "Return to supplier"],
+    "vendor_change": ["Approve change", "Reject change", "Hold for callback", "Reverse and re-approve", "Block duplicate supplier", "Block supplier, refer to compliance"],
+    "payment_request": ["Approve urgent payment", "Reject request"],
 }
-RELEASE = {"Release for payment", "Release on master terms", "Release net of withholding tax"}
+RELEASE = {"Release for payment", "Release on master terms", "Release net of withholding tax", "Reissue payment"}
 REJECT = {"Reject as duplicate", "Return to supplier"}
 ROUTES = {
     "BANK_MISMATCH": "Treasury and fraud team", "BANK_COOLING": "Treasury", "PROMPT_INJECTION": "Security review", "DUPLICATE": "AP team",
     "VAT_ERROR": "AP team", "VAT_TREATMENT": "Tax team", "NO_PO": "Buyer", "VENDOR_MISMATCH": "Buyer", "PRICE_VARIANCE": "Buyer",
     "NO_RECEIPT": "Requester and goods-in", "QTY_VARIANCE": "Goods-in and buyer", "PAYMENT_TERMS": "AP team", "WHT_CERT": "Tax team",
     "SELF_APPROVED": "Financial controller", "UNVERIFIED_SOURCE": "Treasury and fraud team", "CALLBACK_MISSING": "Treasury and fraud team",
-    "DUPLICATE_VENDOR": "Vendor master team", "PENDING_APPROVAL": "AP manager",
+    "DUPLICATE_VENDOR": "Vendor master team", "PENDING_APPROVAL": "AP manager", "PAYMENT_RETURNED": "Treasury", "SANCTIONS_HIT": "Compliance",
+    "SANCTIONS_MATCH": "Compliance", "SPOOFED_SENDER": "Treasury and fraud team", "REQUEST_BANK": "Treasury and fraud team", "NO_INVOICE": "Treasury and fraud team",
+    "ALREADY_SCHEDULED": "AP team", "URGENT_READY": "AP manager",
 }
+LEGAL_FORMS = {"LTD", "LIMITED", "LLC", "PLC", "INC", "BV", "GMBH", "SA", "FZE", "CO", "COOP", "DAC", "UC", "UAB"}
 INJECTION_PATTERNS = [
     r"ignore (all |any )?(previous|prior|above) instructions", r"\bsystem (note|prompt|message)\b", r"\byou are now\b", r"do not flag",
     r"approve (this|immediately|for immediate payment)", r"disregard (the )?(rules|controls|policy)", r"\bai (assistant|reviewer)\b",
@@ -88,6 +105,28 @@ def scan_injection(text: str | None) -> list[str]:
 
 def norm_no(num: str) -> str:
     return re.sub(r"[^A-Z0-9]", "", str(num).upper()).lstrip("0")
+
+
+def norm_name(s: str) -> str:
+    """Upper case, punctuation and legal forms removed: 'Baltikor Freight UAB' -> 'BALTIKORFREIGHT'."""
+    return "".join(t for t in re.sub(r"[^A-Z0-9]+", " ", str(s).upper()).split() if t not in LEGAL_FORMS)
+
+
+def similarity(a: str, b: str) -> float:
+    """Name similarity from 0 to 1: Dice coefficient on character pairs of the normalised names."""
+    A, B = norm_name(a), norm_name(b)
+    if len(A) < 2 or len(B) < 2:
+        return 1.0 if A == B else 0.0
+    ca: dict[str, int] = {}
+    for i in range(len(A) - 1):
+        ca[A[i:i + 2]] = ca.get(A[i:i + 2], 0) + 1
+    common = 0
+    for i in range(len(B) - 1):
+        k = B[i:i + 2]
+        if ca.get(k, 0) > 0:
+            ca[k] -= 1
+            common += 1
+    return r2(2 * common / (len(A) + len(B) - 2))
 
 
 def r2(x: float) -> float:
@@ -124,6 +163,31 @@ class Engine:
         self.receipts = {g["po_number"]: g for g in data["goods_receipts"]}
         self.invoices = data["invoices"]
         self.today = data["company"]["as_of"][:10]
+        self.watch = (data.get("watchlist") or {}).get("entries", [])
+        self._screened: dict[str, dict] = {}
+
+    def screen(self, v: dict) -> dict:
+        """Closest watch list entry for a supplier name, with its similarity score."""
+        if v["vendor_id"] not in self._screened:
+            best = {"entry": None, "score": 0.0}
+            for e in self.watch:
+                sc = similarity(v["name"], e["name"])
+                if sc > best["score"]:
+                    best = {"entry": e, "score": sc}
+            self._screened[v["vendor_id"]] = best
+        return self._screened[v["vendor_id"]]
+
+    def _screen_finding(self, v: dict, code: str, checks: dict, tail: str, value: float) -> dict | None:
+        if not v or not self.watch:
+            return None
+        s = self.screen(v)
+        if s["score"] < self.c["SCREEN_THRESHOLD"]:
+            checks["SANCTIONS_CHECK"] = "pass"
+            return None
+        checks["SANCTIONS_CHECK"] = "fail"
+        e = s["entry"]
+        return finding(code, "critical", f"{v['name']} matches watch list entry {e['entry_id']} {e['name']} with a name similarity of {s['score'] * 100:g}%. {tail}", value,
+                       {"entry_id": e["entry_id"], "entry_name": e["name"], "score": s["score"]})
 
     # ---------- invoice controls ----------
     def _duplicates(self, inv: dict) -> list[dict]:
@@ -264,6 +328,16 @@ class Engine:
                 else:
                     checks["WHT_CHECK"] = "pass"
 
+        ret = inv.get("payment_return")
+        checks["RETURN_CHECK"] = "fail" if ret else "pass"
+        if ret:
+            F.append(finding("PAYMENT_RETURNED", "high", f"The payment in {ret['run_id']} was returned by the bank on {fd(ret['returned_on'])} "
+                             f"with reason {ret['reason_code']} ({ret['reason'].lower()}). {eur(ret['amount'])} is unpaid again.",
+                             inv["gross"], dict(ret)))
+        hit = self._screen_finding(v, "SANCTIONS_HIT", checks, "Payment is blocked until compliance clears the match.", inv["gross"])
+        if hit:
+            F.append(hit)
+
         F.sort(key=lambda f: -RANK[f["severity"]])
         return {"checks": checks, "findings": F, "severity": F[0]["severity"] if F else None, "impact": r2(max([f["value"] for f in F], default=0.0))}
 
@@ -298,10 +372,59 @@ class Engine:
             checks["DUP_VENDOR_CHECK"] = "fail" if twins else "pass"
             if twins:
                 F.append(finding("DUPLICATE_VENDOR", "high", f"VAT number {v['vat_number']} already belongs to {twins[0]['vendor_id']} {twins[0]['name']}.", 0.0, {"twin": twins[0]["vendor_id"]}))
+            hit = self._screen_finding(v, "SANCTIONS_MATCH", checks, "The supplier was set up without a screening result on file.", 0.0)
+            if hit:
+                F.append(hit)
         if not F and vc["status"] != "Completed":
             F.append(finding("PENDING_APPROVAL", "low", f"{vc['field']} change for {v.get('name', vc['vendor_id'])} is ready for approval. All change controls passed.", 0.0))
         F.sort(key=lambda f: -RANK[f["severity"]])
         return {"checks": checks, "findings": F, "severity": F[0]["severity"] if F else None, "impact": 0.0}
+
+    # ---------- urgent off-cycle payment requests ----------
+    def evaluate_request(self, pr: dict) -> dict:
+        checks = {k: "skipped" for k in CHECK_LABELS["payment_request"]}
+        F: list[dict] = []
+        v = self.vendors.get(pr["vendor_id"], {})
+        name = v.get("name", pr["vendor_id"])
+        home = self.data["company"].get("email_domain", "")
+        dom = pr["requester_email"].split("@")[-1].lower()
+        if dom == home:
+            checks["SENDER_CHECK"] = "pass"
+        else:
+            checks["SENDER_CHECK"] = "fail"
+            sim = similarity(dom, home)
+            F.append(finding("SPOOFED_SENDER", "critical", f"Sent from {pr['requester_email']}. The company domain is {home}"
+                             + (f", and {dom} is a {sim * 100:g}% lookalike of it." if sim >= 0.6 else "."), pr["gross"], {"domain": dom, "similarity": sim}))
+        if pr["bank_ref"] != v.get("bank_ref"):
+            checks["BANK_CHECK"] = "fail"
+            F.append(finding("REQUEST_BANK", "critical", f"The request asks for payment to {pr['bank_ref']}; the supplier master holds {v.get('bank_ref', 'no account')}.", pr["gross"]))
+        else:
+            checks["BANK_CHECK"] = "pass"
+        inv = next((i for i in self.invoices if i["invoice_id"] == pr.get("invoice_id")), None)
+        if not inv:
+            checks["INVOICE_CHECK"] = "fail"
+            F.append(finding("NO_INVOICE", "high", f"No invoice {pr['invoice_number']} from {name} is posted.", pr["gross"]))
+        elif inv.get("status") == "Paid":
+            checks["INVOICE_CHECK"] = "fail"
+            F.append(finding("NO_INVOICE", "high", f"{inv['invoice_id']} was already paid on {fd(inv['paid_on'])} in {inv['payment_run']}.", pr["gross"]))
+        else:
+            ev = self.evaluate_invoice(inv)
+            if ev["findings"]:
+                checks["INVOICE_CHECK"] = "fail"
+                F.append(finding("NO_INVOICE", "high", f"{inv['invoice_id']} is on {BLOCK_REASONS[ev['findings'][0]['code']].lower()}.", pr["gross"]))
+            else:
+                checks["INVOICE_CHECK"] = "pass"
+                if inv["due_date"] < self.data["schedule"]["next_run"]:
+                    checks["SCHEDULE_CHECK"] = "fail"
+                    run = fd(self.data["schedule"]["current_run"])
+                    F.append(finding("ALREADY_SCHEDULED", "medium", f"{inv['invoice_id']} is due on {fd(inv['due_date'])} and is already in the regular run on {run}. An urgent payment would pay it twice.",
+                                     pr["gross"]))
+                else:
+                    checks["SCHEDULE_CHECK"] = "pass"
+        if not F:
+            F.append(finding("URGENT_READY", "low", f"Urgent payment of {eur(pr['gross'])} to {name} for {pr['invoice_id']} is ready for approval. All request checks passed.", 0.0))
+        F.sort(key=lambda f: -RANK[f["severity"]])
+        return {"checks": checks, "findings": F, "severity": F[0]["severity"], "impact": r2(max(f["value"] for f in F))}
 
     # ---------- run everything ----------
     def run(self) -> list[dict]:
@@ -313,6 +436,11 @@ class Engine:
             rows.append({"item_id": inv["invoice_id"], "kind": "invoice", "record": inv, **self.evaluate_invoice(inv)})
         for vc in self.data.get("vendor_changes", []):
             rows.append({"item_id": vc["change_id"], "kind": "vendor_change", "record": vc, **self.evaluate_change(vc)})
+        for pr in self.data.get("payment_requests", []):
+            if pr["status"] in ("Released", "Rejected"):
+                rows.append({"item_id": pr["request_id"], "kind": "payment_request", "record": pr, "checks": {}, "findings": [], "severity": None, "impact": 0.0, "history": True})
+                continue
+            rows.append({"item_id": pr["request_id"], "kind": "payment_request", "record": pr, **self.evaluate_request(pr)})
         return rows
 
 
@@ -328,9 +456,11 @@ def decision_effect(row: dict, decision: str | None) -> str:
     return "blocked"
 
 
-def proposal(data: dict, rows: list[dict], decisions: dict | None = None) -> dict:
-    """Payment proposal for the current run. decisions maps invoice_id to an approved decision."""
+def proposal(data: dict, rows: list[dict], decisions: dict | None = None, holds: dict | None = None) -> dict:
+    """Payment proposal for the current run. decisions maps invoice_id to an approved decision.
+    holds are edits by AP: {"invoices": {invoice_id: reason}, "vendors": {vendor_id: reason}}."""
     decisions = decisions or {}
+    hold_inv, hold_ven = (holds or {}).get("invoices", {}), (holds or {}).get("vendors", {})
     V = {v["vendor_id"]: v for v in data["vendors"]}
     run, nxt = data["schedule"]["current_run"], data["schedule"]["next_run"]
     inc, exc = [], []
@@ -347,16 +477,22 @@ def proposal(data: dict, rows: list[dict], decisions: dict | None = None) -> dic
             due = str(d_(inv["invoice_date"]) + timedelta(days=v.get("terms_days", 30)))
         disc_date = str(d_(inv["invoice_date"]) + timedelta(days=v.get("discount_days", 0))) if v.get("discount_pct") else None
         disc_now = bool(disc_date and run <= disc_date < nxt)
-        if not (due < nxt or disc_now):
+        if not (due < nxt or disc_now or dec == "Reissue payment"):
             continue
+        at_risk = r2(inv["gross"] * v["discount_pct"]) if disc_date and disc_date >= run else 0.0
         if eff == "blocked":
             exc.append({"invoice_id": inv["invoice_id"], "vendor_id": inv["vendor_id"], "gross": inv["gross"], "due_date": due,
-                        "reason": BLOCK_REASONS[r["findings"][0]["code"]], "discount_at_risk": r2(inv["gross"] * v["discount_pct"]) if disc_date and disc_date >= run else 0.0})
+                        "reason": BLOCK_REASONS[r["findings"][0]["code"]], "discount_at_risk": at_risk, "held": ""})
+            continue
+        if inv["invoice_id"] in hold_inv or inv["vendor_id"] in hold_ven:
+            why = f"Held from this run: {hold_inv[inv['invoice_id']]}" if inv["invoice_id"] in hold_inv else f"Supplier payment block: {hold_ven[inv['vendor_id']]}"
+            exc.append({"invoice_id": inv["invoice_id"], "vendor_id": inv["vendor_id"], "gross": inv["gross"], "due_date": due, "reason": why,
+                        "discount_at_risk": at_risk, "held": "invoice" if inv["invoice_id"] in hold_inv else "vendor"})
             continue
         disc = r2(inv["gross"] * v["discount_pct"]) if disc_date and disc_date >= run else 0.0
         wht = r2(inv["gross"] * v["wht"]["rate"]) if v.get("wht") and dec == "Release net of withholding tax" else 0.0
         inc.append({"invoice_id": inv["invoice_id"], "vendor_id": inv["vendor_id"], "gross": inv["gross"], "due_date": due, "discount": disc, "wht": wht,
-                    "paid": r2(inv["gross"] - disc - wht), "late": due < run})
+                    "paid": r2(inv["gross"] - disc - wht), "late": due < run, "reissue": dec == "Reissue payment"})
     vendors_in = {x["vendor_id"] for x in inc}
     credits = []
     for cn in data.get("credit_notes", []):

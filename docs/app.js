@@ -40,8 +40,8 @@ const ico = (n, s = 16) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" 
 const NAV = [
   { id: "home", label: "Home", views: [["home", "Home"]] },
   { id: "work", label: "My work", views: [["inbox", "My work"]] },
-  { id: "payables", label: "Payables", views: [["invoices", "Invoices"], ["suppliers", "Suppliers"], ["changes", "Vendor master changes"], ["credits", "Credit notes"]] },
-  { id: "payments", label: "Payments", views: [["proposal", "Payment proposal"], ["runs", "Payment runs"], ["paycal", "Payment calendar"]] },
+  { id: "payables", label: "Payables", views: [["invoices", "Invoices"], ["suppliers", "Suppliers"], ["changes", "Vendor master changes"], ["screening", "Sanctions screening"], ["credits", "Credit notes"]] },
+  { id: "payments", label: "Payments", views: [["proposal", "Payment proposal"], ["urgent", "Urgent payments"], ["runs", "Payment runs and bank status"], ["paycal", "Payment calendar"]] },
   { id: "reports", label: "Reports", views: [["report", "AP report"], ["evidence", "Audit evidence pack"], ["agent", "Agent activity"], ["audit", "Audit log"]] },
   { id: "admin", label: "Admin", views: [["period", "Period close"], ["roles", "Users and roles"], ["integrations", "Integrations"], ["controls", "Controls"], ["settings", "Settings"]] },
 ];
@@ -63,13 +63,15 @@ const ROLES = {
 };
 const SOD_RULES = [["Request vendor master changes", "Approve vendor master changes", "Nobody approves a change they requested"], ["Request vendor master changes", "Process invoices or release payments", "Vendor master officers hold no AP or payment rights"],
   ["Process an invoice", "Approve its exception decision", "The processor of an invoice cannot approve its decision"], ["Propose a payment run", "Approve the same run", "The proposer cannot approve the run"],
-  ["Approve a payment run", "Be the only approver above the dual limit", "Runs above the limit need two approvers"], ["Approve a payment run", "Release the payment file", "Treasury releases only runs it did not propose or approve"]];
+  ["Approve a payment run", "Be the only approver above the dual limit", "Runs above the limit need two approvers"], ["Approve a payment run", "Release the payment file", "Treasury releases only runs it did not propose or approve"],
+  ["Edit a payment proposal", "Approve the same run", "Whoever holds or re-includes an invoice cannot approve that run"], ["Request an urgent payment", "Approve or release it", "Urgent payments need two approvers other than the requester, then treasury release"]];
 const can = p => ROLES[USERS[S.user].role].includes(p);
-const KIND = { invoice: "Invoice", vendor_change: "Vendor change" };
-const KIND_VIEW = { invoice: "invoices", vendor_change: "changes" };
+const KIND = { invoice: "Invoice", vendor_change: "Vendor change", payment_request: "Urgent payment" };
+const KIND_VIEW = { invoice: "invoices", vendor_change: "changes", payment_request: "urgent" };
 const RANK = X.RANK;
 const TONE = { "Reject as duplicate": "r", "Return to supplier": "r", "Reject change": "r", "Keep blocked, verify by callback": "r", "Block duplicate supplier": "r", "Reverse and re-approve": "a",
-  "Release for payment": "g", "Release on master terms": "g", "Release net of withholding tax": "g", "Approve change": "g", "Request credit note": "b" };
+  "Release for payment": "g", "Release on master terms": "g", "Release net of withholding tax": "g", "Approve change": "g", "Request credit note": "b",
+  "Reissue payment": "g", "Approve urgent payment": "g", "Reject request": "r", "Block supplier, refer to compliance": "r", "Hold for compliance review": "r" };
 const tone = rec => TONE[rec] || "a";
 const SETTINGS = [
   ["PRICE_TOL_PCT", "Price tolerance, percentage", "Enter as a decimal: 0.02 means 2%. A line above this percentage over the PO price is blocked."],
@@ -79,6 +81,7 @@ const SETTINGS = [
   ["RUN_DUAL_LIMIT", "Dual approval limit, payment runs (EUR)", "Payment runs above this total need two approvers other than the proposer."],
   ["COOLING_OFF", "Cooling-off after a bank change (days)", "Payments to a new bank account are held for treasury review for this many days."],
   ["LOW_CONF", "Agent confidence floor", "Recommendations below this confidence are marked for a closer review. Enter as a decimal."],
+  ["SCREEN_THRESHOLD", "Sanctions screening match threshold", "A supplier name at or above this similarity to a watch list entry is a potential match. Enter as a decimal: 0.8 means 80%."],
 ];
 
 const S = { data: null, dsName: "", rows: [], byId: {}, wf: {}, audit: [], view: "home", period: { state: "open" }, synced: "2026-11-26 09:00", sel: null, sec: "overview", user: "RK",
@@ -96,18 +99,21 @@ function log(actor, item, event, detail = "") { S.audit.push(Object.freeze({ n: 
 const V = id => S.data.vendors.find(v => v.vendor_id === id) || { name: id };
 const quarantined = r => r.kind === "invoice" && X.scanInjection(r.record.note_on_invoice).length > 0;
 const lcRole = s => /^[A-Z]{2}/.test(s) ? s : s[0].toLowerCase() + s.slice(1);
-const titleOf = r => r.kind === "invoice" ? `${V(r.record.vendor_id).name}, ${r.record.invoice_number}` : `${V(r.record.vendor_id).name}: ${r.record.field.toLowerCase()}`;
+const titleOf = r => r.kind === "invoice" ? `${V(r.record.vendor_id).name}, ${r.record.invoice_number}` : r.kind === "payment_request" ? `${V(r.record.vendor_id).name}: urgent payment ${eur(r.record.gross)}` : `${V(r.record.vendor_id).name}: ${r.record.field.toLowerCase()}`;
 const preparerOf = r => r.kind === "invoice" ? r.record.processed_by : r.record.requested_by;
 const decisionOf = r => r.wf.decision || r.wf.override?.to || r.agent?.recommendation;
+/* approvals needed: urgent payments need two only to pay; rejecting a request needs one */
+const needOf = r => r.kind === "payment_request" ? (decisionOf(r) === "Approve urgent payment" ? 2 : 1) : r.agent.approvals_required;
 const isOpen = r => r.agent && (r.wf.state === "open" || r.wf.state === "pending2");
 const statusText = r => !r.agent ? "Clear" : { open: "Awaiting decision", pending2: "Awaiting second approver", done: "Decided" }[r.wf.state];
 const sevHtml = s => s ? `<span class="sev ${s}"><i></i>${s[0].toUpperCase() + s.slice(1)}</span>` : `<span class="chip g">${ico("check", 12)}Clear</span>`;
 const recChip = rec => `<span class="chip ${tone(rec)}">${esc(rec)}</span>`;
 const priority = (a, b) => (RANK[b.severity] || 0) - (RANK[a.severity] || 0) || (b.impact || 0) - (a.impact || 0) || a.item_id.localeCompare(b.item_id);
 const decisions = () => Object.fromEntries(S.rows.filter(r => r.agent && r.wf.state === "done").map(r => [r.item_id, decisionOf(r)]));
-const prop = () => S.pr.snap || X.proposal(S.data, S.rows, decisions());
+const prop = () => S.pr.snap || X.proposal(S.data, S.rows, decisions(), S.pr.holds);
 const pos = () => X.position(S.data, S.rows, decisions(), X.config);
 const runNeeds = p => p.total > X.config.RUN_DUAL_LIMIT ? 2 : 1;
+const canEditRun = () => S.pr.state !== "released" && !locked() && can("propose_run");
 function payStatus(r) {
   const i = r.record;
   if (r.kind !== "invoice") return ["n", i.status];
@@ -117,6 +123,8 @@ function payStatus(r) {
   if (eff === "blocked") return ["r", X.BLOCK_REASONS[r.findings[0].code]];
   const p = prop();
   if (p.included.some(x => x.invoice_id === i.invoice_id)) return ["b", `In run ${p.run_id}`];
+  const h = p.excluded.find(x => x.invoice_id === i.invoice_id && x.held);
+  if (h) return ["a", h.held === "vendor" ? "Supplier payment block" : "Held from this run"];
   return [dec ? "g" : "n", dec ? "Released for payment" : `Scheduled, due ${dm(i.due_date)}`];
 }
 const payChip = r => { const [c, t] = payStatus(r); return `<span class="chip ${c}">${esc(t)}</span>`; };
@@ -132,14 +140,14 @@ function compute(seed) {
     if (r.findings.some(f => f.code === "PROMPT_INJECTION")) log("Guardrail", r.item_id, "Text withheld from model", "Instruction-like text was withheld before the agent ran");
     for (const t of r.agent.trace.filter(t => t.type === "tool")) log("Agent", r.item_id, "Read-only lookup", `${t.tool}(${Object.values(t.input).join(", ")})`);
     log("Agent", r.item_id, "Recommendation", `${r.agent.recommendation}, owner ${r.agent.route_to}, confidence ${Math.round(r.agent.confidence * 100)}%`);
-    if (r.agent.approvals_required > 1) log("Guardrail", r.item_id, "Dual approval required", `Gross value above ${eur(X.config.DUAL_APPROVAL, 0)}`);
+    if (needOf(r) > 1) log("Guardrail", r.item_id, "Dual approval required", r.kind === "payment_request" ? "Every urgent payment needs two approvers" : `Gross value above ${eur(X.config.DUAL_APPROVAL, 0)}`);
   }
 }
 function load(data, name, rerun) {
   S.data = data; S.dsName = name; S.sel = null; S.checked.clear(); S.calMonth = null; S.runSel = null;
   if (rerun) { S.wf = {}; log("System", "", "Controls re-run", "Open decisions were reset because the control parameters changed"); }
-  else { S.audit = []; tick = 0; S.f = {}; S.wf = {}; log("System", "", "Data loaded", `${name}: ${data.invoices.length} invoices, ${data.vendors.length} suppliers, ${data.purchase_orders.length} POs, ${(data.vendor_changes || []).length} vendor changes`); }
-  S.pr = { state: "proposed", by: "Ciara Moran", at: `${data.schedule.current_run} 09:30`, approvals: [], snap: null };
+  else { S.audit = []; tick = 0; S.f = {}; S.wf = {}; log("System", "", "Data loaded", `${name}: ${data.invoices.length} invoices, ${data.vendors.length} suppliers, ${data.purchase_orders.length} POs, ${(data.vendor_changes || []).length} vendor changes, ${(data.payment_requests || []).length} urgent payment requests`); }
+  S.pr = { state: "proposed", by: "Ciara Moran", at: `${data.schedule.current_run} 09:30`, approvals: [], snap: null, holds: { invoices: {}, vendors: {} }, editors: [] };
   compute(true);
   log("Rahul Dilip Kumar", `PR-${data.schedule.current_run.slice(2).replace(/-/g, "")}`, "Payment run proposed", "Proposal built from due and released invoices; blocked invoices excluded automatically");
   S.run = { token: S.run.token + 1, state: "idle" }; S.seenRun = false;
@@ -177,6 +185,10 @@ function keyFigures(r) {
     return kf("Gross", eur(d.gross)) + kf("Net and VAT", `${eur(d.net)} <small class="muted">+ ${eur(d.vat)}</small>`) + kf("Due", `${fd(d.due_date)}${od > 0 && !r.history ? ` <span class="chip r">${od} days overdue</span>` : ""}`, 1)
       + kf("Terms", esc(v.payment_terms), 1) + kf("Payment status", payChip(r), 1);
   }
+  if (r.kind === "payment_request") {
+    const st = d.status === "Released" ? `Released ${dm(d.released_on || "")}` : r.wf.state === "done" ? `Decided: ${decisionOf(r)}` : d.status;
+    return kf("Amount", eur(d.gross)) + kf("Requested by", `${esc(d.requested_by)}, ${dm(d.requested_on)}`, 1) + kf("Channel", esc(d.channel), 1) + kf("Value date", fd(d.value_date), 1) + kf("Status", esc(st), 1);
+  }
   const cb = d.callback;
   return kf("Change", esc(d.field), 1) + kf("Requested by", `${esc(d.requested_by)}, ${dm(d.requested_on)}`, 1) + kf("Channel", esc(d.source), 1)
     + kf("Callback", cb ? `${esc(cb.by)}, ${dm(cb.on)}` : '<span class="neg">Not made</span>', 1) + kf("Status", esc(r.wf.state === "done" ? `Decided: ${decisionOf(r)}` : d.status), 1);
@@ -185,21 +197,26 @@ function gate(r) {
   if (!r.agent) return { ok: false, msg: null };
   if (r.wf.state === "done") return { ok: false, msg: ["ok", `Decided: ${decisionOf(r)}. Approved by ${r.wf.approvals.join(" and ")}.`] };
   if (locked()) return { ok: false, lock: true, msg: ["warn", `The AP period was closed by ${S.period.by}. No decisions can be approved until it is reopened (Admin, Period close).`] };
-  const perm = r.kind === "invoice" ? "approve_invoice" : "approve_vendor";
-  if (!can(perm)) return { ok: false, msg: ["warn", `Your role (${lcRole(USERS[S.user].role)}) cannot approve ${r.kind === "invoice" ? "invoice decisions" : "vendor master changes"}. Approvers: ${orList(holders(perm))}.`] };
-  if (preparerOf(r) === me()) return { ok: false, sod: true, msg: ["err", `You ${r.kind === "invoice" ? "processed this invoice" : "requested this change"}. Segregation of duties prevents you approving the decision. Switch to ${orList(holders(perm).filter(n => n !== me()))}.`] };
+  const perm = { invoice: "approve_invoice", vendor_change: "approve_vendor", payment_request: "approve_run" }[r.kind];
+  if (!can(perm)) return { ok: false, msg: ["warn", `Your role (${lcRole(USERS[S.user].role)}) cannot approve ${{ invoice: "invoice decisions", vendor_change: "vendor master changes", payment_request: "urgent payments" }[r.kind]}. Approvers: ${orList(holders(perm))}.`] };
+  if (preparerOf(r) === me()) return { ok: false, sod: true, msg: ["err", `You ${{ invoice: "processed this invoice", vendor_change: "requested this change", payment_request: "are named as the requester" }[r.kind]}. Segregation of duties prevents you approving the decision. Switch to ${orList(holders(perm).filter(n => n !== me()))}.`] };
   if (r.wf.approvals.includes(me())) return { ok: false, msg: ["warn", `You gave the first approval. A second approver (${orList(holders(perm).filter(n => n !== me() && n !== preparerOf(r)))}) must complete it.`] };
-  if (r.agent.approvals_required > 1) return { ok: true, msg: ["info", `Dual approval: ${r.wf.approvals.length} of 2 given.${r.wf.approvals.length ? ` First approval by ${r.wf.approvals[0]}.` : ""}`] };
+  if (needOf(r) > 1) return { ok: true, msg: ["info", `Dual approval: ${r.wf.approvals.length} of 2 given.${r.wf.approvals.length ? ` First approval by ${r.wf.approvals[0]}.` : ""}`] };
   return { ok: true, msg: ["info", "One approval completes this decision. The agent cannot release payments or change master data."] };
 }
 function guardsFor(r) {
   if (!r.agent) return [["check", "All controls passed. No action is required."]];
   const g = [];
   if (r.kind === "invoice") g.push(["lock", `${X.BLOCK_REASONS[r.findings[0].code]} is set automatically. The invoice cannot enter a payment run until a person decides.`]);
+  if (r.kind === "payment_request") g.push(["lock", "Nothing is paid until two approvers agree. Treasury then releases a single payment to the account on the supplier master."]);
+  if (r.findings.some(f => f.code === "SPOOFED_SENDER")) g.push(["phone", "Requests are confirmed with the named person on an internal number, never by replying to the email."]);
+  if (r.findings.some(f => f.code.startsWith("SANCTIONS"))) g.push(["shield", "Screening runs against every supplier on each load. Only compliance can clear a potential match, and the reason is kept in the audit trail."]);
+  if (r.findings.some(f => f.code === "PAYMENT_RETURNED")) g.push(["bank", "A returned payment is reissued only to an account verified by callback, never to the account that was returned."]);
   if (r.findings.some(f => f.code === "PROMPT_INJECTION")) g.push(["eye", "Instruction-like text was withheld from the AI model and had no influence on the recommendation."]);
   if (r.findings.some(f => f.code === "BANK_MISMATCH" || f.code === "CALLBACK_MISSING")) g.push(["phone", "Verification uses only the phone number on the supplier master, never one from the invoice or an email."]);
   g.push(["users", `The ${r.kind === "invoice" ? "processor" : "requester"} (${preparerOf(r)}) cannot approve this decision.`]);
-  if (r.agent.approvals_required > 1) g.push(["users", `Dual approval: gross value above ${eur(X.config.DUAL_APPROVAL, 0)}.`]);
+  if (r.kind === "payment_request") g.push(["users", "Dual approval: paying an urgent request needs two approvers; rejecting it needs one."]);
+  else if (needOf(r) > 1) g.push(["users", `Dual approval: gross value above ${eur(X.config.DUAL_APPROVAL, 0)}.`]);
   g.push(["shield", "The agent has read-only access. It cannot release payments, change blocks, edit the vendor master or send messages."]);
   if (r.agent.low_confidence) g.push(["warn", `Confidence is below ${pc(X.config.LOW_CONF)}, so the item is marked for a closer review.`]);
   return g;
@@ -208,7 +225,7 @@ function opPage(r, inDrawer) {
   if (!r) return `<div class="op"><div class="empty" style="margin:auto">${ico("inbox", 30)}<p><b>No item selected</b><br>Select an item from the worklist.</p></div></div>`;
   const a = r.agent, id = esc(r.item_id), hist = S.audit.filter(x => x.item === r.item_id);
   const rel = (a?.related || []).filter(x => S.byId[x]);
-  const secs = [["overview", "Overview"], ["evidence", r.kind === "invoice" ? "Three-way match" : "Change evidence"], ...(a ? [["draft", "Draft message"], ["steps", "Agent steps", a.trace.filter(t => t.type === "tool").length]] : []),
+  const secs = [["overview", "Overview"], ["evidence", { invoice: "Three-way match", vendor_change: "Change evidence", payment_request: "Request evidence" }[r.kind]], ...(a ? [["draft", "Draft message"], ["steps", "Agent steps", a.trace.filter(t => t.type === "tool").length]] : []),
     ...(rel.length ? [["related", "Related items", rel.length]] : []), ["comments", "Comments", r.wf.comments.length], ["history", "History", hist.length]];
   const sec = secs.some(s => s[0] === S.sec) ? S.sec : "overview";
   const g = gate(r), live = a && r.wf.state !== "done";
@@ -219,16 +236,17 @@ function opPage(r, inDrawer) {
       <p style="font-weight:600">${esc(a.summary)}</p>
       <dl class="kv"><dt>Cause</dt><dd>${esc(a.root_cause)}</dd><dt>Recommended action</dt><dd>${esc(a.recommended_action)}</dd><dt>Action owner</dt><dd>${esc(r.wf.owner)}</dd>
       <dt>Confidence</dt><dd><span class="conf"><i style="width:${a.confidence * 100}%"></i></span><span class="mono">${Math.round(a.confidence * 100)}%</span>${a.low_confidence ? ' <span class="chip a">Closer review</span>' : ""}</dd>
-      <dt>Approvals required</dt><dd>${a.approvals_required}</dd>
+      <dt>Approvals required</dt><dd>${needOf(r)}</dd>
       ${r.wf.override ? `<dt>Override</dt><dd><b>${esc(r.wf.override.to)}</b>. ${esc(r.wf.override.reason)} (${esc(r.wf.override.by)})</dd>` : ""}</dl></div></div></div>`
-      : `<div class="msgstrip ok">${ico("check")}<span>${r.history ? `Paid on ${fd(r.record.paid_on)} in ${esc(r.record.payment_run)}. All controls passed when it was processed.` : "All controls passed. The invoice is payable on its due date."}</span></div>`;
+      : `<div class="msgstrip ok">${ico("check")}<span>${r.kind === "payment_request" ? `${esc(r.record.status)}${r.record.released_by ? ` by ${esc(r.record.released_by)}` : ""}. ${r.record.status === "Released" ? `${esc(r.record.invoice_id)} was paid as a same-day payment.` : ""}` : r.history ? `Paid on ${fd(r.record.paid_on)} in ${esc(r.record.payment_run)}. All controls passed when it was processed.` : "All controls passed. The invoice is payable on its due date."}</span></div>`;
     const L = X.CHECK_LABELS[r.kind];
     const checks = Object.entries(r.checks).filter(([, v]) => v !== "fail").map(([k, v]) => `<div class="check ${v}">${ico(v === "pass" ? "check" : "minus", 14)}${esc(L[k])}${v === "skipped" ? ' <span class="faint">(not applicable)</span>' : ""}</div>`).join("");
-    const finds = r.findings.map(f => `<div class="check ${f.code === "PENDING_APPROVAL" ? "pass" : "fail"}">${ico(f.code === "PENDING_APPROVAL" ? "info" : "x", 14)}<span><b>${esc(X.FINDING_LABELS[f.code])}.</b> <span style="font-weight:400">${esc(f.message)}</span></span></div>`).join("");
+    const okF = c => c === "PENDING_APPROVAL" || c === "URGENT_READY";
+    const finds = r.findings.map(f => `<div class="check ${okF(f.code) ? "pass" : "fail"}">${ico(okF(f.code) ? "info" : "x", 14)}<span><b>${esc(X.FINDING_LABELS[f.code])}.</b> <span style="font-weight:400">${esc(f.message)}</span></span></div>`).join("");
     const nPass = Object.values(r.checks).filter(v => v === "pass").length, nRun = Object.values(r.checks).filter(v => v !== "skipped").length;
     body = dec + (r.history ? "" : `<div class="grid2"><div class="card"><header><h3>Control results</h3><span class="grow"></span><span class="hint">${nPass} of ${nRun} passed</span></header><div class="checks">${finds}${checks}</div></div>
       <div class="card"><header><h3>Controls applied</h3></header><div class="guards">${guardsFor(r).map(([i, t]) => `<div class="guard">${ico(i)}<span>${esc(t)}</span></div>`).join("")}</div></div></div>`);
-  } else if (sec === "evidence") body = r.kind === "invoice" ? invoiceEvidence(r) : changeEvidence(r);
+  } else if (sec === "evidence") body = { invoice: invoiceEvidence, vendor_change: changeEvidence, payment_request: requestEvidence }[r.kind](r);
   else if (sec === "draft") body = `<div class="card"><header><h3>Draft message</h3><span class="grow"></span><button class="btn sm" data-act="copy-draft" data-id="${id}">${ico("copy", 13)}Copy</button></header><div class="body"><pre class="draft">${esc(a.draft)}</pre><p class="hint" style="margin:8px 0 0">Nothing is sent automatically. Copy the draft once the decision is approved.</p></div></div>`;
   else if (sec === "steps") body = `<div class="card"><header><h3>Investigation steps</h3><span class="grow"></span><span class="hint">Every lookup is read-only</span></header><ol class="trace">${a.trace.map(t => `<li class="${t.type}"><span>${t.type === "tool" ? `<code>${esc(t.tool)}(${esc(Object.values(t.input).join(", "))})</code> ${esc(t.note)}` : esc(t.note)}</span></li>`).join("")}</ol></div>`;
   else if (sec === "related") body = `<div class="card"><header><h3>Related items</h3></header><div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Item</th><th>Type</th><th>Description</th><th>Priority</th><th>Status</th></tr></thead><tbody>${rel.map(x => { const o = S.byId[x]; return `<tr class="click" data-act="open" data-id="${esc(x)}"><td data-l="Item" class="id"><button type="button" class="lnk" data-act="open" data-id="${esc(x)}">${esc(x)}</button></td><td data-l="Type">${KIND[o.kind]}</td><td data-l="Description">${esc(titleOf(o))}</td><td data-l="Priority">${o.agent ? sevHtml(o.severity) : '<span class="chip n">None</span>'}</td><td data-l="Status">${o.kind === "invoice" ? payChip(o) : esc(statusText(o))}</td></tr>`; }).join("")}</tbody></table></div></div>`;
@@ -239,6 +257,7 @@ function opPage(r, inDrawer) {
   const approveLbl = a ? (r.wf.state === "pending2" ? "Give second approval" : `Approve: ${decisionOf(r)}`) : "";
   const actions = `${live ? `<button class="btn pri" data-act="approve" data-id="${id}" ${g.ok ? "" : "disabled"} title="${g.ok ? "Approve the recommended decision (A)" : esc(g.msg?.[1] || "")}">${ico("check", 14)}${esc(approveLbl)}</button>
       <button class="btn" data-act="override" data-id="${id}" ${g.sod || g.lock || !can("override") ? "disabled" : ""}>${ico("swap", 14)}Override</button><button class="btn" data-act="reassign" data-id="${id}" ${g.lock || !can("reassign") ? "disabled" : ""}>${ico("users", 14)}Reassign</button>` : ""}
+      ${urgentReleasable(r) ? `<button class="btn pri" data-act="urgent-release" data-id="${id}" ${urgentGate(r).ok ? "" : "disabled"} title="${esc(urgentGate(r).msg)}">${ico("send", 14)}Release urgent payment</button>` : ""}
       ${inDrawer ? `<button class="btn ghost" data-act="close-drawer" aria-label="Close">${ico("x")}</button>` : (a ? `<button class="btn ghost" data-act="next" title="Next item (J)">${ico("arrow", 14)}Next</button>` : "")}`;
   return `<div class="op" data-id="${id}">
     <div class="op-head">
@@ -250,7 +269,7 @@ function opPage(r, inDrawer) {
       <div class="op-sec" role="tablist">${secs.map(([k, l, c]) => `<button role="tab" data-act="sec" data-s="${k}" aria-selected="${k === sec}">${l}${c ? `<span class="c">${c}</span>` : ""}</button>`).join("")}</div>
     </div>
     <div class="op-body">${body}</div>
-    ${g.msg ? `<div class="op-foot"><div class="msgstrip ${g.msg[0]}" style="flex:1">${ico(g.msg[0] === "ok" ? "check" : g.msg[0] === "info" ? "info" : "warn")}<span>${esc(g.msg[1])}</span></div></div>` : ""}
+    ${urgentReleasable(r) ? `<div class="op-foot"><div class="msgstrip ${urgentGate(r).ok ? "info" : "warn"}" style="flex:1">${ico(urgentGate(r).ok ? "info" : "warn")}<span>${esc(urgentGate(r).msg)}</span></div></div>` : g.msg ? `<div class="op-foot"><div class="msgstrip ${g.msg[0]}" style="flex:1">${ico(g.msg[0] === "ok" ? "check" : g.msg[0] === "info" ? "info" : "warn")}<span>${esc(g.msg[1])}</span></div></div>` : ""}
   </div>`;
 }
 function invoiceEvidence(r) {
@@ -286,6 +305,25 @@ function changeEvidence(r) {
       <div class="card"><header><h3>Approval trail</h3></header><div class="body"><dl class="kv" style="margin:0"><dt>Requested by</dt><dd>${esc(c.requested_by)}, ${fd(c.requested_on)}</dd><dt>Channel</dt><dd>${esc(c.source)}</dd><dt>Approved by</dt><dd>${c.approved_by ? `${esc(c.approved_by)}, ${fd(c.approved_on)}${c.approved_by === c.requested_by ? ' <span class="chip r">Same person</span>' : ""}` : "Not yet approved"}</dd><dt>Status</dt><dd>${esc(c.status)}</dd></dl></div></div></div>`;
 }
 
+function requestEvidence(r) {
+  const q = r.record, v = V(q.vendor_id), inv = S.data.invoices.find(i => i.invoice_id === q.invoice_id), home = S.data.company.email_domain, dom = q.requester_email.split("@").at(-1);
+  const bankBad = q.bank_ref !== v.bank_ref, domBad = dom !== home;
+  return `<div class="card"><header><h3>Request as received</h3><span class="grow"></span><span class="hint">${esc(q.channel)}</span></header><div class="body"><dl class="kv" style="margin:0">
+      <dt>From</dt><dd class="mono ${domBad ? "neg" : ""}">${esc(q.requester_email)}${domBad ? ` (company domain is ${esc(home)})` : ""}</dd><dt>Named requester</dt><dd>${esc(q.requested_by)}</dd><dt>Received</dt><dd>${fd(q.requested_on)}</dd><dt>Value date asked</dt><dd>${fd(q.value_date)}</dd>
+      <dt>Reason given</dt><dd>${esc(q.reason)}</dd></dl></div></div>
+    <div class="grid2"><div class="card"><header><h3>Payee and bank</h3><span class="grow"></span><button type="button" class="btn sm ghost" data-act="vendor" data-id="${esc(v.vendor_id)}">Open supplier</button></header><div class="body"><dl class="kv" style="margin:0">
+      <dt>Supplier</dt><dd>${esc(v.vendor_id)} ${esc(v.name)}</dd><dt>Account requested</dt><dd class="mono ${bankBad ? "neg" : ""}">${esc(q.bank_ref)}${bankBad ? " (not on master)" : ""}</dd><dt>Account on master</dt><dd class="mono">${esc(v.bank_ref)}</dd><dt>Callback number</dt><dd class="mono">${esc(v.contact_phone_on_file)}</dd></dl></div></div>
+      <div class="card"><header><h3>Invoice</h3></header><div class="body">${inv ? `<dl class="kv" style="margin:0"><dt>Invoice</dt><dd><button type="button" class="lnk" data-act="open" data-id="${esc(inv.invoice_id)}">${esc(inv.invoice_id)}</button> ${esc(inv.invoice_number)}</dd><dt>Gross</dt><dd class="mono">${eur(inv.gross)}</dd><dt>Due</dt><dd>${fd(inv.due_date)}</dd><dt>Status</dt><dd>${S.byId[inv.invoice_id] ? payChip(S.byId[inv.invoice_id]) : esc(inv.status)}</dd></dl>`
+        : `<div class="msgstrip err">${ico("warn")}<span>No invoice ${esc(q.invoice_number)} is posted for this supplier. Urgent payments are made only against a posted, matched invoice.</span></div>`}</div></div></div>`;
+}
+const urgentReleasable = r => r.kind === "payment_request" && r.wf.state === "done" && decisionOf(r) === "Approve urgent payment" && r.record.status !== "Released";
+function urgentGate(r) {
+  if (locked()) return { ok: false, msg: "The AP period is closed. Reopen it before releasing payments." };
+  if (!can("release_run")) return { ok: false, msg: `Approved by ${r.wf.approvals.join(" and ")}. Only treasury (${orList(holders("release_run"))}) can release the payment.` };
+  if (r.wf.approvals.includes(me()) || r.record.requested_by === me()) return { ok: false, msg: "You requested or approved this payment. Segregation of duties prevents you releasing it." };
+  return { ok: true, msg: `Approved by ${r.wf.approvals.join(" and ")}. Release sends one same-day SEPA payment of ${eur(r.record.gross)} to ${r.record.bank_ref}.` };
+}
+
 /* ---------- supplier page (drawer) ---------- */
 function vendorPage(id) {
   const v = V(id), invs = S.rows.filter(r => r.kind === "invoice" && r.record.vendor_id === id), chg = S.rows.filter(r => r.kind === "vendor_change" && r.record.vendor_id === id);
@@ -303,6 +341,8 @@ function riskChips(id) {
   const fl = S.rows.filter(r => r.record.vendor_id === id && isOpen(r)), c = [];
   if (fl.some(r => r.findings.some(f => ["BANK_MISMATCH", "CALLBACK_MISSING"].includes(f.code)))) c.push('<span class="chip r">Bank risk</span>');
   if (fl.some(r => r.findings.some(f => ["DUPLICATE", "DUPLICATE_VENDOR"].includes(f.code)))) c.push('<span class="chip r">Duplicate risk</span>');
+  if (fl.some(r => r.findings.some(f => f.code.startsWith("SANCTIONS")))) c.push('<span class="chip r">Watch list match</span>');
+  if (S.pr.holds.vendors[id]) c.push('<span class="chip a">Payment block in this run</span>');
   if (fl.length && !c.length) c.push(`<span class="chip a">${plural(fl.length, "open item")}</span>`);
   return c.join("");
 }
@@ -326,7 +366,7 @@ function renderInbox() {
       <div class="row"><input class="inp" id="wq" type="search" placeholder="Filter by ID, supplier, finding or owner" aria-label="Filter worklist" value="${esc(S.wq)}">
         <select class="inp" id="wsort" aria-label="Sort" style="flex:none;width:110px"><option value="priority">Priority</option><option value="value">Value</option><option value="id">ID</option></select></div>
       <div class="row"><div class="seg pills" role="group" aria-label="Status">${[["open", "Open"], ["pending2", "2nd approval"], ["done", "Done"], ["all", "All"]].map(([k, l]) => `<button type="button" data-act="ws" data-k="${k}" aria-pressed="${S.ws === k}">${l}${k === "open" || k === "pending2" ? `<span class="c">${all.filter(r => r.wf.state === k).length}</span>` : ""}</button>`).join("")}</div></div>
-      <div class="row"><select class="inp" id="wkind" aria-label="Item type"><option value="all">Type: all (${cnt("all")})</option><option value="invoice" ${S.wk === "invoice" ? "selected" : ""}>Invoices (${cnt("invoice")})</option><option value="vendor_change" ${S.wk === "vendor_change" ? "selected" : ""}>Vendor changes (${cnt("vendor_change")})</option>
+      <div class="row"><select class="inp" id="wkind" aria-label="Item type"><option value="all">Type: all (${cnt("all")})</option><option value="invoice" ${S.wk === "invoice" ? "selected" : ""}>Invoices (${cnt("invoice")})</option><option value="vendor_change" ${S.wk === "vendor_change" ? "selected" : ""}>Vendor changes (${cnt("vendor_change")})</option><option value="payment_request" ${S.wk === "payment_request" ? "selected" : ""}>Urgent payments (${cnt("payment_request")})</option>
           ${codes.map(c => `<option value="code:${c}" ${S.wk === "code:" + c ? "selected" : ""}>${esc(X.FINDING_LABELS[c])}</option>`).join("")}</select></div>
     </div>
     ${S.checked.size ? `<div class="wl-bulk"><span>${S.checked.size} selected</span><span class="grow"></span><button type="button" class="btn sm" data-act="bulk-approve">Approve recommendations</button><button type="button" class="btn sm ghost" data-act="bulk-clear">Clear</button></div>` : ""}
@@ -405,10 +445,11 @@ function runGate() {
   const p = prop(), need = runNeeds(p);
   if (S.pr.state === "released") return { msg: ["ok", `Released by ${S.pr.releasedBy}. Payment file ${S.pr.file} sent to the bank (simulated).`] };
   if (locked()) return { lock: true, msg: ["warn", "The AP period is closed. Payment runs cannot be approved or released until it is reopened."] };
-  if (S.pr.state === "approved" && can("release_run") && (S.pr.approvals.includes(me()) || S.pr.by === me())) return { sod: true, msg: ["err", "You proposed or approved this run. Segregation of duties prevents you releasing the payment file."] };
+  if (S.pr.state === "approved" && can("release_run") && (S.pr.approvals.includes(me()) || S.pr.by === me() || S.pr.editors.includes(me()))) return { sod: true, msg: ["err", "You proposed or approved this run. Segregation of duties prevents you releasing the payment file."] };
   if (S.pr.state === "approved") return can("release_run") ? { release: true, msg: ["info", `Approved by ${S.pr.approvals.join(" and ")}. Release sends the payment file to the bank.`] } : { msg: ["warn", `Approved by ${S.pr.approvals.join(" and ")}. Only the treasury manager (${orList(holders("release_run"))}) can release the payment file.`] };
   if (!can("approve_run")) return { msg: ["warn", `Your role cannot approve payment runs. Approvers: ${orList(holders("approve_run"))}.`] };
   if (me() === S.pr.by) return { sod: true, msg: ["err", `You proposed this run. Segregation of duties prevents you approving it. Switch to ${orList(holders("approve_run").filter(n => n !== me()))}.`] };
+  if (S.pr.editors.includes(me())) return { sod: true, msg: ["err", `You edited this proposal. Segregation of duties prevents you approving it. Switch to ${orList(holders("approve_run").filter(n => n !== me() && n !== S.pr.by && !S.pr.editors.includes(n)))}.`] };
   if (S.pr.approvals.includes(me())) return { msg: ["warn", `You gave the first approval. A second approver (${orList(holders("approve_run").filter(n => n !== me() && n !== S.pr.by))}) must complete it.`] };
   return { approve: true, msg: ["info", need > 1 ? `The run total is above ${eur(X.config.RUN_DUAL_LIMIT, 0)}, so two approvers are needed: ${S.pr.approvals.length} of 2 given.` : "One approval is needed."] };
 }
@@ -420,13 +461,13 @@ function renderProposal() {
       <div style="display:flex;gap:8px;flex-wrap:wrap">${S.pr.state === "proposed" ? `<button type="button" class="btn pri" data-act="run-approve" ${G.approve ? "" : "disabled"}>${ico("check", 14)}${S.pr.approvals.length ? "Give second approval" : "Approve run"}</button>` : ""}
       ${S.pr.state !== "released" ? `<button type="button" class="btn ${S.pr.state === "approved" ? "pri" : ""}" data-act="run-release" ${G.release ? "" : "disabled"}>${ico("send", 14)}Release payment file</button>` : ""}</div></div>
     <ol class="steps">${steps.map(([t, s, done]) => `<li class="${done ? "done" : ""}"><span class="sd">${done ? ico("check", 13) : ""}</span><b>${t}</b><span>${esc(s)}</span></li>`).join("")}</ol>
-    <div class="msgstrip ${G.msg[0]}">${ico(G.msg[0] === "ok" ? "check" : G.msg[0] === "info" ? "info" : "warn")}<span>${esc(G.msg[1])}${S.pr.snap && S.pr.state !== "released" ? " The proposal is frozen at approval; later decisions go to the next run." : ""}</span></div>
+    <div class="msgstrip ${G.msg[0]}">${ico(G.msg[0] === "ok" ? "check" : G.msg[0] === "info" ? "info" : "warn")}<span>${esc(G.msg[1])}${S.pr.snap && S.pr.state !== "released" ? " The proposal is frozen at approval; later decisions go to the next run." : ""}${canEditRun() ? " AP can hold an invoice or block a supplier for this run; any edit clears approvals already given." : ""}</span></div>
     <div class="kpis">${tile("Invoices", eur(p.gross), plural(p.included.length, "invoice"))}${tile("Early payment discounts", eur(-p.discounts), "taken in this run")}${tile("Credit notes netted", eur(p.credit_total), plural(p.credits.filter(c => c.state === "Applied").length, "credit note"))}${tile("Withholding tax", eur(-p.wht), p.wht ? "deducted, paid to Revenue" : "none in this run")}${tile("Net payment", eur(p.total), `${plural(p.payments, "supplier")}, SEPA credit transfer`)}</div>
-    <div class="card"><header class="tbar"><h2>Included <span class="faint">(${p.included.length})</span></h2><span class="grow"></span><button type="button" class="btn sm" data-act="export-csv" data-name="Payment proposal ${p.run_id}">${ico("download", 13)}Export</button></header><div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Invoice</th><th>Supplier</th><th>Due</th><th class="r">Gross</th><th class="r">Discount</th><th class="r">Withholding tax</th><th class="r">Payment</th><th>Reason</th></tr></thead><tbody>
-      ${p.included.map(x => `<tr class="click" data-act="open" data-id="${x.invoice_id}"><td data-l="Invoice" class="id"><button type="button" class="lnk" data-act="open" data-id="${x.invoice_id}">${x.invoice_id}</button></td><td data-l="Supplier">${esc(V(x.vendor_id).name)}</td><td data-l="Due" class="mono nw ${x.late ? "neg" : ""}">${dm(x.due_date)}</td><td data-l="Gross" class="r amt">${eur(x.gross)}</td><td data-l="Discount" class="r amt">${x.discount ? eur(-x.discount) : ""}</td><td data-l="WHT" class="r amt">${x.wht ? eur(-x.wht) : ""}</td><td data-l="Payment" class="r amt">${eur(x.paid)}</td><td data-l="Reason">${x.discount ? '<span class="chip g">Discount date</span>' : x.late ? '<span class="chip r">Overdue</span>' : '<span class="chip n">Due before next run</span>'}</td></tr>`).join("") || '<tr><td colspan="8" class="hint">No invoices are due in this run.</td></tr>'}</tbody>
-      <tfoot><tr><td colspan="3">Total</td><td class="r amt">${eur(p.gross)}</td><td class="r amt">${eur(-p.discounts)}</td><td class="r amt">${eur(-p.wht)}</td><td class="r amt">${eur(p.gross - p.discounts - p.wht)}</td><td></td></tr></tfoot></table></div></div>
-    <div class="grid2"><div class="card"><header><h3>Blocked and excluded</h3><span class="grow"></span><span class="hint">Due before the next run but on payment block</span></header><div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Invoice</th><th>Supplier</th><th class="r">Gross</th><th>Block reason</th></tr></thead><tbody>
-      ${p.excluded.map(x => `<tr class="click" data-act="open" data-id="${x.invoice_id}"><td data-l="Invoice" class="id"><button type="button" class="lnk" data-act="open" data-id="${x.invoice_id}">${x.invoice_id}</button></td><td data-l="Supplier">${esc(V(x.vendor_id).name)}${x.discount_at_risk ? `<span class="sub neg">${eur(x.discount_at_risk)} discount at risk</span>` : ""}</td><td data-l="Gross" class="r amt">${eur(x.gross)}</td><td data-l="Block"><span class="chip r">${esc(x.reason)}</span></td></tr>`).join("") || '<tr><td colspan="4" class="hint">Nothing blocked.</td></tr>'}</tbody>
+    <div class="card"><header class="tbar"><h2>Included <span class="faint">(${p.included.length})</span></h2><span class="grow"></span><button type="button" class="btn sm" data-act="export-csv" data-name="Payment proposal ${p.run_id}">${ico("download", 13)}Export</button></header><div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Invoice</th><th>Supplier</th><th>Due</th><th class="r">Gross</th><th class="r">Discount</th><th class="r">Withholding tax</th><th class="r">Payment</th><th>Reason</th>${canEditRun() ? '<th><span class="sr">Edit</span></th>' : ""}</tr></thead><tbody>
+      ${p.included.map(x => `<tr class="click" data-act="open" data-id="${x.invoice_id}"><td data-l="Invoice" class="id"><button type="button" class="lnk" data-act="open" data-id="${x.invoice_id}">${x.invoice_id}</button></td><td data-l="Supplier">${esc(V(x.vendor_id).name)}</td><td data-l="Due" class="mono nw ${x.late ? "neg" : ""}">${dm(x.due_date)}</td><td data-l="Gross" class="r amt">${eur(x.gross)}</td><td data-l="Discount" class="r amt">${x.discount ? eur(-x.discount) : ""}</td><td data-l="WHT" class="r amt">${x.wht ? eur(-x.wht) : ""}</td><td data-l="Payment" class="r amt">${eur(x.paid)}</td><td data-l="Reason">${x.reissue ? '<span class="chip b">Reissue after return</span>' : x.discount ? '<span class="chip g">Discount date</span>' : x.late ? '<span class="chip r">Overdue</span>' : '<span class="chip n">Due before next run</span>'}</td>${canEditRun() ? `<td data-l="Edit"><button type="button" class="btn sm" data-act="hold" data-id="${x.invoice_id}">Hold</button></td>` : ""}</tr>`).join("") || '<tr><td colspan="8" class="hint">No invoices are due in this run.</td></tr>'}</tbody>
+      <tfoot><tr><td colspan="3">Total</td><td class="r amt">${eur(p.gross)}</td><td class="r amt">${eur(-p.discounts)}</td><td class="r amt">${eur(-p.wht)}</td><td class="r amt">${eur(p.gross - p.discounts - p.wht)}</td><td></td>${canEditRun() ? "<td></td>" : ""}</tr></tfoot></table></div></div>
+    <div class="grid2"><div class="card"><header><h3>Blocked and excluded</h3><span class="grow"></span><span class="hint">Due before the next run but blocked or held</span></header><div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Invoice</th><th>Supplier</th><th class="r">Gross</th><th>Block reason</th></tr></thead><tbody>
+      ${p.excluded.map(x => `<tr class="click" data-act="open" data-id="${x.invoice_id}"><td data-l="Invoice" class="id"><button type="button" class="lnk" data-act="open" data-id="${x.invoice_id}">${x.invoice_id}</button></td><td data-l="Supplier">${esc(V(x.vendor_id).name)}${x.discount_at_risk ? `<span class="sub neg">${eur(x.discount_at_risk)} discount at risk</span>` : ""}</td><td data-l="Gross" class="r amt">${eur(x.gross)}</td><td data-l="Block"><span class="chip ${x.held ? "a" : "r"}">${esc(x.reason)}</span>${x.held && canEditRun() ? ` <button type="button" class="btn sm" data-act="reinclude" data-id="${x.held === "vendor" ? x.vendor_id : x.invoice_id}" data-k="${x.held}">Re-include</button>` : ""}</td></tr>`).join("") || '<tr><td colspan="4" class="hint">Nothing blocked.</td></tr>'}</tbody>
       <tfoot><tr><td colspan="2">Held back</td><td class="r amt">${eur(p.excluded.reduce((s, x) => s + x.gross, 0))}</td><td></td></tr></tfoot></table></div></div>
       <div class="card"><header><h3>Credit notes</h3></header><div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Credit note</th><th>Supplier</th><th class="r">Gross</th><th>Status</th></tr></thead><tbody>
       ${p.credits.map(c => `<tr><td data-l="Credit note" class="mono">${esc(c.credit_id)}</td><td data-l="Supplier">${esc(V(c.vendor_id).name)}</td><td data-l="Gross" class="r amt">${eur(c.gross)}</td><td data-l="Status"><span class="chip ${c.state === "Applied" ? "g" : "a"}">${esc(c.state)}</span></td></tr>`).join("")}</tbody></table></div></div></div></div>`;
@@ -436,14 +477,33 @@ function runsAll() {
   return [...cur, ...S.data.payment_runs.slice().reverse()];
 }
 function renderRuns() {
-  const el = $('[data-view="runs"]'), runs = runsAll(), sel = runs.find(r => r.run_id === S.runSel);
-  el.innerHTML = lr("Payment runs", `Weekly SEPA payment runs on ${S.data.company.payment_day}s. Each run is proposed by AP, approved by someone other than the proposer, and released by treasury.`, "",
-    `<th>Run</th><th>Date</th><th class="r">Invoices</th><th class="r">Discounts</th><th class="r">Total paid</th><th>Proposed by</th><th>Approved by</th><th>Released by</th><th>Status</th>`,
-    runs.map(r => `<tr class="click" data-act="${r.current ? "go" : "run-sel"}" data-v="proposal" data-id="${r.run_id}"><td data-l="Run" class="id"><button type="button" class="lnk" data-act="${r.current ? "go" : "run-sel"}" data-v="proposal" data-id="${r.run_id}">${r.run_id}</button></td><td data-l="Date" class="mono nw">${wk(r.run_date)}</td><td data-l="Invoices" class="r mono">${r.items.length}</td><td data-l="Discounts" class="r amt">${eur(r.discounts)}</td><td data-l="Total" class="r amt">${eur(r.total)}</td><td data-l="Proposed by">${esc(r.proposed_by)}</td><td data-l="Approved by">${esc((r.approved_by || []).join(", "))}</td><td data-l="Released by">${esc(r.released_by || "")}</td><td data-l="Status"><span class="chip ${r.status === "Released" ? "g" : "b"}">${esc(r.status)}</span></td></tr>`).join(""),
-    `<td colspan="4">Total paid since 1 October</td><td class="r amt">${eur(S.data.payment_runs.reduce((s, r) => s + r.total, 0))}</td><td colspan="4"></td>`, `${plural(runs.length, "payment run")} shown`);
-  if (sel) el.querySelector(".page").insertAdjacentHTML("beforeend", `<div class="card"><header><h3>${esc(sel.run_id)}, ${wk(sel.run_date)}</h3><span class="grow"></span><button type="button" class="btn sm ghost" data-act="run-sel" data-id="">${ico("x", 13)}Close</button></header><div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Invoice</th><th>Supplier</th><th class="r">Gross</th><th class="r">Discount</th><th class="r">Paid</th></tr></thead><tbody>${sel.items.map(x => `<tr class="click" data-act="open" data-id="${x.invoice_id}"><td data-l="Invoice" class="id"><button type="button" class="lnk" data-act="open" data-id="${x.invoice_id}">${x.invoice_id}</button></td><td data-l="Supplier">${esc(V(x.vendor_id).name)}</td><td data-l="Gross" class="r amt">${eur(x.gross)}</td><td data-l="Discount" class="r amt">${x.discount ? eur(-x.discount) : ""}</td><td data-l="Paid" class="r amt">${eur(x.paid)}</td></tr>`).join("") || '<tr><td colspan="5" class="hint">No invoices in this run.</td></tr>'}</tbody></table></div></div>`);
+  const el = $('[data-view="runs"]'), runs = runsAll(), sel = runs.find(r => r.run_id === S.runSel), waiting = S.data.payment_runs.filter(r => r.bank_ack === "Awaiting pain.002").length;
+  const bankChip = r => r.current ? "" : `<span class="chip ${/return/i.test(r.bank_status) ? "a" : /Settled/.test(r.bank_status) ? "g" : "b"}">${esc(r.bank_status || "")}</span>`;
+  el.innerHTML = lr("Payment runs and bank status", `Weekly SEPA payment runs on ${S.data.company.payment_day}s, plus urgent same-day payments. Each run is proposed by AP, approved by someone other than the proposer, and released by treasury. The bank confirms each file with a pain.002 acknowledgement and a camt.054 settlement or return.`, "",
+    `<th>Run</th><th>Date</th><th class="r">Invoices</th><th class="r">Total paid</th><th>Proposed by</th><th>Approved by</th><th>Released by</th><th>Status</th><th>Bank acknowledgement</th><th>Settlement</th>`,
+    runs.map(r => `<tr class="click" data-act="${r.current ? "go" : "run-sel"}" data-v="proposal" data-id="${r.run_id}"><td data-l="Run" class="id"><button type="button" class="lnk" data-act="${r.current ? "go" : "run-sel"}" data-v="proposal" data-id="${r.run_id}">${r.run_id}</button>${r.urgent ? '<span class="sub">Urgent payment</span>' : ""}</td><td data-l="Date" class="mono nw">${wk(r.run_date)}</td><td data-l="Invoices" class="r mono">${r.items.length}</td><td data-l="Total" class="r amt">${eur(r.total)}</td><td data-l="Proposed by">${esc(r.proposed_by)}</td><td data-l="Approved by">${esc((r.approved_by || []).join(", "))}</td><td data-l="Released by">${esc(r.released_by || "")}</td><td data-l="Status"><span class="chip ${r.status === "Released" ? "g" : "b"}">${esc(r.status)}</span></td><td data-l="Acknowledgement" class="nw">${r.current ? "" : `<span class="chip ${r.bank_ack.startsWith("Accepted") ? "g" : "b"}">${esc(r.bank_ack)}</span>`}</td><td data-l="Settlement">${bankChip(r)}</td></tr>`).join(""),
+    `<td colspan="3">Total paid since 1 October</td><td class="r amt">${eur(S.data.payment_runs.reduce((s, r) => s + r.total, 0))}</td><td colspan="6"></td>`, `${plural(runs.length, "payment run")} shown`,
+    waiting ? `<button type="button" class="btn pri" data-act="bank-ack">${ico("download", 14)}Import bank acknowledgement</button>` : "");
+  const rets = S.rows.filter(r => r.kind === "invoice" && r.record.payment_return);
+  el.querySelector(".page .card").insertAdjacentHTML("beforebegin", `<div class="card"><header><h3>Returned payments</h3><span class="grow"></span><span class="hint">From camt.054 debit reversals. The invoice is blocked until it is reissued to a verified account.</span></header><div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Return</th><th>Invoice</th><th>Supplier</th><th>Run</th><th>Returned</th><th>Reason</th><th class="r">Amount</th><th>Status</th></tr></thead><tbody>
+    ${rets.map(r => { const x = r.record.payment_return; return `<tr class="click" data-act="open" data-id="${r.item_id}"><td data-l="Return" class="mono">${esc(x.return_id)}</td><td data-l="Invoice" class="id"><button type="button" class="lnk" data-act="open" data-id="${r.item_id}">${r.item_id}</button></td><td data-l="Supplier">${esc(V(r.record.vendor_id).name)}</td><td data-l="Run" class="mono">${esc(x.run_id)}</td><td data-l="Returned" class="mono nw">${dm(x.returned_on)}</td><td data-l="Reason"><span class="mono">${esc(x.reason_code)}</span> ${esc(x.reason)}</td><td data-l="Amount" class="r amt">${eur(x.amount)}</td><td data-l="Status">${payChip(r)}</td></tr>`; }).join("") || '<tr><td colspan="8" class="hint">No returned payments.</td></tr>'}</tbody></table></div></div>`);
+  if (sel) el.querySelector(".page").insertAdjacentHTML("beforeend", `<div class="card"><header><h3>${esc(sel.run_id)}, ${wk(sel.run_date)}</h3><span class="grow"></span><button type="button" class="btn sm ghost" data-act="run-sel" data-id="">${ico("x", 13)}Close</button></header><div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Invoice</th><th>Supplier</th><th class="r">Gross</th><th class="r">Discount</th><th class="r">Paid</th><th>Bank</th></tr></thead><tbody>${sel.items.map(x => `<tr class="click" data-act="open" data-id="${x.invoice_id}"><td data-l="Invoice" class="id"><button type="button" class="lnk" data-act="open" data-id="${x.invoice_id}">${x.invoice_id}</button></td><td data-l="Supplier">${esc(V(x.vendor_id).name)}</td><td data-l="Gross" class="r amt">${eur(x.gross)}</td><td data-l="Discount" class="r amt">${x.discount ? eur(-x.discount) : ""}</td><td data-l="Paid" class="r amt">${eur(x.paid)}</td><td data-l="Bank">${x.returned ? '<span class="chip r">Returned</span>' : sel.current ? "" : '<span class="chip g">Settled</span>'}</td></tr>`).join("") || '<tr><td colspan="6" class="hint">No invoices in this run.</td></tr>'}</tbody></table></div></div>`);
 }
-
+function renderUrgent() {
+  const el = $('[data-view="urgent"]'), rows = S.rows.filter(r => r.kind === "payment_request");
+  el.innerHTML = lr("Urgent payments", "Off-cycle payments outside the weekly run. Each request must quote a posted, matched invoice, pay the account on the supplier master and come from a company address. Two approvers other than the requester agree it, then treasury releases it.", "",
+    `<th>Request</th><th>Supplier</th><th class="r">Amount</th><th>Invoice</th><th>Requested by</th><th>From</th><th>Value date</th><th>Status</th><th>Controls</th>`,
+    rows.map(r => { const q = r.record, bad = q.requester_email.split("@").at(-1) !== S.data.company.email_domain; return `<tr class="click" data-act="open" data-id="${r.item_id}"><td data-l="Request" class="id"><button type="button" class="lnk" data-act="open" data-id="${r.item_id}">${r.item_id}</button></td><td data-l="Supplier">${esc(V(q.vendor_id).name)}<span class="sub">${esc(q.vendor_id)}</span></td><td data-l="Amount" class="r amt">${eur(q.gross)}</td><td data-l="Invoice" class="mono">${esc(q.invoice_id || q.invoice_number)}${q.invoice_id ? "" : '<span class="sub neg">Not posted</span>'}</td><td data-l="Requested by">${esc(q.requested_by)}<span class="sub">${dm(q.requested_on)}</span></td><td data-l="From" class="mono ${bad ? "neg" : ""}">${esc(q.requester_email)}</td><td data-l="Value date" class="mono nw">${dm(q.value_date)}</td><td data-l="Status"><span class="chip ${q.status === "Released" ? "g" : r.wf.state === "done" ? (decisionOf(r) === "Reject request" ? "n" : "b") : r.wf.state === "pending2" ? "y" : "a"}">${esc(q.status === "Released" ? "Released" : r.wf.state === "done" ? (decisionOf(r) === "Reject request" ? "Rejected" : "Approved, awaiting release") : r.wf.state === "pending2" ? "1 of 2 approvals" : q.status)}</span></td><td data-l="Controls">${controlCell(r)}</td></tr>`; }).join(""),
+    "", `${plural(rows.length, "request")} shown`);
+}
+function renderScreening() {
+  const el = $('[data-view="screening"]'), wl = S.data.watchlist || { entries: [] }, E = X.Engine(S.data, X.config);
+  const rows = S.data.vendors.map(v => ({ v, ...E.screen(v) })).sort((a, b) => b.score - a.score), hits = rows.filter(x => x.score >= X.config.SCREEN_THRESHOLD);
+  el.innerHTML = lr("Sanctions screening", `Every supplier is screened against the watch list each time data loads, using name similarity after legal forms such as Ltd or LLC are removed. A score of ${pc(X.config.SCREEN_THRESHOLD)} or more is a potential match: payments are blocked until compliance clears it. ${esc(wl.source || "No watch list loaded")}, updated ${wl.updated ? fd(wl.updated) : "never"}, ${plural(wl.entries.length, "entry", "entries")}.`, "",
+    `<th>Supplier</th><th>Country</th><th>Created</th><th>Closest watch list entry</th><th class="r">Similarity</th><th>Result</th>`,
+    rows.map(x => `<tr class="click" data-act="vendor" data-id="${x.v.vendor_id}"><td data-l="Supplier">${esc(x.v.name)}<span class="sub">${esc(x.v.vendor_id)}</span></td><td data-l="Country">${esc(x.v.country)}</td><td data-l="Created" class="mono nw">${x.v.created_on ? dm(x.v.created_on) + " " + x.v.created_on.slice(0, 4) : ""}</td><td data-l="Closest entry">${x.entry ? `<span class="mono">${esc(x.entry.entry_id)}</span> ${esc(x.entry.name)}` : "None"}</td><td data-l="Similarity" class="r mono">${pc(x.score)}</td><td data-l="Result">${x.score >= X.config.SCREEN_THRESHOLD ? '<span class="chip r">Potential match: payments blocked</span>' : '<span class="chip g">Clear</span>'}</td></tr>`).join(""),
+    "", `${plural(rows.length, "supplier")} screened, ${plural(hits.length, "potential match", "potential matches")}`);
+}
 /* ---------- payment calendar (month view, weekends and Irish public holidays skipped) ---------- */
 const isoD = d => d.toISOString().slice(0, 10);
 const HOL = new Map();
@@ -720,6 +780,9 @@ function renderControls() {
     ["users", "Maker-checker", `Processors cannot approve their own invoices, requesters cannot approve their own changes, and proposers cannot approve their own runs. ${S.blocked} attempts blocked in this session.`, "Users and roles", "roles"],
     ["euro", "Dual approval", `Invoice decisions above ${eur(X.config.DUAL_APPROVAL, 0)} and payment runs above ${eur(X.config.RUN_DUAL_LIMIT, 0)} need two approvers.`, "Payment proposal", "proposal"],
     ["swap", "Duplicate detection", `Same number, reformatted number, same amount within ${X.config.DUP_WINDOW} days, and duplicate supplier records with the same VAT number. ${eurK(P.duplicates_stopped)} stopped.`, "Duplicates", "inbox", "code:DUPLICATE"],
+    ["shield", "Sanctions screening", `Every supplier is screened against the watch list on each load. ${S.rows.filter(r => isOpen(r) && r.findings.some(f => f.code.startsWith("SANCTIONS"))).length} open potential matches block payment until compliance clears them.`, "Sanctions screening", "screening"],
+    ["send", "Urgent payment controls", "Off-cycle requests must quote a posted invoice, pay the account on file and come from a company address. Two approvers, then treasury release.", "Urgent payments", "urgent"],
+    ["bank", "Bank acknowledgements and returns", `Each payment file is confirmed by pain.002 and camt.054. ${S.rows.filter(r => r.record.payment_return && !r.history).length} returned payment is blocked until reissued to a verified account.`, "Payment runs", "runs"],
     ["eye", "Read-only agent", `The agent made ${tools} tool calls, all reads. It has no tool that releases a payment, changes a block, edits the vendor master or sends a message.`, "Agent activity", "agent"],
     ["warn", "Instruction screening", `${A.filter(r => r.findings.some(f => f.code === "PROMPT_INJECTION")).length} invoice note withheld from the model. Test the filter below.`, "My work", "inbox", "code:PROMPT_INJECTION"],
     ["gear", "Configurable thresholds", `Price tolerance ${pc(X.config.PRICE_TOL_PCT)} or ${eur(X.config.PRICE_TOL_ABS, 0)}, cooling-off ${X.config.COOLING_OFF} days. Changes are logged.`, "Settings", "settings"],
@@ -759,6 +822,9 @@ function evidenceSheets() {
     "Control results": [["Item", "Type", "Control", "Result"], ...S.rows.filter(r => !r.history).flatMap(r => Object.entries(r.checks).map(([ck, v]) => [r.item_id, KIND[r.kind], X.CHECK_LABELS[r.kind][ck], v]))],
     "Payment run": [["Run", "Invoice", "Supplier", "Gross", "Discount", "Withholding tax", "Payment", "Status"], ...p.included.map(x => [p.run_id, x.invoice_id, V(x.vendor_id).name, x.gross, x.discount, x.wht, x.paid, "Included"]), ...p.excluded.map(x => [p.run_id, x.invoice_id, V(x.vendor_id).name, x.gross, "", "", "", x.reason])],
     "Vendor changes": [["Change", "Supplier", "Field", "Requested value", "Channel", "Requested by", "Callback by", "Approved by", "Findings"], ...S.rows.filter(r => r.kind === "vendor_change").map(r => [r.item_id, V(r.record.vendor_id).name, r.record.field, r.record.new_value, r.record.source, r.record.requested_by, r.record.callback?.by || "", r.record.approved_by || "", r.findings.map(f => X.FINDING_LABELS[f.code]).join("; ")])],
+    "Urgent payments": [["Request", "Supplier", "Amount", "Invoice", "Requested by", "From", "Findings", "Decision", "Approvals", "Status"], ...S.rows.filter(r => r.kind === "payment_request").map(r => [r.item_id, V(r.record.vendor_id).name, r.record.gross, r.record.invoice_id || r.record.invoice_number, r.record.requested_by, r.record.requester_email, r.findings.map(f => X.FINDING_LABELS[f.code]).join("; "), r.wf.state === "done" ? decisionOf(r) : "", r.wf.approvals.join(", "), r.record.status])],
+    "Sanctions screening": (() => { const E = X.Engine(S.data, X.config); return [["Supplier", "Name", "Closest entry", "Similarity", "Result"], ...S.data.vendors.map(v => { const x = E.screen(v); return [v.vendor_id, v.name, x.entry ? `${x.entry.entry_id} ${x.entry.name}` : "", x.score, x.score >= X.config.SCREEN_THRESHOLD ? "Potential match" : "Clear"]; })]; })(),
+    "Bank status": [["Run", "Date", "Total", "Acknowledgement", "Settlement"], ...S.data.payment_runs.map(r => [r.run_id, r.run_date, r.total, r.bank_ack || "", r.bank_status || ""])],
     Settings: [["Parameter", "Value", "Default"], ...SETTINGS.map(([key, l]) => [l, X.config[key], X.DEFAULTS[key]])],
     "Audit log": [["#", "Timestamp", "Actor", "Item", "Event", "Detail"], ...S.audit.map(a => [a.n, a.ts, a.actor, a.item, a.event, a.detail])],
   };
@@ -828,7 +894,12 @@ function parseRows(S0, base) {
   if (/\d{4}-\d{2}-13\b/.test(JSON.stringify(invoices))) warn("Some dates fall on the 13th; they are processed as entered.");
   if (msgs.some(m => m[0] === "err")) return { msgs };
   msgs.unshift(["ok", `Loaded ${invoices.length} invoices, ${vendors.length} suppliers, ${pos.length} POs and ${recs.length} receipts.`]);
-  return { msgs, data: { company: { ...base.company }, people: base.people, schedule: base.schedule, payment_runs: S0.Vendors ? [] : base.payment_runs, vendors, purchase_orders: pos, goods_receipts: recs, invoices,
+  const rets = S0.BankReturns ? Object.fromEntries(S0.BankReturns.map(r => [s(r.invoice_id), { return_id: s(r.return_id), run_id: s(r.run_id), returned_on: dt(r.returned_on), reason_code: s(r.reason_code), reason: s(r.reason), amount: n(r.amount), message: s(r.message) }]))
+    : S0.Vendors ? {} : Object.fromEntries(base.invoices.filter(i => i.payment_return).map(i => [i.invoice_id, i.payment_return]));
+  for (const i of invoices) if (rets[i.invoice_id]) i.payment_return = rets[i.invoice_id];
+  const reqs = S0.PaymentRequests ? S0.PaymentRequests.map(r => ({ request_id: s(r.request_id), vendor_id: s(r.vendor_id), invoice_id: s(r.invoice_id) || null, invoice_number: s(r.invoice_number), gross: n(r.gross), bank_ref: s(r.bank_ref), requested_by: s(r.requested_by),
+    requester_email: s(r.requester_email), channel: s(r.channel), requested_on: dt(r.requested_on), value_date: dt(r.value_date), status: s(r.status) || "Awaiting approval", reason: s(r.reason) })) : S0.Vendors ? [] : structuredClone(base.payment_requests || []);
+  return { msgs, data: { company: { ...base.company }, people: base.people, schedule: base.schedule, payment_runs: S0.Vendors ? [] : base.payment_runs, watchlist: base.watchlist, payment_requests: reqs, vendors, purchase_orders: pos, goods_receipts: recs, invoices,
     credit_notes: S0.CreditNotes ? S0.CreditNotes.map(r => ({ credit_id: s(r.credit_id), vendor_id: s(r.vendor_id), credit_number: s(r.credit_number), date: dt(r.date), reference: s(r.reference), reason: s(r.reason), net: n(r.net), vat: n(r.vat), gross: n(r.gross) })) : S0.Vendors ? [] : base.credit_notes,
     vendor_changes: S0.VendorChanges ? S0.VendorChanges.map(r => ({ change_id: s(r.change_id), vendor_id: s(r.vendor_id), field: s(r.field), old_value: s(r.old_value), new_value: s(r.new_value), source: s(r.source), requested_by: s(r.requested_by), requested_on: dt(r.requested_on),
       callback: s(r.callback_by) ? { done: true, by: s(r.callback_by), on: dt(r.callback_on), number_called: s(r.number_called), confirmed: ["Y", "YES", "TRUE", "1"].includes(s(r.callback_confirmed).toUpperCase()) } : null, approved_by: s(r.approved_by) || null, approved_on: dt(r.approved_on) || null, status: s(r.status) || "Awaiting approval" })) : S0.Vendors ? [] : base.vendor_changes } };
@@ -837,7 +908,7 @@ function parseWorkbook(wb) {
   const sheet = n => wb.Sheets[n] ? XLSX.utils.sheet_to_json(wb.Sheets[n], { defval: "", raw: true }) : null;
   if (!wb.Sheets.Invoices) return { msgs: [["err", "This file is not a filled AP Control Centre template: the Invoices sheet is missing. Download the template above, fill it in and upload it again."]] };
   const S0 = {}, msgs = [];
-  for (const name of ["Vendors", "PurchaseOrders", "Receipts", "Invoices", "CreditNotes", "VendorChanges"]) { const rows = sheet(name); if (!rows) continue; const miss = (REQ[name] || []).filter(c => rows.length && !(c in rows[0])); if (miss.length) msgs.push(["err", `Sheet "${name}" is missing columns: ${miss.join(", ")}.`]); S0[name] = rows; }
+  for (const name of ["Vendors", "PurchaseOrders", "Receipts", "Invoices", "CreditNotes", "VendorChanges", "BankReturns", "PaymentRequests"]) { const rows = sheet(name); if (!rows) continue; const miss = (REQ[name] || []).filter(c => rows.length && !(c in rows[0])); if (miss.length) msgs.push(["err", `Sheet "${name}" is missing columns: ${miss.join(", ")}.`]); S0[name] = rows; }
   if (msgs.length) return { msgs };
   if (S0.Vendors && (!S0.PurchaseOrders || !S0.Receipts)) return { msgs: [["err", "A workbook with its own Vendors sheet must also include PurchaseOrders and Receipts."]] };
   return parseRows(S0, window.AP_SAMPLE);
@@ -870,7 +941,7 @@ function approve(id, quiet) {
   const r = S.byId[id], g = gate(r);
   if (!g.ok) { if (g.sod) { S.blocked++; log("Guardrail", id, "Approval blocked", `${me()} ${r.kind === "invoice" ? "processed this invoice" : "requested this change"}; segregation of duties`); } if (!quiet) toast(g.msg?.[1] || "This item cannot be approved."); renderAll(); return false; }
   r.wf.approvals.push(me());
-  if (r.wf.approvals.length >= r.agent.approvals_required) {
+  if (r.wf.approvals.length >= needOf(r)) {
     r.wf.state = "done"; r.wf.decision = r.wf.override?.to || r.agent.recommendation;
     const eff = r.kind === "invoice" ? X.effect(r, r.wf.decision) : "";
     log(me(), id, r.wf.approvals.length > 1 ? "Second approval, decision final" : "Decision approved", `${r.wf.decision}${eff === "payable" ? "; payment block removed, invoice eligible for the next run" : eff === "rejected" ? "; invoice removed from open payables" : eff === "blocked" ? "; payment block stays in place" : ""}`);
@@ -881,7 +952,7 @@ function approve(id, quiet) {
 function runApprove() {
   const G = runGate();
   if (!G.approve) { if (G.sod) { S.blocked++; log("Guardrail", prop().run_id, "Approval blocked", `${me()} proposed this run; segregation of duties`); } toast(G.msg[1]); renderAll(); return; }
-  if (!S.pr.snap) S.pr.snap = X.proposal(S.data, S.rows, decisions());
+  if (!S.pr.snap) S.pr.snap = X.proposal(S.data, S.rows, decisions(), S.pr.holds);
   const p = S.pr.snap, need = runNeeds(p);
   S.pr.approvals.push(me());
   if (S.pr.approvals.length >= need) { S.pr.state = "approved"; log(me(), p.run_id, need > 1 ? "Payment run second approval" : "Payment run approved", `${eur(p.total)} to ${plural(p.payments, "supplier")}; ready for release by treasury`); toast(`${p.run_id} approved`); }
@@ -892,10 +963,43 @@ function runRelease() {
   const G = runGate(); if (!G.release) { toast(G.msg[1]); return; }
   const p = S.pr.snap, file = `pain001-${p.run_id}.xml`;
   for (const x of p.included) { const inv = S.data.invoices.find(i => i.invoice_id === x.invoice_id); Object.assign(inv, { status: "Paid", paid_on: p.run_date, payment_run: p.run_id, discount_taken: x.discount }); }
-  S.data.payment_runs.push({ run_id: p.run_id, run_date: p.run_date, status: "Released", method: "SEPA credit transfer (pain.001)", proposed_by: S.pr.by, approved_by: S.pr.approvals.slice(), released_by: me(), items: p.included.map(x => ({ ...x })), total: p.total, discounts: p.discounts });
+  S.data.payment_runs.push({ run_id: p.run_id, run_date: p.run_date, status: "Released", method: "SEPA credit transfer (pain.001)", proposed_by: S.pr.by, approved_by: S.pr.approvals.slice(), released_by: me(), items: p.included.map(x => ({ ...x })), total: p.total, discounts: p.discounts,
+    bank_ack: "Awaiting pain.002", bank_status: "Sent to the bank" });
   S.pr.state = "released"; S.pr.releasedBy = me(); S.pr.file = file;
   log(me(), p.run_id, "Payment file released", `${file}: ${plural(p.payments, "payment")}, ${eur(p.total)}, sent to the bank (simulated)`);
   compute(false); toast(`${p.run_id} released. Payment file sent (simulated).`); renderAll();
+}
+function editRun(what) {
+  const prior = S.pr.approvals.slice();
+  S.pr.snap = null; S.pr.approvals = []; S.pr.state = "proposed";
+  if (!S.pr.editors.includes(me()) && me() !== S.pr.by) S.pr.editors.push(me());
+  const p = prop();
+  log(me(), p.run_id, "Payment proposal edited", `${what}. New total ${eur(p.total)}${prior.length ? `. Approvals by ${prior.join(", ")} cleared because the proposal changed` : ""}`);
+  toast(prior.length ? `${what}. Approvals cleared; the run needs approval again.` : what);
+  renderAll();
+}
+function holdModal(id) {
+  const x = prop().included.find(i => i.invoice_id === id); if (!x) return;
+  const v = V(x.vendor_id), n = prop().included.filter(i => i.vendor_id === x.vendor_id).length;
+  modal(`<h2 id="modal-title">Hold <span class="nw">${esc(id)}</span> from ${esc(prop().run_id)}</h2><p class="hint" style="margin:0">${esc(v.name)}, ${eur(x.paid)}. Held items stay open and fall into the next run unless a block remains. ${S.pr.approvals.length ? "Approvals already given will be cleared." : ""}</p>
+    <fieldset class="hint" style="border:0;padding:0;margin:0;display:grid;gap:6px"><legend style="padding:0;margin-bottom:4px">Scope</legend><label><input type="radio" name="hs" value="invoice" checked> This invoice only</label><label><input type="radio" name="hs" value="vendor"> Block all ${plural(n, "payment")} to ${esc(v.name)} in this run</label></fieldset>
+    <label class="hint">Reason (required)<textarea class="inp" id="hd-why" rows="3" style="margin-top:4px" placeholder="For example: supplier statement shows an unapplied credit"></textarea></label><span class="hint" id="hd-err" role="alert" style="color:var(--red-ink)"></span>
+    <div class="acts"><button type="button" class="btn" data-act="modal-close">Cancel</button><button type="button" class="btn pri" data-act="hold-save" data-id="${esc(id)}">Hold from run</button></div>`);
+}
+function urgentRelease(id) {
+  const r = S.byId[id], G = urgentGate(r); if (!G.ok) { toast(G.msg); return; }
+  const q = r.record, inv = S.data.invoices.find(i => i.invoice_id === q.invoice_id), today = S.data.company.as_of.slice(0, 10);
+  Object.assign(inv, { status: "Paid", paid_on: today, payment_run: q.request_id, discount_taken: 0 });
+  Object.assign(q, { status: "Released", released_by: me(), released_on: today });
+  S.data.payment_runs.push({ run_id: q.request_id, run_date: today, status: "Released", method: "SEPA instant credit transfer (pain.001)", proposed_by: q.requested_by, approved_by: r.wf.approvals.slice(), released_by: me(),
+    items: [{ invoice_id: inv.invoice_id, vendor_id: inv.vendor_id, gross: inv.gross, discount: 0, paid: inv.gross }], total: inv.gross, discounts: 0, bank_ack: "Awaiting pain.002", bank_status: "Sent to the bank", urgent: true });
+  log(me(), id, "Urgent payment released", `${eur(q.gross)} to ${V(q.vendor_id).name}, ${q.bank_ref}; ${inv.invoice_id} marked paid and removed from future runs`);
+  compute(false); toast(`${id} released. ${inv.invoice_id} is paid.`); renderAll();
+}
+function bankAck() {
+  const open = S.data.payment_runs.filter(r => r.bank_ack === "Awaiting pain.002"); if (!open.length) return;
+  for (const r of open) { r.bank_ack = "Accepted (pain.002)"; r.bank_status = "Settled (camt.054)"; log("Bank interface", r.run_id, "Bank acknowledgement received", `pain.002 accepted; camt.054 confirms ${plural(r.items.length, "payment")} settled (simulated)`); }
+  toast(`Bank acknowledgement imported for ${plural(open.length, "run")} (simulated)`); renderAll();
 }
 function nextOpen() { const rows = inboxRows().filter(r => r.wf.state !== "done"); return rows[0]?.item_id || null; }
 function modal(html) { $("#modalbox").innerHTML = html; $("#modal").classList.add("on"); setTimeout(() => $("#modalbox").querySelector("select,textarea,input,button")?.focus(), 30); }
@@ -906,7 +1010,7 @@ function overrideModal(id) {
   const hard = r.findings.some(f => ["BANK_MISMATCH", "PROMPT_INJECTION"].includes(f.code));
   if (hard) opts = opts.filter(o => !X.RELEASE.includes(o));
   if (r.findings.some(f => f.code === "DUPLICATE") && opts.includes("Release for payment")) opts = ["Release for payment", ...opts.filter(o => o !== "Release for payment")]; // false positive is the usual reason to override a duplicate
-  modal(`<h2 id="modal-title">Override the recommendation for <span class="nw">${esc(id)}</span></h2><p class="hint" style="margin:0">The agent recommended <b>${esc(r.agent.recommendation)}</b>. Your decision still needs ${r.agent.approvals_required === 2 ? "two approvals" : "one approval"} and is logged with your reason.${hard ? " Release is not available while a bank or text control has failed: verify first, then reprocess the invoice." : ""}</p>
+  modal(`<h2 id="modal-title">Override the recommendation for <span class="nw">${esc(id)}</span></h2><p class="hint" style="margin:0">The agent recommended <b>${esc(r.agent.recommendation)}</b>. ${r.kind === "payment_request" ? "Paying needs two approvals and rejecting needs one; your decision" : `Your decision still needs ${r.agent.approvals_required === 2 ? "two approvals" : "one approval"} and`} is logged with your reason.${hard ? " Release is not available while a bank or text control has failed: verify first, then reprocess the invoice." : ""}</p>
     <label class="hint">Decision<select class="inp" id="ov-to" style="width:100%;margin-top:4px">${opts.map(o => `<option>${esc(o)}</option>`).join("")}</select></label>
     <label class="hint">Reason (required)<textarea class="inp" id="ov-why" rows="3" style="margin-top:4px" placeholder="Why the recommendation does not apply"></textarea></label><span class="err hint" id="ov-err" style="color:var(--red-ink)"></span>
     <div class="acts"><button class="btn" data-act="modal-close">Cancel</button><button class="btn pri" data-act="ov-save" data-id="${esc(id)}">Override and approve</button></div>`);
@@ -941,7 +1045,7 @@ function renderDrawer() {
   setTimeout(() => d.querySelector(".op-actions .btn")?.focus(), 50);
 }
 function closeDrawer() { S.drawer = null; renderDrawer(); }
-const VIEW = { home: renderHome, inbox: renderInbox, invoices: renderInvoices, suppliers: renderSuppliers, changes: renderChanges, credits: renderCredits, proposal: renderProposal, runs: renderRuns, paycal: renderPaycal,
+const VIEW = { home: renderHome, inbox: renderInbox, invoices: renderInvoices, suppliers: renderSuppliers, changes: renderChanges, credits: renderCredits, proposal: renderProposal, urgent: renderUrgent, screening: renderScreening, runs: renderRuns, paycal: renderPaycal,
   report: renderReport, evidence: renderEvidence, agent: renderAgent, audit: renderAudit, period: renderPeriod, roles: renderRoles, integrations: renderIntegrations, controls: renderControls, settings: renderSettings };
 /* scroll areas with nothing focusable inside get a tab stop so keyboard users can scroll them (WCAG 2.1.1) */
 function scrollStops() {
@@ -1011,6 +1115,18 @@ document.addEventListener("click", e => {
   else if (act === "run-agent") { log(me(), "", "Agent run started", "Replay of the agent investigating every exception"); S.run.state = "idle"; S.seenRun = true; if (S.view === "agent") startRun(); else { go("agent"); setTimeout(startRun, 0); } }
   else if (act === "run-approve") runApprove();
   else if (act === "run-release") runRelease();
+  else if (act === "hold") { if (canEditRun()) holdModal(id); }
+  else if (act === "hold-save") {
+    const why = $("#hd-why").value.trim(), scope = $("input[name=hs]:checked").value, x = prop().included.find(i => i.invoice_id === id);
+    if (why.length < 10) { $("#hd-err").textContent = "Enter a reason of at least 10 characters."; return; }
+    closeModal();
+    if (scope === "vendor") { S.pr.holds.vendors[x.vendor_id] = why; editRun(`Supplier payment block on ${V(x.vendor_id).name}: ${why}`); }
+    else { S.pr.holds.invoices[id] = why; editRun(`${id} held from the run: ${why}`); }
+  } else if (act === "reinclude") {
+    if (!canEditRun()) return;
+    if (el.dataset.k === "vendor") { delete S.pr.holds.vendors[id]; editRun(`Supplier payment block on ${V(id).name} lifted`); } else { delete S.pr.holds.invoices[id]; editRun(`${id} re-included in the run`); }
+  } else if (act === "urgent-release") urgentRelease(id);
+  else if (act === "bank-ack") bankAck();
   else if (act === "run-sel") { S.runSel = S.runSel === id ? null : id || null; if (S.view !== "runs") go("runs"); else renderRuns(); }
   else if (act === "more") { S.f[el.dataset.k] = (S.f[el.dataset.k] || 50) + 50; VIEW[S.view](); }
   else if (act === "cal-month") { const n = +el.dataset.n, b = S.data.company.period; S.calMonth = n ? ymAdd(S.calMonth || b, n) : b; renderPaycal(); $(`.mswitch [data-n='${n || 0}']`)?.focus(); }
@@ -1072,7 +1188,7 @@ document.addEventListener("submit", e => {
     if (!can("settings")) { toast("Not saved. Your role cannot change control settings."); return; }
     const vals = {}, bad = [], changes = [];
     for (const [k, l] of SETTINGS) { const raw = e.target.elements[k].value.trim(), v = Number(raw);
-      const ok = raw !== "" && isFinite(v) && v >= 0 && (!["PRICE_TOL_PCT", "LOW_CONF"].includes(k) || v <= 1) && (!["DUP_WINDOW", "COOLING_OFF"].includes(k) || (Number.isInteger(v) && v <= 365));
+      const ok = raw !== "" && isFinite(v) && v >= 0 && (!["PRICE_TOL_PCT", "LOW_CONF", "SCREEN_THRESHOLD"].includes(k) || v <= 1) && (!["DUP_WINDOW", "COOLING_OFF"].includes(k) || (Number.isInteger(v) && v <= 365));
       if (!ok) bad.push(l); else vals[k] = v; }
     if (bad.length) { toast(`Not saved. Check: ${bad.join("; ")}.`); return; }
     for (const [k] of SETTINGS) if (vals[k] !== X.config[k]) { changes.push(`${k} ${X.config[k]} to ${vals[k]}`); X.config[k] = vals[k]; }

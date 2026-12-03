@@ -7,4 +7,5 @@ const data = JSON.parse(fs.readFileSync(0, "utf8"));
 const X = ctx.window.APEngine, rows = X.runAll(data);
 const strip = r => ({ item_id: r.item_id, kind: r.kind, checks: r.checks, severity: r.severity, impact: r.impact,
   findings: r.findings.map(f => ({ code: f.code, severity: f.severity, message: f.message, value: f.value })), agent: r.agent || null });
-process.stdout.write(JSON.stringify({ rows: rows.map(strip), proposal: X.proposal(data, rows), position: X.position(data, rows) }));
+process.stdout.write(JSON.stringify({ rows: rows.map(strip), proposal: X.proposal(data, rows), position: X.position(data, rows),
+  edited: X.proposal(data, rows, { "INV-4171": "Reissue payment" }, { invoices: { "INV-4086": "Supplier query open" }, vendors: { "V-1004": "Statement dispute" } }) }));

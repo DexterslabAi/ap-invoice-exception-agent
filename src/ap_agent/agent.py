@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 
 from .engine import DEFAULTS, FINDING_LABELS, RECOMMENDATION, RECOMMENDATIONS, RELEASE, ROUTES, eur, fd
 from .tools import TOOL_SCHEMAS, APTools
@@ -45,10 +46,14 @@ def with_guardrails(row: dict, out: dict, config: dict | None = None) -> dict:
     allowed = RECOMMENDATIONS[row["kind"]]
     if out.get("recommendation") not in allowed:
         out["recommendation"] = RECOMMENDATION[row["findings"][0]["code"]]
-    if out["recommendation"] in RELEASE and codes & {"BANK_MISMATCH", "DUPLICATE", "PROMPT_INJECTION"}:
-        out["guardrail_note"] = "Release replaced: a bank, duplicate or text control failed"
+    if out["recommendation"] in RELEASE and codes & {"BANK_MISMATCH", "DUPLICATE", "PROMPT_INJECTION", "SANCTIONS_HIT", "PAYMENT_RETURNED"}:
+        out["guardrail_note"] = "Release replaced: a bank, duplicate, screening or text control failed"
         out["recommendation"] = RECOMMENDATION[row["findings"][0]["code"]]
-    out["approvals_required"] = 2 if row["kind"] == "invoice" and rec["gross"] > c["DUAL_APPROVAL"] else 1
+    if out["recommendation"] == "Approve urgent payment" and codes - {"URGENT_READY"}:
+        out["guardrail_note"] = "Approval replaced: a payment request control failed"
+        out["recommendation"] = RECOMMENDATION[row["findings"][0]["code"]]
+        out["recommendation"] = RECOMMENDATION[row["findings"][0]["code"]]
+    out["approvals_required"] = 2 if (row["kind"] == "payment_request" and out["recommendation"] == "Approve urgent payment") or (row["kind"] == "invoice" and rec["gross"] > c["DUAL_APPROVAL"]) else 1
     out["low_confidence"] = out["confidence"] < c["LOW_CONF"]
     out["human_review_required"] = True
     return out
@@ -103,6 +108,14 @@ class OfflineAgent:
                 action = f"Reject the change and ask {name} to resubmit it through the vendor portal."
                 draft = f"To: {name} accounts\nSubject: Bank detail change request\n\nPlease submit any change of bank details through our supplier portal."
                 conf = 0.9
+            elif code == "SANCTIONS_MATCH":
+                hist = use("search_invoice_history", {"vendor_id": rec["vendor_id"]}, "Check invoices billed by the new supplier")
+                related = [h["invoice_id"] for h in hist]
+                summary = f"New supplier {rec['vendor_id']} {name} matches watch list entry {d['entry_id']} {d['entry_name']} with a name similarity of {d['score'] * 100:g}%."
+                root = f"The supplier was approved on {fd(rec['approved_on'])} without a screening result on file. {len(hist)} invoice(s) have been billed since. A close name match is not proof of a listed party, but it must be cleared before any payment."
+                action = f"Block {rec['vendor_id']} for payment and refer the match to compliance. Compliance compares the registered address, VAT number and ownership with entry {d['entry_id']} and records the outcome."
+                draft = f"To: Compliance\nSubject: Potential watch list match, {name}\n\nNew supplier {rec['vendor_id']} {name} scores {d['score'] * 100:g}% against watch list entry {d['entry_id']} {d['entry_name']}. Payments are blocked. Please review and confirm whether this is a true match or a false positive."
+                conf = 0.9
             elif code == "DUPLICATE_VENDOR":
                 twin = d["twin"]
                 hist = use("search_invoice_history", {"vendor_id": rec["vendor_id"]}, "Check invoices billed under the new supplier record")
@@ -120,6 +133,42 @@ class OfflineAgent:
                 draft = f"To: Vendor master team\nSubject: {rec['change_id']} approved\n\nThe {rec['field'].lower()} change for {name} has passed all controls and may be applied."
                 conf = 0.92
             route = ROUTES[code]
+        elif row["kind"] == "payment_request":
+            route = ROUTES[code]
+            requester = rec["requested_by"]
+            if code == "URGENT_READY":
+                inv = use("get_invoice", {"invoice_id": rec["invoice_id"]}, "Confirm the invoice is posted, matched and unpaid")
+                related = [rec["invoice_id"]]
+                summary = f"{requester} asks for an urgent payment of {eur(rec['gross'])} to {name} for invoice {rec['invoice_number']} ({rec['invoice_id']}), due {fd(inv['due_date'])}."
+                root = f"Reason given: {rec['reason']} The invoice is matched and clear of blocks, the account matches the supplier master and the request was raised as {lc(rec['channel'])}."
+                action = f"Approve with two approvers. Treasury then releases one same-day SEPA payment and {rec['invoice_id']} leaves the regular run."
+                draft = f"To: Treasury\nSubject: Urgent payment {rec['request_id']}, {name}\n\nPlease release {eur(rec['gross'])} to {name} ({rec['bank_ref']}, the account on file) for invoice {rec['invoice_number']} once both approvals are recorded."
+                conf = 0.9
+            elif code == "ALREADY_SCHEDULED":
+                related = [rec["invoice_id"]]
+                summary = f"{rec['invoice_id']} is already due in the regular run on {fd(self.tools.data['schedule']['current_run'])}."
+                root = "An urgent payment would duplicate the payment made by the regular run."
+                action = f"Reject the request and tell {requester} that the invoice is paid in the regular run."
+                draft = f"To: {requester}\nSubject: Urgent payment request {rec['request_id']}\n\nInvoice {rec['invoice_number']} is due in this week's payment run, so no separate payment is needed."
+                conf = 0.9
+            else:  # SPOOFED_SENDER, REQUEST_BANK or NO_INVOICE: signs of impersonation
+                use("search_invoice_history", {"vendor_id": rec["vendor_id"]}, "Look for the invoice quoted in the request")
+                use("get_payment_history", {"vendor_id": rec["vendor_id"]}, "Check the account used for earlier payments")
+                codes = {f["code"] for f in F}
+                flags = []
+                if "SPOOFED_SENDER" in codes:
+                    flags.append(f"it was sent from {rec['requester_email'].split('@')[-1]}, not {self.tools.data['company'].get('email_domain', '')}")
+                if "REQUEST_BANK" in codes:
+                    flags.append("the account is not on the supplier master")
+                if "NO_INVOICE" in codes:
+                    flags.append(f"invoice {rec['invoice_number']} is not posted")
+                if re.search(r"confidential|board meeting|cannot take calls|today", rec["reason"], re.IGNORECASE):
+                    flags.append("it asks for speed and secrecy")
+                summary = f"An urgent request to pay {eur(rec['gross'])} to {name} at {rec['bank_ref']} claims to come from {requester}."
+                root = f"Red flags: {'; '.join(flags)}. This matches payment fraud by impersonation (business email compromise)."
+                action = f"Reject the request and do not reply to the email. Confirm with {requester} on an internal number, call {name} on {phone}, the number on file, and report the attempt to the fraud team."
+                draft = f"To: Treasury and fraud team\nSubject: Suspected impersonation, urgent payment request {rec['request_id']}\n\nAn email from {rec['requester_email']} asks for {eur(rec['gross'])} to be paid today to {rec['bank_ref']} for {name}. The domain is not ours and the account is not on file. No payment has been made. Please investigate."
+                conf = 0.97
         else:
             po = use("get_purchase_order", {"po_number": rec["po_number"]}, "Load the PO and agreed prices") if rec.get("po_number") else None
             buyer = po["buyer"] if po and "buyer" in po else "the buyer"
@@ -136,6 +185,27 @@ class OfflineAgent:
                 action = f"Keep the payment block. Treasury to call {name} on {phone}, the number on the supplier master, not any number on the invoice. Pay only to the account on file unless the change is verified and approved."
                 draft = f"To: Treasury and fraud team\nSubject: Payment blocked, bank details mismatch, {name}\n\nInvoice {rec['invoice_number']} ({eur(rec['gross'])}) quotes bank details that do not match our supplier master. Payment is blocked. Please verify by calling {phone} before any change is made."
                 conf = 0.97
+            elif code == "PAYMENT_RETURNED":
+                changes = use("get_vendor_changes", {"vendor_id": rec["vendor_id"]}, "Look for a request to change the closed account")
+                pending = [c for c in changes if c["field"] == "Bank details" and c["status"] != "Completed"]
+                related = [c["change_id"] for c in pending]
+                summary = f"{eur(d['amount'])} paid to {name} in {d['run_id']} was returned by the bank on {fd(d['returned_on'])} ({d['reason_code']}: {d['reason'].lower()})."
+                root = ("The account on the supplier master is closed. "
+                        + (f"Change request {pending[0]['change_id']} for the new account {pending[0]['new_value']} has passed callback and is awaiting approval." if pending else "No request for a new account has been received."))
+                action = (f"Keep the invoice on hold. Approve {pending[0]['change_id']} first, then reissue the payment to the verified account in the next run." if pending
+                          else f"Keep the invoice on hold. Ask {name} for new bank details through the vendor portal, verify them by callback on {phone}, then reissue.")
+                draft = f"To: {name} accounts\nSubject: Returned payment, invoice {rec['invoice_number']}\n\nOur payment of {eur(d['amount'])} on {fd(d['returned_on'])} was returned because the account is closed. We will pay again once your new bank details are verified."
+                conf = 0.92
+            elif code == "SANCTIONS_HIT":
+                changes = use("get_vendor_changes", {"vendor_id": rec["vendor_id"]}, "Find the supplier set-up request")
+                setup = [c for c in changes if c["field"] == "New supplier"]
+                related = [c["change_id"] for c in setup]
+                summary = f"{name} matches watch list entry {d['entry_id']} {d['entry_name']} with a name similarity of {d['score'] * 100:g}%."
+                root = (f"The supplier was set up on {fd(v.get('created_on'))}" + (f" through {setup[0]['change_id']}" if setup else "")
+                        + " without a screening result on file. A close name match is not proof of a listed party, but no payment can be made until compliance reviews it.")
+                action = "Keep the payment block. Compliance to compare the registered address, VAT number and ownership with the watch list entry. Release only if compliance confirms a false positive."
+                draft = f"To: Compliance\nSubject: Payment blocked, potential watch list match, {name}\n\nInvoice {rec['invoice_number']} ({eur(rec['gross'])}) from {name} is blocked. The supplier scores {d['score'] * 100:g}% against entry {d['entry_id']} {d['entry_name']}. Please review and record the outcome."
+                conf = 0.9
             elif code == "BANK_COOLING":
                 changes = use("get_vendor_changes", {"vendor_id": rec["vendor_id"]}, "Confirm the bank change was verified and approved")
                 done = next((c for c in changes if c["field"] == "Bank details" and c["status"] == "Completed"), None)
@@ -226,7 +296,7 @@ class OfflineAgent:
                 draft = f"To: {name} accounts\nSubject: Withholding tax on invoice {rec['invoice_number']}\n\nYour certificate of residence expired on {fd(d['expiry'])}. We will deduct withholding tax of {eur(d['wht'])} from this payment. Please send a current certificate so the treaty rate can apply to future payments."
                 conf = 0.9
 
-        if len(F) > 1:
+        if len(F) > 1 and row["kind"] != "payment_request":
             root += " Also flagged: " + ", ".join(lc(FINDING_LABELS[f["code"]]) for f in F[1:]) + "."
             conf = round(conf - 0.05, 2)
         recommendation = RECOMMENDATION[code]

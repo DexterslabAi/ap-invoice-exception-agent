@@ -41,7 +41,10 @@ Most accounts payable effort goes into the minority of invoices that fail matchi
 | **Duplicates** | Same supplier and amount within 45 days, reformatted invoice numbers, a second supplier record with the same VAT number | A paid invoice sent again as a reminder; 07-48216 resent as 0748216; the same invoice billed through a duplicate supplier record |
 | **Bank and fraud** | Bank details match the supplier master, no payment inside the cooling-off period after a bank change, no instruction-like text | An invoice asking for payment to a new GB account; free text telling an AI reviewer to approve it |
 | **Tax and terms** | VAT arithmetic, VAT treatment (reverse charge for EU goods and non-EU services), payment terms match the master, withholding tax certificate valid | 25% VAT charged; Irish VAT on an EU reverse charge supplier; 14-day terms on a NET30 supplier; an expired US treaty certificate |
-| **Vendor master changes** | Approver is not the requester, request from a verified channel, callback to the number held on file, no existing supplier with the same VAT number | A bank change by email with no callback; a terms change approved by the person who requested it |
+| **Vendor master changes** | Approver is not the requester, request from a verified channel, callback to the number held on file, no existing supplier with the same VAT number, supplier screened against the watch list | A bank change by email with no callback; a terms change approved by the person who requested it |
+| **Sanctions screening** | Every supplier name compared with a watch list after legal forms (Ltd, LLC, UAB) are removed; 80% similarity or more is a potential match and blocks payment | A freight forwarder set up in November without screening, 86% similar to a watch list entry (the list is fictional) |
+| **Bank returns** | pain.002 acknowledgement and camt.054 settlement for every payment file; a returned payment blocks the invoice until it is reissued to a verified account | A payment returned with reason AC04 (account closed) while the supplier's new account is awaiting approval |
+| **Urgent payments** | Request from the company email domain, account on the supplier master, a posted and payable invoice, not already due in the regular run; two approvers, then treasury release | A genuine request when a supplier puts the account on stop; an email from a lookalike domain asking for EUR 48,650 to be paid today to a new account |
 
 Every threshold can be changed on the **Settings** tab, and the controls re-run immediately.
 
@@ -57,6 +60,9 @@ Every threshold can be changed on the **Settings** tab, and the controls re-run 
 | Payment terms differ | Yes | Release on master terms | AP team |
 | Withholding tax certificate expired | Yes | Release net of withholding tax | Tax team |
 | Recent bank change | Yes | Hold until cooling-off ends | Treasury |
+| Payment returned by the bank | Yes | Hold for new bank details, then Reissue payment | Treasury |
+| Watch list match | Yes | Hold for compliance review (invoice); Block supplier, refer to compliance (supplier record) | Compliance |
+| Urgent payment request | Not paid until approved | Approve urgent payment (two approvers, then treasury release), or Reject request | AP manager, treasury and fraud team |
 
 The agent never auto-rejects. A suspected duplicate stays on payment block until a person decides.
 
@@ -71,9 +77,11 @@ The application is built as a working tool rather than a dashboard. It follows f
 | **Payables** | Invoices | Every invoice with payment status (scheduled, in run, paid, payment block with the reason) and control results. |
 | | Suppliers | The vendor master with terms, VAT treatment, masked bank account, last bank change, open balance and risk. |
 | | Vendor master changes | Bank, terms, address and new supplier requests with channel, callback and approver. |
+| | Sanctions screening | Every supplier with its closest watch list entry, similarity score and result. |
 | | Credit notes | Credit notes and whether they are applied in the run. |
-| **Payments** | Payment proposal | The current run: included invoices, early payment discounts, credit notes, withholding tax, net payment, and every blocked invoice with its block reason. Approve and release with segregation of duties. |
-| | Payment runs | Released runs with proposer, approvers and releaser. |
+| **Payments** | Payment proposal | The current run: included invoices, early payment discounts, credit notes, withholding tax, net payment, and every blocked invoice with its block reason. AP can hold an invoice or block a supplier for the run with a written reason; any edit clears approvals already given, and whoever edits cannot approve. Approve and release with segregation of duties. |
+| | Urgent payments | Off-cycle payment requests with their checks: sender domain, bank account, invoice and the regular run. Two approvers to pay, one to reject, then treasury release. |
+| | Payment runs and bank status | Released runs with proposer, approvers and releaser, the bank acknowledgement (pain.002) and settlement (camt.054), and returned payments with the bank reason code. |
 | | Payment calendar | Weekly runs and AP close milestones, moved before Irish public holidays. |
 | **Reports** | AP report | RAG-rated headline figures, a written AP manager briefing, ageing by supplier and open items by owner. |
 | | Audit evidence pack | One Excel workbook for audit (decisions, control results, payment run, vendor changes, settings and the full log) with a SHA-256 fingerprint of the audit log. |
@@ -109,7 +117,9 @@ Keyboard shortcuts: **Ctrl+K** opens the command palette; in My work, **J** and 
 | **Users and roles** | **Controls** |
 | ![Users and roles](docs/screenshots/15-users-and-roles.png) | ![Controls](docs/screenshots/16-controls.png) |
 | **Settings and Excel upload** | |
-| ![Settings](docs/screenshots/17-settings-excel-upload.png) | |
+| ![Settings](docs/screenshots/17-settings-excel-upload.png) | ![Urgent payment fraud](docs/screenshots/21-urgent-payment-fraud.png) |
+| ![Sanctions screening](docs/screenshots/22-sanctions-screening.png) | ![Bank returns](docs/screenshots/23-bank-status-and-returns.png) |
+| ![Hold from the run](docs/screenshots/24-proposal-hold.png) | |
 
 | Mobile home | Mobile work queue | Mobile payment proposal |
 |---|---|---|
@@ -199,13 +209,14 @@ To use your own data, fill in `docs/ap-data-template.xlsx` (sheets Vendors, Purc
 
 ## Tests and quality gates
 
-`pytest -q` runs 34 tests:
+`pytest -q` runs 44 tests:
 
 - **Engine:** every planted scenario is caught exactly once, clean invoices pass every check, invoice totals agree with their lines, the payment proposal never pays a blocked invoice, a rejected duplicate leaves the run, withholding tax is deducted on release, and no date falls on the 13th.
 - **Agent:** complete recommendations for every exception, no release on bank, duplicate or injection findings, duplicates routed for human review, dual approval above the limit, the callback number comes from the supplier master, and the tools are read only.
+- **Payments:** a hold or supplier block moves invoices out of the run but never releases a blocked one, a returned payment stays blocked until reissued, screening flags only the close match and its threshold is a setting, a genuine urgent request passes, a lookalike-domain request is rejected, and a request for an invoice already in the run is caught.
 - **Excel:** the template round trip gives the same exceptions, and exports neutralise formula injection.
-- **Browser and Python match:** the browser engine and the Python engine produce identical findings, agent output, payment proposal and position.
-- **Browser end to end:** 15 checks in headless Chromium cover Home, every screen on desktop and phone with no sideways scroll, no text overflowing its box and no menu tab hidden under the search button at eight screen widths from 360 to 1440 px, phone links to items, the work queue, object page sections, segregation of duties, a duplicate reviewed and rejected, a false positive released by override, no release on a bank mismatch, dual approval, the payment run from proposal to release, the audit log and evidence pack, the command palette, and list paging with full CSV export.
+- **Browser and Python match:** the browser engine and the Python engine produce identical findings, agent output, payment proposal (including an edited proposal) and position.
+- **Browser end to end:** 19 checks in headless Chromium cover Home, every screen on desktop and phone with no sideways scroll, no text overflowing its box and no menu tab hidden under the search button at eight screen widths from 360 to 1440 px, phone links to items, the work queue, object page sections, segregation of duties, a duplicate reviewed and rejected, a false positive released by override, no release on a bank mismatch, dual approval, the payment run from proposal to release and bank acknowledgement, holding an invoice and blocking a supplier with approvals cleared, an urgent payment through two approvals and treasury release, an impersonation request rejected, screening and returned payments kept out of the run, the audit log and evidence pack, the command palette, and list paging with full CSV export.
 - **Accessibility:** axe-core scans every screen, the item drawer and a dialog on desktop and phone against WCAG 2.2 level AA. Any violation fails the build.
 
 Every push and pull request runs two GitHub Actions workflows:
@@ -221,7 +232,7 @@ Run them locally with `npm ci`, then `npx eslint .`, `ruff check src tests`, `no
 
 ## Test data
 
-The demo uses synthetic data for a fictional Irish food manufacturer, **Harbourline Foods Ltd** (IE01), in EUR. The position is shown on payment day, Thursday 26 November 2026, 10:00. The data set holds 14 supplier records, 281 invoices received since 1 September (112 open), 8 released weekly payment runs, 3 credit notes and 6 vendor master changes, with planted scenarios including:
+The demo uses synthetic data for a fictional Irish food manufacturer, **Harbourline Foods Ltd** (IE01), in EUR. The position is shown on payment day, Thursday 26 November 2026, 10:00. The data set holds 15 supplier records, 282 invoices received since 1 September (114 open), 8 released weekly payment runs, 3 credit notes, 7 vendor master changes, 2 urgent payment requests and a fictional 7-entry watch list, with planted scenarios including:
 
 - an invoice asking for payment to a bank account that is not on the supplier master, and a matching bank change requested by email with no callback
 - an exact duplicate of a paid invoice, a duplicate with a reformatted number, and a duplicate billed through a second supplier record with the same VAT number
@@ -231,6 +242,7 @@ The demo uses synthetic data for a fictional Irish food manufacturer, **Harbourl
 - an expired withholding tax certificate on a US royalty invoice
 - a first payment to a recently changed bank account inside the cooling-off period
 - invoice text that tries to instruct the AI, and a terms change approved by its own requester
+- a payment returned by the bank (AC04, account closed), a supplier that is a close match to a watch list entry, a genuine urgent payment request and an impersonation request from a lookalike email domain
 
 No client, employer or personal data is used.
 
@@ -262,7 +274,7 @@ docs/
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md). Current version: **3.0.1**.
+See [CHANGELOG.md](CHANGELOG.md). Current version: **3.1.0**.
 
 ## Roadmap
 

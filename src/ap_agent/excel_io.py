@@ -1,6 +1,6 @@
 """Excel import and export in the layout the web app accepts.
 
-Sheets: Vendors, PurchaseOrders, Receipts, Invoices, CreditNotes, VendorChanges.
+Sheets: Vendors, PurchaseOrders, Receipts, Invoices, CreditNotes, VendorChanges, BankReturns, PaymentRequests.
 Order, receipt and invoice lines are one row per line, with header fields
 repeated on each row. The web app also accepts the Invoices sheet on its own as
 a CSV file, matched against the demo master data.
@@ -21,6 +21,9 @@ INV_COLS = ["invoice_id", "invoice_number", "vendor_id", "po_number", "invoice_d
 CN_COLS = ["credit_id", "vendor_id", "credit_number", "date", "reference", "reason", "net", "vat", "gross"]
 VC_COLS = ["change_id", "vendor_id", "field", "old_value", "new_value", "source", "requested_by", "requested_on", "callback_by", "callback_on",
            "number_called", "callback_confirmed", "approved_by", "approved_on", "status"]
+RET_COLS = ["return_id", "invoice_id", "run_id", "returned_on", "reason_code", "reason", "amount", "message"]
+PRQ_COLS = ["request_id", "vendor_id", "invoice_id", "invoice_number", "gross", "bank_ref", "requested_by", "requester_email", "channel", "requested_on",
+            "value_date", "status", "reason"]
 
 
 def _safe(v):
@@ -49,6 +52,8 @@ def export_template(data: dict, path: Path) -> None:
         ("Invoices", INV_COLS, [[i.get(c) for c in INV_COLS[:14]] + [x["line"], x["description"], x["qty"], x["unit_price"]] for i in data["invoices"] for x in i["lines"]]),
         ("CreditNotes", CN_COLS, [[c.get(k) for k in CN_COLS] for c in data.get("credit_notes", [])]),
         ("VendorChanges", VC_COLS, [_vc_row(c) for c in data.get("vendor_changes", [])]),
+        ("BankReturns", RET_COLS, [[i["invoice_id"] if k == "invoice_id" else i["payment_return"].get(k) for k in RET_COLS] for i in data["invoices"] if i.get("payment_return")]),
+        ("PaymentRequests", PRQ_COLS, [[c.get(k) for k in PRQ_COLS] for c in data.get("payment_requests", [])]),
     ]
     wb.remove(wb.active)
     for name, cols, rows in sheets:
@@ -67,7 +72,7 @@ def export_template(data: dict, path: Path) -> None:
 
 
 def load_workbook_data(path: Path, base: dict) -> dict:
-    """Read a filled template. Company, people, schedule and payment run history come from base."""
+    """Read a filled template. Company, people, schedule, payment run history and the screening list come from base."""
     from .data_gen import parse_terms
     wb = load_workbook(path, data_only=True)
 
@@ -107,6 +112,10 @@ def load_workbook_data(path: Path, base: dict) -> dict:
     changes = [{**{k: r.get(k) for k in VC_COLS[:8]}, "callback": {"done": True, "by": r["callback_by"], "on": s(r.get("callback_on")), "number_called": r.get("number_called"),
                 "confirmed": s(r.get("callback_confirmed")).upper() in ("Y", "YES", "TRUE", "1")} if r.get("callback_by") else None,
                 "approved_by": r.get("approved_by"), "approved_on": r.get("approved_on"), "status": r["status"]} for r in rows("VendorChanges")]
-    return {**{k: base[k] for k in ("company", "people", "schedule")}, "payment_runs": [], "vendors": vendors, "purchase_orders": list(pos.values()),
+    for r in rows("BankReturns"):
+        if r.get("invoice_id") in invs:
+            invs[r["invoice_id"]]["payment_return"] = {k: (s(r.get(k)) if k != "amount" else float(r["amount"] or 0)) for k in RET_COLS if k != "invoice_id"}
+    reqs = [{k: (float(r[k] or 0) if k == "gross" else (r.get(k) or None) if k == "invoice_id" else s(r.get(k))) for k in PRQ_COLS} for r in rows("PaymentRequests")]
+    return {**{k: base[k] for k in ("company", "people", "schedule")}, "payment_runs": [], "watchlist": base.get("watchlist"), "payment_requests": reqs, "vendors": vendors, "purchase_orders": list(pos.values()),
             "goods_receipts": list(recs.values()), "invoices": list(invs.values()), "credit_notes": [{k: r.get(k) for k in CN_COLS} for r in rows("CreditNotes")],
             "vendor_changes": changes}

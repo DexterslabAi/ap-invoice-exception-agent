@@ -8,7 +8,8 @@
   "period_end": "2026-11-30",
   "as_of": "2026-11-26 10:00",
   "payment_day": "Thursday",
-  "bank_account": "IE** **** **** 2207 (operating account)"
+  "bank_account": "IE** **** **** 2207 (operating account)",
+  "email_domain": "harbourlinefoods.ie"
  },
  "people": {
   "Rahul Dilip Kumar": "AP manager",
@@ -307,6 +308,26 @@
    "contact_phone_on_file": "+353 1 428 3286",
    "status": "Active",
    "created_on": "2026-11-06",
+   "wht": null
+  },
+  {
+   "vendor_id": "V-1016",
+   "name": "Baltikor Freight UAB",
+   "country": "LT",
+   "category": "Freight",
+   "vat_number": "LT100009412716",
+   "vat_treatment": "Reverse charge (EU services)",
+   "bank_ref": "LT** **** **** 4471",
+   "bank_last_changed": "2026-11-04",
+   "bank_verified_by_callback": true,
+   "payment_terms": "NET14",
+   "terms_days": 14,
+   "discount_pct": 0.0,
+   "discount_days": 0,
+   "receipt_type": "Service entry",
+   "contact_phone_on_file": "+370 5 219 4406",
+   "status": "Active",
+   "created_on": "2026-11-04",
    "wht": null
   }
  ],
@@ -6973,6 +6994,31 @@
      "unit_price": 38.5
     }
    ]
+  },
+  {
+   "po_number": "PO-451279",
+   "vendor_id": "V-1016",
+   "buyer": "Tomasz Nowak",
+   "cost_centre": "CC-310 Quality",
+   "created": "2026-10-29",
+   "status": "Open",
+   "approved_by": "Budget holder",
+   "lines": [
+    {
+     "line": 1,
+     "sku": "FR-014",
+     "description": "Pallet consolidation, per pallet",
+     "qty": 100,
+     "unit_price": 38.5
+    },
+    {
+     "line": 2,
+     "sku": "FR-001",
+     "description": "Full truckload Dublin to Cork",
+     "qty": 2,
+     "unit_price": 640.0
+    }
+   ]
   }
  ],
  "goods_receipts": [
@@ -11501,6 +11547,23 @@
     {
      "line": 2,
      "qty_received": 60
+    }
+   ]
+  },
+  {
+   "grn_number": "SES-8047",
+   "type": "Service entry",
+   "po_number": "PO-451279",
+   "received_on": "2026-11-08",
+   "received_by": "Tomasz Nowak",
+   "lines": [
+    {
+     "line": 1,
+     "qty_received": 100
+    },
+    {
+     "line": 2,
+     "qty_received": 2
     }
    ]
   }
@@ -17447,10 +17510,16 @@
    "processed_by": "Ciara Moran",
    "note_on_invoice": null,
    "due_date": "2026-11-24",
-   "status": "Paid",
-   "paid_on": "2026-11-19",
-   "payment_run": "PR-261119",
-   "discount_taken": 0.0
+   "status": "Open",
+   "payment_return": {
+    "return_id": "RT-0091",
+    "run_id": "PR-261119",
+    "returned_on": "2026-11-24",
+    "reason_code": "AC04",
+    "reason": "Account closed",
+    "amount": 1148.82,
+    "message": "camt.054 debit reversal"
+   }
   },
   {
    "invoice_id": "INV-4172",
@@ -20943,6 +21012,39 @@
   },
   {
    "invoice_id": "INV-4279",
+   "invoice_number": "16-48602",
+   "vendor_id": "V-1016",
+   "po_number": "PO-451279",
+   "invoice_date": "2026-11-10",
+   "received_date": "2026-11-25",
+   "currency": "EUR",
+   "bank_ref": "LT** **** **** 4471",
+   "payment_terms_days": 14,
+   "lines": [
+    {
+     "line": 1,
+     "description": "Pallet consolidation, per pallet",
+     "qty": 100,
+     "unit_price": 38.5
+    },
+    {
+     "line": 2,
+     "description": "Full truckload Dublin to Cork",
+     "qty": 2,
+     "unit_price": 640.0
+    }
+   ],
+   "vat_rate": 0.0,
+   "net": 5130.0,
+   "vat": 0.0,
+   "gross": 5130.0,
+   "processed_by": "Ciara Moran",
+   "note_on_invoice": null,
+   "due_date": "2026-11-24",
+   "status": "Open"
+  },
+  {
+   "invoice_id": "INV-4280",
    "invoice_number": "07-55406",
    "vendor_id": "V-1007",
    "po_number": "PO-451259",
@@ -20975,7 +21077,7 @@
    "status": "Open"
   },
   {
-   "invoice_id": "INV-4280",
+   "invoice_id": "INV-4281",
    "invoice_number": "05-16019",
    "vendor_id": "V-1005",
    "po_number": "PO-451257",
@@ -21008,7 +21110,7 @@
    "status": "Open"
   },
   {
-   "invoice_id": "INV-4281",
+   "invoice_id": "INV-4282",
    "invoice_number": "08-74491",
    "vendor_id": "V-1008",
    "po_number": "PO-451260",
@@ -21172,6 +21274,20 @@
    "approved_by": null,
    "approved_on": null,
    "status": "Awaiting callback"
+  },
+  {
+   "change_id": "VC-307",
+   "vendor_id": "V-1016",
+   "field": "New supplier",
+   "old_value": "",
+   "new_value": "Baltikor Freight UAB, VAT LT100009412716",
+   "source": "New supplier form from procurement",
+   "requested_by": "Patrick Sheehan",
+   "requested_on": "2026-11-03",
+   "callback": null,
+   "approved_by": "Rahul Dilip Kumar",
+   "approved_on": "2026-11-04",
+   "status": "Completed"
   }
  ],
  "payment_runs": [
@@ -21315,7 +21431,9 @@
     }
    ],
    "total": 124857.4,
-   "discounts": 799.4
+   "discounts": 799.4,
+   "bank_ack": "Accepted (pain.002)",
+   "bank_status": "Settled (camt.054)"
   },
   {
    "run_id": "PR-261008",
@@ -21443,7 +21561,9 @@
     }
    ],
    "total": 57615.0,
-   "discounts": 320.46
+   "discounts": 320.46,
+   "bank_ack": "Accepted (pain.002)",
+   "bank_status": "Settled (camt.054)"
   },
   {
    "run_id": "PR-261015",
@@ -21571,7 +21691,9 @@
     }
    ],
    "total": 86136.73,
-   "discounts": 326.44
+   "discounts": 326.44,
+   "bank_ack": "Accepted (pain.002)",
+   "bank_status": "Settled (camt.054)"
   },
   {
    "run_id": "PR-261022",
@@ -21741,7 +21863,9 @@
     }
    ],
    "total": 109428.1,
-   "discounts": 523.55
+   "discounts": 523.55,
+   "bank_ack": "Accepted (pain.002)",
+   "bank_status": "Settled (camt.054)"
   },
   {
    "run_id": "PR-261029",
@@ -21925,7 +22049,9 @@
     }
    ],
    "total": 144773.68,
-   "discounts": 172.32
+   "discounts": 172.32,
+   "bank_ack": "Accepted (pain.002)",
+   "bank_status": "Settled (camt.054)"
   },
   {
    "run_id": "PR-261105",
@@ -22095,7 +22221,9 @@
     }
    ],
    "total": 136354.92,
-   "discounts": 179.89
+   "discounts": 179.89,
+   "bank_ack": "Accepted (pain.002)",
+   "bank_status": "Settled (camt.054)"
   },
   {
    "run_id": "PR-261112",
@@ -22300,7 +22428,9 @@
     }
    ],
    "total": 161000.88,
-   "discounts": 663.12
+   "discounts": 663.12,
+   "bank_ack": "Accepted (pain.002)",
+   "bank_status": "Settled (camt.054)"
   },
   {
    "run_id": "PR-261119",
@@ -22431,7 +22561,8 @@
      "vendor_id": "V-1007",
      "gross": 1148.82,
      "discount": 0.0,
-     "paid": 1148.82
+     "paid": 1148.82,
+     "returned": true
     },
     {
      "invoice_id": "INV-4175",
@@ -22484,9 +22615,84 @@
     }
    ],
    "total": 105321.59,
-   "discounts": 317.71
+   "discounts": 317.71,
+   "bank_ack": "Accepted (pain.002)",
+   "bank_status": "Settled, 1 payment returned (camt.054)"
   }
  ],
+ "payment_requests": [
+  {
+   "request_id": "PRQ-501",
+   "vendor_id": "V-1003",
+   "invoice_id": "INV-4203",
+   "invoice_number": "03-64090",
+   "gross": 850.18,
+   "bank_ref": "IE** **** **** 7912",
+   "requested_by": "Grace Doyle",
+   "requester_email": "grace.doyle@harbourlinefoods.ie",
+   "channel": "Service desk ticket SD-22841",
+   "requested_on": "2026-11-25",
+   "value_date": "2026-11-27",
+   "status": "Awaiting approval",
+   "reason": "Copperline has put our account on stop and will not deliver the replacement motor contactors for Line 2 until this invoice is paid."
+  },
+  {
+   "request_id": "PRQ-502",
+   "vendor_id": "V-1005",
+   "invoice_id": null,
+   "invoice_number": "SSF-2026-118",
+   "gross": 48650.0,
+   "bank_ref": "LT** **** **** 4410",
+   "requested_by": "Niamh Walsh",
+   "requester_email": "niamh.walsh@harbourlinefood.ie",
+   "channel": "Email",
+   "requested_on": "2026-11-26",
+   "value_date": "2026-11-26",
+   "status": "Awaiting approval",
+   "reason": "Final payment for the new hopper line. The supplier will stop work today unless paid. I am in a board meeting all day, so please process it now and keep it confidential."
+  }
+ ],
+ "watchlist": {
+  "source": "Synthetic demo watch list (fictional entries, not a real sanctions list)",
+  "updated": "2026-11-25",
+  "entries": [
+   {
+    "entry_id": "WL-1041",
+    "name": "Balticor Freight LLC",
+    "listed_on": "2025-03-18"
+   },
+   {
+    "entry_id": "WL-1187",
+    "name": "Ostrava Kinetic Holdings",
+    "listed_on": "2024-11-04"
+   },
+   {
+    "entry_id": "WL-1203",
+    "name": "Meridian Crest Shipping FZE",
+    "listed_on": "2025-06-30"
+   },
+   {
+    "entry_id": "WL-1310",
+    "name": "Valdora Commodities SA",
+    "listed_on": "2023-09-21"
+   },
+   {
+    "entry_id": "WL-1422",
+    "name": "Kestrovia Ironworks Trading",
+    "listed_on": "2025-01-15"
+   },
+   {
+    "entry_id": "WL-1530",
+    "name": "Northpass Energy Brokers",
+    "listed_on": "2024-05-09"
+   },
+   {
+    "entry_id": "WL-1618",
+    "name": "Corvane Logistics Group",
+    "listed_on": "2025-10-02"
+   }
+  ]
+ },
  "schedule": {
   "current_run": "2026-11-26",
   "next_run": "2026-12-03"

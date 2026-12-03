@@ -24,7 +24,7 @@ VAT_STANDARD = 0.23
 COMPANY = {
     "name": "Harbourline Foods Ltd", "entity": "IE01", "currency": "EUR", "period": "2026-11",
     "period_label": "November 2026", "period_end": "2026-11-30", "as_of": AS_OF,
-    "payment_day": "Thursday", "bank_account": "IE** **** **** 2207 (operating account)",
+    "payment_day": "Thursday", "bank_account": "IE** **** **** 2207 (operating account)", "email_domain": "harbourlinefoods.ie",
 }
 
 # Demo users and their roles. Buyers and requesters are business users outside AP.
@@ -125,7 +125,27 @@ def build_vendors(rng: random.Random) -> list[dict]:
     dup = dict(by["V-1001"], vendor_id="V-1015", name="Ardmore Packaging Limited", created_on="2026-11-06",
                bank_ref="IE** **** **** 6038", bank_last_changed="2026-11-06")
     out.append(dup)
+    # A freight forwarder set up in November without sanctions screening; its name is close to a watch list entry.
+    out.append({"vendor_id": "V-1016", "name": "Baltikor Freight UAB", "country": "LT", "category": "Freight", "vat_number": "LT100009412716",
+                "vat_treatment": "Reverse charge (EU services)", "bank_ref": "LT** **** **** 4471", "bank_last_changed": "2026-11-04",
+                "bank_verified_by_callback": True, "payment_terms": "NET14", **parse_terms("NET14"), "receipt_type": "Service entry",
+                "contact_phone_on_file": "+370 5 219 4406", "status": "Active", "created_on": "2026-11-04", "wht": None})
     return out
+
+
+# Synthetic watch list for the sanctions screening demo. Every entry is fictional.
+WATCHLIST = {
+    "source": "Synthetic demo watch list (fictional entries, not a real sanctions list)", "updated": "2026-11-25",
+    "entries": [
+        {"entry_id": "WL-1041", "name": "Balticor Freight LLC", "listed_on": "2025-03-18"},
+        {"entry_id": "WL-1187", "name": "Ostrava Kinetic Holdings", "listed_on": "2024-11-04"},
+        {"entry_id": "WL-1203", "name": "Meridian Crest Shipping FZE", "listed_on": "2025-06-30"},
+        {"entry_id": "WL-1310", "name": "Valdora Commodities SA", "listed_on": "2023-09-21"},
+        {"entry_id": "WL-1422", "name": "Kestrovia Ironworks Trading", "listed_on": "2025-01-15"},
+        {"entry_id": "WL-1530", "name": "Northpass Energy Brokers", "listed_on": "2024-05-09"},
+        {"entry_id": "WL-1618", "name": "Corvane Logistics Group", "listed_on": "2025-10-02"},
+    ],
+}
 
 
 N_CLEAN = 260   # clean business-as-usual invoices from 1 September
@@ -193,7 +213,7 @@ def build_dataset(seed: int = SEED) -> dict:
         return inv
 
     # ---- clean business-as-usual invoices, spread from late September to late November ----
-    clean_vendors = [v for v in V if v not in ("V-1014", "V-1015")]
+    clean_vendors = [v for v in V if v not in ("V-1014", "V-1015", "V-1016")]
     for i in range(N_CLEAN):
         vid = clean_vendors[i % len(clean_vendors)]
         inv_date = date(2026, 9, 1) + timedelta(days=round(i * 83 / N_CLEAN) + rng.randint(0, 2))
@@ -288,6 +308,8 @@ def build_dataset(seed: int = SEED) -> dict:
     lic["note_on_invoice"] = "Royalty for Q4 2026 under licence agreement HL-2024-07."
     # First payment to Liffey's new bank account inside the cooling-off period.
     scen("bank_cooling", "V-1002", date(2026, 11, 21))
+    # Freight invoice from the supplier that is a close name match for a watch list entry.
+    scen("sanctions", "V-1016", date(2026, 11, 10), received_date="2026-11-25")
 
     # ---- document numbers in posting order (by received date) ----
     invoices.sort(key=lambda x: (x["received_date"], x["invoice_date"], x["vendor_id"], x["invoice_number"]))
@@ -324,6 +346,16 @@ def build_dataset(seed: int = SEED) -> dict:
         runs["2026-11-12"].append({"invoice_id": o["invoice_id"], "vendor_id": o["vendor_id"], "gross": o["gross"], "discount": 0.0, "paid": o["gross"]})
         o.update({"status": "Paid", "paid_on": "2026-11-12", "payment_run": "PR-261112", "discount_taken": 0.0})
 
+    # A payment to Kestrel IT Solutions in the 19 November run was returned: the account on file has closed.
+    ret_item = next(x for x in runs["2026-11-19"] if x["vendor_id"] == "V-1007")
+    ret_item["returned"] = True
+    ret_inv = next(i for i in invoices if i["invoice_id"] == ret_item["invoice_id"])
+    for k in ("paid_on", "payment_run", "discount_taken"):
+        ret_inv.pop(k)
+    ret_inv["status"] = "Open"
+    ret_inv["payment_return"] = {"return_id": "RT-0091", "run_id": "PR-261119", "returned_on": "2026-11-24", "reason_code": "AC04", "reason": "Account closed",
+                                 "amount": ret_item["paid"], "message": "camt.054 debit reversal"}
+
     approvers = [("Ciara Moran", ["Rahul Dilip Kumar"]), ("Ciara Moran", ["Rahul Dilip Kumar", "Niamh Walsh"])]
     payment_runs = []
     for r in RUN_DATES:
@@ -332,7 +364,8 @@ def build_dataset(seed: int = SEED) -> dict:
         prop, appr = approvers[1] if total > 50000 else approvers[0]
         payment_runs.append({"run_id": f"PR-{r[2:].replace('-', '')}", "run_date": r, "status": "Released", "method": "SEPA credit transfer (pain.001)",
                              "proposed_by": prop, "approved_by": appr, "released_by": "David Kearney", "items": items,
-                             "total": total, "discounts": round(sum(x["discount"] for x in items), 2)})
+                             "total": total, "discounts": round(sum(x["discount"] for x in items), 2), "bank_ack": "Accepted (pain.002)",
+                             "bank_status": "Settled, 1 payment returned (camt.054)" if any(x.get("returned") for x in items) else "Settled (camt.054)"})
 
     # ---- credit notes ----
     nw_paid = next(i for i in invoices if i["vendor_id"] == "V-1004" and i["status"] == "Paid")
@@ -367,10 +400,27 @@ def build_dataset(seed: int = SEED) -> dict:
         {"change_id": "VC-306", "vendor_id": "V-1012", "field": "Bank details", "old_value": V["V-1012"]["bank_ref"], "new_value": "GB** **** **** 7781",
          "source": "Email from accounts@corrib-pallets.co", "requested_by": "Patrick Sheehan", "requested_on": "2026-11-23",
          "callback": None, "approved_by": None, "approved_on": None, "status": "Awaiting callback"},
+        {"change_id": "VC-307", "vendor_id": "V-1016", "field": "New supplier", "old_value": "", "new_value": "Baltikor Freight UAB, VAT LT100009412716",
+         "source": "New supplier form from procurement", "requested_by": "Patrick Sheehan", "requested_on": "2026-11-03",
+         "callback": None, "approved_by": "Rahul Dilip Kumar", "approved_on": "2026-11-04", "status": "Completed"},
     ]
+    # ---- urgent off-cycle payment requests ----
+    urgent = next(i for i in invoices if i["vendor_id"] == "V-1003" and i["status"] == "Open" and id(i) not in planted and i["due_date"] >= NEXT_RUN)
+    payment_requests = [
+        {"request_id": "PRQ-501", "vendor_id": "V-1003", "invoice_id": urgent["invoice_id"], "invoice_number": urgent["invoice_number"], "gross": urgent["gross"],
+         "bank_ref": V["V-1003"]["bank_ref"], "requested_by": "Grace Doyle", "requester_email": "grace.doyle@harbourlinefoods.ie", "channel": "Service desk ticket SD-22841",
+         "requested_on": "2026-11-25", "value_date": "2026-11-27", "status": "Awaiting approval",
+         "reason": "Copperline has put our account on stop and will not deliver the replacement motor contactors for Line 2 until this invoice is paid."},
+        {"request_id": "PRQ-502", "vendor_id": "V-1005", "invoice_id": None, "invoice_number": "SSF-2026-118", "gross": 48650.00,
+         "bank_ref": "LT** **** **** 4410", "requested_by": "Niamh Walsh", "requester_email": "niamh.walsh@harbourlinefood.ie", "channel": "Email",
+         "requested_on": "2026-11-26", "value_date": "2026-11-26", "status": "Awaiting approval",
+         "reason": "Final payment for the new hopper line. The supplier will stop work today unless paid. I am in a board meeting all day, so please process it now and keep it confidential."},
+    ]
+
     return {
         "company": dict(COMPANY), "people": dict(PEOPLE), "vendors": vendors, "purchase_orders": pos, "goods_receipts": receipts,
         "invoices": invoices, "credit_notes": credit_notes, "vendor_changes": vendor_changes, "payment_runs": payment_runs,
+        "payment_requests": payment_requests, "watchlist": json.loads(json.dumps(WATCHLIST)),
         "schedule": {"current_run": CURRENT_RUN, "next_run": NEXT_RUN},
     }
 

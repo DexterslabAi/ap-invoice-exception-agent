@@ -55,3 +55,10 @@ def test_agent_output_matches(js, rows, triage):
 def test_payment_proposal_and_position_match(js, data, rows):
     assert _norm(js["proposal"]) == _norm(json.loads(json.dumps(proposal(data, rows))))
     assert _norm(js["position"]) == _norm(json.loads(json.dumps(position(data, rows))))
+
+
+def test_edited_proposal_matches(js, data, rows):
+    holds = {"invoices": {"INV-4086": "Supplier query open"}, "vendors": {"V-1004": "Statement dispute"}}
+    py = proposal(data, rows, {"INV-4171": "Reissue payment"}, holds)
+    assert any(x["held"] for x in py["excluded"]) and any(x["reissue"] for x in py["included"])
+    assert _norm(js["edited"]) == _norm(json.loads(json.dumps(py)))

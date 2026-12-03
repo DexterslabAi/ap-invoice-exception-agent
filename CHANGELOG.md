@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.1.0 (3 December 2026)
+
+Payments controls expected of an SAP or Oracle grade AP tool, from an AP payments review.
+- **Payment proposal editing:** hold an invoice or block a supplier for the run with a written reason, and re-include it. Any edit clears approvals already given, and whoever edits the proposal cannot approve it. Holds never release a blocked invoice.
+- **Bank acknowledgements and returns:** every run shows its pain.002 acknowledgement and camt.054 settlement. A payment returned by the bank (reason code AC04, account closed) blocks the invoice until it is reissued to a verified account; the agent links it to the pending bank change. Released runs wait for a bank acknowledgement, imported on the Payment runs screen (simulated).
+- **Urgent payments:** off-cycle requests are checked for the sender's email domain (including lookalike domains), the account on the supplier master, a posted and payable invoice, and whether the invoice is already in the regular run. Paying needs two approvers other than the requester, then treasury release; rejecting needs one.
+- **Sanctions screening:** every supplier is screened against a fictional watch list using name similarity after legal forms are removed. A match at or above the threshold (80%, set in Settings) blocks payment until compliance clears it, and flags a new supplier set up without screening.
+- New screens: Urgent payments, Sanctions screening, and Payment runs and bank status with returned payments. New controls on the Controls page, new sheets in the audit evidence pack, and two new Excel template sheets (BankReturns, PaymentRequests).
+- Tests: 44 Python tests, including parity for an edited proposal, and 19 browser end-to-end checks.
+
 ## 3.0.1 (3 December 2026)
 
 Mobile and tablet audit fixes.
