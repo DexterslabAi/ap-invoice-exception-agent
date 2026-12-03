@@ -8,7 +8,7 @@ EXPECTED = {"BANK_MISMATCH": 1, "BANK_COOLING": 1, "DUPLICATE": 3, "PRICE_VARIAN
             "SELF_APPROVED": 1, "DUPLICATE_VENDOR": 1, "PENDING_APPROVAL": 1, "CALLBACK_MISSING": 1, "UNVERIFIED_SOURCE": 1,
             "PAYMENT_RETURNED": 1, "SANCTIONS_HIT": 1, "SANCTIONS_MATCH": 1, "SPOOFED_SENDER": 1, "REQUEST_BANK": 1, "NO_INVOICE": 1, "URGENT_READY": 1,
             "CURRENCY_MISMATCH": 1, "DOA_LIMIT": 1, "IBAN_INVALID": 1,
-            "QUERY_READY": 6, "STATEMENT_GAP": 1, "QUERY_SENDER": 2, "QUERY_BANK_CHANGE": 1, "QUERY_INJECTION": 1}
+            "QUERY_READY": 6, "STATEMENT_GAP": 2, "QUERY_SENDER": 2, "QUERY_BANK_CHANGE": 1, "QUERY_INJECTION": 1}
 
 
 def test_every_planted_scenario_is_caught_exactly(flagged):
@@ -79,7 +79,7 @@ def test_proposal_never_pays_a_blocked_invoice(data, rows):
     assert not blocked & {x["invoice_id"] for x in p["included"]}
     assert all(x["reason"] in BLOCK_REASONS.values() for x in p["excluded"])
     assert p["run_date"] == "2026-11-26" and p["next_run"] == "2026-12-03"
-    assert abs(p["total"] - (p["gross"] - p["discounts"] - p["wht"] + p["credit_total"])) < 0.01
+    assert abs(p["total"] - (p["gross"] - p["discounts"] - p["wht"] + p["credit_total"] - p["prepayment_total"])) < 0.01
     assert all(x["due_date"] < p["next_run"] or x["discount"] > 0 for x in p["included"])
 
 

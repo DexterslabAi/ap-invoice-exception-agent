@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from ap_agent.engine import position, proposal
+from ap_agent.engine import grir, payment_practices, position, proposal, remittance, team_kpis
 
 ROOT = Path(__file__).resolve().parents[1]
 FIELDS = ["summary", "root_cause", "recommendation", "route_to", "recommended_action", "confidence", "draft",
@@ -59,6 +59,19 @@ def test_payment_proposal_and_position_match(js, data, rows):
 
 def test_edited_proposal_matches(js, data, rows):
     holds = {"invoices": {"INV-4086": "Supplier query open"}, "vendors": {"V-1004": "Statement dispute"}}
-    py = proposal(data, rows, {"INV-4171": "Reissue payment"}, holds)
+    py = proposal(data, rows, {"INV-4171": "Reissue payment"}, holds, {"INV-4060": "Paid to the wrong account"})
     assert any(x["held"] for x in py["excluded"]) and any(x["reissue"] for x in py["included"])
     assert _norm(js["edited"]) == _norm(json.loads(json.dumps(py)))
+
+
+def test_reports_match(js, data, rows):
+    assert _norm(js["practices"]) == _norm(json.loads(json.dumps(payment_practices(data))))
+    assert _norm(js["kpis"]) == _norm(json.loads(json.dumps(team_kpis(data, rows))))
+    assert _norm(js["grir"]) == _norm(json.loads(json.dumps(grir(data))))
+
+
+def test_remittance_advice_matches(js, data, rows):
+    p = proposal(data, rows)
+    run = {"run_id": p["run_id"], "run_date": p["run_date"], "items": p["included"]}
+    vendors = list(dict.fromkeys(x["vendor_id"] for x in p["included"]))
+    assert js["remittances"] == [remittance(data, run, v, p["credits"], p["prepayments"]) for v in vendors]

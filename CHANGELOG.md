@@ -1,5 +1,19 @@
 # Changelog
 
+## 3.4.0 (3 December 2026)
+
+Payment execution and period-end controls.
+- **Payment method and bank determination:** each payment is routed by currency and urgency: SEPA credit transfer for euro, SEPA Instant for urgent euro payments up to EUR 100,000, and SWIFT for GBP and USD, each from the matching house bank account with its value date. Payment files are grouped by method and currency on the proposal.
+- **Void and reissue:** treasury can void a settled payment with a reason (wrong account, lost, wrong amount). The bank is asked to recall it, and the invoice is reissued in the next run, which clears approvals already given.
+- **Down payments:** a down payment against a PO is deducted from the final invoice in the run and marked cleared on release. Open down payments with no final invoice are listed.
+- **Remittance advice:** after release, the agent drafts a remittance advice for each supplier (invoices, discounts, credit notes and down payments applied). A person previews and sends it to the address on file.
+- **Payment practices:** days to pay, the share paid within 30 and 60 days, invoices paid late, and the statutory interest and fixed compensation under the EU Late Payment Directive.
+- **Team KPIs:** touchless rate, exception ageing against a 5 working day service level, escalated items and volume per processor.
+- **GR/IR and accruals:** goods and services received but not invoiced are accrued at PO price with a reversing journal (CSV export); invoices with no goods receipt are listed.
+- **Statement reconciliation:** a new screen for supplier statements. Negative lines are matched to credit notes, and open invoices on our ledger that are missing from the statement are flagged.
+- New controls on the Controls page, and new evidence pack sheets: payment files, down payments, GR/IR accrual, late payments, plus descriptions for every sheet. New Excel template sheet: Prepayments.
+- Tests: 66 Python tests and 23 browser end-to-end checks.
+
 ## 3.3.0 (3 December 2026)
 
 Supplier query desk, the most common AI use case in AP shared services.

@@ -6,8 +6,8 @@ const { chromium } = require("playwright");
 
 const ROOT = path.resolve(__dirname, "..", "..");
 const URL = "file://" + path.join(ROOT, "docs", "index.html");
-const GROUP = { home: "home", inbox: "work", queries: "work", invoices: "payables", suppliers: "payables", changes: "payables", screening: "payables", credits: "payables", proposal: "payments", urgent: "payments", runs: "payments", paycal: "payments",
-  report: "reports", evidence: "reports", agent: "reports", audit: "reports", period: "admin", roles: "admin", integrations: "admin", controls: "admin", doa: "admin", settings: "admin" };
+const GROUP = { home: "home", inbox: "work", queries: "work", invoices: "payables", suppliers: "payables", changes: "payables", screening: "payables", credits: "payables", statements: "payables", grir: "payables", proposal: "payments", urgent: "payments", runs: "payments", paycal: "payments",
+  report: "reports", evidence: "reports", agent: "reports", practices: "reports", kpis: "reports", audit: "reports", period: "admin", roles: "admin", integrations: "admin", controls: "admin", doa: "admin", settings: "admin" };
 const VIEWS = Object.keys(GROUP);
 const DESK = { viewport: { width: 1440, height: 900 } }, PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 
@@ -93,7 +93,7 @@ const checks = {
 
   async "My work lists every exception, most severe first"(b) {
     const { page, errors } = await open(b, DESK, "inbox");
-    assert.strictEqual(await page.locator(".wi").count(), 39);
+    assert.strictEqual(await page.locator(".wi").count(), 40);
     assert.match(await page.locator(".wi").first().innerText(), /PRQ-502[\s\S]*Critical/);
     assert.match(await page.locator(".wi").nth(1).innerText(), /Bank details mismatch[\s\S]*INV-4269/);
     assert.ok(!(await page.locator(".view[data-view=inbox]").innerText()).includes("Bank details changed"));
@@ -324,6 +324,47 @@ const checks = {
     assert.deepStrictEqual(errors, []);
   },
 
+  async "a settled payment can be voided and reissued, and remittance advices are drafted for review"(b) {
+    const { page, errors } = await open(b, DESK, "runs", "DK");
+    await page.locator("[data-act=run-sel][data-id=PR-261119]").first().click();
+    await page.locator("[data-act=void][data-id=INV-4060]").click();
+    await page.locator("[data-act=void-save]").click();
+    assert.match(await page.locator("#vd-err").innerText(), /at least 10 characters/);
+    await page.fill("#vd-why", "Supplier confirmed by callback that the funds did not arrive");
+    await page.locator("[data-act=void-save]").click();
+    const p = await page.evaluate(() => APApp.state().pr);
+    assert.ok(p.voids["INV-4060"] && p.state === "proposed");
+    await go(page, "proposal");
+    assert.match(await page.locator(".view[data-view=proposal] tr", { hasText: "INV-4060" }).first().innerText(), /Reissue after void/);
+    const cards = await page.locator(".view[data-view=proposal]").innerText();
+    assert.match(cards, /Payment files[\s\S]*SEPA/);
+    assert.match(cards, /Down payments[\s\S]*DP-0410/);
+    await go(page, "runs");
+    await page.locator("[data-act=remit]").first().click();
+    assert.match(await page.locator("#modalbox pre").innerText(), /Remittance advice[\s\S]*PR-261119/i);
+    await page.locator("[data-act=remit-send]").click();
+    await go(page, "audit");
+    assert.match(await page.locator(".view[data-view=audit]").innerText(), /Remittance advice sent[\s\S]*Payment voided|Payment voided[\s\S]*Remittance advice sent/);
+    assert.deepStrictEqual(errors, []);
+  },
+
+  async "statement reconciliation, GR/IR accrual, payment practices and team KPIs render with figures"(b) {
+    const { page, errors } = await open(b, DESK, "statements");
+    assert.match(await page.locator(".view[data-view=statements]").innerText(), /SQ-611|Atlantic Label/);
+    await go(page, "grir");
+    const g = await page.locator(".view[data-view=grir]").innerText();
+    assert.match(g, /Goods received not invoiced/i);
+    const [dl] = await Promise.all([page.waitForEvent("download"), page.locator("[data-act=grir-csv]").click()]);
+    const csv = require("fs").readFileSync(await dl.path(), "utf8");
+    assert.match(csv.split("\n")[0], /Account.*Debit.*Credit/);
+    assert.ok(csv.split("\n").length > 2);
+    await go(page, "practices");
+    assert.match(await page.locator(".view[data-view=practices]").innerText(), /paid late|late/i);
+    await go(page, "kpis");
+    assert.match(await page.locator(".view[data-view=kpis]").innerText(), /SLA/);
+    assert.deepStrictEqual(errors, []);
+  },
+
   async "the command palette finds an invoice"(b) {
     const { page } = await open(b, DESK);
     await page.keyboard.press("Control+k");
@@ -348,7 +389,7 @@ const checks = {
 (async () => {
   const browser = await chromium.launch();
   let failed = 0;
-  for (const [name, fn] of Object.entries(checks)) {
+  for (const [name, fn] of Object.entries(checks).filter(([n]) => !process.env.ONLY || n.includes(process.env.ONLY))) {
     try { await fn(browser); console.log("ok   " + name); }
     catch (e) { failed++; console.log("FAIL " + name + "\n     " + (e.message || e).split("\n").join("\n     ")); }
   }

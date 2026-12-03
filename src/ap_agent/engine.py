@@ -119,6 +119,9 @@ SUPPLIER_SAFE = {
     "PAYMENT_RETURNED": "returned by your bank. We will reissue the payment once your new bank details are verified",
 }
 SAFE_DEFAULT = "under review. We will contact you if we need anything further"
+SEPA_EUR = {"IE", "NL", "DE", "FR", "ES", "IT", "BE", "LT", "AT", "PT", "FI", "LU"}
+INSTANT_LIMIT = 100000.0
+LATE_COMP = [(1000.0, 40.0), (10000.0, 70.0), (None, 100.0)]   # fixed compensation per late invoice, EU Late Payment Directive
 SYMBOL = {"EUR": "\u20ac", "GBP": "\u00a3", "USD": "$"}
 IBAN_LENGTH = {"IE": 22, "GB": 22, "DE": 22, "NL": 18, "LT": 20, "FR": 27, "ES": 24, "IT": 27, "BE": 16, "PL": 28}
 LEGAL_FORMS = {"LTD", "LIMITED", "LLC", "PLC", "INC", "BV", "GMBH", "SA", "FZE", "CO", "COOP", "DAC", "UC", "UAB"}
@@ -567,7 +570,14 @@ class Engine:
         mine = [i for i in self.invoices if i["vendor_id"] == q["vendor_id"]]
         lines: list[dict] = []
         if q.get("statement"):
+            cns = [c for c in self.data.get("credit_notes", []) if c["vendor_id"] == q["vendor_id"]]
             for s in q["statement"]:
+                if s["amount"] < 0:
+                    cn = next((c for c in cns if norm_no(c["credit_number"]) == norm_no(s["invoice_number"])), None)
+                    lines.append({"invoice_id": cn["credit_id"] if cn else None, "invoice_number": s["invoice_number"], "amount": s["amount"], "currency": v.get("currency", "EUR"),
+                                  "state": "Credit on file" if cn else "Not received", "statement_amount": s["amount"],
+                                  "text": "credit note received. It will be offset against your next payment" if cn else "credit note not received by us. Please send a copy"})
+                    continue
                 hit = [i for i in mine if norm_no(i["invoice_number"]) == norm_no(s["invoice_number"])]
                 if not hit:
                     lines.append({"invoice_id": None, "invoice_number": s["invoice_number"], "amount": s["amount"], "currency": v.get("currency", "EUR"), "state": "Not received",
@@ -580,6 +590,12 @@ class Engine:
                         st["text"] += f". Your statement shows {money(s['amount'], st['currency'])}; our ledger shows {money(i['gross'], st['currency'])}"
                         st["difference"] = r2(s["amount"] - i["gross"])
                     lines.append(st)
+            on_st = {norm_no(s["invoice_number"]) for s in q["statement"]}
+            for i in mine:
+                if i["status"] == "Open" and norm_no(i["invoice_number"]) not in on_st:
+                    st = self.ledger_status(i)
+                    lines.append({**st, "state": "Not on your statement", "statement_amount": 0.0,
+                                  "text": "on our ledger but not on your statement. Please check your records; its status is: " + st["text"]})
         else:
             tokens = {norm_no(t) for t in re.findall(r"[A-Z0-9][A-Z0-9/\-]{3,}", f"{q.get('subject', '')} {q.get('body', '')}".upper())}
             lines = [self.ledger_status(i) for i in mine if norm_no(i["invoice_number"]) in tokens]
@@ -608,12 +624,12 @@ class Engine:
             F.append(finding("QUERY_INJECTION", "high", "The message contains instruction-like text. It was withheld from the agent, and the reply is drafted only from the ledger.", 0.0))
         else:
             checks["INJECTION_CHECK"] = "pass"
-        gaps = [x for x in lines if x["state"] == "Not received" or x.get("difference")]
+        gaps = [x for x in lines if x["state"] in ("Not received", "Not on your statement") or x.get("difference")]
         if q.get("statement"):
             checks["LEDGER_CHECK"] = "fail" if gaps else "pass"
             if gaps:
-                F.append(finding("STATEMENT_GAP", "medium", f"{len(gaps)} of {len(q['statement'])} statement lines do not agree to the ledger: "
-                                 + ", ".join(f"{x['invoice_number']} ({'not received' if x['state'] == 'Not received' else 'amount differs'})" for x in gaps) + ".",
+                F.append(finding("STATEMENT_GAP", "medium", f"{len(gaps)} difference{'s' if len(gaps) != 1 else ''} between the statement and the ledger: "
+                                 + ", ".join(f"{x['invoice_number']} ({'not received' if x['state'] == 'Not received' else 'not on the statement' if x['state'] == 'Not on your statement' else 'amount differs'})" for x in gaps) + ".",
                                  sum(abs(x.get("difference", x["amount"])) for x in gaps)))
         elif lines:
             checks["LEDGER_CHECK"] = "pass"
@@ -659,16 +675,44 @@ def decision_effect(row: dict, decision: str | None) -> str:
     return "blocked"
 
 
-def proposal(data: dict, rows: list[dict], decisions: dict | None = None, holds: dict | None = None) -> dict:
+def workday(s: str, n: int) -> str:
+    return add_workdays(s, n) if n else s
+
+
+def pay_method(data: dict, v: dict, cur: str, amount: float, urgent: bool = False) -> dict:
+    """Payment method and house bank determination: SEPA for euro to SEPA accounts, SEPA Instant for urgent euro payments
+    up to the instant limit, otherwise a cross-border (SWIFT) transfer from the house bank account in the invoice currency."""
+    banks = data["company"].get("house_banks", {})
+    sepa = cur == "EUR" and (v.get("iban") or "")[:2] in SEPA_EUR
+    if sepa and urgent and amount <= INSTANT_LIMIT:
+        method, days_ = "SEPA Instant", 0
+    elif sepa:
+        method, days_ = "SEPA credit transfer", 1
+    else:
+        method, days_ = "Cross-border transfer (SWIFT)", 2
+    return {"method": method, "house_bank": banks.get(cur, banks.get("EUR", "")), "value_days": days_}
+
+
+def proposal(data: dict, rows: list[dict], decisions: dict | None = None, holds: dict | None = None, voids: dict | None = None) -> dict:
     """Payment proposal for the current run. decisions maps invoice_id to an approved decision.
-    holds are edits by AP: {"invoices": {invoice_id: reason}, "vendors": {vendor_id: reason}}."""
+    holds are edits by AP: {"invoices": {invoice_id: reason}, "vendors": {vendor_id: reason}}.
+    voids maps a paid invoice to the reason its payment was voided; it is reissued in this run."""
+    voids = voids or {}
     decisions = decisions or {}
     hold_inv, hold_ven = (holds or {}).get("invoices", {}), (holds or {}).get("vendors", {})
     V = {v["vendor_id"]: v for v in data["vendors"]}
     run, nxt = data["schedule"]["current_run"], data["schedule"]["next_run"]
     inc, exc = [], []
     for r in rows:
-        if r["kind"] != "invoice" or r.get("history"):
+        if r["kind"] != "invoice":
+            continue
+        if r.get("history"):
+            inv = r["record"]
+            if inv["invoice_id"] in voids:
+                pm = pay_method(data, V.get(inv["vendor_id"], {}), inv.get("currency", "EUR"), geur(inv))
+                inc.append({"invoice_id": inv["invoice_id"], "vendor_id": inv["vendor_id"], "gross": geur(inv), "currency": inv.get("currency", "EUR"), "doc_gross": inv["gross"],
+                            "due_date": inv["due_date"], "discount": 0.0, "wht": 0.0, "paid": geur(inv), "late": inv["due_date"] < run, "reissue": True,
+                            "void": voids[inv["invoice_id"]], **pm, "value_date": workday(run, pm["value_days"])})
             continue
         inv, v = r["record"], V.get(r["record"]["vendor_id"], {})
         dec = decisions.get(r["item_id"])
@@ -694,20 +738,159 @@ def proposal(data: dict, rows: list[dict], decisions: dict | None = None, holds:
             continue
         disc = r2(geur(inv) * v["discount_pct"]) if disc_date and disc_date >= run else 0.0
         wht = r2(geur(inv) * v["wht"]["rate"]) if v.get("wht") and dec == "Release net of withholding tax" else 0.0
+        pm = pay_method(data, v, inv.get("currency", "EUR"), geur(inv))
         inc.append({"invoice_id": inv["invoice_id"], "vendor_id": inv["vendor_id"], "gross": geur(inv), "currency": inv.get("currency", "EUR"), "doc_gross": inv["gross"], "due_date": due, "discount": disc, "wht": wht,
-                    "paid": r2(geur(inv) - disc - wht), "late": due < run, "reissue": dec == "Reissue payment"})
+                    "paid": r2(geur(inv) - disc - wht), "late": due < run, "reissue": dec == "Reissue payment", "void": "", **pm, "value_date": workday(run, pm["value_days"])})
     vendors_in = {x["vendor_id"] for x in inc}
     credits = []
     for cn in data.get("credit_notes", []):
         state = "Applied" if cn["reference"] and cn["vendor_id"] in vendors_in else "Held: no invoice reference" if not cn["reference"] else "Carried to the next run with this supplier"
         credits.append({**cn, "state": state})
     applied = r2(sum(c["gross"] for c in credits if c["state"] == "Applied"))
+    pos_in = {x["vendor_id"]: set() for x in inc}
+    for x in inc:
+        pos_in[x["vendor_id"]].add(next((i.get("po_number") for i in data["invoices"] if i["invoice_id"] == x["invoice_id"]), None))
+    prepay = []
+    for pp in data.get("prepayments", []):
+        if pp["status"] != "Open":
+            prepay.append({**pp, "applied": 0.0, "state": "Cleared"})
+            continue
+        if pp["vendor_id"] in pos_in and pp.get("po_number") in pos_in[pp["vendor_id"]]:
+            avail = sum(x["paid"] for x in inc if x["vendor_id"] == pp["vendor_id"])
+            amt = r2(min(pp["amount"], avail))
+            prepay.append({**pp, "applied": amt, "state": "Cleared against the final invoice"})
+        else:
+            prepay.append({**pp, "applied": 0.0, "state": "Open: no final invoice in this run"})
+    pre_total = r2(sum(x["applied"] for x in prepay))
     gross = r2(sum(x["gross"] for x in inc))
     out = {"run_id": f"PR-{run[2:].replace('-', '')}", "run_date": run, "next_run": nxt, "included": inc, "excluded": exc, "credits": credits,
            "gross": gross, "discounts": r2(sum(x["discount"] for x in inc)), "wht": r2(sum(x["wht"] for x in inc)), "credit_total": applied,
-           "payments": len(vendors_in)}
-    out["total"] = r2(gross - out["discounts"] - out["wht"] + applied)
+           "payments": len(vendors_in), "prepayments": prepay, "prepayment_total": pre_total}
+    out["total"] = r2(gross - out["discounts"] - out["wht"] + applied - pre_total)
+    files: dict[tuple, dict] = {}
+    for x in inc:
+        f = files.setdefault((x["method"], x["currency"]), {"method": x["method"], "currency": x["currency"], "house_bank": x["house_bank"], "value_date": x["value_date"], "count": 0, "amount": 0.0})
+        f["count"] += 1
+        f["amount"] = r2(f["amount"] + x["paid"])
+    out["files"] = list(files.values())
     return out
+
+
+# ---------- remittance advice, payment practices, team KPIs and GR/IR (3.4) ----------
+def remittance(data: dict, run: dict, vendor_id: str, credits: list | None = None, prepayments: list | None = None) -> str:
+    """Remittance advice for one supplier in a payment run, drafted for the supplier's address on file."""
+    V = {v["vendor_id"]: v for v in data["vendors"]}
+    v = V.get(vendor_id, {})
+    inv = {i["invoice_id"]: i for i in data["invoices"]}
+    items = [x for x in run["items"] if x["vendor_id"] == vendor_id and not x.get("returned")]
+    cn = [c for c in (credits or []) if c["vendor_id"] == vendor_id and c.get("state") == "Applied"]
+    pp = [p for p in (prepayments or []) if p["vendor_id"] == vendor_id and p.get("applied")]
+    total = r2(sum(x["paid"] for x in items) + sum(c["gross"] for c in cn) - sum(p["applied"] for p in pp))
+    method = items[0].get("method", "SEPA credit transfer") if items else "SEPA credit transfer"
+    vd = items[0].get("value_date", workday(run["run_date"], 1)) if items else run["run_date"]
+    lines = [f"- Invoice {inv[x['invoice_id']]['invoice_number']} of {fd(inv[x['invoice_id']]['invoice_date'])}: {eur(x['gross'])}"
+             + (f", less early payment discount {eur(x['discount'])}" if x.get("discount") else "")
+             + (f", less withholding tax {eur(x['wht'])}" if x.get("wht") else "") + f". Paid {eur(x['paid'])}." for x in items]
+    lines += [f"- Credit note {c['credit_number']}: {eur(c['gross'])}." for c in cn]
+    lines += [f"- Down payment {p['prepay_id']} cleared: {eur(-p['applied'])}." for p in pp]
+    acct = (v.get("iban") or v.get("bank_ref", ""))[-4:]
+    return (f"To: accounts@{v.get('email_domain', '')}\nSubject: Remittance advice, payment run {run['run_id']}, {data['company']['name']}\n\n"
+            f"Dear {v.get('name', vendor_id)},\n\nWe have paid {eur(total)} to your account ending {acct} by {method.lower().replace('sepa', 'SEPA').replace('swift', 'SWIFT')}, "
+            f"value date {fd(vd)}. The payment covers:\n\n" + "\n".join(lines) + f"\n\nTotal paid: {eur(total)}.\n\nKind regards,\nAccounts payable, {data['company']['name']}")
+
+
+def late_comp(gross: float) -> float:
+    for limit, amt in LATE_COMP:
+        if limit is None or gross < limit:
+            return amt
+    return 0.0
+
+
+def payment_practices(data: dict) -> dict:
+    """Payment practices: days to pay from receipt, share paid within 30 and 60 days, late payments and the statutory
+    interest and compensation they expose the company to (reference rate plus 8 points, EU Late Payment Directive)."""
+    rate = data["company"].get("late_interest_rate", 0.1015)
+    inv = {i["invoice_id"]: i for i in data["invoices"]}
+    today = data["company"]["as_of"][:10]
+    paid = []
+    for r in data.get("payment_runs", []):
+        for x in r["items"]:
+            if x.get("returned"):
+                continue
+            i = inv[x["invoice_id"]]
+            late = max(0, days(i["due_date"], r["run_date"]))
+            paid.append({"invoice_id": i["invoice_id"], "vendor_id": i["vendor_id"], "gross": geur(i), "received": i["received_date"], "due_date": i["due_date"],
+                         "paid_on": r["run_date"], "days": days(i["received_date"], r["run_date"]), "late_days": late,
+                         "interest": r2(geur(i) * rate * late / 365) if late else 0.0, "compensation": late_comp(geur(i)) if late else 0.0})
+    n = len(paid)
+    late = [p for p in paid if p["late_days"]]
+    overdue = [i for i in data["invoices"] if i["status"] == "Open" and i["due_date"] < today]
+    exposure = r2(sum(geur(i) * rate * days(i["due_date"], today) / 365 + late_comp(geur(i)) for i in overdue))
+    return {"rate": rate, "paid_count": n, "avg_days": round(sum(p["days"] for p in paid) / n, 1) if n else 0.0,
+            "within_30": round(sum(1 for p in paid if p["days"] <= 30) / n, 3) if n else 0.0, "within_60": round(sum(1 for p in paid if p["days"] <= 60) / n, 3) if n else 0.0,
+            "late_count": len(late), "late_share": round(len(late) / n, 3) if n else 0.0, "interest": r2(sum(p["interest"] for p in late)),
+            "compensation": r2(sum(p["compensation"] for p in late)), "late": sorted(late, key=lambda p: (-p["late_days"], p["invoice_id"])),
+            "overdue_count": len(overdue), "overdue_exposure": exposure}
+
+
+def team_kpis(data: dict, rows: list[dict], sla_days: int = 5) -> dict:
+    """Shared service KPIs: touchless rate, exception ageing against the SLA (working days from receipt), escalations and volume per processor."""
+    today = data["company"]["as_of"][:10]
+    inv_rows = [r for r in rows if r["kind"] == "invoice"]
+    exc = [r for r in rows if r["findings"] and not r.get("history")]
+
+    def wdays(a: str, b: str) -> int:
+        n, d = 0, d_(a)
+        while d < d_(b):
+            d += timedelta(days=1)
+            if d.weekday() < 5:
+                n += 1
+        return n
+
+    def start(r):
+        x = r["record"]
+        return x.get("received_date") or x.get("requested_on") or x.get("received_on")
+
+    aged = []
+    for r in exc:
+        age = wdays(start(r), today)
+        aged.append({"item_id": r["item_id"], "kind": r["kind"], "vendor_id": r["record"]["vendor_id"], "code": r["findings"][0]["code"], "severity": r["severity"],
+                     "age": age, "escalated": age > sla_days})
+    buckets = [("Within SLA", 0, sla_days), ("1 to 5 days over", sla_days + 1, sla_days + 5), ("More than 5 days over", sla_days + 6, None)]
+    nov = [r for r in inv_rows if r["record"]["received_date"][:7] == data["company"]["period"]]
+    processors = max(1, sum(1 for role in data.get("people", {}).values() if role == "AP processor"))
+    return {"sla_days": sla_days, "touchless": round(sum(1 for r in inv_rows if not r["findings"]) / len(inv_rows), 3) if inv_rows else 0.0,
+            "exceptions": len(exc), "escalated": sum(1 for a in aged if a["escalated"]),
+            "ageing": [{"bucket": b, "count": sum(1 for a in aged if a["age"] >= lo and (hi is None or a["age"] <= hi))} for b, lo, hi in buckets],
+            "items": sorted(aged, key=lambda a: (-a["age"], a["item_id"])), "received_in_period": len(nov), "per_processor": round(len(nov) / processors, 1),
+            "processors": processors}
+
+
+def grir(data: dict) -> dict:
+    """GR/IR position at the period end: goods and services received but not invoiced (accrued at PO price),
+    and invoices received for orders with no receipt."""
+    end = data["company"]["period_end"]
+    invoiced = {i.get("po_number") for i in data["invoices"] if i.get("po_number")}
+    pos = {p["po_number"]: p for p in data["purchase_orders"]}
+    grni = []
+    for g in data["goods_receipts"]:
+        if g["po_number"] in invoiced or g["received_on"] > end:
+            continue
+        p = pos.get(g["po_number"])
+        if not p:
+            continue
+        price = {x["line"]: x["unit_price"] for x in p["lines"]}
+        val = r2(sum(x["qty_received"] * price.get(x["line"], 0) for x in g["lines"]))
+        grni.append({"grn_number": g["grn_number"], "po_number": p["po_number"], "vendor_id": p["vendor_id"], "received_on": g["received_on"], "cost_centre": p["cost_centre"],
+                     "type": g["type"], "value": val, "age": days(g["received_on"], end)})
+    received = {g["po_number"] for g in data["goods_receipts"]}
+    ir = [{"invoice_id": i["invoice_id"], "po_number": i["po_number"], "vendor_id": i["vendor_id"], "net": i["net"]} for i in data["invoices"]
+          if i.get("po_number") and i["status"] == "Open" and i["po_number"] not in received]
+    total = r2(sum(x["value"] for x in grni))
+    journal = [{"account": "Goods received not invoiced (expense or stock)", "cost_centre": x["cost_centre"], "debit": x["value"], "credit": 0.0, "reference": x["grn_number"]} for x in grni]
+    journal.append({"account": "GR/IR clearing accrual", "cost_centre": "", "debit": 0.0, "credit": total, "reference": f"Accrual {data['company']['period_label']}, reverses on {fd(str(d_(end) + timedelta(days=1)))}"})
+    return {"period_end": end, "grni": sorted(grni, key=lambda x: (-x["age"], x["grn_number"])), "total": total, "ir_not_gr": ir,
+            "ir_total": r2(sum(x["net"] for x in ir)), "journal": journal}
 
 
 def position(data: dict, rows: list[dict], decisions: dict | None = None, config: dict | None = None) -> dict:

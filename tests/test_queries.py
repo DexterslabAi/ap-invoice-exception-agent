@@ -20,7 +20,7 @@ def test_queries_are_classified():
 
 def test_every_query_is_in_the_work_queue_with_a_reply_target(rows):
     q = _q(rows)
-    assert len(q) == 10
+    assert len(q) == 11
     assert all(r["findings"] and r["findings"][0]["detail"].get("reply_by") for r in q.values())
     assert all("-13" not in r["findings"][0]["detail"]["reply_by"] for r in q.values())
 

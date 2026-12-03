@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-03 22:34 UTC",
+ "generated_at": "2026-12-03 22:55 UTC",
  "agent_mode": "offline",
  "company": {
   "name": "Harbourline Foods Ltd",
@@ -11,7 +11,14 @@
   "as_of": "2026-11-26 10:00",
   "payment_day": "Thursday",
   "bank_account": "IE** **** **** 2207 (operating account)",
-  "email_domain": "harbourlinefoods.ie"
+  "email_domain": "harbourlinefoods.ie",
+  "house_banks": {
+   "EUR": "Corran Bank, EUR operating account IE** 2207",
+   "GBP": "Corran Bank, GBP account IE** 3104",
+   "USD": "Corran Bank, USD account IE** 4418"
+  },
+  "late_interest_rate": 0.1015,
+  "late_interest_basis": "the reference rate of 2.15% plus 8 percentage points (synthetic)"
  },
  "check_labels": {
   "invoice": {
@@ -90,8 +97,8 @@
    }
   ],
   "dpo": 35.8,
-  "days_to_pay": 27.5,
-  "on_time": 1.0,
+  "days_to_pay": 27.9,
+  "on_time": 0.97,
   "first_pass": 0.927,
   "flagged": 21,
   "by_code": [
@@ -238,7 +245,12 @@
     "wht": 0.0,
     "paid": 1928.64,
     "late": false,
-    "reissue": false
+    "reissue": false,
+    "void": "",
+    "method": "SEPA credit transfer",
+    "house_bank": "Corran Bank, EUR operating account IE** 2207",
+    "value_days": 1,
+    "value_date": "2026-11-27"
    },
    {
     "invoice_id": "INV-4100",
@@ -251,7 +263,12 @@
     "wht": 0.0,
     "paid": 4364.04,
     "late": false,
-    "reissue": false
+    "reissue": false,
+    "void": "",
+    "method": "SEPA credit transfer",
+    "house_bank": "Corran Bank, EUR operating account IE** 2207",
+    "value_days": 1,
+    "value_date": "2026-11-27"
    },
    {
     "invoice_id": "INV-4136",
@@ -264,7 +281,12 @@
     "wht": 0.0,
     "paid": 645.0,
     "late": false,
-    "reissue": false
+    "reissue": false,
+    "void": "",
+    "method": "SEPA credit transfer",
+    "house_bank": "Corran Bank, EUR operating account IE** 2207",
+    "value_days": 1,
+    "value_date": "2026-11-27"
    },
    {
     "invoice_id": "INV-4142",
@@ -277,7 +299,12 @@
     "wht": 0.0,
     "paid": 2640.0,
     "late": false,
-    "reissue": false
+    "reissue": false,
+    "void": "",
+    "method": "SEPA credit transfer",
+    "house_bank": "Corran Bank, EUR operating account IE** 2207",
+    "value_days": 1,
+    "value_date": "2026-11-27"
    },
    {
     "invoice_id": "INV-4148",
@@ -290,7 +317,12 @@
     "wht": 0.0,
     "paid": 988.0,
     "late": false,
-    "reissue": false
+    "reissue": false,
+    "void": "",
+    "method": "SEPA credit transfer",
+    "house_bank": "Corran Bank, EUR operating account IE** 2207",
+    "value_days": 1,
+    "value_date": "2026-11-27"
    },
    {
     "invoice_id": "INV-4172",
@@ -303,7 +335,12 @@
     "wht": 0.0,
     "paid": 6998.7,
     "late": false,
-    "reissue": false
+    "reissue": false,
+    "void": "",
+    "method": "SEPA credit transfer",
+    "house_bank": "Corran Bank, EUR operating account IE** 2207",
+    "value_days": 1,
+    "value_date": "2026-11-27"
    },
    {
     "invoice_id": "INV-4173",
@@ -316,7 +353,12 @@
     "wht": 0.0,
     "paid": 1033.2,
     "late": false,
-    "reissue": false
+    "reissue": false,
+    "void": "",
+    "method": "SEPA credit transfer",
+    "house_bank": "Corran Bank, EUR operating account IE** 2207",
+    "value_days": 1,
+    "value_date": "2026-11-27"
    },
    {
     "invoice_id": "INV-4179",
@@ -329,7 +371,12 @@
     "wht": 0.0,
     "paid": 9685.02,
     "late": false,
-    "reissue": false
+    "reissue": false,
+    "void": "",
+    "method": "SEPA credit transfer",
+    "house_bank": "Corran Bank, EUR operating account IE** 2207",
+    "value_days": 1,
+    "value_date": "2026-11-27"
    },
    {
     "invoice_id": "INV-4181",
@@ -342,7 +389,12 @@
     "wht": 0.0,
     "paid": 4612.5,
     "late": false,
-    "reissue": false
+    "reissue": false,
+    "void": "",
+    "method": "SEPA credit transfer",
+    "house_bank": "Corran Bank, EUR operating account IE** 2207",
+    "value_days": 1,
+    "value_date": "2026-11-27"
    },
    {
     "invoice_id": "INV-4182",
@@ -355,7 +407,12 @@
     "wht": 0.0,
     "paid": 4551.0,
     "late": false,
-    "reissue": false
+    "reissue": false,
+    "void": "",
+    "method": "SEPA credit transfer",
+    "house_bank": "Corran Bank, EUR operating account IE** 2207",
+    "value_days": 1,
+    "value_date": "2026-11-27"
    },
    {
     "invoice_id": "INV-4183",
@@ -368,7 +425,12 @@
     "wht": 0.0,
     "paid": 3145.11,
     "late": false,
-    "reissue": false
+    "reissue": false,
+    "void": "",
+    "method": "SEPA credit transfer",
+    "house_bank": "Corran Bank, EUR operating account IE** 2207",
+    "value_days": 1,
+    "value_date": "2026-11-27"
    },
    {
     "invoice_id": "INV-4186",
@@ -381,7 +443,12 @@
     "wht": 0.0,
     "paid": 7392.3,
     "late": false,
-    "reissue": false
+    "reissue": false,
+    "void": "",
+    "method": "SEPA credit transfer",
+    "house_bank": "Corran Bank, EUR operating account IE** 2207",
+    "value_days": 1,
+    "value_date": "2026-11-27"
    },
    {
     "invoice_id": "INV-4187",
@@ -394,7 +461,12 @@
     "wht": 0.0,
     "paid": 15202.8,
     "late": false,
-    "reissue": false
+    "reissue": false,
+    "void": "",
+    "method": "SEPA credit transfer",
+    "house_bank": "Corran Bank, EUR operating account IE** 2207",
+    "value_days": 1,
+    "value_date": "2026-11-27"
    },
    {
     "invoice_id": "INV-4188",
@@ -407,7 +479,12 @@
     "wht": 0.0,
     "paid": 7650.6,
     "late": false,
-    "reissue": false
+    "reissue": false,
+    "void": "",
+    "method": "SEPA credit transfer",
+    "house_bank": "Corran Bank, EUR operating account IE** 2207",
+    "value_days": 1,
+    "value_date": "2026-11-27"
    },
    {
     "invoice_id": "INV-4189",
@@ -420,7 +497,12 @@
     "wht": 0.0,
     "paid": 1205.4,
     "late": false,
-    "reissue": false
+    "reissue": false,
+    "void": "",
+    "method": "SEPA credit transfer",
+    "house_bank": "Corran Bank, EUR operating account IE** 2207",
+    "value_days": 1,
+    "value_date": "2026-11-27"
    },
    {
     "invoice_id": "INV-4192",
@@ -433,7 +515,12 @@
     "wht": 0.0,
     "paid": 2890.5,
     "late": false,
-    "reissue": false
+    "reissue": false,
+    "void": "",
+    "method": "SEPA credit transfer",
+    "house_bank": "Corran Bank, EUR operating account IE** 2207",
+    "value_days": 1,
+    "value_date": "2026-11-27"
    },
    {
     "invoice_id": "INV-4258",
@@ -446,7 +533,12 @@
     "wht": 0.0,
     "paid": 376.08,
     "late": false,
-    "reissue": false
+    "reissue": false,
+    "void": "",
+    "method": "SEPA credit transfer",
+    "house_bank": "Corran Bank, EUR operating account IE** 2207",
+    "value_days": 1,
+    "value_date": "2026-11-27"
    },
    {
     "invoice_id": "INV-4268",
@@ -459,7 +551,12 @@
     "wht": 0.0,
     "paid": 4869.82,
     "late": false,
-    "reissue": false
+    "reissue": false,
+    "void": "",
+    "method": "SEPA credit transfer",
+    "house_bank": "Corran Bank, EUR operating account IE** 2207",
+    "value_days": 1,
+    "value_date": "2026-11-27"
    },
    {
     "invoice_id": "INV-4283",
@@ -472,7 +569,12 @@
     "wht": 0.0,
     "paid": 5422.46,
     "late": false,
-    "reissue": false
+    "reissue": false,
+    "void": "",
+    "method": "Cross-border transfer (SWIFT)",
+    "house_bank": "Corran Bank, GBP account IE** 3104",
+    "value_days": 2,
+    "value_date": "2026-11-30"
    },
    {
     "invoice_id": "INV-4285",
@@ -485,7 +587,12 @@
     "wht": 0.0,
     "paid": 3840.12,
     "late": false,
-    "reissue": false
+    "reissue": false,
+    "void": "",
+    "method": "SEPA credit transfer",
+    "house_bank": "Corran Bank, EUR operating account IE** 2207",
+    "value_days": 1,
+    "value_date": "2026-11-27"
    }
   ],
   "excluded": [
@@ -623,7 +730,52 @@
   "wht": 0.0,
   "credit_total": -1252.16,
   "payments": 12,
-  "total": 88189.13
+  "prepayments": [
+   {
+    "prepay_id": "DP-0410",
+    "vendor_id": "V-1005",
+    "po_number": "PO-451173",
+    "amount": 2905.51,
+    "paid_on": "2026-10-22",
+    "run_id": "PR-261022",
+    "status": "Open",
+    "reason": "30% down payment on order",
+    "applied": 2905.51,
+    "state": "Cleared against the final invoice"
+   },
+   {
+    "prepay_id": "DP-0417",
+    "vendor_id": "V-1005",
+    "po_number": "PO-451286",
+    "amount": 2820.0,
+    "paid_on": "2026-11-19",
+    "run_id": "PR-261119",
+    "status": "Open",
+    "reason": "30% down payment on custom hoppers, delivery in December",
+    "applied": 0.0,
+    "state": "Open: no final invoice in this run"
+   }
+  ],
+  "prepayment_total": 2905.51,
+  "total": 85283.62,
+  "files": [
+   {
+    "method": "SEPA credit transfer",
+    "currency": "EUR",
+    "house_bank": "Corran Bank, EUR operating account IE** 2207",
+    "value_date": "2026-11-27",
+    "count": 19,
+    "amount": 84018.83
+   },
+   {
+    "method": "Cross-border transfer (SWIFT)",
+    "currency": "GBP",
+    "house_bank": "Corran Bank, GBP account IE** 3104",
+    "value_date": "2026-11-30",
+    "count": 1,
+    "amount": 5422.46
+   }
+  ]
  },
  "rows": [
   {
@@ -1186,7 +1338,7 @@
    "agent": {
     "mode": "offline",
     "summary": "Ardmore Packaging Ltd quoted PO PO-451273, which was raised with another supplier.",
-    "root_cause": "Most likely a keying error by the supplier. Ardmore Packaging Ltd has 24 PO(s) on file, so the buyer should confirm which applies.",
+    "root_cause": "Most likely a keying error by the supplier. Ardmore Packaging Ltd has 25 PO(s) on file, so the buyer should confirm which applies.",
     "recommendation": "Hold for PO confirmation",
     "route_to": "Buyer",
     "recommended_action": "Hold. Buyer Grace Doyle to confirm the correct PO, then rematch.",
@@ -7387,7 +7539,7 @@
     {
      "code": "STATEMENT_GAP",
      "severity": "medium",
-     "message": "1 of 4 statement lines do not agree to the ledger: 02-30418 (not received).",
+     "message": "1 difference between the statement and the ledger: 02-30418 (not received).",
      "value": 2140.8,
      "detail": {
       "category": "Statement reconciliation",
@@ -8095,6 +8247,132 @@
     "related": [
      "INV-4283",
      "INV-4284"
+    ],
+    "approvals_required": 1,
+    "low_confidence": false,
+    "human_review_required": true
+   }
+  },
+  {
+   "item_id": "SQ-611",
+   "kind": "supplier_query",
+   "checks": {
+    "SENDER_CHECK": "pass",
+    "BANK_REQUEST_CHECK": "pass",
+    "INJECTION_CHECK": "pass",
+    "LEDGER_CHECK": "fail"
+   },
+   "findings": [
+    {
+     "code": "STATEMENT_GAP",
+     "severity": "medium",
+     "message": "1 difference between the statement and the ledger: 09-27133 (not on the statement).",
+     "value": 1137.75,
+     "detail": {
+      "category": "Statement reconciliation",
+      "lines": [
+       {
+        "invoice_id": "INV-4243",
+        "invoice_number": "09-31542",
+        "amount": 1654.35,
+        "currency": "EUR",
+        "state": "Paid",
+        "text": "paid on 19 Nov 2026 in payment run PR-261119",
+        "statement_amount": 1654.35
+       },
+       {
+        "invoice_id": "INV-4245",
+        "invoice_number": "09-98635",
+        "amount": 3308.7,
+        "currency": "EUR",
+        "state": "Paid",
+        "text": "paid on 19 Nov 2026 in payment run PR-261119",
+        "statement_amount": 3308.7
+       },
+       {
+        "invoice_id": "INV-4267",
+        "invoice_number": "09-19567",
+        "amount": 8425.5,
+        "currency": "EUR",
+        "state": "Approved",
+        "text": "approved and due on 5 Jan 2027. It will be paid in the first payment run on or after that date",
+        "statement_amount": 8425.5
+       },
+       {
+        "invoice_id": "CN-7002",
+        "invoice_number": "AL-C-0457",
+        "amount": -381.3,
+        "currency": "EUR",
+        "state": "Credit on file",
+        "statement_amount": -381.3,
+        "text": "credit note received. It will be offset against your next payment"
+       },
+       {
+        "invoice_id": "INV-4251",
+        "invoice_number": "09-27133",
+        "amount": 1137.75,
+        "currency": "EUR",
+        "state": "Not on your statement",
+        "code": "QTY_VARIANCE",
+        "text": "on our ledger but not on your statement. Please check your records; its status is: on hold because the quantity invoiced is more than we have received so far",
+        "statement_amount": 0.0
+       }
+      ],
+      "reply_by": "2026-11-27"
+     }
+    }
+   ],
+   "severity": "medium",
+   "impact": 14145.0,
+   "agent": {
+    "mode": "offline",
+    "summary": "Statement reconciliation query from Atlantic Label Printers about 5 invoices. A reply is drafted from the ledger.",
+    "root_cause": "Every invoice quoted is paid or scheduled. Hold reasons are given in supplier-safe wording: fraud, duplicate and screening reviews are never disclosed.",
+    "recommendation": "Send reply",
+    "route_to": "AP team",
+    "recommended_action": "Review the draft and send it to fiona.burke@atlanticlabel.ie, the address on file. Reply by 27 Nov 2026.",
+    "confidence": 0.85,
+    "draft": "To: fiona.burke@atlanticlabel.ie\nSubject: RE: Statement of account, November\n\nDear Fiona,\n\nThank you for your message through our supplier portal of 25 Nov 2026. We have reconciled your statement of account against our ledger:\n\n- Invoice 09-31542, \u20ac1,654.35: paid on 19 Nov 2026 in payment run PR-261119.\n- Invoice 09-98635, \u20ac3,308.70: paid on 19 Nov 2026 in payment run PR-261119.\n- Invoice 09-19567, \u20ac8,425.50: approved and due on 5 Jan 2027. It will be paid in the first payment run on or after that date.\n- Invoice AL-C-0457, -\u20ac381.30: credit note received. It will be offset against your next payment.\n- Invoice 09-27133, \u20ac1,137.75: on our ledger but not on your statement. Please check your records; its status is: on hold because the quantity invoiced is more than we have received so far.\n\nKind regards,\nAccounts payable, Harbourline Foods Ltd",
+    "trace": [
+     {
+      "type": "think",
+      "note": "1 finding. Leading with statement difference (medium)."
+     },
+     {
+      "type": "tool",
+      "tool": "get_vendor",
+      "input": {
+       "vendor_id": "V-1009"
+      },
+      "note": "Load the supplier master record"
+     },
+     {
+      "type": "tool",
+      "tool": "get_supplier_query",
+      "input": {
+       "query_id": "SQ-611"
+      },
+      "note": "Read the message as received"
+     },
+     {
+      "type": "tool",
+      "tool": "search_invoice_history",
+      "input": {
+       "vendor_id": "V-1009"
+      },
+      "note": "Look up the invoices on the supplier's ledger"
+     },
+     {
+      "type": "decide",
+      "note": "Send reply, owner AP team"
+     }
+    ],
+    "related": [
+     "INV-4243",
+     "INV-4245",
+     "INV-4267",
+     "CN-7002",
+     "INV-4251"
     ],
     "approvals_required": 1,
     "low_confidence": false,

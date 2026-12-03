@@ -1,7 +1,7 @@
 """Excel import and export in the layout the web app accepts.
 
 Sheets: Vendors, PurchaseOrders, Receipts, Invoices, CreditNotes, VendorChanges, BankReturns, PaymentRequests,
-SupplierQueries and SupplierStatements.
+SupplierQueries, SupplierStatements and Prepayments.
 Order, receipt and invoice lines are one row per line, with header fields
 repeated on each row. The web app also accepts the Invoices sheet on its own as
 a CSV file, matched against the demo master data.
@@ -28,6 +28,7 @@ PRQ_COLS = ["request_id", "vendor_id", "invoice_id", "invoice_number", "gross", 
             "value_date", "status", "reason"]
 SQ_COLS = ["query_id", "vendor_id", "from_name", "from_email", "channel", "received_on", "subject", "body", "status"]
 SST_COLS = ["query_id", "invoice_number", "invoice_date", "amount"]
+PP_COLS = ["prepay_id", "vendor_id", "po_number", "amount", "paid_on", "run_id", "status", "reason"]
 
 
 def _safe(v):
@@ -65,6 +66,7 @@ def export_template(data: dict, path: Path) -> None:
         ("PaymentRequests", PRQ_COLS, [[c.get(k) for k in PRQ_COLS] for c in data.get("payment_requests", [])]),
         ("SupplierQueries", SQ_COLS, [[q.get(k) for k in SQ_COLS] for q in data.get("supplier_queries", [])]),
         ("SupplierStatements", SST_COLS, [[q["query_id"]] + [s.get(k) for k in SST_COLS[1:]] for q in data.get("supplier_queries", []) for s in q.get("statement") or []]),
+        ("Prepayments", PP_COLS, [[x.get(k) for k in PP_COLS] for x in data.get("prepayments", [])]),
     ]
     wb.remove(wb.active)
     for name, cols, rows in sheets:
@@ -139,7 +141,9 @@ def load_workbook_data(path: Path, base: dict) -> dict:
         sts.setdefault(s(r["query_id"]), []).append({"invoice_number": s(r["invoice_number"]), "invoice_date": s(r.get("invoice_date"))[:10], "amount": float(r["amount"] or 0)})
     queries = [{**{k: s(r.get(k)) for k in SQ_COLS}, "received_on": s(r.get("received_on"))[:10], "status": s(r.get("status")) or "Open",
                 **({"statement": sts[s(r["query_id"])]} if s(r["query_id"]) in sts else {})} for r in rows("SupplierQueries")]
-    return {**{k: base[k] for k in ("company", "people", "schedule")}, "payment_runs": [], "supplier_queries": queries, "watchlist": base.get("watchlist"), "doa": base.get("doa"), "fx_rates": base.get("fx_rates"),
+    return {**{k: base[k] for k in ("company", "people", "schedule")}, "payment_runs": [], "supplier_queries": queries,
+            "prepayments": [{**{k: s(r.get(k)) for k in PP_COLS}, "amount": float(r["amount"] or 0), "paid_on": s(r.get("paid_on"))[:10], "status": s(r.get("status")) or "Open"}
+                            for r in rows("Prepayments")], "watchlist": base.get("watchlist"), "doa": base.get("doa"), "fx_rates": base.get("fx_rates"),
             "payment_requests": reqs, "vendors": vendors, "purchase_orders": list(pos.values()),
             "goods_receipts": list(recs.values()), "invoices": list(invs.values()), "credit_notes": [{k: r.get(k) for k in CN_COLS} for r in rows("CreditNotes")],
             "vendor_changes": changes}

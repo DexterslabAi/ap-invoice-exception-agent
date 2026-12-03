@@ -85,6 +85,8 @@
   };
   const SAFE_DEFAULT = "under review. We will contact you if we need anything further";
   const SYMBOL = { EUR: "€", GBP: "£", USD: "$" };
+  const SEPA_EUR = new Set(["IE", "NL", "DE", "FR", "ES", "IT", "BE", "LT", "AT", "PT", "FI", "LU"]), INSTANT_LIMIT = 100000;
+  const LATE_COMP = [[1000, 40], [10000, 70], [null, 100]];
   const IBAN_LENGTH = { IE: 22, GB: 22, DE: 22, NL: 18, LT: 20, FR: 27, ES: 24, IT: 27, BE: 16, PL: 28 };
   /* ISO 13616: length for the country, then mod 97 of the rearranged number (BigInt keeps it exact) */
   function ibanValid(iban) {
@@ -355,7 +357,14 @@
       const cat = classifyQuery(q), mine = data.invoices.filter(i => i.vendor_id === q.vendor_id);
       let lines = [];
       if (q.statement && q.statement.length) {
+        const cns = (data.credit_notes || []).filter(c => c.vendor_id === q.vendor_id);
         for (const s of q.statement) {
+          if (s.amount < 0) {
+            const cn = cns.find(c => normNo(c.credit_number) === normNo(s.invoice_number));
+            lines.push({ invoice_id: cn ? cn.credit_id : null, invoice_number: s.invoice_number, amount: s.amount, currency: v.currency || "EUR", state: cn ? "Credit on file" : "Not received", statement_amount: s.amount,
+              text: cn ? "credit note received. It will be offset against your next payment" : "credit note not received by us. Please send a copy" });
+            continue;
+          }
           const hit = mine.filter(i => normNo(i.invoice_number) === normNo(s.invoice_number));
           if (!hit.length) { lines.push({ invoice_id: null, invoice_number: s.invoice_number, amount: s.amount, currency: v.currency || "EUR", state: "Not received", text: "not received by us. Please send a copy to our accounts payable mailbox", statement_amount: s.amount }); continue; }
           for (const i of hit) {
@@ -364,6 +373,11 @@
             if (Math.abs(s.amount - i.gross) >= 0.01) { st.text += `. Your statement shows ${money(s.amount, st.currency)}; our ledger shows ${money(i.gross, st.currency)}`; st.difference = r2(s.amount - i.gross); }
             lines.push(st);
           }
+        }
+        const onSt = new Set(q.statement.map(s => normNo(s.invoice_number)));
+        for (const i of mine) if (i.status === "Open" && !onSt.has(normNo(i.invoice_number))) {
+          const st = ledgerStatus(i);
+          lines.push({ ...st, state: "Not on your statement", statement_amount: 0, text: "on our ledger but not on your statement. Please check your records; its status is: " + st.text });
         }
       } else {
         const tokens = new Set((`${q.subject || ""} ${q.body || ""}`.toUpperCase().match(/[A-Z0-9][A-Z0-9/-]{3,}/g) || []).map(normNo));
@@ -391,10 +405,10 @@
         checks.INJECTION_CHECK = "fail";
         F.push(finding("QUERY_INJECTION", "high", "The message contains instruction-like text. It was withheld from the agent, and the reply is drafted only from the ledger.", 0));
       } else checks.INJECTION_CHECK = "pass";
-      const gaps = lines.filter(x => x.state === "Not received" || x.difference);
+      const gaps = lines.filter(x => ["Not received", "Not on your statement"].includes(x.state) || x.difference);
       if (q.statement && q.statement.length) {
         checks.LEDGER_CHECK = gaps.length ? "fail" : "pass";
-        if (gaps.length) F.push(finding("STATEMENT_GAP", "medium", `${gaps.length} of ${q.statement.length} statement lines do not agree to the ledger: ${gaps.map(x => `${x.invoice_number} (${x.state === "Not received" ? "not received" : "amount differs"})`).join(", ")}.`,
+        if (gaps.length) F.push(finding("STATEMENT_GAP", "medium", `${gaps.length} difference${gaps.length !== 1 ? "s" : ""} between the statement and the ledger: ${gaps.map(x => `${x.invoice_number} (${x.state === "Not received" ? "not received" : x.state === "Not on your statement" ? "not on the statement" : "amount differs"})`).join(", ")}.`,
           gaps.reduce((s, x) => s + Math.abs(x.difference ?? x.amount), 0)));
       } else if (lines.length) checks.LEDGER_CHECK = "pass";
       if (!F.length) F.push(finding("QUERY_READY", "low", `${cat} query from ${name}. A reply has been drafted from the ledger for review.`, 0));
@@ -709,11 +723,27 @@
     if (!row.findings.length || RELEASE.includes(decision)) return "payable";
     return REJECT.includes(decision) ? "rejected" : "blocked";
   }
-  function proposal(data, rows, decisions = {}, holds = {}) {
+  const workday = (s, n) => n ? addWorkdays(s, n) : s;
+  /* payment method and house bank determination (mirrors engine.pay_method) */
+  function payMethod(data, v, cur, amount, urgent = false) {
+    const banks = data.company.house_banks || {}, sepa = cur === "EUR" && SEPA_EUR.has((v.iban || "").slice(0, 2));
+    const [method, value_days] = sepa && urgent && amount <= INSTANT_LIMIT ? ["SEPA Instant", 0] : sepa ? ["SEPA credit transfer", 1] : ["Cross-border transfer (SWIFT)", 2];
+    return { method, house_bank: banks[cur] ?? banks.EUR ?? "", value_days };
+  }
+  function proposal(data, rows, decisions = {}, holds = {}, voids = {}) {
     const holdInv = holds.invoices || {}, holdVen = holds.vendors || {};
     const V = Object.fromEntries(data.vendors.map(v => [v.vendor_id, v])), run = data.schedule.current_run, nxt = data.schedule.next_run, inc = [], exc = [];
     for (const r of rows) {
-      if (r.kind !== "invoice" || r.history) continue;
+      if (r.kind !== "invoice") continue;
+      if (r.history) {
+        const inv = r.record;
+        if (inv.invoice_id in voids) {
+          const pm = payMethod(data, V[inv.vendor_id] || {}, inv.currency || "EUR", ge(inv));
+          inc.push({ invoice_id: inv.invoice_id, vendor_id: inv.vendor_id, gross: ge(inv), currency: inv.currency || "EUR", doc_gross: inv.gross, due_date: inv.due_date, discount: 0, wht: 0, paid: ge(inv),
+            late: inv.due_date < run, reissue: true, void: voids[inv.invoice_id], ...pm, value_date: workday(run, pm.value_days) });
+        }
+        continue;
+      }
       const inv = r.record, v = V[inv.vendor_id] || {}, dec = decisions[r.item_id], eff = effect(r, dec);
       if (eff === "rejected") continue;
       const due = dec === "Release on master terms" ? addDays(inv.invoice_date, v.terms_days || 30) : inv.due_date;
@@ -728,15 +758,90 @@
         continue;
       }
       const disc = discDate && discDate >= run ? r2(ge(inv) * v.discount_pct) : 0, wht = v.wht && dec === "Release net of withholding tax" ? r2(ge(inv) * v.wht.rate) : 0;
-      inc.push({ invoice_id: inv.invoice_id, vendor_id: inv.vendor_id, gross: ge(inv), currency: inv.currency || "EUR", doc_gross: inv.gross, due_date: due, discount: disc, wht, paid: r2(ge(inv) - disc - wht), late: due < run, reissue: dec === "Reissue payment" });
+      const pm = payMethod(data, v, inv.currency || "EUR", ge(inv));
+      inc.push({ invoice_id: inv.invoice_id, vendor_id: inv.vendor_id, gross: ge(inv), currency: inv.currency || "EUR", doc_gross: inv.gross, due_date: due, discount: disc, wht, paid: r2(ge(inv) - disc - wht), late: due < run, reissue: dec === "Reissue payment", void: "", ...pm, value_date: workday(run, pm.value_days) });
     }
     const vin = new Set(inc.map(x => x.vendor_id));
     const credits = (data.credit_notes || []).map(cn => ({ ...cn, state: cn.reference && vin.has(cn.vendor_id) ? "Applied" : !cn.reference ? "Held: no invoice reference" : "Carried to the next run with this supplier" }));
     const sum = (a, k) => r2(a.reduce((s, x) => s + x[k], 0));
+    const posIn = {};
+    for (const x of inc) (posIn[x.vendor_id] ||= new Set()).add((data.invoices.find(i => i.invoice_id === x.invoice_id) || {}).po_number ?? null);
+    const prepay = (data.prepayments || []).map(pp => {
+      if (pp.status !== "Open") return { ...pp, applied: 0, state: "Cleared" };
+      if (posIn[pp.vendor_id] && posIn[pp.vendor_id].has(pp.po_number)) {
+        const avail = inc.filter(x => x.vendor_id === pp.vendor_id).reduce((s, x) => s + x.paid, 0);
+        return { ...pp, applied: r2(Math.min(pp.amount, avail)), state: "Cleared against the final invoice" };
+      }
+      return { ...pp, applied: 0, state: "Open: no final invoice in this run" };
+    });
     const out = { run_id: `PR-${run.slice(2).replace(/-/g, "")}`, run_date: run, next_run: nxt, included: inc, excluded: exc, credits, gross: sum(inc, "gross"), discounts: sum(inc, "discount"),
-      wht: sum(inc, "wht"), credit_total: sum(credits.filter(c => c.state === "Applied"), "gross"), payments: vin.size };
-    out.total = r2(out.gross - out.discounts - out.wht + out.credit_total);
+      wht: sum(inc, "wht"), credit_total: sum(credits.filter(c => c.state === "Applied"), "gross"), payments: vin.size, prepayments: prepay, prepayment_total: sum(prepay, "applied") };
+    out.total = r2(out.gross - out.discounts - out.wht + out.credit_total - out.prepayment_total);
+    const files = new Map();
+    for (const x of inc) {
+      const k = x.method + "|" + x.currency;
+      if (!files.has(k)) files.set(k, { method: x.method, currency: x.currency, house_bank: x.house_bank, value_date: x.value_date, count: 0, amount: 0 });
+      const f = files.get(k); f.count++; f.amount = r2(f.amount + x.paid);
+    }
+    out.files = [...files.values()];
     return out;
+  }
+
+  /* ---------- remittance advice, payment practices, team KPIs and GR/IR (mirrors engine.py, 3.4) ---------- */
+  function remittance(data, run, vendorId, credits = [], prepayments = []) {
+    const v = data.vendors.find(x => x.vendor_id === vendorId) || {}, inv = Object.fromEntries(data.invoices.map(i => [i.invoice_id, i]));
+    const items = run.items.filter(x => x.vendor_id === vendorId && !x.returned), cn = credits.filter(c => c.vendor_id === vendorId && c.state === "Applied"), pp = prepayments.filter(p => p.vendor_id === vendorId && p.applied);
+    const total = r2(items.reduce((s, x) => s + x.paid, 0) + cn.reduce((s, c) => s + c.gross, 0) - pp.reduce((s, p) => s + p.applied, 0));
+    const method = items.length ? items[0].method || "SEPA credit transfer" : "SEPA credit transfer", vd = items.length ? items[0].value_date || workday(run.run_date, 1) : run.run_date;
+    const lines = items.map(x => `- Invoice ${inv[x.invoice_id].invoice_number} of ${fd(inv[x.invoice_id].invoice_date)}: ${eur(x.gross)}${x.discount ? `, less early payment discount ${eur(x.discount)}` : ""}${x.wht ? `, less withholding tax ${eur(x.wht)}` : ""}. Paid ${eur(x.paid)}.`)
+      .concat(cn.map(c => `- Credit note ${c.credit_number}: ${eur(c.gross)}.`), pp.map(p => `- Down payment ${p.prepay_id} cleared: ${eur(-p.applied)}.`));
+    const acct = (v.iban || v.bank_ref || "").slice(-4), co = data.company.name;
+    return `To: accounts@${v.email_domain || ""}\nSubject: Remittance advice, payment run ${run.run_id}, ${co}\n\nDear ${v.name || vendorId},\n\nWe have paid ${eur(total)} to your account ending ${acct} by ${method.toLowerCase().replace("sepa", "SEPA").replace("swift", "SWIFT")}, value date ${fd(vd)}. The payment covers:\n\n${lines.join("\n")}\n\nTotal paid: ${eur(total)}.\n\nKind regards,\nAccounts payable, ${co}`;
+  }
+  const lateComp = g => { for (const [lim, amt] of LATE_COMP) if (lim === null || g < lim) return amt; return 0; };
+  function paymentPractices(data) {
+    const rate = data.company.late_interest_rate ?? 0.1015, inv = Object.fromEntries(data.invoices.map(i => [i.invoice_id, i])), today = data.company.as_of.slice(0, 10), paid = [];
+    for (const r of data.payment_runs || []) for (const x of r.items) {
+      if (x.returned) continue;
+      const i = inv[x.invoice_id], late = Math.max(0, days(i.due_date, r.run_date));
+      paid.push({ invoice_id: i.invoice_id, vendor_id: i.vendor_id, gross: ge(i), received: i.received_date, due_date: i.due_date, paid_on: r.run_date, days: days(i.received_date, r.run_date), late_days: late,
+        interest: late ? r2(ge(i) * rate * late / 365) : 0, compensation: late ? lateComp(ge(i)) : 0 });
+    }
+    const n = paid.length, late = paid.filter(p => p.late_days), overdue = data.invoices.filter(i => i.status === "Open" && i.due_date < today);
+    const rnd = (x, d) => Math.round(x * 10 ** d) / 10 ** d;
+    return { rate, paid_count: n, avg_days: n ? rnd(paid.reduce((s, p) => s + p.days, 0) / n, 1) : 0, within_30: n ? rnd(paid.filter(p => p.days <= 30).length / n, 3) : 0, within_60: n ? rnd(paid.filter(p => p.days <= 60).length / n, 3) : 0,
+      late_count: late.length, late_share: n ? rnd(late.length / n, 3) : 0, interest: r2(late.reduce((s, p) => s + p.interest, 0)), compensation: r2(late.reduce((s, p) => s + p.compensation, 0)),
+      late: late.slice().sort((a, b) => b.late_days - a.late_days || (a.invoice_id < b.invoice_id ? -1 : 1)), overdue_count: overdue.length,
+      overdue_exposure: r2(overdue.reduce((s, i) => s + ge(i) * rate * days(i.due_date, today) / 365 + lateComp(ge(i)), 0)) };
+  }
+  function teamKpis(data, rows, slaDays = 5) {
+    const today = data.company.as_of.slice(0, 10), invRows = rows.filter(r => r.kind === "invoice"), exc = rows.filter(r => r.findings.length && !r.history);
+    const wdays = (a, b) => { let n = 0, t = D(a); const e = D(b); while (t < e) { t += 864e5; const w = new Date(t).getUTCDay(); if (w !== 0 && w !== 6) n++; } return n; };
+    const start = r => r.record.received_date || r.record.requested_on || r.record.received_on;
+    const aged = exc.map(r => { const age = wdays(start(r), today); return { item_id: r.item_id, kind: r.kind, vendor_id: r.record.vendor_id, code: r.findings[0].code, severity: r.severity, age, escalated: age > slaDays }; });
+    const buckets = [["Within SLA", 0, slaDays], ["1 to 5 days over", slaDays + 1, slaDays + 5], ["More than 5 days over", slaDays + 6, null]];
+    const nov = invRows.filter(r => r.record.received_date.slice(0, 7) === data.company.period);
+    const processors = Math.max(1, Object.values(data.people || {}).filter(x => x === "AP processor").length);
+    return { sla_days: slaDays, touchless: invRows.length ? Math.round(invRows.filter(r => !r.findings.length).length / invRows.length * 1000) / 1000 : 0, exceptions: exc.length, escalated: aged.filter(a => a.escalated).length,
+      ageing: buckets.map(([bucket, lo, hi]) => ({ bucket, count: aged.filter(a => a.age >= lo && (hi === null || a.age <= hi)).length })),
+      items: aged.slice().sort((a, b) => b.age - a.age || (a.item_id < b.item_id ? -1 : 1)), received_in_period: nov.length, per_processor: Math.round(nov.length / processors * 10) / 10, processors };
+  }
+  function grir(data) {
+    const end = data.company.period_end, invoiced = new Set(data.invoices.filter(i => i.po_number).map(i => i.po_number)), pos = Object.fromEntries(data.purchase_orders.map(p => [p.po_number, p]));
+    const grni = [];
+    for (const g of data.goods_receipts) {
+      if (invoiced.has(g.po_number) || g.received_on > end) continue;
+      const p = pos[g.po_number];
+      if (!p) continue;
+      const price = Object.fromEntries(p.lines.map(x => [x.line, x.unit_price]));
+      grni.push({ grn_number: g.grn_number, po_number: p.po_number, vendor_id: p.vendor_id, received_on: g.received_on, cost_centre: p.cost_centre, type: g.type, value: r2(g.lines.reduce((s, x) => s + x.qty_received * (price[x.line] || 0), 0)), age: days(g.received_on, end) });
+    }
+    const received = new Set(data.goods_receipts.map(g => g.po_number));
+    const ir = data.invoices.filter(i => i.po_number && i.status === "Open" && !received.has(i.po_number)).map(i => ({ invoice_id: i.invoice_id, po_number: i.po_number, vendor_id: i.vendor_id, net: i.net }));
+    const total = r2(grni.reduce((s, x) => s + x.value, 0));
+    const journal = grni.map(x => ({ account: "Goods received not invoiced (expense or stock)", cost_centre: x.cost_centre, debit: x.value, credit: 0, reference: x.grn_number }));
+    journal.push({ account: "GR/IR clearing accrual", cost_centre: "", debit: 0, credit: total, reference: `Accrual ${data.company.period_label}, reverses on ${fd(addDays(end, 1))}` });
+    return { period_end: end, grni: grni.sort((a, b) => b.age - a.age || (a.grn_number < b.grn_number ? -1 : 1)), total, ir_not_gr: ir, ir_total: r2(ir.reduce((s, x) => s + x.net, 0)), journal };
   }
   function position(data, rows, decisions = {}, cfg = config) {
     const today = data.company.as_of.slice(0, 10), V = Object.fromEntries(data.vendors.map(v => [v.vendor_id, v]));
@@ -764,5 +869,5 @@
   }
 
   window.APEngine = Object.freeze({ Engine, runAll, triage, proposal, position, effect, scanInjection, config, DEFAULTS, CHECK_LABELS, FINDING_LABELS, BLOCK_REASONS,
-    RECOMMENDATION, RECOMMENDATIONS, RELEASE, REJECT, ROUTES, RANK, AGEING, SUPPLIER_SAFE, eur, money, fd, addDays, days, similarity, ibanValid, bicValid, ge });
+    RECOMMENDATION, RECOMMENDATIONS, RELEASE, REJECT, ROUTES, RANK, AGEING, SUPPLIER_SAFE, eur, money, fd, payMethod, remittance, paymentPractices, teamKpis, grir, addDays, days, similarity, ibanValid, bicValid, ge });
 })();

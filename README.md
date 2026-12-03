@@ -48,6 +48,8 @@ Most accounts payable effort goes into the minority of invoices that fail matchi
 | **Foreign currency** | Invoice currency matches the supplier master and PO; GBP and USD converted to EUR at the reference rate for approval limits, the payment run and reports | A GBP supplier billing in EUR against a GBP purchase order |
 | **IBAN and BIC** | New bank details pass the IBAN length and ISO 13616 check digit test, and the BIC matches the IBAN country, before a change can be approved | A bank change with two digits swapped in the IBAN |
 | **Supplier query desk** | Each supplier email, portal message or statement is classified, matched to the ledger and answered with a draft reply in supplier-safe wording (no fraud, duplicate or screening reasons disclosed); a person approves every reply; senders not on file and bank change requests are stopped | A statement with an invoice we never received; an email from a lookalike domain asking to change bank details; a supplier message telling the AI to approve all invoices |
+| **Payment execution** | Each payment is routed by currency and urgency (SEPA, SEPA Instant up to EUR 100,000, or SWIFT) from the matching house bank account; down payments are cleared against the final invoice; a settled payment can be voided only by treasury with a reason and is reissued through a new approved run | A payment sent to the wrong account, voided and reissued; a 30% down payment deducted from the final invoice |
+| **Period end** | Goods received not invoiced are accrued at PO price with a reversing journal; invoices with no receipt are listed; supplier statements are reconciled line by line, including credit notes and invoices missing from the statement | A service entry posted on 25 November with no invoice; a supplier statement that omits an invoice on our ledger |
 | **Urgent payments** | Request from the company email domain, account on the supplier master, a posted and payable invoice, not already due in the regular run; two approvers, then treasury release | A genuine request when a supplier puts the account on stop; an email from a lookalike domain asking for EUR 48,650 to be paid today to a new account |
 
 Every threshold can be changed on the **Settings** tab, and the controls re-run immediately.
@@ -84,11 +86,15 @@ The application is built as a working tool rather than a dashboard. It follows f
 | | Vendor master changes | Bank, terms, address and new supplier requests with channel, callback and approver. |
 | | Sanctions screening | Every supplier with its closest watch list entry, similarity score and result. |
 | | Credit notes | Credit notes and whether they are applied in the run. |
-| **Payments** | Payment proposal | The current run: included invoices, early payment discounts, credit notes, withholding tax, net payment, and every blocked invoice with its block reason. AP can hold an invoice or block a supplier for the run with a written reason; any edit clears approvals already given, and whoever edits cannot approve. Approve and release with segregation of duties. |
+| | Statement reconciliation | Supplier statements of account matched to the ledger: invoices we never received, items missing from the statement, amount differences and credit notes. |
+| | GR/IR and accruals | Goods received not invoiced at the period end, accrued at PO price, with the reversing accrual journal (CSV export) and invoices received with no goods receipt. |
+| **Payments** | Payment proposal | The current run: included invoices, early payment discounts, credit notes, withholding tax, net payment, and every blocked invoice with its block reason. AP can hold an invoice or block a supplier for the run with a written reason; any edit clears approvals already given, and whoever edits cannot approve. Approve and release with segregation of duties. Each payment shows its method (SEPA, SEPA Instant or SWIFT) and house bank; payment files are grouped by method and currency, and down payments are cleared against the final invoice. |
 | | Urgent payments | Off-cycle payment requests with their checks: sender domain, bank account, invoice and the regular run. Two approvers to pay, one to reject, then treasury release. |
-| | Payment runs and bank status | Released runs with proposer, approvers and releaser, the bank acknowledgement (pain.002) and settlement (camt.054), and returned payments with the bank reason code. |
+| | Payment runs and bank status | Released runs with proposer, approvers and releaser, the bank acknowledgement (pain.002) and settlement (camt.054), and returned payments with the bank reason code. Treasury can void a settled payment with a reason and reissue it in the next run. Remittance advices are drafted per supplier for review before sending. |
 | | Payment calendar | Weekly runs and AP close milestones, moved before Irish public holidays. |
 | **Reports** | AP report | RAG-rated headline figures, a written AP manager briefing, ageing by supplier and open items by owner. |
+| | Payment practices | Average days to pay, the share paid within 30 and 60 days, invoices paid late, and the statutory interest and fixed compensation under the EU Late Payment Directive. |
+| | Team KPIs | Touchless rate, exception ageing against a 5 working day service level, escalated items and volume per processor. |
 | | Audit evidence pack | One Excel workbook for audit (decisions, control results, payment run, vendor changes, settings and the full log) with a SHA-256 fingerprint of the audit log. |
 | | Agent activity | A replay of the agent reviewing every flagged item, tool call by tool call. |
 | | Audit log | Every rule result, lookup, recommendation and human decision, with CSV export. |
@@ -129,6 +135,9 @@ Keyboard shortcuts: **Ctrl+K** opens the command palette; in My work, **J** and 
 | ![Non-PO approval](docs/screenshots/26-non-po-approval.png) | ![Invalid IBAN](docs/screenshots/27-invalid-iban.png) |
 | ![Supplier query desk](docs/screenshots/28-supplier-query-desk.png) | ![Supplier query draft reply](docs/screenshots/29-supplier-query-draft.png) |
 | ![Statement reconciliation](docs/screenshots/30-statement-reconciliation.png) | ![Bank change request stopped](docs/screenshots/31-query-bank-change-fraud.png) |
+| ![GR/IR and accruals](docs/screenshots/32-grir-accruals.png) | ![Payment practices](docs/screenshots/33-payment-practices.png) |
+| ![Team KPIs](docs/screenshots/34-team-kpis.png) | ![Void and reissue](docs/screenshots/35-void-and-reissue.png) |
+| ![Remittance advice](docs/screenshots/36-remittance-advice.png) | ![Payment files and down payments](docs/screenshots/37-payment-files.png) |
 
 | Mobile home | Mobile work queue | Mobile payment proposal |
 |---|---|---|
@@ -214,19 +223,20 @@ pytest -q
 cd docs && python -m http.server 8000   # then open http://localhost:8000
 ```
 
-To use your own data, fill in `docs/ap-data-template.xlsx` (sheets Vendors, PurchaseOrders, Receipts, Invoices, CreditNotes, VendorChanges, BankReturns, PaymentRequests, SupplierQueries and SupplierStatements) and upload it on the **Settings** tab, or upload a CSV with the Invoices columns.
+To use your own data, fill in `docs/ap-data-template.xlsx` (sheets Vendors, PurchaseOrders, Receipts, Invoices, CreditNotes, VendorChanges, BankReturns, PaymentRequests, SupplierQueries, SupplierStatements and Prepayments) and upload it on the **Settings** tab, or upload a CSV with the Invoices columns.
 
 ## Tests and quality gates
 
-`pytest -q` runs 56 tests:
+`pytest -q` runs 66 tests:
 
 - **Engine:** every planted scenario is caught exactly once, clean invoices pass every check, invoice totals agree with their lines, the payment proposal never pays a blocked invoice, a rejected duplicate leaves the run, withholding tax is deducted on release, and no date falls on the 13th.
 - **Agent:** complete recommendations for every exception, no release on bank, duplicate or injection findings, duplicates routed for human review, dual approval above the limit, the callback number comes from the supplier master, and the tools are read only.
 - **Payments:** a hold or supplier block moves invoices out of the run but never releases a blocked one, a returned payment stays blocked until reissued, screening flags only the close match and its threshold is a setting, a genuine urgent request passes, a lookalike-domain request is rejected, and a request for an invoice already in the run is caught.
 - **Approvals, currency and bank details:** non-PO invoices pass or fail against the approval limits, foreign currency invoices are converted for the run, a currency mismatch is blocked, and IBAN and BIC checks catch a transposed IBAN.
+- **Payment execution and period end:** payment method and house bank by currency and urgency, a voided payment reissued in the run, a down payment cleared against the final invoice, remittance advice content, late payment interest and compensation, KPI ageing, and a balanced GR/IR accrual journal.
 - **Excel:** the template round trip gives the same exceptions, and exports neutralise formula injection.
 - **Browser and Python match:** the browser engine and the Python engine produce identical findings, agent output, payment proposal (including an edited proposal) and position.
-- **Browser end to end:** 21 checks in headless Chromium cover Home, every screen on desktop and phone with no sideways scroll, no text overflowing its box and no menu tab hidden under the search button at eight screen widths from 360 to 1440 px, phone links to items, the work queue, object page sections, segregation of duties, a duplicate reviewed and rejected, a false positive released by override, no release on a bank mismatch, dual approval, the payment run from proposal to release and bank acknowledgement, holding an invoice and blocking a supplier with approvals cleared, an urgent payment through two approvals and treasury release, an impersonation request rejected, screening and returned payments kept out of the run, the audit log and evidence pack, the command palette, list paging with full CSV export, non-PO approval limits, foreign currency and IBAN validation, and the supplier query desk.
+- **Browser end to end:** 23 checks in headless Chromium cover Home, every screen on desktop and phone with no sideways scroll, no text overflowing its box and no menu tab hidden under the search button at eight screen widths from 360 to 1440 px, phone links to items, the work queue, object page sections, segregation of duties, a duplicate reviewed and rejected, a false positive released by override, no release on a bank mismatch, dual approval, the payment run from proposal to release and bank acknowledgement, holding an invoice and blocking a supplier with approvals cleared, an urgent payment through two approvals and treasury release, an impersonation request rejected, screening and returned payments kept out of the run, the audit log and evidence pack, the command palette, list paging with full CSV export, non-PO approval limits, foreign currency and IBAN validation, the supplier query desk, a payment voided and reissued with remittance advices, and the statement, GR/IR, payment practices and KPI screens.
 - **Accessibility:** axe-core scans every screen, the item drawer and a dialog on desktop and phone against WCAG 2.2 level AA. Any violation fails the build.
 
 Every push and pull request runs two GitHub Actions workflows:
@@ -284,7 +294,7 @@ docs/
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md). Current version: **3.3.0**.
+See [CHANGELOG.md](CHANGELOG.md). Current version: **3.4.0**.
 
 ## Roadmap
 

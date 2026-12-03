@@ -26,6 +26,8 @@ COMPANY = {
     "name": "Harbourline Foods Ltd", "entity": "IE01", "currency": "EUR", "period": "2026-11",
     "period_label": "November 2026", "period_end": "2026-11-30", "as_of": AS_OF,
     "payment_day": "Thursday", "bank_account": "IE** **** **** 2207 (operating account)", "email_domain": "harbourlinefoods.ie",
+    "house_banks": {"EUR": "Corran Bank, EUR operating account IE** 2207", "GBP": "Corran Bank, GBP account IE** 3104", "USD": "Corran Bank, USD account IE** 4418"},
+    "late_interest_rate": 0.1015, "late_interest_basis": "the reference rate of 2.15% plus 8 percentage points (synthetic)",
 }
 
 # Demo users and their roles. Buyers and requesters are business users outside AP.
@@ -393,6 +395,11 @@ def build_dataset(seed: int = SEED) -> dict:
         else:
             before_due = [r for r in cand if d_(r) <= d_(inv["due_date"])]
             pay = before_due[-1] if before_due else cand[0]
+            # A few invoices missed their run (approval came late) and were paid in a later run, after the due date.
+            late_runs = [r for r in cand if d_(r) > d_(inv["due_date"])]
+            n_late = sum(1 for x in runs.values() for _ in x)
+            if n_late % 23 == 7 and late_runs and late_runs[min(1, len(late_runs) - 1)] <= "2026-11-12":
+                pay = late_runs[min(1, len(late_runs) - 1)]
         if pay in runs:
             disc = round(inv["gross"] * v["discount_pct"], 2) if disc_date and d_(pay) <= disc_date else 0.0
             runs[pay].append({"invoice_id": inv["invoice_id"], "vendor_id": inv["vendor_id"], "gross": inv["gross"], "discount": disc, "paid": round(inv["gross"] - disc, 2)})
@@ -502,6 +509,21 @@ def build_dataset(seed: int = SEED) -> dict:
          "reason": "Final payment for the new hopper line. The supplier will stop work today unless paid. I am in a board meeting all day, so please process it now and keep it confidential."},
     ]
 
+    # ---- goods and services received in November, not yet invoiced at the period end (GR/IR) ----
+    for vid, on in (("V-1001", date(2026, 11, 20)), ("V-1008", date(2026, 11, 24)), ("V-1006", date(2026, 11, 25)), ("V-1011", date(2026, 10, 27))):
+        po = make_po(vid, on - timedelta(days=10))
+        make_receipt(po, on)
+    # ---- down payments (prepayments) paid on purchase orders ----
+    pp_inv = next((i for i in invoices if i["vendor_id"] == "V-1005" and i["status"] == "Open" and id(i) not in {id(x) for x in S.values()}
+                   and i["due_date"] < NEXT_RUN and i.get("po_number")), None)
+    prepayments = []
+    if pp_inv:
+        prepayments.append({"prepay_id": "DP-0410", "vendor_id": "V-1005", "po_number": pp_inv["po_number"], "amount": round(pp_inv["gross"] * 0.3, 2),
+                            "paid_on": "2026-10-22", "run_id": "PR-261022", "status": "Open", "reason": "30% down payment on order"})
+    hop = make_po("V-1005", date(2026, 11, 18), lines=[{"line": 1, "sku": "ST-077", "description": "Stainless hopper, custom", "qty": 4, "unit_price": 2350.00}])
+    prepayments.append({"prepay_id": "DP-0417", "vendor_id": "V-1005", "po_number": hop["po_number"], "amount": 2820.00,
+                        "paid_on": "2026-11-19", "run_id": "PR-261119", "status": "Open", "reason": "30% down payment on custom hoppers, delivery in December"})
+
     supplier_queries = build_queries(invoices, payment_runs, S, V)
 
     byv = {v["vendor_id"]: v for v in vendors}
@@ -523,7 +545,7 @@ def build_dataset(seed: int = SEED) -> dict:
     return {
         "company": dict(COMPANY), "people": dict(PEOPLE), "vendors": vendors, "purchase_orders": pos, "goods_receipts": receipts,
         "invoices": invoices, "credit_notes": credit_notes, "vendor_changes": vendor_changes, "payment_runs": payment_runs,
-        "payment_requests": payment_requests, "supplier_queries": supplier_queries, "watchlist": json.loads(json.dumps(WATCHLIST)),
+        "payment_requests": payment_requests, "supplier_queries": supplier_queries, "prepayments": prepayments, "watchlist": json.loads(json.dumps(WATCHLIST)),
         "doa": json.loads(json.dumps(DOA)), "fx_rates": json.loads(json.dumps(FX_RATES)),
         "schedule": {"current_run": CURRENT_RUN, "next_run": NEXT_RUN},
     }
@@ -585,6 +607,13 @@ def build_queries(invoices: list, payment_runs: list, S: dict, V: dict) -> list:
     q.append({"query_id": "SQ-610", "vendor_id": "V-1017", "from_name": "Harriet Cole", "from_email": f"harriet.cole@{dom('V-1017')}", "channel": "Email", "received_on": "2026-11-25",
               "subject": "Payment of our November invoices",
               "body": f"Good morning,\n\nPlease could you confirm payment dates for {fx[0]['invoice_number']} and {fx[1]['invoice_number']}?{sig}Harriet Cole\nPennine Flavour Systems Ltd"})
+    al_paid, al_open = paid("V-1009")[-2:], [i for i in invoices if i["vendor_id"] == "V-1009" and i["status"] == "Open"]
+    q.append({"query_id": "SQ-611", "vendor_id": "V-1009", "from_name": "Fiona Burke", "from_email": f"fiona.burke@{dom('V-1009')}", "channel": "Vendor portal", "received_on": "2026-11-25",
+              "subject": "Statement of account, November",
+              "body": f"Hello,\n\nOur November statement is attached. Please let us know if anything does not agree with your records.{sig}Fiona Burke\nAtlantic Label Printers",
+              "statement": [{"invoice_number": i["invoice_number"], "invoice_date": i["invoice_date"], "amount": i["gross"]} for i in al_paid]
+              + [{"invoice_number": i["invoice_number"], "invoice_date": i["invoice_date"], "amount": i["gross"]} for i in al_open[1:]]
+              + [{"invoice_number": "AL-C-0457", "invoice_date": "2026-11-18", "amount": -381.30}]})
     for x in q:
         x["status"] = "Open"
     return q

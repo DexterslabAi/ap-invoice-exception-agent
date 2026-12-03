@@ -9,7 +9,14 @@
   "as_of": "2026-11-26 10:00",
   "payment_day": "Thursday",
   "bank_account": "IE** **** **** 2207 (operating account)",
-  "email_domain": "harbourlinefoods.ie"
+  "email_domain": "harbourlinefoods.ie",
+  "house_banks": {
+   "EUR": "Corran Bank, EUR operating account IE** 2207",
+   "GBP": "Corran Bank, GBP account IE** 3104",
+   "USD": "Corran Bank, USD account IE** 4418"
+  },
+  "late_interest_rate": 0.1015,
+  "late_interest_basis": "the reference rate of 2.15% plus 8 percentage points (synthetic)"
  },
  "people": {
   "Rahul Dilip Kumar": "AP manager",
@@ -7477,6 +7484,122 @@
      "unit_price": 186.0
     }
    ]
+  },
+  {
+   "po_number": "PO-451282",
+   "vendor_id": "V-1001",
+   "currency": "EUR",
+   "buyer": "Aoife Byrne",
+   "cost_centre": "CC-310 Quality",
+   "created": "2026-11-10",
+   "status": "Open",
+   "approved_by": "Budget holder",
+   "lines": [
+    {
+     "line": 1,
+     "sku": "PK-220",
+     "description": "Corrugated shipper 400x300",
+     "qty": 2000,
+     "unit_price": 1.85
+    },
+    {
+     "line": 2,
+     "sku": "PK-118",
+     "description": "Tray insert, food grade",
+     "qty": 4000,
+     "unit_price": 0.62
+    }
+   ]
+  },
+  {
+   "po_number": "PO-451283",
+   "vendor_id": "V-1008",
+   "currency": "EUR",
+   "buyer": "Grace Doyle",
+   "cost_centre": "CC-310 Quality",
+   "created": "2026-11-14",
+   "status": "Open",
+   "approved_by": "Budget holder",
+   "lines": [
+    {
+     "line": 1,
+     "sku": "RM-210",
+     "description": "Whole milk powder, 25kg",
+     "qty": 4,
+     "unit_price": 96.0
+    }
+   ]
+  },
+  {
+   "po_number": "PO-451284",
+   "vendor_id": "V-1006",
+   "currency": "EUR",
+   "buyer": "Orla Keane",
+   "cost_centre": "CC-210 Warehouse",
+   "created": "2026-11-15",
+   "status": "Open",
+   "approved_by": "Budget holder",
+   "lines": [
+    {
+     "line": 1,
+     "sku": "FC-022",
+     "description": "Washroom service, monthly",
+     "qty": 1,
+     "unit_price": 420.0
+    },
+    {
+     "line": 2,
+     "sku": "FC-010",
+     "description": "Deep clean, production hall",
+     "qty": 4,
+     "unit_price": 1850.0
+    }
+   ]
+  },
+  {
+   "po_number": "PO-451285",
+   "vendor_id": "V-1011",
+   "currency": "EUR",
+   "buyer": "Orla Keane",
+   "cost_centre": "CC-410 Facilities",
+   "created": "2026-10-17",
+   "status": "Open",
+   "approved_by": "Budget holder",
+   "lines": [
+    {
+     "line": 1,
+     "sku": "LB-101",
+     "description": "Petri dishes, case of 500",
+     "qty": 8,
+     "unit_price": 118.0
+    },
+    {
+     "line": 2,
+     "sku": "LB-208",
+     "description": "Nitrile gloves, case",
+     "qty": 20,
+     "unit_price": 64.5
+    }
+   ]
+  },
+  {
+   "po_number": "PO-451286",
+   "vendor_id": "V-1005",
+   "currency": "EUR",
+   "buyer": "Aoife Byrne",
+   "cost_centre": "CC-410 Facilities",
+   "created": "2026-11-18",
+   "status": "Open",
+   "approved_by": "Budget holder",
+   "lines": [
+    {
+     "line": 1,
+     "sku": "ST-077",
+     "description": "Stainless hopper, custom",
+     "qty": 4,
+     "unit_price": 2350.0
+    }
+   ]
   }
  ],
  "goods_receipts": [
@@ -12054,6 +12177,70 @@
      "qty_received": 20
     }
    ]
+  },
+  {
+   "grn_number": "GRN-7233",
+   "type": "Goods receipt",
+   "po_number": "PO-451282",
+   "received_on": "2026-11-20",
+   "received_by": "Goods-in, Warehouse A",
+   "lines": [
+    {
+     "line": 1,
+     "qty_received": 2000
+    },
+    {
+     "line": 2,
+     "qty_received": 4000
+    }
+   ]
+  },
+  {
+   "grn_number": "GRN-7234",
+   "type": "Goods receipt",
+   "po_number": "PO-451283",
+   "received_on": "2026-11-24",
+   "received_by": "Goods-in, Warehouse A",
+   "lines": [
+    {
+     "line": 1,
+     "qty_received": 4
+    }
+   ]
+  },
+  {
+   "grn_number": "SES-8048",
+   "type": "Service entry",
+   "po_number": "PO-451284",
+   "received_on": "2026-11-25",
+   "received_by": "Orla Keane",
+   "lines": [
+    {
+     "line": 1,
+     "qty_received": 1
+    },
+    {
+     "line": 2,
+     "qty_received": 4
+    }
+   ]
+  },
+  {
+   "grn_number": "GRN-7235",
+   "type": "Goods receipt",
+   "po_number": "PO-451285",
+   "received_on": "2026-10-27",
+   "received_by": "Goods-in, Cork",
+   "lines": [
+    {
+     "line": 1,
+     "qty_received": 8
+    },
+    {
+     "line": 2,
+     "qty_received": 20
+    }
+   ]
   }
  ],
  "invoices": [
@@ -12343,8 +12530,8 @@
    "note_on_invoice": null,
    "due_date": "2026-10-20",
    "status": "Paid",
-   "paid_on": "2026-10-15",
-   "payment_run": "PR-261015",
+   "paid_on": "2026-10-29",
+   "payment_run": "PR-261029",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
    "gross_eur": 4723.2
@@ -13157,8 +13344,8 @@
    "note_on_invoice": null,
    "due_date": "2026-10-26",
    "status": "Paid",
-   "paid_on": "2026-10-22",
-   "payment_run": "PR-261022",
+   "paid_on": "2026-11-05",
+   "payment_run": "PR-261105",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
    "gross_eur": 9102.0
@@ -13995,8 +14182,8 @@
    "note_on_invoice": null,
    "due_date": "2026-10-18",
    "status": "Paid",
-   "paid_on": "2026-10-15",
-   "payment_run": "PR-261015",
+   "paid_on": "2026-10-29",
+   "payment_run": "PR-261029",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
    "gross_eur": 3040.56
@@ -14892,8 +15079,8 @@
    "note_on_invoice": null,
    "due_date": "2026-10-26",
    "status": "Paid",
-   "paid_on": "2026-10-22",
-   "payment_run": "PR-261022",
+   "paid_on": "2026-11-05",
+   "payment_run": "PR-261105",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
    "gross_eur": 1643.53
@@ -15865,8 +16052,8 @@
    "note_on_invoice": null,
    "due_date": "2026-11-03",
    "status": "Paid",
-   "paid_on": "2026-10-29",
-   "payment_run": "PR-261029",
+   "paid_on": "2026-11-12",
+   "payment_run": "PR-261112",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
    "gross_eur": 15719.4
@@ -22809,13 +22996,6 @@
      "paid": 3120.0
     },
     {
-     "invoice_id": "INV-4008",
-     "vendor_id": "V-1009",
-     "gross": 4723.2,
-     "discount": 0.0,
-     "paid": 4723.2
-    },
-    {
      "invoice_id": "INV-4016",
      "vendor_id": "V-1011",
      "gross": 590.0,
@@ -22872,13 +23052,6 @@
      "paid": 6045.45
     },
     {
-     "invoice_id": "INV-4054",
-     "vendor_id": "V-1005",
-     "gross": 3040.56,
-     "discount": 0.0,
-     "paid": 3040.56
-    },
-    {
      "invoice_id": "INV-4058",
      "vendor_id": "V-1006",
      "gross": 516.6,
@@ -22914,7 +23087,7 @@
      "paid": 13018.32
     }
    ],
-   "total": 86136.73,
+   "total": 78372.97,
    "discounts": 326.44,
    "bank_ack": "Accepted (pain.002)",
    "bank_status": "Settled (camt.054)"
@@ -22958,13 +23131,6 @@
      "gross": 2728.0,
      "discount": 0.0,
      "paid": 2728.0
-    },
-    {
-     "invoice_id": "INV-4031",
-     "vendor_id": "V-1009",
-     "gross": 9102.0,
-     "discount": 0.0,
-     "paid": 9102.0
     },
     {
      "invoice_id": "INV-4064",
@@ -23014,13 +23180,6 @@
      "gross": 14602.56,
      "discount": 0.0,
      "paid": 14602.56
-    },
-    {
-     "invoice_id": "INV-4078",
-     "vendor_id": "V-1003",
-     "gross": 1643.53,
-     "discount": 0.0,
-     "paid": 1643.53
     },
     {
      "invoice_id": "INV-4079",
@@ -23086,7 +23245,7 @@
      "paid": 12208.29
     }
    ],
-   "total": 109428.1,
+   "total": 98682.57,
    "discounts": 523.55,
    "bank_ack": "Accepted (pain.002)",
    "bank_status": "Settled (camt.054)"
@@ -23109,6 +23268,13 @@
      "gross": 4255.8,
      "discount": 0.0,
      "paid": 4255.8
+    },
+    {
+     "invoice_id": "INV-4008",
+     "vendor_id": "V-1009",
+     "gross": 4723.2,
+     "discount": 0.0,
+     "paid": 4723.2
     },
     {
      "invoice_id": "INV-4009",
@@ -23144,6 +23310,13 @@
      "gross": 2584.0,
      "discount": 0.0,
      "paid": 2584.0
+    },
+    {
+     "invoice_id": "INV-4054",
+     "vendor_id": "V-1005",
+     "gross": 3040.56,
+     "discount": 0.0,
+     "paid": 3040.56
     },
     {
      "invoice_id": "INV-4057",
@@ -23223,13 +23396,6 @@
      "paid": 15466.02
     },
     {
-     "invoice_id": "INV-4104",
-     "vendor_id": "V-1006",
-     "gross": 15719.4,
-     "discount": 0.0,
-     "paid": 15719.4
-    },
-    {
      "invoice_id": "INV-4106",
      "vendor_id": "V-1007",
      "gross": 1450.17,
@@ -23272,7 +23438,7 @@
      "paid": 5114.34
     }
    ],
-   "total": 144773.68,
+   "total": 136818.04,
    "discounts": 172.32,
    "bank_ack": "Accepted (pain.002)",
    "bank_status": "Settled (camt.054)"
@@ -23311,6 +23477,13 @@
      "paid": 2361.6
     },
     {
+     "invoice_id": "INV-4031",
+     "vendor_id": "V-1009",
+     "gross": 9102.0,
+     "discount": 0.0,
+     "paid": 9102.0
+    },
+    {
      "invoice_id": "INV-4033",
      "vendor_id": "V-1010",
      "gross": 797.04,
@@ -23337,6 +23510,13 @@
      "gross": 4440.0,
      "discount": 0.0,
      "paid": 4440.0
+    },
+    {
+     "invoice_id": "INV-4078",
+     "vendor_id": "V-1003",
+     "gross": 1643.53,
+     "discount": 0.0,
+     "paid": 1643.53
     },
     {
      "invoice_id": "INV-4108",
@@ -23444,7 +23624,7 @@
      "paid": 6088.5
     }
    ],
-   "total": 136354.92,
+   "total": 147100.45,
    "discounts": 179.89,
    "bank_ack": "Accepted (pain.002)",
    "bank_status": "Settled (camt.054)"
@@ -23509,6 +23689,13 @@
      "gross": 848.0,
      "discount": 0.0,
      "paid": 848.0
+    },
+    {
+     "invoice_id": "INV-4104",
+     "vendor_id": "V-1006",
+     "gross": 15719.4,
+     "discount": 0.0,
+     "paid": 15719.4
     },
     {
      "invoice_id": "INV-4130",
@@ -23651,7 +23838,7 @@
      "paid": 9392.48
     }
    ],
-   "total": 161000.88,
+   "total": 176720.28,
    "discounts": 663.12,
    "bank_ack": "Accepted (pain.002)",
    "bank_status": "Settled (camt.054)"
@@ -24008,6 +24195,61 @@
    "subject": "Payment of our November invoices",
    "body": "Good morning,\n\nPlease could you confirm payment dates for PFS-11872 and PFS-11940?\n\nKind regards,\nHarriet Cole\nPennine Flavour Systems Ltd",
    "status": "Open"
+  },
+  {
+   "query_id": "SQ-611",
+   "vendor_id": "V-1009",
+   "from_name": "Fiona Burke",
+   "from_email": "fiona.burke@atlanticlabel.ie",
+   "channel": "Vendor portal",
+   "received_on": "2026-11-25",
+   "subject": "Statement of account, November",
+   "body": "Hello,\n\nOur November statement is attached. Please let us know if anything does not agree with your records.\n\nKind regards,\nFiona Burke\nAtlantic Label Printers",
+   "statement": [
+    {
+     "invoice_number": "09-31542",
+     "invoice_date": "2026-11-14",
+     "amount": 1654.35
+    },
+    {
+     "invoice_number": "09-98635",
+     "invoice_date": "2026-11-15",
+     "amount": 3308.7
+    },
+    {
+     "invoice_number": "09-19567",
+     "invoice_date": "2026-11-21",
+     "amount": 8425.5
+    },
+    {
+     "invoice_number": "AL-C-0457",
+     "invoice_date": "2026-11-18",
+     "amount": -381.3
+    }
+   ],
+   "status": "Open"
+  }
+ ],
+ "prepayments": [
+  {
+   "prepay_id": "DP-0410",
+   "vendor_id": "V-1005",
+   "po_number": "PO-451173",
+   "amount": 2905.51,
+   "paid_on": "2026-10-22",
+   "run_id": "PR-261022",
+   "status": "Open",
+   "reason": "30% down payment on order"
+  },
+  {
+   "prepay_id": "DP-0417",
+   "vendor_id": "V-1005",
+   "po_number": "PO-451286",
+   "amount": 2820.0,
+   "paid_on": "2026-11-19",
+   "run_id": "PR-261119",
+   "status": "Open",
+   "reason": "30% down payment on custom hoppers, delivery in December"
   }
  ],
  "watchlist": {
