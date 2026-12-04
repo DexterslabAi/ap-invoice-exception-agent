@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-03 22:55 UTC",
+ "generated_at": "2026-12-03 23:54 UTC",
  "agent_mode": "offline",
  "company": {
   "name": "Harbourline Foods Ltd",
@@ -38,7 +38,9 @@
    "RETURN_CHECK": "No returned payment outstanding",
    "SANCTIONS_CHECK": "Supplier clear of watch list screening",
    "CURRENCY_CHECK": "Currency matches the PO and supplier master",
-   "DOA_CHECK": "Non-PO spend approved within delegated authority"
+   "DOA_CHECK": "Non-PO spend approved within delegated authority",
+   "CAPTURE_CHECK": "Captured fields above the confidence threshold",
+   "IC_CHECK": "Intercompany invoice agrees with the partner's receivable"
   },
   "vendor_change": {
    "MAKER_CHECKER": "Approver is not the requester",
@@ -63,17 +65,17 @@
   }
  },
  "position": {
-  "open_count": 118,
-  "open_gross": 613127.25,
+  "open_count": 120,
+  "open_gross": 640777.25,
   "overdue_count": 5,
   "overdue_gross": 37085.69,
-  "due_7": 153661.78,
-  "due_30": 507382.58,
+  "due_7": 171861.78,
+  "due_30": 535032.58,
   "ageing": [
    {
     "bucket": "Not yet due",
-    "count": 113,
-    "gross": 576041.56
+    "count": 115,
+    "gross": 603691.56
    },
    {
     "bucket": "1 to 30 days",
@@ -96,11 +98,11 @@
     "gross": 0.0
    }
   ],
-  "dpo": 35.8,
-  "days_to_pay": 27.9,
+  "dpo": 36.7,
+  "days_to_pay": 28.0,
   "on_time": 0.97,
-  "first_pass": 0.927,
-  "flagged": 21,
+  "first_pass": 0.92,
+  "flagged": 23,
   "by_code": [
    {
     "code": "BANK_MISMATCH",
@@ -194,6 +196,13 @@
     "severity": "medium"
    },
    {
+    "code": "LOW_CAPTURE",
+    "label": "Low capture confidence",
+    "count": 1,
+    "value": 1525.2,
+    "severity": "medium"
+   },
+   {
     "code": "VAT_TREATMENT",
     "label": "Wrong VAT treatment",
     "count": 1,
@@ -205,6 +214,13 @@
     "label": "Quantity variance",
     "count": 1,
     "value": 185.0,
+    "severity": "medium"
+   },
+   {
+    "code": "IC_MISMATCH",
+    "label": "Intercompany difference",
+    "count": 1,
+    "value": 90.0,
     "severity": "medium"
    },
    {
@@ -247,6 +263,7 @@
     "late": false,
     "reissue": false,
     "void": "",
+    "early": false,
     "method": "SEPA credit transfer",
     "house_bank": "Corran Bank, EUR operating account IE** 2207",
     "value_days": 1,
@@ -265,6 +282,7 @@
     "late": false,
     "reissue": false,
     "void": "",
+    "early": false,
     "method": "SEPA credit transfer",
     "house_bank": "Corran Bank, EUR operating account IE** 2207",
     "value_days": 1,
@@ -283,6 +301,7 @@
     "late": false,
     "reissue": false,
     "void": "",
+    "early": false,
     "method": "SEPA credit transfer",
     "house_bank": "Corran Bank, EUR operating account IE** 2207",
     "value_days": 1,
@@ -301,6 +320,7 @@
     "late": false,
     "reissue": false,
     "void": "",
+    "early": false,
     "method": "SEPA credit transfer",
     "house_bank": "Corran Bank, EUR operating account IE** 2207",
     "value_days": 1,
@@ -319,6 +339,7 @@
     "late": false,
     "reissue": false,
     "void": "",
+    "early": false,
     "method": "SEPA credit transfer",
     "house_bank": "Corran Bank, EUR operating account IE** 2207",
     "value_days": 1,
@@ -337,6 +358,7 @@
     "late": false,
     "reissue": false,
     "void": "",
+    "early": false,
     "method": "SEPA credit transfer",
     "house_bank": "Corran Bank, EUR operating account IE** 2207",
     "value_days": 1,
@@ -355,6 +377,7 @@
     "late": false,
     "reissue": false,
     "void": "",
+    "early": false,
     "method": "SEPA credit transfer",
     "house_bank": "Corran Bank, EUR operating account IE** 2207",
     "value_days": 1,
@@ -373,6 +396,7 @@
     "late": false,
     "reissue": false,
     "void": "",
+    "early": false,
     "method": "SEPA credit transfer",
     "house_bank": "Corran Bank, EUR operating account IE** 2207",
     "value_days": 1,
@@ -391,6 +415,7 @@
     "late": false,
     "reissue": false,
     "void": "",
+    "early": false,
     "method": "SEPA credit transfer",
     "house_bank": "Corran Bank, EUR operating account IE** 2207",
     "value_days": 1,
@@ -409,6 +434,7 @@
     "late": false,
     "reissue": false,
     "void": "",
+    "early": false,
     "method": "SEPA credit transfer",
     "house_bank": "Corran Bank, EUR operating account IE** 2207",
     "value_days": 1,
@@ -427,6 +453,7 @@
     "late": false,
     "reissue": false,
     "void": "",
+    "early": false,
     "method": "SEPA credit transfer",
     "house_bank": "Corran Bank, EUR operating account IE** 2207",
     "value_days": 1,
@@ -445,6 +472,7 @@
     "late": false,
     "reissue": false,
     "void": "",
+    "early": false,
     "method": "SEPA credit transfer",
     "house_bank": "Corran Bank, EUR operating account IE** 2207",
     "value_days": 1,
@@ -463,6 +491,7 @@
     "late": false,
     "reissue": false,
     "void": "",
+    "early": false,
     "method": "SEPA credit transfer",
     "house_bank": "Corran Bank, EUR operating account IE** 2207",
     "value_days": 1,
@@ -481,6 +510,7 @@
     "late": false,
     "reissue": false,
     "void": "",
+    "early": false,
     "method": "SEPA credit transfer",
     "house_bank": "Corran Bank, EUR operating account IE** 2207",
     "value_days": 1,
@@ -499,6 +529,7 @@
     "late": false,
     "reissue": false,
     "void": "",
+    "early": false,
     "method": "SEPA credit transfer",
     "house_bank": "Corran Bank, EUR operating account IE** 2207",
     "value_days": 1,
@@ -517,6 +548,7 @@
     "late": false,
     "reissue": false,
     "void": "",
+    "early": false,
     "method": "SEPA credit transfer",
     "house_bank": "Corran Bank, EUR operating account IE** 2207",
     "value_days": 1,
@@ -535,6 +567,7 @@
     "late": false,
     "reissue": false,
     "void": "",
+    "early": false,
     "method": "SEPA credit transfer",
     "house_bank": "Corran Bank, EUR operating account IE** 2207",
     "value_days": 1,
@@ -553,6 +586,7 @@
     "late": false,
     "reissue": false,
     "void": "",
+    "early": false,
     "method": "SEPA credit transfer",
     "house_bank": "Corran Bank, EUR operating account IE** 2207",
     "value_days": 1,
@@ -571,6 +605,7 @@
     "late": false,
     "reissue": false,
     "void": "",
+    "early": false,
     "method": "Cross-border transfer (SWIFT)",
     "house_bank": "Corran Bank, GBP account IE** 3104",
     "value_days": 2,
@@ -589,6 +624,7 @@
     "late": false,
     "reissue": false,
     "void": "",
+    "early": false,
     "method": "SEPA credit transfer",
     "house_bank": "Corran Bank, EUR operating account IE** 2207",
     "value_days": 1,
@@ -757,6 +793,9 @@
    }
   ],
   "prepayment_total": 2905.51,
+  "recoveries": [],
+  "recovery_total": 0.0,
+  "early_total": 0.0,
   "total": 85283.62,
   "files": [
    {
@@ -1320,7 +1359,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [
     {
@@ -1638,7 +1679,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -1728,7 +1771,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [
     {
@@ -1857,7 +1902,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2010,7 +2057,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2046,7 +2095,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2172,7 +2223,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2253,7 +2306,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2325,7 +2380,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2361,7 +2418,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2415,7 +2474,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2478,7 +2539,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2523,7 +2586,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2613,7 +2678,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2640,7 +2707,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2694,7 +2763,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2730,7 +2801,9 @@
     "RETURN_CHECK": "fail",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [
     {
@@ -2822,7 +2895,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2849,7 +2924,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2876,7 +2953,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2912,7 +2991,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2948,7 +3029,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2975,7 +3058,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3011,7 +3096,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3038,7 +3125,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3065,7 +3154,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3101,7 +3192,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3128,7 +3221,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3155,7 +3250,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3182,7 +3279,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3209,7 +3308,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3245,7 +3346,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3272,7 +3375,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3299,7 +3404,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3326,7 +3433,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3353,7 +3462,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [
     {
@@ -3440,12 +3551,83 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "fail",
+    "IC_CHECK": "skipped"
    },
-   "findings": [],
-   "severity": null,
-   "impact": 0.0,
-   "agent": null
+   "findings": [
+    {
+     "code": "LOW_CAPTURE",
+     "severity": "medium",
+     "message": "Captured by OCR from paper scan with low confidence on the invoice number (71%) and gross amount (58%). Check the values against the invoice image before payment.",
+     "value": 1525.2,
+     "detail": {
+      "fields": [
+       {
+        "field": "invoice_number",
+        "label": "invoice number",
+        "confidence": 0.71
+       },
+       {
+        "field": "gross",
+        "label": "gross amount",
+        "confidence": 0.58
+       }
+      ],
+      "channel": "Paper scan"
+     }
+    }
+   ],
+   "severity": "medium",
+   "impact": 1525.2,
+   "agent": {
+    "mode": "offline",
+    "summary": "Corrib Pallet Company invoice 12-49552 arrived as a paper scan and OCR read the invoice number (71%) and gross amount (58%) with low confidence.",
+    "root_cause": "Every other control passes on the values as captured, and 22 earlier invoices from Corrib Pallet Company are on file. A misread amount or invoice number would pay the wrong sum or defeat the duplicate check, so a person compares the values with the image first.",
+    "recommendation": "Release after checking the image",
+    "route_to": "AP team",
+    "recommended_action": "Compare the low-confidence values with the invoice image. If they agree, release; if not, correct the capture and re-run the controls.",
+    "confidence": 0.8,
+    "draft": "To: AP team\nSubject: Check captured values, invoice 12-49552\n\nOCR confidence is low on the invoice number (71%) and gross amount (58%) for Corrib Pallet Company invoice 12-49552 (\u20ac1,525.20). Please compare with the scanned image before release. Ask Corrib Pallet Company to send future invoices by PEPPOL or PDF to remove manual capture.",
+    "trace": [
+     {
+      "type": "think",
+      "note": "1 finding. Leading with low capture confidence (medium)."
+     },
+     {
+      "type": "tool",
+      "tool": "get_vendor",
+      "input": {
+       "vendor_id": "V-1012"
+      },
+      "note": "Load the supplier master record"
+     },
+     {
+      "type": "tool",
+      "tool": "get_purchase_order",
+      "input": {
+       "po_number": "PO-451192"
+      },
+      "note": "Load the PO and agreed prices"
+     },
+     {
+      "type": "tool",
+      "tool": "search_invoice_history",
+      "input": {
+       "vendor_id": "V-1012"
+      },
+      "note": "Compare with the supplier's usual invoice amounts"
+     },
+     {
+      "type": "decide",
+      "note": "Release after checking the image, owner AP team"
+     }
+    ],
+    "related": [],
+    "approvals_required": 1,
+    "low_confidence": false,
+    "human_review_required": true
+   }
   },
   {
    "item_id": "INV-4197",
@@ -3476,7 +3658,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3503,7 +3687,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3530,7 +3716,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3557,7 +3745,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3584,7 +3774,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3611,7 +3803,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3638,7 +3832,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3665,7 +3861,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3701,7 +3899,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3728,7 +3928,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3755,7 +3957,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3791,7 +3995,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3818,7 +4024,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3845,7 +4053,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3872,7 +4082,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3899,7 +4111,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3935,7 +4149,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3962,7 +4178,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [
     {
@@ -4058,7 +4276,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4085,7 +4305,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4121,7 +4343,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [
     {
@@ -4221,7 +4445,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4248,7 +4474,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4275,7 +4503,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4302,7 +4532,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [
     {
@@ -4386,7 +4618,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4413,7 +4647,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [
     {
@@ -4490,7 +4726,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4517,7 +4755,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4544,7 +4784,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4580,7 +4822,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4616,7 +4860,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4643,7 +4889,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4670,7 +4918,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4697,7 +4947,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4724,7 +4976,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4751,7 +5005,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4778,7 +5034,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4805,7 +5063,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4841,7 +5101,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4877,7 +5139,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4904,7 +5168,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4931,7 +5197,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [
     {
@@ -5008,7 +5276,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [
     {
@@ -5113,7 +5383,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [
     {
@@ -5209,7 +5481,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [
     {
@@ -5300,7 +5574,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -5327,7 +5603,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -5354,7 +5632,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [
     {
@@ -5436,7 +5716,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -5463,7 +5745,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -5490,7 +5774,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [
     {
@@ -5564,7 +5850,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -5591,7 +5879,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -5618,7 +5908,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -5645,7 +5937,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [
     {
@@ -5729,7 +6023,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -5756,7 +6052,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -5783,7 +6081,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -5810,7 +6110,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [
     {
@@ -5888,7 +6190,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -5915,7 +6219,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -5942,7 +6248,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -5969,7 +6277,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [
     {
@@ -6064,7 +6374,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -6091,7 +6403,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -6118,7 +6432,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -6145,7 +6461,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [
     {
@@ -6232,7 +6550,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -6259,7 +6579,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -6286,7 +6608,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -6313,7 +6637,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -6340,7 +6666,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -6367,7 +6695,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "fail",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [
     {
@@ -6455,7 +6785,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -6482,7 +6814,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -6509,7 +6843,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -6536,7 +6872,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -6563,7 +6901,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "fail",
-    "DOA_CHECK": "skipped"
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [
     {
@@ -6640,7 +6980,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "pass"
+    "DOA_CHECK": "pass",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -6667,7 +7009,9 @@
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
     "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "fail"
+    "DOA_CHECK": "fail",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped"
    },
    "findings": [
     {
@@ -6714,6 +7058,116 @@
     ],
     "related": [],
     "approvals_required": 2,
+    "low_confidence": false,
+    "human_review_required": true
+   }
+  },
+  {
+   "item_id": "INV-4287",
+   "kind": "invoice",
+   "checks": {},
+   "findings": [],
+   "severity": null,
+   "impact": 0.0,
+   "agent": null
+  },
+  {
+   "item_id": "INV-4288",
+   "kind": "invoice",
+   "checks": {
+    "BANK_CHECK": "pass",
+    "COOLING_CHECK": "pass",
+    "INJECTION_CHECK": "pass",
+    "DUPLICATE_CHECK": "pass",
+    "VAT_CHECK": "pass",
+    "VAT_TREATMENT_CHECK": "pass",
+    "PO_FOUND": "skipped",
+    "VENDOR_MATCH": "skipped",
+    "PRICE_MATCH": "skipped",
+    "RECEIPT_FOUND": "skipped",
+    "QTY_MATCH": "skipped",
+    "TERMS_CHECK": "pass",
+    "WHT_CHECK": "skipped",
+    "RETURN_CHECK": "pass",
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "pass",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "pass"
+   },
+   "findings": [],
+   "severity": null,
+   "impact": 0.0,
+   "agent": null
+  },
+  {
+   "item_id": "INV-4289",
+   "kind": "invoice",
+   "checks": {
+    "BANK_CHECK": "pass",
+    "COOLING_CHECK": "pass",
+    "INJECTION_CHECK": "pass",
+    "DUPLICATE_CHECK": "pass",
+    "VAT_CHECK": "pass",
+    "VAT_TREATMENT_CHECK": "pass",
+    "PO_FOUND": "skipped",
+    "VENDOR_MATCH": "skipped",
+    "PRICE_MATCH": "skipped",
+    "RECEIPT_FOUND": "skipped",
+    "QTY_MATCH": "skipped",
+    "TERMS_CHECK": "pass",
+    "WHT_CHECK": "skipped",
+    "RETURN_CHECK": "pass",
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "pass",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "fail"
+   },
+   "findings": [
+    {
+     "code": "IC_MISMATCH",
+     "severity": "medium",
+     "message": "Harbourline Foods BV (NL01) records \u20ac9,540.00 for HFBV-26-0447; our invoice is \u20ac9,450.00, a difference of \u20ac90.00. Netting waits until both entities agree.",
+     "value": 90.0,
+     "detail": {
+      "entity": "NL01",
+      "partner_amount": 9540.0,
+      "partner_document": "HFBV-26-0447"
+     }
+    }
+   ],
+   "severity": "medium",
+   "impact": 90.0,
+   "agent": {
+    "mode": "offline",
+    "summary": "Intercompany invoice HFBV-26-0447 from Harbourline Foods BV (NL01) is \u20ac9,450.00 in our books but \u20ac9,540.00 in the partner's.",
+    "root_cause": "Intercompany balances must agree before monthly netting and group consolidation. A difference of this size is usually a keying error on one side.",
+    "recommendation": "Agree with partner before netting",
+    "route_to": "Group reporting team",
+    "recommended_action": "Hold from netting. Group reporting to agree the amount with NL01; the entity with the error posts a correction, then the invoice joins the next netting cycle.",
+    "confidence": 0.9,
+    "draft": "To: Group reporting, NL01 finance\nSubject: Intercompany difference, HFBV-26-0447\n\nWe hold HFBV-26-0447 at \u20ac9,450.00; your receivable shows \u20ac9,540.00. Please confirm the correct amount so the correcting entry can be posted before netting.",
+    "trace": [
+     {
+      "type": "think",
+      "note": "1 finding. Leading with intercompany difference (medium)."
+     },
+     {
+      "type": "tool",
+      "tool": "get_vendor",
+      "input": {
+       "vendor_id": "V-1020"
+      },
+      "note": "Load the supplier master record"
+     },
+     {
+      "type": "decide",
+      "note": "Agree with partner before netting, owner Group reporting team"
+     }
+    ],
+    "related": [],
+    "approvals_required": 1,
     "low_confidence": false,
     "human_review_required": true
    }

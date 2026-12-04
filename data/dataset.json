@@ -470,6 +470,31 @@
    "email_domain": "whitmorequinn.ie",
    "iban": "IE84HBRN10191019100942",
    "bic": "HBRNIE2D"
+  },
+  {
+   "vendor_id": "V-1020",
+   "name": "Harbourline Foods BV",
+   "country": "NL",
+   "category": "Intercompany",
+   "vat_number": "NL8204417B01",
+   "vat_treatment": "Reverse charge (EU services)",
+   "bank_ref": "NL** **** **** 7730",
+   "bank_last_changed": "2022-04-04",
+   "bank_verified_by_callback": true,
+   "payment_terms": "NET30",
+   "terms_days": 30,
+   "discount_pct": 0.0,
+   "discount_days": 0,
+   "receipt_type": "None (non-PO spend)",
+   "contact_phone_on_file": "+31 20 555 0177",
+   "status": "Active",
+   "created_on": "2022-04-04",
+   "wht": null,
+   "currency": "EUR",
+   "email_domain": "harbourlinefoods.nl",
+   "iban": "NL65POLD1020107730",
+   "bic": "POLDNL2A",
+   "intercompany": "NL01"
   }
  ],
  "purchase_orders": [
@@ -12274,7 +12299,10 @@
    "payment_run": "PR-261001",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 381.3
+   "gross_eur": 381.3,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4002",
@@ -12318,7 +12346,10 @@
    "payment_run": "PR-261001",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 5376.33
+   "gross_eur": 5376.33,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4003",
@@ -12350,7 +12381,18 @@
    "payment_run": "PR-261001",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 17343.0
+   "gross_eur": 17343.0,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.94,
+    "invoice_date": 0.9,
+    "po_number": 0.91,
+    "net": 0.91,
+    "vat": 0.94,
+    "gross": 0.98,
+    "bank_ref": 0.94
+   }
   },
   {
    "invoice_id": "INV-4004",
@@ -12388,7 +12430,18 @@
    "payment_run": "PR-261001",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 4595.28
+   "gross_eur": 4595.28,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.97,
+    "invoice_date": 0.91,
+    "po_number": 0.93,
+    "net": 0.96,
+    "vat": 0.97,
+    "gross": 0.9,
+    "bank_ref": 0.91
+   }
   },
   {
    "invoice_id": "INV-4005",
@@ -12426,7 +12479,18 @@
    "payment_run": "PR-261029",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 4255.8
+   "gross_eur": 4255.8,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.9,
+    "invoice_date": 0.9,
+    "po_number": 0.95,
+    "net": 0.9,
+    "vat": 0.96,
+    "gross": 0.97,
+    "bank_ref": 0.99
+   }
   },
   {
    "invoice_id": "INV-4006",
@@ -12458,7 +12522,10 @@
    "payment_run": "PR-261015",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 3120.0
+   "gross_eur": 3120.0,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4007",
@@ -12490,7 +12557,10 @@
    "payment_run": "PR-261001",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 2361.6
+   "gross_eur": 2361.6,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4008",
@@ -12534,7 +12604,18 @@
    "payment_run": "PR-261029",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 4723.2
+   "gross_eur": 4723.2,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.95,
+    "invoice_date": 0.94,
+    "po_number": 0.91,
+    "net": 0.96,
+    "vat": 0.92,
+    "gross": 0.91,
+    "bank_ref": 0.93
+   }
   },
   {
    "invoice_id": "INV-4009",
@@ -12572,7 +12653,18 @@
    "payment_run": "PR-261029",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 6309.9
+   "gross_eur": 6309.9,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.89,
+    "invoice_date": 0.89,
+    "po_number": 0.89,
+    "net": 0.97,
+    "vat": 0.98,
+    "gross": 0.93,
+    "bank_ref": 0.96
+   }
   },
   {
    "invoice_id": "INV-4010",
@@ -12610,7 +12702,18 @@
    "payment_run": "PR-261105",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 3188.16
+   "gross_eur": 3188.16,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.96,
+    "invoice_date": 0.93,
+    "po_number": 0.97,
+    "net": 0.91,
+    "vat": 0.95,
+    "gross": 0.93,
+    "bank_ref": 0.93
+   }
   },
   {
    "invoice_id": "INV-4011",
@@ -12654,7 +12757,18 @@
    "payment_run": "PR-261001",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 10701.0
+   "gross_eur": 10701.0,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.92,
+    "invoice_date": 0.94,
+    "po_number": 0.94,
+    "net": 0.91,
+    "vat": 0.98,
+    "gross": 0.95,
+    "bank_ref": 0.88
+   }
   },
   {
    "invoice_id": "INV-4012",
@@ -12692,7 +12806,18 @@
    "payment_run": "PR-261001",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 13443.9
+   "gross_eur": 13443.9,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.95,
+    "invoice_date": 0.92,
+    "po_number": 0.99,
+    "net": 0.93,
+    "vat": 0.87,
+    "gross": 0.96,
+    "bank_ref": 0.95
+   }
   },
   {
    "invoice_id": "INV-4013",
@@ -12730,7 +12855,18 @@
    "payment_run": "PR-261001",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 3747.81
+   "gross_eur": 3747.81,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.98,
+    "invoice_date": 0.94,
+    "po_number": 0.97,
+    "net": 0.95,
+    "vat": 0.92,
+    "gross": 0.88,
+    "bank_ref": 0.92
+   }
   },
   {
    "invoice_id": "INV-4014",
@@ -12774,7 +12910,10 @@
    "payment_run": "PR-261001",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 2035.65
+   "gross_eur": 2035.65,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4015",
@@ -12806,7 +12945,10 @@
    "payment_run": "PR-261001",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 1062.72
+   "gross_eur": 1062.72,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4016",
@@ -12838,7 +12980,10 @@
    "payment_run": "PR-261015",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 590.0
+   "gross_eur": 590.0,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4017",
@@ -12882,7 +13027,18 @@
    "payment_run": "PR-261022",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 7822.8
+   "gross_eur": 7822.8,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.94,
+    "invoice_date": 0.93,
+    "po_number": 0.95,
+    "net": 0.95,
+    "vat": 0.91,
+    "gross": 0.95,
+    "bank_ref": 0.97
+   }
   },
   {
    "invoice_id": "INV-4018",
@@ -12920,7 +13076,18 @@
    "payment_run": "PR-261001",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 12575.52
+   "gross_eur": 12575.52,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.96,
+    "invoice_date": 0.97,
+    "po_number": 0.9,
+    "net": 0.96,
+    "vat": 0.92,
+    "gross": 0.89,
+    "bank_ref": 0.9
+   }
   },
   {
    "invoice_id": "INV-4019",
@@ -12952,7 +13119,10 @@
    "payment_run": "PR-261001",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 3837.6
+   "gross_eur": 3837.6,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4020",
@@ -12984,7 +13154,18 @@
    "payment_run": "PR-261008",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 4551.0
+   "gross_eur": 4551.0,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.9,
+    "invoice_date": 0.96,
+    "po_number": 0.86,
+    "net": 0.89,
+    "vat": 0.93,
+    "gross": 0.92,
+    "bank_ref": 0.87
+   }
   },
   {
    "invoice_id": "INV-4021",
@@ -13016,7 +13197,10 @@
    "payment_run": "PR-261022",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 1872.0
+   "gross_eur": 1872.0,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4022",
@@ -13048,7 +13232,10 @@
    "payment_run": "PR-261008",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 1269.36
+   "gross_eur": 1269.36,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4023",
@@ -13080,7 +13267,18 @@
    "payment_run": "PR-261105",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 501.84
+   "gross_eur": 501.84,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.89,
+    "invoice_date": 0.97,
+    "po_number": 0.98,
+    "net": 0.96,
+    "vat": 0.91,
+    "gross": 0.96,
+    "bank_ref": 0.96
+   }
   },
   {
    "invoice_id": "INV-4024",
@@ -13112,7 +13310,18 @@
    "payment_run": "PR-261008",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 2275.5
+   "gross_eur": 2275.5,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.91,
+    "invoice_date": 0.9,
+    "po_number": 0.94,
+    "net": 0.91,
+    "vat": 0.92,
+    "gross": 0.88,
+    "bank_ref": 0.89
+   }
   },
   {
    "invoice_id": "INV-4025",
@@ -13144,7 +13353,18 @@
    "payment_run": "PR-261105",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 2361.6
+   "gross_eur": 2361.6,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.94,
+    "invoice_date": 0.93,
+    "po_number": 0.94,
+    "net": 0.9,
+    "vat": 0.95,
+    "gross": 0.89,
+    "bank_ref": 0.95
+   }
   },
   {
    "invoice_id": "INV-4026",
@@ -13182,7 +13402,10 @@
    "payment_run": "PR-261022",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 1502.5
+   "gross_eur": 1502.5,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4027",
@@ -13214,7 +13437,18 @@
    "payment_run": "PR-261008",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 1506.75
+   "gross_eur": 1506.75,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.91,
+    "invoice_date": 0.94,
+    "po_number": 0.91,
+    "net": 0.89,
+    "vat": 0.88,
+    "gross": 0.96,
+    "bank_ref": 0.91
+   }
   },
   {
    "invoice_id": "INV-4028",
@@ -13246,7 +13480,10 @@
    "payment_run": "PR-261008",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 5166.0
+   "gross_eur": 5166.0,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4029",
@@ -13284,7 +13521,10 @@
    "payment_run": "PR-261022",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 2728.0
+   "gross_eur": 2728.0,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4030",
@@ -13316,7 +13556,18 @@
    "payment_run": "PR-261008",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 6826.5
+   "gross_eur": 6826.5,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.93,
+    "invoice_date": 0.9,
+    "po_number": 0.86,
+    "net": 0.96,
+    "vat": 0.94,
+    "gross": 0.87,
+    "bank_ref": 0.88
+   }
   },
   {
    "invoice_id": "INV-4031",
@@ -13348,7 +13599,18 @@
    "payment_run": "PR-261105",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 9102.0
+   "gross_eur": 9102.0,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.97,
+    "invoice_date": 0.95,
+    "po_number": 0.99,
+    "net": 0.93,
+    "vat": 0.98,
+    "gross": 0.9,
+    "bank_ref": 0.98
+   }
   },
   {
    "invoice_id": "INV-4032",
@@ -13380,7 +13642,10 @@
    "payment_run": "PR-261008",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 944.64
+   "gross_eur": 944.64,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4033",
@@ -13418,7 +13683,18 @@
    "payment_run": "PR-261105",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 797.04
+   "gross_eur": 797.04,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.91,
+    "invoice_date": 0.9,
+    "po_number": 0.95,
+    "net": 0.9,
+    "vat": 0.94,
+    "gross": 0.99,
+    "bank_ref": 0.89
+   }
   },
   {
    "invoice_id": "INV-4034",
@@ -13456,7 +13732,18 @@
    "payment_run": "PR-261008",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 5931.06
+   "gross_eur": 5931.06,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.92,
+    "invoice_date": 0.97,
+    "po_number": 0.88,
+    "net": 0.91,
+    "vat": 0.94,
+    "gross": 0.88,
+    "bank_ref": 0.89
+   }
   },
   {
    "invoice_id": "INV-4035",
@@ -13494,7 +13781,10 @@
    "payment_run": "PR-261029",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 3650.0
+   "gross_eur": 3650.0,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4036",
@@ -13526,7 +13816,10 @@
    "payment_run": "PR-261008",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 1525.2
+   "gross_eur": 1525.2,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4037",
@@ -13558,7 +13851,18 @@
    "payment_run": "PR-261112",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 3148.8
+   "gross_eur": 3148.8,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.96,
+    "invoice_date": 0.89,
+    "po_number": 0.95,
+    "net": 0.94,
+    "vat": 0.92,
+    "gross": 0.88,
+    "bank_ref": 0.91
+   }
   },
   {
    "invoice_id": "INV-4038",
@@ -13590,7 +13894,10 @@
    "payment_run": "PR-261008",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 1217.7
+   "gross_eur": 1217.7,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4039",
@@ -13628,7 +13935,10 @@
    "payment_run": "PR-261029",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 3792.0
+   "gross_eur": 3792.0,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4040",
@@ -13666,7 +13976,18 @@
    "payment_run": "PR-261008",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 3201.69
+   "gross_eur": 3201.69,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.88,
+    "invoice_date": 0.98,
+    "po_number": 0.9,
+    "net": 0.94,
+    "vat": 0.97,
+    "gross": 0.98,
+    "bank_ref": 0.93
+   }
   },
   {
    "invoice_id": "INV-4041",
@@ -13698,7 +14019,18 @@
    "payment_run": "PR-261008",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 762.6
+   "gross_eur": 762.6,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.95,
+    "invoice_date": 0.98,
+    "po_number": 0.87,
+    "net": 0.94,
+    "vat": 0.9,
+    "gross": 0.98,
+    "bank_ref": 0.9
+   }
   },
   {
    "invoice_id": "INV-4042",
@@ -13736,7 +14068,18 @@
    "payment_run": "PR-261015",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 11168.4
+   "gross_eur": 11168.4,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.96,
+    "invoice_date": 0.89,
+    "po_number": 0.88,
+    "net": 0.89,
+    "vat": 0.87,
+    "gross": 0.88,
+    "bank_ref": 0.96
+   }
   },
   {
    "invoice_id": "INV-4043",
@@ -13780,7 +14123,18 @@
    "payment_run": "PR-261001",
    "discount_taken": 57.63,
    "fx_rate": 1.0,
-   "gross_eur": 5762.55
+   "gross_eur": 5762.55,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.95,
+    "invoice_date": 0.91,
+    "po_number": 0.92,
+    "net": 0.97,
+    "vat": 0.93,
+    "gross": 0.96,
+    "bank_ref": 0.96
+   }
   },
   {
    "invoice_id": "INV-4044",
@@ -13818,7 +14172,18 @@
    "payment_run": "PR-261015",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 5928.6
+   "gross_eur": 5928.6,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.98,
+    "invoice_date": 0.92,
+    "po_number": 0.96,
+    "net": 0.94,
+    "vat": 0.87,
+    "gross": 0.95,
+    "bank_ref": 0.96
+   }
   },
   {
    "invoice_id": "INV-4045",
@@ -13850,7 +14215,18 @@
    "payment_run": "PR-261112",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 1426.8
+   "gross_eur": 1426.8,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.96,
+    "invoice_date": 0.97,
+    "po_number": 0.94,
+    "net": 0.94,
+    "vat": 0.93,
+    "gross": 0.94,
+    "bank_ref": 0.9
+   }
   },
   {
    "invoice_id": "INV-4046",
@@ -13888,7 +14264,18 @@
    "payment_run": "PR-261015",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 6287.76
+   "gross_eur": 6287.76,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.97,
+    "invoice_date": 0.92,
+    "po_number": 0.9,
+    "net": 0.91,
+    "vat": 0.88,
+    "gross": 0.92,
+    "bank_ref": 0.98
+   }
   },
   {
    "invoice_id": "INV-4047",
@@ -13932,7 +14319,10 @@
    "payment_run": "PR-261015",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 5221.35
+   "gross_eur": 5221.35,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4048",
@@ -13964,7 +14354,10 @@
    "payment_run": "PR-261029",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 1180.0
+   "gross_eur": 1180.0,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4049",
@@ -14002,7 +14395,10 @@
    "payment_run": "PR-261015",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 3095.91
+   "gross_eur": 3095.91,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4050",
@@ -14040,7 +14436,10 @@
    "payment_run": "PR-261015",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 10282.8
+   "gross_eur": 10282.8,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4051",
@@ -14072,7 +14471,18 @@
    "payment_run": "PR-261112",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 947.1
+   "gross_eur": 947.1,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.99,
+    "invoice_date": 0.93,
+    "po_number": 0.99,
+    "net": 0.94,
+    "vat": 0.88,
+    "gross": 0.96,
+    "bank_ref": 0.97
+   }
   },
   {
    "invoice_id": "INV-4052",
@@ -14110,7 +14520,18 @@
    "payment_run": "PR-261015",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 6045.45
+   "gross_eur": 6045.45,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.98,
+    "invoice_date": 0.97,
+    "po_number": 0.88,
+    "net": 0.95,
+    "vat": 0.89,
+    "gross": 0.92,
+    "bank_ref": 0.96
+   }
   },
   {
    "invoice_id": "INV-4053",
@@ -14154,7 +14575,10 @@
    "payment_run": "PR-261029",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 2584.0
+   "gross_eur": 2584.0,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4054",
@@ -14186,7 +14610,18 @@
    "payment_run": "PR-261029",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 3040.56
+   "gross_eur": 3040.56,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.91,
+    "invoice_date": 0.89,
+    "po_number": 0.94,
+    "net": 0.98,
+    "vat": 0.97,
+    "gross": 0.92,
+    "bank_ref": 0.9
+   }
   },
   {
    "invoice_id": "INV-4055",
@@ -14224,7 +14659,18 @@
    "payment_run": "PR-261001",
    "discount_taken": 76.51,
    "fx_rate": 1.0,
-   "gross_eur": 7650.6
+   "gross_eur": 7650.6,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.98,
+    "invoice_date": 0.98,
+    "po_number": 0.95,
+    "net": 0.98,
+    "vat": 0.91,
+    "gross": 0.95,
+    "bank_ref": 0.93
+   }
   },
   {
    "invoice_id": "INV-4056",
@@ -14262,7 +14708,18 @@
    "payment_run": "PR-261119",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 5116.8
+   "gross_eur": 5116.8,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.98,
+    "invoice_date": 0.89,
+    "po_number": 0.91,
+    "net": 0.9,
+    "vat": 0.93,
+    "gross": 0.93,
+    "bank_ref": 0.9
+   }
   },
   {
    "invoice_id": "INV-4057",
@@ -14300,7 +14757,10 @@
    "payment_run": "PR-261029",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 1438.0
+   "gross_eur": 1438.0,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4058",
@@ -14332,7 +14792,18 @@
    "payment_run": "PR-261015",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 516.6
+   "gross_eur": 516.6,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.93,
+    "invoice_date": 0.99,
+    "po_number": 0.87,
+    "net": 0.99,
+    "vat": 0.94,
+    "gross": 0.97,
+    "bank_ref": 0.95
+   }
   },
   {
    "invoice_id": "INV-4059",
@@ -14367,7 +14838,10 @@
    "due_date": "2026-10-21",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 4188.15
+   "gross_eur": 4188.15,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4060",
@@ -14405,7 +14879,18 @@
    "payment_run": "PR-261119",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 7097.1
+   "gross_eur": 7097.1,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.88,
+    "invoice_date": 0.9,
+    "po_number": 0.93,
+    "net": 0.92,
+    "vat": 0.92,
+    "gross": 0.9,
+    "bank_ref": 0.92
+   }
   },
   {
    "invoice_id": "INV-4061",
@@ -14437,7 +14922,10 @@
    "payment_run": "PR-261001",
    "discount_taken": 182.04,
    "fx_rate": 1.0,
-   "gross_eur": 9102.0
+   "gross_eur": 9102.0,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4062",
@@ -14481,7 +14969,10 @@
    "payment_run": "PR-261015",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 3527.64
+   "gross_eur": 3527.64,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4063",
@@ -14525,7 +15016,18 @@
    "payment_run": "PR-261015",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 3554.7
+   "gross_eur": 3554.7,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.96,
+    "invoice_date": 0.93,
+    "po_number": 0.92,
+    "net": 0.94,
+    "vat": 0.94,
+    "gross": 0.88,
+    "bank_ref": 0.95
+   }
   },
   {
    "invoice_id": "INV-4064",
@@ -14563,7 +15065,10 @@
    "payment_run": "PR-261022",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 5313.6
+   "gross_eur": 5313.6,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4065",
@@ -14601,7 +15106,10 @@
    "payment_run": "PR-261001",
    "discount_taken": 156.46,
    "fx_rate": 1.0,
-   "gross_eur": 7822.8
+   "gross_eur": 7822.8,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4066",
@@ -14639,7 +15147,18 @@
    "payment_run": "PR-261022",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 2354.22
+   "gross_eur": 2354.22,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.96,
+    "invoice_date": 0.89,
+    "po_number": 0.92,
+    "net": 0.9,
+    "vat": 0.96,
+    "gross": 0.92,
+    "bank_ref": 0.97
+   }
   },
   {
    "invoice_id": "INV-4067",
@@ -14677,7 +15196,18 @@
    "payment_run": "PR-261022",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 15972.78
+   "gross_eur": 15972.78,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.93,
+    "invoice_date": 0.88,
+    "po_number": 0.88,
+    "net": 0.96,
+    "vat": 0.94,
+    "gross": 0.94,
+    "bank_ref": 0.89
+   }
   },
   {
    "invoice_id": "INV-4068",
@@ -14715,7 +15245,18 @@
    "payment_run": "PR-261022",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 7343.1
+   "gross_eur": 7343.1,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.98,
+    "invoice_date": 0.91,
+    "po_number": 0.9,
+    "net": 0.98,
+    "vat": 0.93,
+    "gross": 0.94,
+    "bank_ref": 0.87
+   }
   },
   {
    "invoice_id": "INV-4069",
@@ -14747,7 +15288,10 @@
    "payment_run": "PR-261105",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 1248.0
+   "gross_eur": 1248.0,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4070",
@@ -14785,7 +15329,18 @@
    "payment_run": "PR-261119",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 880.68
+   "gross_eur": 880.68,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.89,
+    "invoice_date": 0.93,
+    "po_number": 0.92,
+    "net": 0.94,
+    "vat": 0.91,
+    "gross": 0.99,
+    "bank_ref": 0.94
+   }
   },
   {
    "invoice_id": "INV-4071",
@@ -14823,7 +15378,10 @@
    "payment_run": "PR-261105",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 1762.0
+   "gross_eur": 1762.0,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4072",
@@ -14861,7 +15419,18 @@
    "payment_run": "PR-261022",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 3567.0
+   "gross_eur": 3567.0,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.94,
+    "invoice_date": 0.88,
+    "po_number": 0.94,
+    "net": 0.93,
+    "vat": 0.94,
+    "gross": 0.91,
+    "bank_ref": 0.96
+   }
   },
   {
    "invoice_id": "INV-4073",
@@ -14899,7 +15468,18 @@
    "payment_run": "PR-261119",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 4883.1
+   "gross_eur": 4883.1,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.95,
+    "invoice_date": 0.97,
+    "po_number": 0.98,
+    "net": 0.93,
+    "vat": 0.92,
+    "gross": 0.99,
+    "bank_ref": 0.9
+   }
   },
   {
    "invoice_id": "INV-4074",
@@ -14937,7 +15517,18 @@
    "payment_run": "PR-261001",
    "discount_taken": 30.38,
    "fx_rate": 1.0,
-   "gross_eur": 3038.1
+   "gross_eur": 3038.1,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.91,
+    "invoice_date": 0.91,
+    "po_number": 0.91,
+    "net": 0.91,
+    "vat": 0.9,
+    "gross": 0.95,
+    "bank_ref": 0.92
+   }
   },
   {
    "invoice_id": "INV-4075",
@@ -14975,7 +15566,10 @@
    "payment_run": "PR-261022",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 2041.8
+   "gross_eur": 2041.8,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4076",
@@ -15007,7 +15601,10 @@
    "payment_run": "PR-261105",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 4440.0
+   "gross_eur": 4440.0,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4077",
@@ -15045,7 +15642,18 @@
    "payment_run": "PR-261022",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 14602.56
+   "gross_eur": 14602.56,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.89,
+    "invoice_date": 0.92,
+    "po_number": 0.96,
+    "net": 0.9,
+    "vat": 0.99,
+    "gross": 0.99,
+    "bank_ref": 0.93
+   }
   },
   {
    "invoice_id": "INV-4078",
@@ -15083,7 +15691,10 @@
    "payment_run": "PR-261105",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 1643.53
+   "gross_eur": 1643.53,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4079",
@@ -15115,7 +15726,18 @@
    "payment_run": "PR-261022",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 602.7
+   "gross_eur": 602.7,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.92,
+    "invoice_date": 0.97,
+    "po_number": 0.93,
+    "net": 0.96,
+    "vat": 0.98,
+    "gross": 0.94,
+    "bank_ref": 0.95
+   }
   },
   {
    "invoice_id": "INV-4080",
@@ -15159,7 +15781,10 @@
    "payment_run": "PR-261001",
    "discount_taken": 296.38,
    "fx_rate": 1.0,
-   "gross_eur": 14819.04
+   "gross_eur": 14819.04,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4081",
@@ -15191,7 +15816,10 @@
    "payment_run": "PR-261022",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 516.6
+   "gross_eur": 516.6,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4082",
@@ -15229,7 +15857,18 @@
    "payment_run": "PR-261022",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 3308.7
+   "gross_eur": 3308.7,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.96,
+    "invoice_date": 0.93,
+    "po_number": 0.89,
+    "net": 0.9,
+    "vat": 0.96,
+    "gross": 0.98,
+    "bank_ref": 0.98
+   }
   },
   {
    "invoice_id": "INV-4083",
@@ -15273,7 +15912,18 @@
    "payment_run": "PR-261008",
    "discount_taken": 48.34,
    "fx_rate": 1.0,
-   "gross_eur": 4833.9
+   "gross_eur": 4833.9,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.97,
+    "invoice_date": 0.94,
+    "po_number": 0.88,
+    "net": 0.93,
+    "vat": 0.91,
+    "gross": 0.89,
+    "bank_ref": 0.91
+   }
   },
   {
    "invoice_id": "INV-4084",
@@ -15311,7 +15961,10 @@
    "payment_run": "PR-261112",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 1696.0
+   "gross_eur": 1696.0,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4085",
@@ -15355,7 +16008,10 @@
    "payment_run": "PR-261029",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 5425.04
+   "gross_eur": 5425.04,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4086",
@@ -15390,7 +16046,18 @@
    "due_date": "2026-11-28",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 1928.64
+   "gross_eur": 1928.64,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.94,
+    "invoice_date": 0.99,
+    "po_number": 0.9,
+    "net": 0.94,
+    "vat": 0.97,
+    "gross": 0.95,
+    "bank_ref": 0.96
+   }
   },
   {
    "invoice_id": "INV-4087",
@@ -15422,7 +16089,18 @@
    "payment_run": "PR-261022",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 1549.8
+   "gross_eur": 1549.8,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.91,
+    "invoice_date": 0.86,
+    "po_number": 0.96,
+    "net": 0.93,
+    "vat": 0.96,
+    "gross": 0.88,
+    "bank_ref": 0.88
+   }
   },
   {
    "invoice_id": "INV-4088",
@@ -15460,7 +16138,18 @@
    "payment_run": "PR-261029",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 5547.3
+   "gross_eur": 5547.3,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.96,
+    "invoice_date": 0.92,
+    "po_number": 0.9,
+    "net": 0.88,
+    "vat": 0.89,
+    "gross": 0.89,
+    "bank_ref": 0.88
+   }
   },
   {
    "invoice_id": "INV-4089",
@@ -15498,7 +16187,10 @@
    "payment_run": "PR-261112",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 9264.0
+   "gross_eur": 9264.0,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4090",
@@ -15536,7 +16228,18 @@
    "payment_run": "PR-261029",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 10698.54
+   "gross_eur": 10698.54,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.95,
+    "invoice_date": 0.89,
+    "po_number": 0.91,
+    "net": 0.92,
+    "vat": 0.91,
+    "gross": 0.89,
+    "bank_ref": 0.9
+   }
   },
   {
    "invoice_id": "INV-4091",
@@ -15580,7 +16283,18 @@
    "payment_run": "PR-261008",
    "discount_taken": 71.09,
    "fx_rate": 1.0,
-   "gross_eur": 7109.4
+   "gross_eur": 7109.4,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.97,
+    "invoice_date": 0.88,
+    "po_number": 0.95,
+    "net": 0.95,
+    "vat": 0.93,
+    "gross": 0.93,
+    "bank_ref": 0.97
+   }
   },
   {
    "invoice_id": "INV-4092",
@@ -15612,7 +16326,18 @@
    "payment_run": "PR-261029",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 3050.4
+   "gross_eur": 3050.4,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.98,
+    "invoice_date": 0.94,
+    "po_number": 0.94,
+    "net": 0.95,
+    "vat": 0.98,
+    "gross": 0.92,
+    "bank_ref": 0.98
+   }
   },
   {
    "invoice_id": "INV-4093",
@@ -15656,7 +16381,10 @@
    "payment_run": "PR-261008",
    "discount_taken": 185.78,
    "fx_rate": 1.0,
-   "gross_eur": 9288.96
+   "gross_eur": 9288.96,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4094",
@@ -15691,7 +16419,10 @@
    "due_date": "2026-11-16",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 1202.0
+   "gross_eur": 1202.0,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4095",
@@ -15729,7 +16460,18 @@
    "payment_run": "PR-261029",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 14169.6
+   "gross_eur": 14169.6,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.87,
+    "invoice_date": 0.91,
+    "po_number": 0.96,
+    "net": 0.95,
+    "vat": 0.89,
+    "gross": 0.86,
+    "bank_ref": 0.91
+   }
   },
   {
    "invoice_id": "INV-4096",
@@ -15767,7 +16509,10 @@
    "payment_run": "PR-261029",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 1671.57
+   "gross_eur": 1671.57,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4097",
@@ -15805,7 +16550,10 @@
    "payment_run": "PR-261112",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 2256.0
+   "gross_eur": 2256.0,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4098",
@@ -15837,7 +16585,18 @@
    "payment_run": "PR-261029",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 11377.5
+   "gross_eur": 11377.5,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.94,
+    "invoice_date": 0.92,
+    "po_number": 0.98,
+    "net": 0.93,
+    "vat": 0.87,
+    "gross": 0.98,
+    "bank_ref": 0.99
+   }
   },
   {
    "invoice_id": "INV-4099",
@@ -15875,7 +16634,18 @@
    "payment_run": "PR-261029",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 4840.05
+   "gross_eur": 4840.05,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.94,
+    "invoice_date": 0.99,
+    "po_number": 0.91,
+    "net": 0.88,
+    "vat": 0.96,
+    "gross": 0.96,
+    "bank_ref": 0.89
+   }
   },
   {
    "invoice_id": "INV-4100",
@@ -15910,7 +16680,18 @@
    "due_date": "2026-12-01",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 4364.04
+   "gross_eur": 4364.04,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.94,
+    "invoice_date": 0.98,
+    "po_number": 0.91,
+    "net": 0.97,
+    "vat": 0.93,
+    "gross": 0.91,
+    "bank_ref": 0.96
+   }
   },
   {
    "invoice_id": "INV-4101",
@@ -15942,7 +16723,10 @@
    "payment_run": "PR-261029",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 2275.5
+   "gross_eur": 2275.5,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4102",
@@ -15980,7 +16764,18 @@
    "payment_run": "PR-261029",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 15466.02
+   "gross_eur": 15466.02,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.88,
+    "invoice_date": 0.88,
+    "po_number": 0.93,
+    "net": 0.99,
+    "vat": 0.91,
+    "gross": 0.98,
+    "bank_ref": 0.92
+   }
   },
   {
    "invoice_id": "INV-4103",
@@ -16018,7 +16813,10 @@
    "payment_run": "PR-261112",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 848.0
+   "gross_eur": 848.0,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4104",
@@ -16056,7 +16854,18 @@
    "payment_run": "PR-261112",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 15719.4
+   "gross_eur": 15719.4,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.95,
+    "invoice_date": 0.87,
+    "po_number": 0.89,
+    "net": 0.88,
+    "vat": 0.9,
+    "gross": 0.94,
+    "bank_ref": 0.97
+   }
   },
   {
    "invoice_id": "INV-4105",
@@ -16088,7 +16897,18 @@
    "payment_run": "PR-261008",
    "discount_taken": 15.25,
    "fx_rate": 1.0,
-   "gross_eur": 1525.2
+   "gross_eur": 1525.2,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.99,
+    "invoice_date": 0.9,
+    "po_number": 0.9,
+    "net": 0.95,
+    "vat": 0.98,
+    "gross": 0.89,
+    "bank_ref": 0.97
+   }
   },
   {
    "invoice_id": "INV-4106",
@@ -16126,7 +16946,18 @@
    "payment_run": "PR-261029",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 1450.17
+   "gross_eur": 1450.17,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.94,
+    "invoice_date": 0.9,
+    "po_number": 0.91,
+    "net": 0.95,
+    "vat": 0.98,
+    "gross": 0.98,
+    "bank_ref": 0.9
+   }
   },
   {
    "invoice_id": "INV-4107",
@@ -16158,7 +16989,10 @@
    "payment_run": "PR-261029",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 7281.6
+   "gross_eur": 7281.6,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4108",
@@ -16196,7 +17030,18 @@
    "payment_run": "PR-261105",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 11168.4
+   "gross_eur": 11168.4,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.89,
+    "invoice_date": 0.87,
+    "po_number": 0.92,
+    "net": 0.92,
+    "vat": 0.95,
+    "gross": 0.92,
+    "bank_ref": 0.88
+   }
   },
   {
    "invoice_id": "INV-4109",
@@ -16240,7 +17085,10 @@
    "payment_run": "PR-261029",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 10098.3
+   "gross_eur": 10098.3,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4110",
@@ -16278,7 +17126,18 @@
    "payment_run": "PR-261105",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 11894.1
+   "gross_eur": 11894.1,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.89,
+    "invoice_date": 0.9,
+    "po_number": 0.9,
+    "net": 0.9,
+    "vat": 0.99,
+    "gross": 0.93,
+    "bank_ref": 0.89
+   }
   },
   {
    "invoice_id": "INV-4111",
@@ -16316,7 +17175,10 @@
    "payment_run": "PR-261105",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 1852.38
+   "gross_eur": 1852.38,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4112",
@@ -16354,7 +17216,10 @@
    "payment_run": "PR-261119",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 730.0
+   "gross_eur": 730.0,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4113",
@@ -16392,7 +17257,18 @@
    "payment_run": "PR-261105",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 5067.6
+   "gross_eur": 5067.6,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.99,
+    "invoice_date": 0.9,
+    "po_number": 0.94,
+    "net": 0.96,
+    "vat": 0.88,
+    "gross": 0.93,
+    "bank_ref": 0.95
+   }
   },
   {
    "invoice_id": "INV-4114",
@@ -16430,7 +17306,18 @@
    "payment_run": "PR-261015",
    "discount_taken": 60.76,
    "fx_rate": 1.0,
-   "gross_eur": 6076.2
+   "gross_eur": 6076.2,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.9,
+    "invoice_date": 0.92,
+    "po_number": 0.89,
+    "net": 0.95,
+    "vat": 0.91,
+    "gross": 0.88,
+    "bank_ref": 0.94
+   }
   },
   {
    "invoice_id": "INV-4115",
@@ -16465,7 +17352,18 @@
    "due_date": "2026-12-06",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 1047.96
+   "gross_eur": 1047.96,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.9,
+    "invoice_date": 0.89,
+    "po_number": 0.91,
+    "net": 0.98,
+    "vat": 0.94,
+    "gross": 0.97,
+    "bank_ref": 0.98
+   }
   },
   {
    "invoice_id": "INV-4116",
@@ -16503,7 +17401,18 @@
    "payment_run": "PR-261105",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 4896.63
+   "gross_eur": 4896.63,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.94,
+    "invoice_date": 0.9,
+    "po_number": 0.94,
+    "net": 0.89,
+    "vat": 0.93,
+    "gross": 0.97,
+    "bank_ref": 0.89
+   }
   },
   {
    "invoice_id": "INV-4117",
@@ -16532,7 +17441,18 @@
    "due_date": "2026-12-07",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 7134.0
+   "gross_eur": 7134.0,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.96,
+    "invoice_date": 0.96,
+    "po_number": 0.96,
+    "net": 0.96,
+    "vat": 0.96,
+    "gross": 0.9,
+    "bank_ref": 0.94
+   }
   },
   {
    "invoice_id": "INV-4118",
@@ -16570,7 +17490,18 @@
    "payment_run": "PR-261105",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 19876.8
+   "gross_eur": 19876.8,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.92,
+    "invoice_date": 0.97,
+    "po_number": 0.88,
+    "net": 0.9,
+    "vat": 0.97,
+    "gross": 0.93,
+    "bank_ref": 0.94
+   }
   },
   {
    "invoice_id": "INV-4119",
@@ -16608,7 +17539,10 @@
    "payment_run": "PR-261015",
    "discount_taken": 265.68,
    "fx_rate": 1.0,
-   "gross_eur": 13284.0
+   "gross_eur": 13284.0,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4120",
@@ -16652,7 +17586,10 @@
    "payment_run": "PR-261119",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 5832.0
+   "gross_eur": 5832.0,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4121",
@@ -16690,7 +17627,10 @@
    "payment_run": "PR-261105",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 25416.72
+   "gross_eur": 25416.72,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4122",
@@ -16728,7 +17668,10 @@
    "payment_run": "PR-261119",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 1880.0
+   "gross_eur": 1880.0,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4123",
@@ -16766,7 +17709,18 @@
    "payment_run": "PR-261105",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 9926.1
+   "gross_eur": 9926.1,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.98,
+    "invoice_date": 0.89,
+    "po_number": 0.93,
+    "net": 0.95,
+    "vat": 0.96,
+    "gross": 0.98,
+    "bank_ref": 0.87
+   }
   },
   {
    "invoice_id": "INV-4124",
@@ -16798,7 +17752,18 @@
    "payment_run": "PR-261105",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 3099.6
+   "gross_eur": 3099.6,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.96,
+    "invoice_date": 0.98,
+    "po_number": 0.97,
+    "net": 0.94,
+    "vat": 0.94,
+    "gross": 0.92,
+    "bank_ref": 0.9
+   }
   },
   {
    "invoice_id": "INV-4125",
@@ -16836,7 +17801,18 @@
    "payment_run": "PR-261105",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 7601.4
+   "gross_eur": 7601.4,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.98,
+    "invoice_date": 0.99,
+    "po_number": 0.92,
+    "net": 0.89,
+    "vat": 0.94,
+    "gross": 0.98,
+    "bank_ref": 0.94
+   }
   },
   {
    "invoice_id": "INV-4126",
@@ -16880,7 +17856,10 @@
    "payment_run": "PR-261105",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 4833.9
+   "gross_eur": 4833.9,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4127",
@@ -16912,7 +17891,10 @@
    "payment_run": "PR-261119",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 384.0
+   "gross_eur": 384.0,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4128",
@@ -16950,7 +17932,10 @@
    "payment_run": "PR-261105",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 3394.8
+   "gross_eur": 3394.8,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4129",
@@ -16985,7 +17970,18 @@
    "due_date": "2026-12-11",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 2263.2
+   "gross_eur": 2263.2,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.96,
+    "invoice_date": 0.98,
+    "po_number": 0.88,
+    "net": 0.89,
+    "vat": 0.91,
+    "gross": 0.95,
+    "bank_ref": 0.93
+   }
   },
   {
    "invoice_id": "INV-4130",
@@ -17023,7 +18019,18 @@
    "payment_run": "PR-261112",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 17493.06
+   "gross_eur": 17493.06,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.91,
+    "invoice_date": 0.92,
+    "po_number": 0.92,
+    "net": 0.96,
+    "vat": 0.92,
+    "gross": 0.94,
+    "bank_ref": 0.94
+   }
   },
   {
    "invoice_id": "INV-4131",
@@ -17061,7 +18068,18 @@
    "payment_run": "PR-261112",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 3446.46
+   "gross_eur": 3446.46,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.97,
+    "invoice_date": 0.95,
+    "po_number": 0.89,
+    "net": 0.94,
+    "vat": 0.91,
+    "gross": 0.89,
+    "bank_ref": 0.93
+   }
   },
   {
    "invoice_id": "INV-4132",
@@ -17105,7 +18123,18 @@
    "payment_run": "PR-261112",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 10897.8
+   "gross_eur": 10897.8,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.92,
+    "invoice_date": 0.9,
+    "po_number": 0.91,
+    "net": 0.96,
+    "vat": 0.96,
+    "gross": 0.99,
+    "bank_ref": 0.93
+   }
   },
   {
    "invoice_id": "INV-4133",
@@ -17137,7 +18166,18 @@
    "payment_run": "PR-261022",
    "discount_taken": 7.63,
    "fx_rate": 1.0,
-   "gross_eur": 762.6
+   "gross_eur": 762.6,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.99,
+    "invoice_date": 0.89,
+    "po_number": 0.98,
+    "net": 0.96,
+    "vat": 0.94,
+    "gross": 0.95,
+    "bank_ref": 0.91
+   }
   },
   {
    "invoice_id": "INV-4134",
@@ -17181,7 +18221,10 @@
    "payment_run": "PR-261112",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 11660.4
+   "gross_eur": 11660.4,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4135",
@@ -17213,7 +18256,18 @@
    "payment_run": "PR-261112",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 1013.52
+   "gross_eur": 1013.52,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.93,
+    "invoice_date": 0.91,
+    "po_number": 0.94,
+    "net": 0.88,
+    "vat": 0.99,
+    "gross": 0.97,
+    "bank_ref": 0.98
+   }
   },
   {
    "invoice_id": "INV-4136",
@@ -17242,7 +18296,10 @@
    "due_date": "2026-11-28",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 645.0
+   "gross_eur": 645.0,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4137",
@@ -17274,7 +18331,18 @@
    "payment_run": "PR-261112",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 2066.4
+   "gross_eur": 2066.4,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.98,
+    "invoice_date": 0.87,
+    "po_number": 0.99,
+    "net": 0.95,
+    "vat": 0.97,
+    "gross": 0.93,
+    "bank_ref": 0.92
+   }
   },
   {
    "invoice_id": "INV-4138",
@@ -17312,7 +18380,10 @@
    "payment_run": "PR-261022",
    "discount_taken": 189.72,
    "fx_rate": 1.0,
-   "gross_eur": 9485.76
+   "gross_eur": 9485.76,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4139",
@@ -17344,7 +18415,10 @@
    "payment_run": "PR-261112",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 3173.4
+   "gross_eur": 3173.4,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4140",
@@ -17382,7 +18456,18 @@
    "payment_run": "PR-261112",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 12410.7
+   "gross_eur": 12410.7,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.86,
+    "invoice_date": 0.98,
+    "po_number": 0.94,
+    "net": 0.9,
+    "vat": 0.95,
+    "gross": 0.98,
+    "bank_ref": 0.97
+   }
   },
   {
    "invoice_id": "INV-4141",
@@ -17420,7 +18505,18 @@
    "payment_run": "PR-261112",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 2598.99
+   "gross_eur": 2598.99,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.96,
+    "invoice_date": 0.98,
+    "po_number": 0.97,
+    "net": 0.98,
+    "vat": 0.96,
+    "gross": 0.88,
+    "bank_ref": 0.97
+   }
   },
   {
    "invoice_id": "INV-4142",
@@ -17455,7 +18551,10 @@
    "due_date": "2026-11-30",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 2640.0
+   "gross_eur": 2640.0,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4143",
@@ -17487,7 +18586,18 @@
    "payment_run": "PR-261022",
    "discount_taken": 31.0,
    "fx_rate": 1.0,
-   "gross_eur": 3099.6
+   "gross_eur": 3099.6,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.94,
+    "invoice_date": 0.96,
+    "po_number": 0.89,
+    "net": 0.96,
+    "vat": 0.9,
+    "gross": 0.91,
+    "bank_ref": 0.89
+   }
   },
   {
    "invoice_id": "INV-4144",
@@ -17522,7 +18632,18 @@
    "due_date": "2026-12-15",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 7217.64
+   "gross_eur": 7217.64,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.92,
+    "invoice_date": 0.92,
+    "po_number": 0.89,
+    "net": 0.97,
+    "vat": 0.91,
+    "gross": 0.93,
+    "bank_ref": 0.9
+   }
   },
   {
    "invoice_id": "INV-4145",
@@ -17566,7 +18687,18 @@
    "payment_run": "PR-261112",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 6998.7
+   "gross_eur": 6998.7,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.87,
+    "invoice_date": 0.87,
+    "po_number": 0.94,
+    "net": 0.88,
+    "vat": 0.94,
+    "gross": 0.94,
+    "bank_ref": 0.91
+   }
   },
   {
    "invoice_id": "INV-4146",
@@ -17604,7 +18736,10 @@
    "payment_run": "PR-261112",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 2792.1
+   "gross_eur": 2792.1,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4147",
@@ -17636,7 +18771,10 @@
    "payment_run": "PR-261022",
    "discount_taken": 46.05,
    "fx_rate": 1.0,
-   "gross_eur": 2302.56
+   "gross_eur": 2302.56,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4148",
@@ -17671,7 +18809,10 @@
    "due_date": "2026-12-01",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 988.0
+   "gross_eur": 988.0,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4149",
@@ -17709,7 +18850,10 @@
    "payment_run": "PR-261112",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 3800.7
+   "gross_eur": 3800.7,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4150",
@@ -17753,7 +18897,10 @@
    "payment_run": "PR-261112",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 3258.27
+   "gross_eur": 3258.27,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4151",
@@ -17791,7 +18938,18 @@
    "payment_run": "PR-261112",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 11712.06
+   "gross_eur": 11712.06,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.89,
+    "invoice_date": 0.88,
+    "po_number": 0.93,
+    "net": 0.9,
+    "vat": 0.89,
+    "gross": 0.95,
+    "bank_ref": 0.96
+   }
   },
   {
    "invoice_id": "INV-4152",
@@ -17829,7 +18987,10 @@
    "payment_run": "PR-261022",
    "discount_taken": 249.15,
    "fx_rate": 1.0,
-   "gross_eur": 12457.44
+   "gross_eur": 12457.44,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4153",
@@ -17858,7 +19019,10 @@
    "due_date": "2026-12-03",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 768.0
+   "gross_eur": 768.0,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4154",
@@ -17896,7 +19060,18 @@
    "payment_run": "PR-261112",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 8376.3
+   "gross_eur": 8376.3,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.87,
+    "invoice_date": 0.93,
+    "po_number": 0.86,
+    "net": 0.88,
+    "vat": 0.91,
+    "gross": 0.93,
+    "bank_ref": 0.9
+   }
   },
   {
    "invoice_id": "INV-4155",
@@ -17934,7 +19109,18 @@
    "payment_run": "PR-261112",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 4049.16
+   "gross_eur": 4049.16,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.98,
+    "invoice_date": 0.93,
+    "po_number": 0.91,
+    "net": 0.94,
+    "vat": 0.96,
+    "gross": 0.95,
+    "bank_ref": 0.89
+   }
   },
   {
    "invoice_id": "INV-4156",
@@ -17969,7 +19155,10 @@
    "due_date": "2026-12-04",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 2470.0
+   "gross_eur": 2470.0,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4157",
@@ -18013,7 +19202,18 @@
    "payment_run": "PR-261119",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 6346.8
+   "gross_eur": 6346.8,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.97,
+    "invoice_date": 0.97,
+    "po_number": 0.98,
+    "net": 0.94,
+    "vat": 0.87,
+    "gross": 0.98,
+    "bank_ref": 0.92
+   }
   },
   {
    "invoice_id": "INV-4158",
@@ -18057,7 +19257,10 @@
    "payment_run": "PR-261119",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 7828.95
+   "gross_eur": 7828.95,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4159",
@@ -18089,7 +19292,10 @@
    "payment_run": "PR-261119",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 1586.7
+   "gross_eur": 1586.7,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4160",
@@ -18127,7 +19333,18 @@
    "payment_run": "PR-261119",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 7808.04
+   "gross_eur": 7808.04,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.94,
+    "invoice_date": 0.94,
+    "po_number": 0.91,
+    "net": 0.98,
+    "vat": 0.93,
+    "gross": 0.94,
+    "bank_ref": 0.99
+   }
   },
   {
    "invoice_id": "INV-4161",
@@ -18165,7 +19382,18 @@
    "payment_run": "PR-261119",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 2792.1
+   "gross_eur": 2792.1,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.92,
+    "invoice_date": 0.98,
+    "po_number": 0.98,
+    "net": 0.89,
+    "vat": 0.87,
+    "gross": 0.97,
+    "bank_ref": 0.91
+   }
   },
   {
    "invoice_id": "INV-4162",
@@ -18203,7 +19431,18 @@
    "payment_run": "PR-261119",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 7859.7
+   "gross_eur": 7859.7,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.89,
+    "invoice_date": 0.89,
+    "po_number": 0.91,
+    "net": 0.98,
+    "vat": 0.96,
+    "gross": 0.88,
+    "bank_ref": 0.88
+   }
   },
   {
    "invoice_id": "INV-4163",
@@ -18247,7 +19486,18 @@
    "payment_run": "PR-261029",
    "discount_taken": 29.34,
    "fx_rate": 1.0,
-   "gross_eur": 2933.55
+   "gross_eur": 2933.55,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.93,
+    "invoice_date": 0.93,
+    "po_number": 0.98,
+    "net": 0.92,
+    "vat": 0.98,
+    "gross": 0.92,
+    "bank_ref": 0.98
+   }
   },
   {
    "invoice_id": "INV-4164",
@@ -18282,7 +19532,18 @@
    "due_date": "2026-12-21",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 2937.24
+   "gross_eur": 2937.24,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.99,
+    "invoice_date": 0.96,
+    "po_number": 0.98,
+    "net": 0.9,
+    "vat": 0.93,
+    "gross": 0.97,
+    "bank_ref": 0.95
+   }
   },
   {
    "invoice_id": "INV-4165",
@@ -18317,7 +19578,10 @@
    "due_date": "2026-12-07",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 7560.0
+   "gross_eur": 7560.0,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4166",
@@ -18349,7 +19613,18 @@
    "payment_run": "PR-261119",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 2583.0
+   "gross_eur": 2583.0,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.9,
+    "invoice_date": 0.89,
+    "po_number": 0.9,
+    "net": 0.88,
+    "vat": 0.89,
+    "gross": 0.94,
+    "bank_ref": 0.98
+   }
   },
   {
    "invoice_id": "INV-4167",
@@ -18393,7 +19668,10 @@
    "payment_run": "PR-261029",
    "discount_taken": 91.32,
    "fx_rate": 1.0,
-   "gross_eur": 4565.76
+   "gross_eur": 4565.76,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4168",
@@ -18425,7 +19703,18 @@
    "payment_run": "PR-261029",
    "discount_taken": 51.66,
    "fx_rate": 1.0,
-   "gross_eur": 5166.0
+   "gross_eur": 5166.0,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.94,
+    "invoice_date": 0.96,
+    "po_number": 0.96,
+    "net": 0.99,
+    "vat": 0.89,
+    "gross": 0.94,
+    "bank_ref": 0.88
+   }
   },
   {
    "invoice_id": "INV-4169",
@@ -18454,7 +19743,18 @@
    "due_date": "2026-12-23",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 2853.6
+   "gross_eur": 2853.6,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.88,
+    "invoice_date": 0.94,
+    "po_number": 0.97,
+    "net": 0.97,
+    "vat": 0.98,
+    "gross": 0.9,
+    "bank_ref": 0.93
+   }
   },
   {
    "invoice_id": "INV-4170",
@@ -18492,7 +19792,10 @@
    "payment_run": "PR-261119",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 2357.91
+   "gross_eur": 2357.91,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4171",
@@ -18536,7 +19839,18 @@
     "message": "camt.054 debit reversal"
    },
    "fx_rate": 1.0,
-   "gross_eur": 1148.82
+   "gross_eur": 1148.82,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.9,
+    "invoice_date": 0.89,
+    "po_number": 0.89,
+    "net": 0.92,
+    "vat": 0.96,
+    "gross": 0.91,
+    "bank_ref": 0.97
+   }
   },
   {
    "invoice_id": "INV-4172",
@@ -18577,7 +19891,10 @@
    "due_date": "2026-11-26",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 6998.7
+   "gross_eur": 6998.7,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4173",
@@ -18606,7 +19923,18 @@
    "due_date": "2026-11-26",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 1033.2
+   "gross_eur": 1033.2,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.95,
+    "invoice_date": 0.96,
+    "po_number": 0.88,
+    "net": 0.92,
+    "vat": 0.88,
+    "gross": 0.88,
+    "bank_ref": 0.9
+   }
   },
   {
    "invoice_id": "INV-4174",
@@ -18647,7 +19975,10 @@
    "due_date": "2026-12-10",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 7040.0
+   "gross_eur": 7040.0,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4175",
@@ -18685,7 +20016,18 @@
    "payment_run": "PR-261119",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 8892.9
+   "gross_eur": 8892.9,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.97,
+    "invoice_date": 0.95,
+    "po_number": 0.97,
+    "net": 0.96,
+    "vat": 0.99,
+    "gross": 0.92,
+    "bank_ref": 0.98
+   }
   },
   {
    "invoice_id": "INV-4176",
@@ -18720,7 +20062,10 @@
    "due_date": "2026-12-10",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 794.5
+   "gross_eur": 794.5,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4177",
@@ -18758,7 +20103,18 @@
    "payment_run": "PR-261119",
    "discount_taken": 0.0,
    "fx_rate": 1.0,
-   "gross_eur": 3862.2
+   "gross_eur": 3862.2,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.93,
+    "invoice_date": 0.88,
+    "po_number": 0.99,
+    "net": 0.93,
+    "vat": 0.94,
+    "gross": 0.99,
+    "bank_ref": 0.86
+   }
   },
   {
    "invoice_id": "INV-4178",
@@ -18787,7 +20143,10 @@
    "due_date": "2026-12-12",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 258.0
+   "gross_eur": 258.0,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4179",
@@ -18822,7 +20181,18 @@
    "due_date": "2026-11-27",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 9685.02
+   "gross_eur": 9685.02,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.88,
+    "invoice_date": 0.99,
+    "po_number": 0.91,
+    "net": 0.89,
+    "vat": 0.92,
+    "gross": 0.91,
+    "bank_ref": 0.9
+   }
   },
   {
    "invoice_id": "INV-4180",
@@ -18860,7 +20230,10 @@
    "payment_run": "PR-261105",
    "discount_taken": 95.64,
    "fx_rate": 1.0,
-   "gross_eur": 4782.24
+   "gross_eur": 4782.24,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4181",
@@ -18901,7 +20274,10 @@
    "due_date": "2026-11-28",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 4612.5
+   "gross_eur": 4612.5,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4182",
@@ -18930,7 +20306,10 @@
    "due_date": "2026-11-28",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 4551.0
+   "gross_eur": 4551.0,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4183",
@@ -18965,7 +20344,18 @@
    "due_date": "2026-11-28",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 3145.11
+   "gross_eur": 3145.11,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.95,
+    "invoice_date": 0.88,
+    "po_number": 0.97,
+    "net": 0.92,
+    "vat": 0.98,
+    "gross": 0.95,
+    "bank_ref": 0.99
+   }
   },
   {
    "invoice_id": "INV-4184",
@@ -18997,7 +20387,18 @@
    "payment_run": "PR-261105",
    "discount_taken": 22.75,
    "fx_rate": 1.0,
-   "gross_eur": 2275.5
+   "gross_eur": 2275.5,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.98,
+    "invoice_date": 0.96,
+    "po_number": 0.97,
+    "net": 0.96,
+    "vat": 0.91,
+    "gross": 0.99,
+    "bank_ref": 0.99
+   }
   },
   {
    "invoice_id": "INV-4185",
@@ -19032,7 +20433,18 @@
    "due_date": "2026-12-28",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 1761.36
+   "gross_eur": 1761.36,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.88,
+    "invoice_date": 0.94,
+    "po_number": 0.91,
+    "net": 0.91,
+    "vat": 0.98,
+    "gross": 0.94,
+    "bank_ref": 0.98
+   }
   },
   {
    "invoice_id": "INV-4186",
@@ -19073,7 +20485,18 @@
    "due_date": "2026-11-28",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 7392.3
+   "gross_eur": 7392.3,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.94,
+    "invoice_date": 0.9,
+    "po_number": 0.96,
+    "net": 0.87,
+    "vat": 0.92,
+    "gross": 0.89,
+    "bank_ref": 0.96
+   }
   },
   {
    "invoice_id": "INV-4187",
@@ -19108,7 +20531,18 @@
    "due_date": "2026-11-29",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 15202.8
+   "gross_eur": 15202.8,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.9,
+    "invoice_date": 0.97,
+    "po_number": 0.9,
+    "net": 0.9,
+    "vat": 0.89,
+    "gross": 0.99,
+    "bank_ref": 0.98
+   }
   },
   {
    "invoice_id": "INV-4188",
@@ -19143,7 +20577,18 @@
    "due_date": "2026-11-29",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 7650.6
+   "gross_eur": 7650.6,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.96,
+    "invoice_date": 0.88,
+    "po_number": 0.91,
+    "net": 0.91,
+    "vat": 0.88,
+    "gross": 0.86,
+    "bank_ref": 0.91
+   }
   },
   {
    "invoice_id": "INV-4189",
@@ -19172,7 +20617,18 @@
    "due_date": "2026-11-29",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 1205.4
+   "gross_eur": 1205.4,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.95,
+    "invoice_date": 0.92,
+    "po_number": 0.93,
+    "net": 0.98,
+    "vat": 0.99,
+    "gross": 0.97,
+    "bank_ref": 0.9
+   }
   },
   {
    "invoice_id": "INV-4190",
@@ -19210,7 +20666,18 @@
    "payment_run": "PR-261105",
    "discount_taken": 61.5,
    "fx_rate": 1.0,
-   "gross_eur": 6150.0
+   "gross_eur": 6150.0,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.93,
+    "invoice_date": 0.92,
+    "po_number": 0.96,
+    "net": 0.88,
+    "vat": 0.96,
+    "gross": 0.89,
+    "bank_ref": 0.93
+   }
   },
   {
    "invoice_id": "INV-4191",
@@ -19245,7 +20712,18 @@
    "due_date": "2026-12-30",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 7635.84
+   "gross_eur": 7635.84,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.89,
+    "invoice_date": 0.91,
+    "po_number": 0.95,
+    "net": 0.89,
+    "vat": 0.95,
+    "gross": 0.97,
+    "bank_ref": 0.91
+   }
   },
   {
    "invoice_id": "INV-4192",
@@ -19274,7 +20752,18 @@
    "due_date": "2026-12-01",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 2890.5
+   "gross_eur": 2890.5,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.98,
+    "invoice_date": 0.91,
+    "po_number": 0.88,
+    "net": 0.94,
+    "vat": 0.92,
+    "gross": 0.94,
+    "bank_ref": 0.88
+   }
   },
   {
    "invoice_id": "INV-4193",
@@ -19309,7 +20798,10 @@
    "due_date": "2026-12-16",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 1117.0
+   "gross_eur": 1117.0,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4194",
@@ -19344,7 +20836,10 @@
    "due_date": "2026-12-15",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 7880.0
+   "gross_eur": 7880.0,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4195",
@@ -19373,7 +20868,18 @@
    "due_date": "2026-12-02",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 18400.0
+   "gross_eur": 18400.0,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.9,
+    "invoice_date": 0.94,
+    "po_number": 0.98,
+    "net": 0.94,
+    "vat": 0.95,
+    "gross": 0.98,
+    "bank_ref": 0.98
+   }
   },
   {
    "invoice_id": "INV-4196",
@@ -19402,7 +20908,18 @@
    "due_date": "2026-12-03",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 1525.2
+   "gross_eur": 1525.2,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.71,
+    "invoice_date": 0.97,
+    "po_number": 0.91,
+    "net": 0.95,
+    "vat": 0.88,
+    "gross": 0.58,
+    "bank_ref": 0.9
+   }
   },
   {
    "invoice_id": "INV-4197",
@@ -19440,7 +20957,10 @@
    "payment_run": "PR-261112",
    "discount_taken": 233.8,
    "fx_rate": 1.0,
-   "gross_eur": 11689.92
+   "gross_eur": 11689.92,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4198",
@@ -19469,7 +20989,18 @@
    "due_date": "2026-12-03",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 13653.0
+   "gross_eur": 13653.0,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.93,
+    "invoice_date": 0.96,
+    "po_number": 0.92,
+    "net": 0.87,
+    "vat": 0.95,
+    "gross": 0.94,
+    "bank_ref": 0.87
+   }
   },
   {
    "invoice_id": "INV-4199",
@@ -19504,7 +21035,18 @@
    "due_date": "2026-12-03",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 4538.7
+   "gross_eur": 4538.7,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.9,
+    "invoice_date": 0.96,
+    "po_number": 0.95,
+    "net": 0.96,
+    "vat": 0.89,
+    "gross": 0.96,
+    "bank_ref": 0.91
+   }
   },
   {
    "invoice_id": "INV-4200",
@@ -19539,7 +21081,18 @@
    "due_date": "2026-12-03",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 5442.75
+   "gross_eur": 5442.75,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.98,
+    "invoice_date": 0.97,
+    "po_number": 0.91,
+    "net": 0.91,
+    "vat": 0.95,
+    "gross": 0.99,
+    "bank_ref": 0.89
+   }
   },
   {
    "invoice_id": "INV-4201",
@@ -19574,7 +21127,18 @@
    "due_date": "2026-12-04",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 12201.6
+   "gross_eur": 12201.6,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.93,
+    "invoice_date": 0.91,
+    "po_number": 0.87,
+    "net": 0.87,
+    "vat": 0.89,
+    "gross": 0.94,
+    "bank_ref": 0.9
+   }
   },
   {
    "invoice_id": "INV-4202",
@@ -19603,7 +21167,10 @@
    "due_date": "2026-12-03",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 2066.4
+   "gross_eur": 2066.4,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4203",
@@ -19632,7 +21199,10 @@
    "due_date": "2026-12-04",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 850.18
+   "gross_eur": 850.18,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4204",
@@ -19661,7 +21231,10 @@
    "due_date": "2026-12-19",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 2960.0
+   "gross_eur": 2960.0,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4205",
@@ -19696,7 +21269,18 @@
    "due_date": "2026-12-04",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 8314.8
+   "gross_eur": 8314.8,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.88,
+    "invoice_date": 0.91,
+    "po_number": 0.89,
+    "net": 0.91,
+    "vat": 0.97,
+    "gross": 0.96,
+    "bank_ref": 0.93
+   }
   },
   {
    "invoice_id": "INV-4206",
@@ -19740,7 +21324,10 @@
    "payment_run": "PR-261112",
    "discount_taken": 174.17,
    "fx_rate": 1.0,
-   "gross_eur": 8708.4
+   "gross_eur": 8708.4,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4207",
@@ -19769,7 +21356,10 @@
    "due_date": "2026-12-19",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 322.5
+   "gross_eur": 322.5,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4208",
@@ -19804,7 +21394,18 @@
    "due_date": "2026-12-06",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 9178.26
+   "gross_eur": 9178.26,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.88,
+    "invoice_date": 0.98,
+    "po_number": 0.92,
+    "net": 0.95,
+    "vat": 0.89,
+    "gross": 0.95,
+    "bank_ref": 0.92
+   }
   },
   {
    "invoice_id": "INV-4209",
@@ -19845,7 +21446,18 @@
    "due_date": "2026-12-06",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 14649.3
+   "gross_eur": 14649.3,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.89,
+    "invoice_date": 0.99,
+    "po_number": 0.98,
+    "net": 0.94,
+    "vat": 0.98,
+    "gross": 0.89,
+    "bank_ref": 0.88
+   }
   },
   {
    "invoice_id": "INV-4210",
@@ -19889,7 +21501,18 @@
    "payment_run": "PR-261112",
    "discount_taken": 63.47,
    "fx_rate": 1.0,
-   "gross_eur": 6346.8
+   "gross_eur": 6346.8,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.89,
+    "invoice_date": 0.99,
+    "po_number": 0.98,
+    "net": 0.89,
+    "vat": 0.98,
+    "gross": 0.88,
+    "bank_ref": 0.91
+   }
   },
   {
    "invoice_id": "INV-4211",
@@ -19924,7 +21547,10 @@
    "due_date": "2026-12-06",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 4630.95
+   "gross_eur": 4630.95,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4212",
@@ -19959,7 +21585,18 @@
    "due_date": "2027-01-05",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 4782.24
+   "gross_eur": 4782.24,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.92,
+    "invoice_date": 0.97,
+    "po_number": 0.9,
+    "net": 0.94,
+    "vat": 0.9,
+    "gross": 0.97,
+    "bank_ref": 0.98
+   }
   },
   {
    "invoice_id": "INV-4213",
@@ -19994,7 +21631,18 @@
    "due_date": "2026-12-06",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 7134.0
+   "gross_eur": 7134.0,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.89,
+    "invoice_date": 0.9,
+    "po_number": 0.88,
+    "net": 0.86,
+    "vat": 0.89,
+    "gross": 0.87,
+    "bank_ref": 0.98
+   }
   },
   {
    "invoice_id": "INV-4214",
@@ -20035,7 +21683,10 @@
    "due_date": "2026-12-07",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 3554.7
+   "gross_eur": 3554.7,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4215",
@@ -20070,7 +21721,10 @@
    "due_date": "2026-12-23",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 2232.0
+   "gross_eur": 2232.0,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4216",
@@ -20108,7 +21762,10 @@
    "payment_run": "PR-261112",
    "discount_taken": 191.68,
    "fx_rate": 1.0,
-   "gross_eur": 9584.16
+   "gross_eur": 9584.16,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4217",
@@ -20137,7 +21794,10 @@
    "due_date": "2026-12-23",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 1290.0
+   "gross_eur": 1290.0,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4218",
@@ -20172,7 +21832,18 @@
    "due_date": "2026-12-03",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 4538.7
+   "gross_eur": 4538.7,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.97,
+    "invoice_date": 0.9,
+    "po_number": 0.88,
+    "net": 0.88,
+    "vat": 0.94,
+    "gross": 0.92,
+    "bank_ref": 0.98
+   }
   },
   {
    "invoice_id": "INV-4219",
@@ -20207,7 +21878,18 @@
    "due_date": "2026-12-08",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 16236.0
+   "gross_eur": 16236.0,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.93,
+    "invoice_date": 0.9,
+    "po_number": 0.94,
+    "net": 0.86,
+    "vat": 0.93,
+    "gross": 0.9,
+    "bank_ref": 0.88
+   }
   },
   {
    "invoice_id": "INV-4220",
@@ -20242,7 +21924,10 @@
    "due_date": "2026-12-09",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 5375.1
+   "gross_eur": 5375.1,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4221",
@@ -20286,7 +21971,18 @@
    "payment_run": "PR-261119",
    "discount_taken": 25.52,
    "fx_rate": 1.0,
-   "gross_eur": 2552.25
+   "gross_eur": 2552.25,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.88,
+    "invoice_date": 0.98,
+    "po_number": 0.89,
+    "net": 0.97,
+    "vat": 0.96,
+    "gross": 0.95,
+    "bank_ref": 0.99
+   }
   },
   {
    "invoice_id": "INV-4222",
@@ -20315,7 +22011,18 @@
    "due_date": "2026-12-09",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 5522.7
+   "gross_eur": 5522.7,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.88,
+    "invoice_date": 0.93,
+    "po_number": 0.89,
+    "net": 0.88,
+    "vat": 0.95,
+    "gross": 0.89,
+    "bank_ref": 0.97
+   }
   },
   {
    "invoice_id": "INV-4223",
@@ -20344,7 +22051,18 @@
    "due_date": "2026-12-09",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 3389.88
+   "gross_eur": 3389.88,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.98,
+    "invoice_date": 0.93,
+    "po_number": 0.89,
+    "net": 0.89,
+    "vat": 0.98,
+    "gross": 0.91,
+    "bank_ref": 0.92
+   }
   },
   {
    "invoice_id": "INV-4224",
@@ -20373,7 +22091,18 @@
    "due_date": "2027-01-09",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 167.28
+   "gross_eur": 167.28,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.93,
+    "invoice_date": 0.92,
+    "po_number": 0.89,
+    "net": 0.96,
+    "vat": 0.93,
+    "gross": 0.91,
+    "bank_ref": 0.9
+   }
   },
   {
    "invoice_id": "INV-4225",
@@ -20408,7 +22137,18 @@
    "due_date": "2026-12-10",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 5325.9
+   "gross_eur": 5325.9,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.96,
+    "invoice_date": 0.89,
+    "po_number": 0.94,
+    "net": 0.94,
+    "vat": 0.87,
+    "gross": 0.96,
+    "bank_ref": 0.92
+   }
   },
   {
    "invoice_id": "INV-4226",
@@ -20443,7 +22183,10 @@
    "due_date": "2026-12-25",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 16016.0
+   "gross_eur": 16016.0,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4227",
@@ -20478,7 +22221,18 @@
    "due_date": "2026-12-10",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 12068.76
+   "gross_eur": 12068.76,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.92,
+    "invoice_date": 0.97,
+    "po_number": 0.98,
+    "net": 0.91,
+    "vat": 0.89,
+    "gross": 0.97,
+    "bank_ref": 0.9
+   }
   },
   {
    "invoice_id": "INV-4228",
@@ -20519,7 +22273,10 @@
    "due_date": "2026-12-11",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 3756.25
+   "gross_eur": 3756.25,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4229",
@@ -20560,7 +22317,10 @@
    "due_date": "2026-12-11",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 3946.09
+   "gross_eur": 3946.09,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4230",
@@ -20595,7 +22355,18 @@
    "due_date": "2026-12-11",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 9409.5
+   "gross_eur": 9409.5,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.94,
+    "invoice_date": 0.97,
+    "po_number": 0.91,
+    "net": 0.98,
+    "vat": 0.93,
+    "gross": 0.98,
+    "bank_ref": 0.97
+   }
   },
   {
    "invoice_id": "INV-4231",
@@ -20630,7 +22401,18 @@
    "due_date": "2026-12-11",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 2052.87
+   "gross_eur": 2052.87,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.95,
+    "invoice_date": 0.92,
+    "po_number": 0.94,
+    "net": 0.98,
+    "vat": 0.9,
+    "gross": 0.93,
+    "bank_ref": 0.88
+   }
   },
   {
    "invoice_id": "INV-4232",
@@ -20668,7 +22450,10 @@
    "payment_run": "PR-261119",
    "discount_taken": 120.05,
    "fx_rate": 1.0,
-   "gross_eur": 6002.4
+   "gross_eur": 6002.4,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4233",
@@ -20709,7 +22494,10 @@
    "due_date": "2026-12-27",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 6792.0
+   "gross_eur": 6792.0,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4234",
@@ -20747,7 +22535,18 @@
    "payment_run": "PR-261119",
    "discount_taken": 122.51,
    "fx_rate": 1.0,
-   "gross_eur": 12250.8
+   "gross_eur": 12250.8,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.98,
+    "invoice_date": 0.93,
+    "po_number": 0.89,
+    "net": 0.9,
+    "vat": 0.94,
+    "gross": 0.9,
+    "bank_ref": 0.97
+   }
   },
   {
    "invoice_id": "INV-4235",
@@ -20782,7 +22581,10 @@
    "due_date": "2026-12-27",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 2618.0
+   "gross_eur": 2618.0,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4236",
@@ -20811,7 +22613,18 @@
    "due_date": "2027-01-11",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 334.56
+   "gross_eur": 334.56,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.92,
+    "invoice_date": 0.93,
+    "po_number": 0.95,
+    "net": 0.88,
+    "vat": 0.97,
+    "gross": 0.91,
+    "bank_ref": 0.98
+   }
   },
   {
    "invoice_id": "INV-4237",
@@ -20840,7 +22653,10 @@
    "due_date": "2026-12-14",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 3099.6
+   "gross_eur": 3099.6,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4238",
@@ -20875,7 +22691,18 @@
    "due_date": "2026-12-14",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 16479.54
+   "gross_eur": 16479.54,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.93,
+    "invoice_date": 0.9,
+    "po_number": 0.95,
+    "net": 0.94,
+    "vat": 0.94,
+    "gross": 0.94,
+    "bank_ref": 0.94
+   }
   },
   {
    "invoice_id": "INV-4239",
@@ -20910,7 +22737,18 @@
    "due_date": "2026-12-14",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 14477.1
+   "gross_eur": 14477.1,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.98,
+    "invoice_date": 0.89,
+    "po_number": 0.97,
+    "net": 0.97,
+    "vat": 0.89,
+    "gross": 0.86,
+    "bank_ref": 0.87
+   }
   },
   {
    "invoice_id": "INV-4240",
@@ -20939,7 +22777,18 @@
    "due_date": "2026-12-14",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 516.6
+   "gross_eur": 516.6,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.9,
+    "invoice_date": 0.98,
+    "po_number": 0.93,
+    "net": 0.95,
+    "vat": 0.89,
+    "gross": 0.88,
+    "bank_ref": 0.87
+   }
   },
   {
    "invoice_id": "INV-4241",
@@ -20974,7 +22823,18 @@
    "due_date": "2026-12-15",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 10135.2
+   "gross_eur": 10135.2,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.89,
+    "invoice_date": 0.95,
+    "po_number": 0.94,
+    "net": 0.93,
+    "vat": 0.91,
+    "gross": 0.96,
+    "bank_ref": 0.88
+   }
   },
   {
    "invoice_id": "INV-4242",
@@ -21009,7 +22869,10 @@
    "due_date": "2026-12-14",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 1694.45
+   "gross_eur": 1694.45,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4243",
@@ -21047,7 +22910,18 @@
    "payment_run": "PR-261119",
    "discount_taken": 16.54,
    "fx_rate": 1.0,
-   "gross_eur": 1654.35
+   "gross_eur": 1654.35,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.97,
+    "invoice_date": 0.91,
+    "po_number": 0.97,
+    "net": 0.92,
+    "vat": 0.9,
+    "gross": 0.89,
+    "bank_ref": 0.89
+   }
   },
   {
    "invoice_id": "INV-4244",
@@ -21082,7 +22956,18 @@
    "due_date": "2026-12-15",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 5375.1
+   "gross_eur": 5375.1,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.91,
+    "invoice_date": 0.94,
+    "po_number": 0.87,
+    "net": 0.97,
+    "vat": 0.89,
+    "gross": 0.9,
+    "bank_ref": 0.87
+   }
   },
   {
    "invoice_id": "INV-4245",
@@ -21120,7 +23005,18 @@
    "payment_run": "PR-261119",
    "discount_taken": 33.09,
    "fx_rate": 1.0,
-   "gross_eur": 3308.7
+   "gross_eur": 3308.7,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.89,
+    "invoice_date": 0.97,
+    "po_number": 0.95,
+    "net": 0.95,
+    "vat": 0.89,
+    "gross": 0.95,
+    "bank_ref": 0.93
+   }
   },
   {
    "invoice_id": "INV-4246",
@@ -21155,7 +23051,10 @@
    "due_date": "2026-12-31",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 9840.0
+   "gross_eur": 9840.0,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4247",
@@ -21190,7 +23089,18 @@
    "due_date": "2026-12-16",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 3503.04
+   "gross_eur": 3503.04,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.89,
+    "invoice_date": 0.91,
+    "po_number": 0.94,
+    "net": 0.92,
+    "vat": 0.96,
+    "gross": 0.9,
+    "bank_ref": 0.94
+   }
   },
   {
    "invoice_id": "INV-4248",
@@ -21225,7 +23135,10 @@
    "due_date": "2026-12-31",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 3696.15
+   "gross_eur": 3696.15,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4249",
@@ -21260,7 +23173,18 @@
    "due_date": "2026-12-16",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 3800.7
+   "gross_eur": 3800.7,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.9,
+    "invoice_date": 0.9,
+    "po_number": 0.95,
+    "net": 0.9,
+    "vat": 0.95,
+    "gross": 0.93,
+    "bank_ref": 0.97
+   }
   },
   {
    "invoice_id": "INV-4250",
@@ -21295,7 +23219,10 @@
    "due_date": "2026-11-08",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 25416.72
+   "gross_eur": 25416.72,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4251",
@@ -21324,7 +23251,18 @@
    "due_date": "2027-01-01",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 1137.75
+   "gross_eur": 1137.75,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.88,
+    "invoice_date": 0.99,
+    "po_number": 0.9,
+    "net": 0.94,
+    "vat": 0.97,
+    "gross": 0.92,
+    "bank_ref": 0.94
+   }
   },
   {
    "invoice_id": "INV-4252",
@@ -21359,7 +23297,18 @@
    "due_date": "2027-01-16",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 3355.44
+   "gross_eur": 3355.44,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.98,
+    "invoice_date": 0.95,
+    "po_number": 0.92,
+    "net": 0.96,
+    "vat": 0.92,
+    "gross": 0.95,
+    "bank_ref": 0.93
+   }
   },
   {
    "invoice_id": "INV-4253",
@@ -21388,7 +23337,10 @@
    "due_date": "2027-01-01",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 516.0
+   "gross_eur": 516.0,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4254",
@@ -21423,7 +23375,18 @@
    "due_date": "2027-01-15",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 4614.96
+   "gross_eur": 4614.96,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.98,
+    "invoice_date": 0.89,
+    "po_number": 0.93,
+    "net": 0.96,
+    "vat": 0.94,
+    "gross": 0.96,
+    "bank_ref": 0.93
+   }
   },
   {
    "invoice_id": "INV-4255",
@@ -21458,7 +23421,18 @@
    "due_date": "2026-12-16",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 5375.1
+   "gross_eur": 5375.1,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.87,
+    "invoice_date": 0.97,
+    "po_number": 0.91,
+    "net": 0.93,
+    "vat": 0.9,
+    "gross": 0.97,
+    "bank_ref": 0.86
+   }
   },
   {
    "invoice_id": "INV-4256",
@@ -21493,7 +23467,10 @@
    "due_date": "2027-01-02",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 3920.0
+   "gross_eur": 3920.0,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4257",
@@ -21534,7 +23511,10 @@
    "due_date": "2026-12-18",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 12585.36
+   "gross_eur": 12585.36,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4258",
@@ -21563,7 +23543,10 @@
    "due_date": "2026-12-17",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 383.76
+   "gross_eur": 383.76,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4259",
@@ -21592,7 +23575,10 @@
    "due_date": "2026-12-18",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 1033.2
+   "gross_eur": 1033.2,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4260",
@@ -21621,7 +23607,18 @@
    "due_date": "2026-12-18",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 2275.5
+   "gross_eur": 2275.5,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.87,
+    "invoice_date": 0.93,
+    "po_number": 0.87,
+    "net": 0.92,
+    "vat": 0.99,
+    "gross": 0.9,
+    "bank_ref": 0.9
+   }
   },
   {
    "invoice_id": "INV-4261",
@@ -21656,7 +23653,18 @@
    "due_date": "2026-12-19",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 5584.2
+   "gross_eur": 5584.2,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.93,
+    "invoice_date": 0.95,
+    "po_number": 0.97,
+    "net": 0.93,
+    "vat": 0.98,
+    "gross": 0.87,
+    "bank_ref": 0.98
+   }
   },
   {
    "invoice_id": "INV-4262",
@@ -21685,7 +23693,10 @@
    "due_date": "2026-12-19",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 608.85
+   "gross_eur": 608.85,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4263",
@@ -21720,7 +23731,18 @@
    "due_date": "2026-12-19",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 6617.4
+   "gross_eur": 6617.4,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.9,
+    "invoice_date": 0.88,
+    "po_number": 0.88,
+    "net": 0.91,
+    "vat": 0.97,
+    "gross": 0.98,
+    "bank_ref": 0.9
+   }
   },
   {
    "invoice_id": "INV-4264",
@@ -21755,7 +23777,18 @@
    "due_date": "2026-12-19",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 5744.1
+   "gross_eur": 5744.1,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.91,
+    "invoice_date": 0.9,
+    "po_number": 0.9,
+    "net": 0.99,
+    "vat": 0.92,
+    "gross": 0.88,
+    "bank_ref": 0.91
+   }
   },
   {
    "invoice_id": "INV-4265",
@@ -21784,7 +23817,18 @@
    "due_date": "2026-12-03",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 83.64
+   "gross_eur": 83.64,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.98,
+    "invoice_date": 0.9,
+    "po_number": 0.95,
+    "net": 0.94,
+    "vat": 0.91,
+    "gross": 0.88,
+    "bank_ref": 0.98
+   }
   },
   {
    "invoice_id": "INV-4266",
@@ -21813,7 +23857,18 @@
    "due_date": "2026-12-20",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 1520.28
+   "gross_eur": 1520.28,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.95,
+    "invoice_date": 0.91,
+    "po_number": 0.96,
+    "net": 0.98,
+    "vat": 0.97,
+    "gross": 0.9,
+    "bank_ref": 0.94
+   }
   },
   {
    "invoice_id": "INV-4267",
@@ -21854,7 +23909,18 @@
    "due_date": "2027-01-05",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 8425.5
+   "gross_eur": 8425.5,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.94,
+    "invoice_date": 0.97,
+    "po_number": 0.94,
+    "net": 0.89,
+    "vat": 0.98,
+    "gross": 0.96,
+    "bank_ref": 0.88
+   }
   },
   {
    "invoice_id": "INV-4268",
@@ -21895,7 +23961,10 @@
    "due_date": "2026-12-20",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 4969.2
+   "gross_eur": 4969.2,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4269",
@@ -21936,7 +24005,18 @@
    "due_date": "2026-12-20",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 6137.7
+   "gross_eur": 6137.7,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.9,
+    "invoice_date": 0.89,
+    "po_number": 0.87,
+    "net": 0.9,
+    "vat": 0.99,
+    "gross": 0.86,
+    "bank_ref": 0.87
+   }
   },
   {
    "invoice_id": "INV-4270",
@@ -21971,7 +24051,10 @@
    "due_date": "2026-12-21",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 1654.35
+   "gross_eur": 1654.35,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4271",
@@ -22000,7 +24083,18 @@
    "due_date": "2027-01-20",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 713.4
+   "gross_eur": 713.4,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.96,
+    "invoice_date": 0.94,
+    "po_number": 0.91,
+    "net": 0.94,
+    "vat": 0.9,
+    "gross": 0.96,
+    "bank_ref": 0.98
+   }
   },
   {
    "invoice_id": "INV-4272",
@@ -22029,7 +24123,10 @@
    "due_date": "2027-01-06",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 472.0
+   "gross_eur": 472.0,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4273",
@@ -22064,7 +24161,18 @@
    "due_date": "2027-01-20",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 7564.5
+   "gross_eur": 7564.5,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.89,
+    "invoice_date": 0.92,
+    "po_number": 0.91,
+    "net": 0.99,
+    "vat": 0.95,
+    "gross": 0.97,
+    "bank_ref": 0.9
+   }
   },
   {
    "invoice_id": "INV-4274",
@@ -22105,7 +24213,18 @@
    "due_date": "2026-12-21",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 3173.4
+   "gross_eur": 3173.4,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.96,
+    "invoice_date": 0.87,
+    "po_number": 0.92,
+    "net": 0.93,
+    "vat": 0.98,
+    "gross": 0.89,
+    "bank_ref": 0.87
+   }
   },
   {
    "invoice_id": "INV-4275",
@@ -22140,7 +24259,10 @@
    "due_date": "2026-12-22",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 3704.76
+   "gross_eur": 3704.76,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4276",
@@ -22169,7 +24291,10 @@
    "due_date": "2027-01-06",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 312.0
+   "gross_eur": 312.0,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4277",
@@ -22204,7 +24329,18 @@
    "due_date": "2026-12-22",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 6100.8
+   "gross_eur": 6100.8,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.89,
+    "invoice_date": 0.96,
+    "po_number": 0.92,
+    "net": 0.98,
+    "vat": 0.88,
+    "gross": 0.95,
+    "bank_ref": 0.94
+   }
   },
   {
    "invoice_id": "INV-4278",
@@ -22239,7 +24375,18 @@
    "due_date": "2026-12-23",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 11685.0
+   "gross_eur": 11685.0,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.88,
+    "invoice_date": 0.96,
+    "po_number": 0.97,
+    "net": 0.87,
+    "vat": 0.95,
+    "gross": 0.93,
+    "bank_ref": 0.9
+   }
   },
   {
    "invoice_id": "INV-4279",
@@ -22274,7 +24421,18 @@
    "due_date": "2026-11-24",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 5130.0
+   "gross_eur": 5130.0,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.91,
+    "invoice_date": 0.96,
+    "po_number": 0.91,
+    "net": 0.86,
+    "vat": 0.96,
+    "gross": 0.94,
+    "bank_ref": 0.95
+   }
   },
   {
    "invoice_id": "INV-4280",
@@ -22309,7 +24467,18 @@
    "due_date": "2026-12-23",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 1996.29
+   "gross_eur": 1996.29,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.96,
+    "invoice_date": 0.98,
+    "po_number": 0.89,
+    "net": 0.93,
+    "vat": 0.98,
+    "gross": 0.9,
+    "bank_ref": 0.92
+   }
   },
   {
    "invoice_id": "INV-4281",
@@ -22344,7 +24513,18 @@
    "due_date": "2026-12-24",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 5424.3
+   "gross_eur": 5424.3,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.88,
+    "invoice_date": 0.93,
+    "po_number": 0.9,
+    "net": 0.96,
+    "vat": 0.96,
+    "gross": 0.89,
+    "bank_ref": 0.93
+   }
   },
   {
    "invoice_id": "INV-4282",
@@ -22379,7 +24559,10 @@
    "due_date": "2026-12-25",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 3355.44
+   "gross_eur": 3355.44,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   },
   {
    "invoice_id": "INV-4283",
@@ -22414,7 +24597,18 @@
    "due_date": "2026-12-02",
    "status": "Open",
    "fx_rate": 1.152,
-   "gross_eur": 5422.46
+   "gross_eur": 5422.46,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.94,
+    "invoice_date": 0.92,
+    "po_number": 0.98,
+    "net": 0.89,
+    "vat": 0.92,
+    "gross": 0.9,
+    "bank_ref": 0.88
+   }
   },
   {
    "invoice_id": "INV-4284",
@@ -22443,7 +24637,18 @@
    "due_date": "2026-12-16",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 3720.0
+   "gross_eur": 3720.0,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.94,
+    "invoice_date": 0.99,
+    "po_number": 0.88,
+    "net": 0.92,
+    "vat": 0.98,
+    "gross": 0.99,
+    "bank_ref": 0.96
+   }
   },
   {
    "invoice_id": "INV-4285",
@@ -22481,7 +24686,18 @@
    "due_date": "2026-12-01",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 3840.12
+   "gross_eur": 3840.12,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.93,
+    "invoice_date": 0.9,
+    "po_number": 0.93,
+    "net": 0.94,
+    "vat": 0.96,
+    "gross": 0.92,
+    "bank_ref": 0.99
+   }
   },
   {
    "invoice_id": "INV-4286",
@@ -22519,7 +24735,147 @@
    "due_date": "2026-12-02",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 18450.0
+   "gross_eur": 18450.0,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.92,
+    "invoice_date": 0.9,
+    "po_number": 0.91,
+    "net": 0.98,
+    "vat": 0.92,
+    "gross": 0.92,
+    "bank_ref": 0.89
+   }
+  },
+  {
+   "invoice_id": "INV-4287",
+   "invoice_number": "0472070",
+   "vendor_id": "V-1004",
+   "po_number": "PO-451052",
+   "invoice_date": "2026-10-02",
+   "received_date": "2026-10-05",
+   "currency": "EUR",
+   "bank_ref": "NL** **** **** 4582",
+   "payment_terms_days": 45,
+   "lines": [
+    {
+     "line": 1,
+     "description": "Organic oat flour, 25kg",
+     "qty": 20,
+     "unit_price": 31.2
+    },
+    {
+     "line": 2,
+     "description": "Whole milk powder, 25kg",
+     "qty": 5,
+     "unit_price": 96.0
+    },
+    {
+     "line": 3,
+     "description": "Sunflower oil, 1000L IBC",
+     "qty": 1,
+     "unit_price": 1480.0
+    }
+   ],
+   "vat_rate": 0.0,
+   "net": 2584.0,
+   "vat": 0.0,
+   "gross": 2584.0,
+   "processed_by": "Ciara Moran",
+   "note_on_invoice": "Copy invoice",
+   "due_date": "2026-11-16",
+   "status": "Paid",
+   "paid_on": "2026-11-12",
+   "payment_run": "PR-261112",
+   "discount_taken": 0.0,
+   "fx_rate": 1.0,
+   "gross_eur": 2584.0,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
+  },
+  {
+   "invoice_id": "INV-4288",
+   "invoice_number": "HFBV-26-0418",
+   "vendor_id": "V-1020",
+   "po_number": null,
+   "invoice_date": "2026-11-02",
+   "received_date": "2026-11-04",
+   "currency": "EUR",
+   "bank_ref": "NL** **** **** 7730",
+   "payment_terms_days": 30,
+   "lines": [
+    {
+     "line": 1,
+     "description": "Shared finance services recharge, October 2026",
+     "qty": 1,
+     "unit_price": 18200.0
+    }
+   ],
+   "vat_rate": 0.0,
+   "net": 18200.0,
+   "vat": 0.0,
+   "gross": 18200.0,
+   "processed_by": "Ciara Moran",
+   "note_on_invoice": null,
+   "non_po_category": "Intercompany recharge",
+   "cost_centre": "CC-510 IT",
+   "nonpo_approvals": [
+    {
+     "by": "Niamh Walsh",
+     "role": "Financial controller",
+     "on": "2026-11-06"
+    }
+   ],
+   "due_date": "2026-12-02",
+   "status": "Open",
+   "fx_rate": 1.0,
+   "gross_eur": 18200.0,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
+  },
+  {
+   "invoice_id": "INV-4289",
+   "invoice_number": "HFBV-26-0447",
+   "vendor_id": "V-1020",
+   "po_number": null,
+   "invoice_date": "2026-11-16",
+   "received_date": "2026-11-18",
+   "currency": "EUR",
+   "bank_ref": "NL** **** **** 7730",
+   "payment_terms_days": 30,
+   "lines": [
+    {
+     "line": 1,
+     "description": "Group IT services recharge, October 2026",
+     "qty": 1,
+     "unit_price": 9450.0
+    }
+   ],
+   "vat_rate": 0.0,
+   "net": 9450.0,
+   "vat": 0.0,
+   "gross": 9450.0,
+   "processed_by": "Ciara Moran",
+   "note_on_invoice": null,
+   "non_po_category": "Intercompany recharge",
+   "cost_centre": "CC-510 IT",
+   "nonpo_approvals": [
+    {
+     "by": "Niamh Walsh",
+     "role": "Financial controller",
+     "on": "2026-11-20"
+    }
+   ],
+   "due_date": "2026-12-16",
+   "status": "Open",
+   "fx_rate": 1.0,
+   "gross_eur": 9450.0,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   }
  ],
  "credit_notes": [
@@ -23836,9 +26192,16 @@
      "gross": 9584.16,
      "discount": 191.68,
      "paid": 9392.48
+    },
+    {
+     "invoice_id": "INV-4287",
+     "vendor_id": "V-1004",
+     "gross": 2584.0,
+     "discount": 0.0,
+     "paid": 2584.0
     }
    ],
-   "total": 176720.28,
+   "total": 179304.28,
    "discounts": 663.12,
    "bank_ack": "Accepted (pain.002)",
    "bank_status": "Settled (camt.054)"
@@ -24228,6 +26591,58 @@
     }
    ],
    "status": "Open"
+  }
+ ],
+ "intercompany": {
+  "netting_date": "2026-11-30",
+  "netting_centre": "Group treasury, monthly netting",
+  "partner_records": [
+   {
+    "entity": "NL01",
+    "document": "HFBV-26-0418",
+    "amount": 18200.0
+   },
+   {
+    "entity": "NL01",
+    "document": "HFBV-26-0447",
+    "amount": 9540.0
+   }
+  ],
+  "receivables": [
+   {
+    "entity": "NL01",
+    "document": "HFL-IC-0291",
+    "date": "2026-11-09",
+    "description": "Group procurement services, October 2026",
+    "amount": 12300.0
+   },
+   {
+    "entity": "UK01",
+    "document": "HFL-IC-0294",
+    "date": "2026-11-16",
+    "description": "Contract packing services, October 2026",
+    "amount": 6240.0
+   }
+  ]
+ },
+ "company_codes": [
+  {
+   "code": "IE01",
+   "name": "Harbourline Foods Ltd",
+   "country": "IE",
+   "currency": "EUR"
+  },
+  {
+   "code": "NL01",
+   "name": "Harbourline Foods BV",
+   "country": "NL",
+   "currency": "EUR"
+  },
+  {
+   "code": "UK01",
+   "name": "Harbourline Foods UK Ltd",
+   "country": "GB",
+   "currency": "GBP"
   }
  ],
  "prepayments": [

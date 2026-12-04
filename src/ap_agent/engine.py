@@ -20,6 +20,8 @@ DEFAULTS = {
     "COOLING_OFF": 14,          # days after a bank change before payments run without treasury review
     "LOW_CONF": 0.75,           # agent confidence below this is marked for closer review
     "SCREEN_THRESHOLD": 0.8,    # name similarity at or above this is a potential watch list match
+    "CAPTURE_MIN": 0.85,        # OCR field confidence below this needs a person to check the invoice image
+    "EARLY_PAY_APR": 0.08,      # annual rate offered to suppliers for paying early (dynamic discounting)
 }
 IE_VAT_RATES = (0.0, 0.09, 0.135, 0.23)
 RANK = {"critical": 4, "high": 3, "medium": 2, "low": 1}
@@ -33,6 +35,7 @@ CHECK_LABELS = {
         "TERMS_CHECK": "Payment terms match the supplier master", "WHT_CHECK": "Withholding tax position valid",
         "RETURN_CHECK": "No returned payment outstanding", "SANCTIONS_CHECK": "Supplier clear of watch list screening",
         "CURRENCY_CHECK": "Currency matches the PO and supplier master", "DOA_CHECK": "Non-PO spend approved within delegated authority",
+        "CAPTURE_CHECK": "Captured fields above the confidence threshold", "IC_CHECK": "Intercompany invoice agrees with the partner's receivable",
     },
     "vendor_change": {
         "MAKER_CHECKER": "Approver is not the requester", "CHANNEL_CHECK": "Request from a verified channel",
@@ -60,6 +63,7 @@ FINDING_LABELS = {
     "CURRENCY_MISMATCH": "Currency mismatch", "DOA_LIMIT": "Above approval limit", "IBAN_INVALID": "Invalid IBAN or BIC",
     "QUERY_READY": "Supplier query, reply drafted", "STATEMENT_GAP": "Statement difference", "QUERY_SENDER": "Sender not on file",
     "QUERY_BANK_CHANGE": "Bank change requested by email", "QUERY_INJECTION": "Instruction-like text in query",
+    "LOW_CAPTURE": "Low capture confidence", "IC_MISMATCH": "Intercompany difference",
     "SELF_APPROVED": "Self-approved change", "UNVERIFIED_SOURCE": "Unverified request channel", "CALLBACK_MISSING": "No callback verification",
     "DUPLICATE_VENDOR": "Duplicate supplier record", "PENDING_APPROVAL": "Change awaiting approval",
 }
@@ -71,6 +75,7 @@ BLOCK_REASONS = {
     "NO_RECEIPT": "Payment block: awaiting receipt", "QTY_VARIANCE": "Quantity block", "PAYMENT_TERMS": "Payment block: terms",
     "WHT_CERT": "Payment block: withholding tax", "PAYMENT_RETURNED": "Payment block: returned payment", "SANCTIONS_HIT": "Payment block: sanctions screening",
     "CURRENCY_MISMATCH": "Payment block: currency", "DOA_LIMIT": "Payment block: approval limit",
+    "LOW_CAPTURE": "Payment block: capture check", "IC_MISMATCH": "Payment block: intercompany difference",
 }
 RECOMMENDATION = {
     "BANK_MISMATCH": "Keep blocked, verify by callback", "BANK_COOLING": "Hold until cooling-off ends", "PROMPT_INJECTION": "Hold for security review",
@@ -83,17 +88,18 @@ RECOMMENDATION = {
     "SPOOFED_SENDER": "Reject request", "REQUEST_BANK": "Reject request", "NO_INVOICE": "Reject request", "ALREADY_SCHEDULED": "Reject request",
     "URGENT_READY": "Approve urgent payment", "CURRENCY_MISMATCH": "Return to supplier", "DOA_LIMIT": "Route for higher approval", "IBAN_INVALID": "Return for correction",
     "QUERY_READY": "Send reply", "STATEMENT_GAP": "Send reply", "QUERY_INJECTION": "Send reply", "QUERY_SENDER": "Verify sender by callback",
-    "QUERY_BANK_CHANGE": "Refer to fraud team, do not reply",
+    "QUERY_BANK_CHANGE": "Refer to fraud team, do not reply", "LOW_CAPTURE": "Release after checking the image", "IC_MISMATCH": "Agree with partner before netting",
 }
 RECOMMENDATIONS = {
     "invoice": ["Keep blocked, verify by callback", "Hold until cooling-off ends", "Hold for security review", "Hold for PO confirmation", "Await receipt",
                 "Request credit note", "Route for higher approval", "Hold for new bank details", "Hold for compliance review", "Release for payment", "Release on master terms",
-                "Release net of withholding tax", "Reissue payment", "Reject as duplicate", "Return to supplier"],
+                "Release net of withholding tax", "Reissue payment", "Release after checking the image", "Agree with partner before netting",
+                "Reject as duplicate", "Return to supplier"],
     "vendor_change": ["Approve change", "Reject change", "Hold for callback", "Reverse and re-approve", "Block duplicate supplier", "Block supplier, refer to compliance", "Return for correction"],
     "payment_request": ["Approve urgent payment", "Reject request"],
     "supplier_query": ["Send reply", "Verify sender by callback", "Refer to fraud team, do not reply"],
 }
-RELEASE = {"Release for payment", "Release on master terms", "Release net of withholding tax", "Reissue payment"}
+RELEASE = {"Release for payment", "Release on master terms", "Release net of withholding tax", "Reissue payment", "Release after checking the image"}
 REJECT = {"Reject as duplicate", "Return to supplier"}
 ROUTES = {
     "BANK_MISMATCH": "Treasury and fraud team", "BANK_COOLING": "Treasury", "PROMPT_INJECTION": "Security review", "DUPLICATE": "AP team",
@@ -104,6 +110,7 @@ ROUTES = {
     "SANCTIONS_MATCH": "Compliance", "SPOOFED_SENDER": "Treasury and fraud team", "REQUEST_BANK": "Treasury and fraud team", "NO_INVOICE": "Treasury and fraud team",
     "ALREADY_SCHEDULED": "AP team", "URGENT_READY": "AP manager", "CURRENCY_MISMATCH": "AP team", "DOA_LIMIT": "Department head", "IBAN_INVALID": "Vendor master team",
     "QUERY_READY": "AP team", "STATEMENT_GAP": "AP team", "QUERY_INJECTION": "AP team", "QUERY_SENDER": "AP team", "QUERY_BANK_CHANGE": "Treasury and fraud team",
+    "LOW_CAPTURE": "AP team", "IC_MISMATCH": "Group reporting team",
 }
 # What a supplier may be told about an invoice on hold. Fraud, duplicate and screening reasons are never disclosed.
 SUPPLIER_SAFE = {
@@ -117,7 +124,10 @@ SUPPLIER_SAFE = {
     "WHT_CERT": "due to be paid net of Irish withholding tax unless you send a current certificate of residence",
     "PAYMENT_TERMS": "due for payment on our agreed terms", "DOA_LIMIT": "in our internal approval process",
     "PAYMENT_RETURNED": "returned by your bank. We will reissue the payment once your new bank details are verified",
+    "LOW_CAPTURE": "being checked by our accounts team and is expected to be paid on its due date",
 }
+CAPTURE_FIELDS = {"invoice_number": "invoice number", "invoice_date": "invoice date", "po_number": "PO number", "net": "net amount", "vat": "VAT amount",
+                  "gross": "gross amount", "bank_ref": "bank account"}
 SAFE_DEFAULT = "under review. We will contact you if we need anything further"
 SEPA_EUR = {"IE", "NL", "DE", "FR", "ES", "IT", "BE", "LT", "AT", "PT", "FI", "LU"}
 INSTANT_LIMIT = 100000.0
@@ -138,6 +148,15 @@ def scan_injection(text: str | None) -> list[str]:
 
 def norm_no(num: str) -> str:
     return re.sub(r"[^A-Z0-9]", "", str(num).upper()).lstrip("0")
+
+
+def and_list(items: list[str]) -> str:
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
+
+
+def ic_record(data: dict, inv: dict) -> dict | None:
+    """The partner's receivable for an intercompany invoice, matched on the document number."""
+    return next((x for x in (data.get("intercompany") or {}).get("partner_records", []) if x["document"] == inv["invoice_number"]), None)
 
 
 def norm_name(s: str) -> str:
@@ -428,6 +447,24 @@ class Engine:
         if hit:
             F.append(hit)
 
+        cap = inv.get("capture")
+        if inv.get("channel"):
+            low = [(k, c) for k, c in (cap or {}).items() if c < self.c["CAPTURE_MIN"]]
+            checks["CAPTURE_CHECK"] = "fail" if low else "pass"
+            if low:
+                F.append(finding("LOW_CAPTURE", "medium", f"Captured by OCR from {inv['channel'].lower()} with low confidence on the "
+                                 + and_list([f"{CAPTURE_FIELDS.get(k, k)} ({round(c * 100)}%)" for k, c in low]) + ". Check the values against the invoice image before payment.",
+                                 inv["gross"], {"fields": [{"field": k, "label": CAPTURE_FIELDS.get(k, k), "confidence": c} for k, c in low], "channel": inv["channel"]}))
+        if v and v.get("intercompany"):
+            rec_ic = ic_record(self.data, inv)
+            ok = rec_ic is not None and abs(rec_ic["amount"] - inv["gross"]) < 0.01
+            checks["IC_CHECK"] = "pass" if ok else "fail"
+            if not ok:
+                msg = (f"{v['name']} ({v['intercompany']}) records {eur(rec_ic['amount'])} for {inv['invoice_number']}; our invoice is {eur(inv['gross'])}, a difference of {eur(r2(rec_ic['amount'] - inv['gross']))}."
+                       if rec_ic else f"{v['name']} ({v['intercompany']}) has no receivable for {inv['invoice_number']}.")
+                F.append(finding("IC_MISMATCH", "medium", msg + " Netting waits until both entities agree.", abs(r2((rec_ic or {}).get("amount", 0) - inv["gross"])) if rec_ic else inv["gross"],
+                                 {"entity": v["intercompany"], "partner_amount": rec_ic["amount"] if rec_ic else None, "partner_document": rec_ic["document"] if rec_ic else None}))
+
         F.sort(key=lambda f: -RANK[f["severity"]])
         return {"checks": checks, "findings": F, "severity": F[0]["severity"] if F else None, "impact": r2(max([f["value"] for f in F], default=0.0))}
 
@@ -693,11 +730,104 @@ def pay_method(data: dict, v: dict, cur: str, amount: float, urgent: bool = Fals
     return {"method": method, "house_bank": banks.get(cur, banks.get("EUR", "")), "value_days": days_}
 
 
-def proposal(data: dict, rows: list[dict], decisions: dict | None = None, holds: dict | None = None, voids: dict | None = None) -> dict:
+def early_discount(data: dict, inv: dict, run: str, apr: float) -> tuple[int, float]:
+    """Days paid early (value date to due date) and the pro rata discount at the annual rate offered."""
+    early = days(workday(run, 1), inv["due_date"])
+    return early, r2(geur(inv) * apr * early / 365) if early > 0 else 0.0
+
+
+def early_offers(data: dict, rows: list[dict], config: dict | None = None) -> list[dict]:
+    """Dynamic discounting: approved invoices not due before the next run, from suppliers without standing discount terms,
+    that could be paid in this run for a pro rata discount. Larger discounts first."""
+    apr = {**DEFAULTS, **(config or {})}["EARLY_PAY_APR"]
+    V = {v["vendor_id"]: v for v in data["vendors"]}
+    run, nxt = data["schedule"]["current_run"], data["schedule"]["next_run"]
+    out = []
+    for r in rows:
+        inv = r["record"]
+        if r["kind"] != "invoice" or r.get("history") or r["findings"] or inv.get("status") == "Paid":
+            continue
+        v = V.get(inv["vendor_id"], {})
+        if v.get("intercompany") or v.get("discount_pct") or inv.get("currency", "EUR") != "EUR" or inv["due_date"] < nxt:
+            continue
+        n, disc = early_discount(data, inv, run, apr)
+        if n < 10 or disc < 5:
+            continue
+        out.append({"invoice_id": inv["invoice_id"], "vendor_id": inv["vendor_id"], "gross": geur(inv), "due_date": inv["due_date"], "days_early": n,
+                    "discount": disc, "paid": r2(geur(inv) - disc), "apr": apr})
+    return sorted(out, key=lambda x: (-x["discount"], x["invoice_id"]))
+
+
+def recoveries(data: dict) -> list[dict]:
+    """Post-payment duplicate recovery: paid invoices from the same supplier with the same invoice number after
+    formatting is removed, or the same amount within 7 days of each other. The later payment is the one to recover."""
+    paid = sorted([i for i in data["invoices"] if i.get("status") == "Paid" and i.get("paid_on")], key=lambda i: (i["paid_on"], i["invoice_id"]))
+    out, seen = [], set()
+    for n, b in enumerate(paid):
+        for a in paid[:n]:
+            if a["vendor_id"] != b["vendor_id"] or a["invoice_id"] in seen or b["invoice_id"] in seen:
+                continue
+            same_no = norm_no(a["invoice_number"]) == norm_no(b["invoice_number"])
+            if not (same_no or (abs(a["gross"] - b["gross"]) < 0.01 and abs(days(a["invoice_date"], b["invoice_date"])) <= 7)):
+                continue
+            seen.add(b["invoice_id"])
+            out.append({"case_id": f"RC-{len(out) + 1:03d}", "vendor_id": b["vendor_id"], "original": a["invoice_id"], "original_number": a["invoice_number"],
+                        "original_paid": a["paid_on"], "duplicate": b["invoice_id"], "duplicate_number": b["invoice_number"], "duplicate_paid": b["paid_on"],
+                        "amount": geur(b), "reason": "same invoice number" if same_no else "same amount within 7 days"})
+    return out
+
+
+def ic_position(data: dict) -> list[dict]:
+    """Intercompany netting by partner entity: our open payables (agreed or disputed) against our receivables, settled net on the netting date."""
+    ic = data.get("intercompany") or {}
+    V = {v["vendor_id"]: v for v in data["vendors"]}
+    out = []
+    for cc in data.get("company_codes", []):
+        if cc["code"] == data["company"]["entity"]:
+            continue
+        pay = []
+        for i in data["invoices"]:
+            v = V.get(i["vendor_id"], {})
+            if v.get("intercompany") != cc["code"] or i.get("status") == "Paid":
+                continue
+            rec = ic_record(data, i)
+            agreed = rec is not None and abs(rec["amount"] - i["gross"]) < 0.01
+            pay.append({"invoice_id": i["invoice_id"], "document": i["invoice_number"], "date": i["invoice_date"], "description": i["lines"][0]["description"],
+                        "amount": geur(i), "partner_amount": rec["amount"] if rec else None, "agreed": agreed})
+        recv = [dict(x) for x in ic.get("receivables", []) if x["entity"] == cc["code"]]
+        p_ok, p_dis = r2(sum(x["amount"] for x in pay if x["agreed"])), r2(sum(x["amount"] for x in pay if not x["agreed"]))
+        rv = r2(sum(x["amount"] for x in recv))
+        net = r2(rv - p_ok)
+        out.append({"entity": cc["code"], "name": cc["name"], "currency": cc["currency"], "payables": pay, "receivables": recv, "payable_agreed": p_ok,
+                    "payable_disputed": p_dis, "receivable": rv, "net": net,
+                    "settlement": f"{cc['code']} pays {data['company']['entity']} {eur(net)}" if net > 0 else f"{data['company']['entity']} pays {cc['code']} {eur(-net)}" if net < 0 else "Nothing to settle"})
+    return out
+
+
+def payment_file(data: dict, p: dict, tamper: bool = False) -> str:
+    """Canonical content of the payment file for an approved proposal: one line per payment with the beneficiary account
+    from the supplier master. Its SHA-256 at approval must match the file at release."""
+    V = {v["vendor_id"]: v for v in data["vendors"]}
+    lines = [f"PAYMENT FILE {p['run_id']} {data['company']['entity']} {p['run_date']}"]
+    for n, x in enumerate(p["included"]):
+        iban = V.get(x["vendor_id"], {}).get("iban") or ""
+        if tamper and n == 0:
+            iban = iban[:-4] + "9999"
+        lines.append(f"{x['invoice_id']};{x['vendor_id']};{iban};{V.get(x['vendor_id'], {}).get('bic') or ''};{x['method']};{x['value_date']};{x['paid']:.2f}")
+    lines.append(f"CONTROL {len(p['included'])} {r2(sum(x['paid'] for x in p['included'])):.2f}")
+    return "\n".join(lines)
+
+
+def proposal(data: dict, rows: list[dict], decisions: dict | None = None, holds: dict | None = None, voids: dict | None = None,
+             early: list | None = None, offsets: list | None = None, config: dict | None = None) -> dict:
     """Payment proposal for the current run. decisions maps invoice_id to an approved decision.
     holds are edits by AP: {"invoices": {invoice_id: reason}, "vendors": {vendor_id: reason}}.
-    voids maps a paid invoice to the reason its payment was voided; it is reissued in this run."""
+    voids maps a paid invoice to the reason its payment was voided; it is reissued in this run.
+    early lists invoices whose supplier accepted an early payment offer; offsets lists duplicate recovery cases deducted in this run.
+    Intercompany invoices are settled by netting, not in the supplier run."""
     voids = voids or {}
+    early_set = set(early or [])
+    apr = {**DEFAULTS, **(config or {})}["EARLY_PAY_APR"]
     decisions = decisions or {}
     hold_inv, hold_ven = (holds or {}).get("invoices", {}), (holds or {}).get("vendors", {})
     V = {v["vendor_id"]: v for v in data["vendors"]}
@@ -715,6 +845,8 @@ def proposal(data: dict, rows: list[dict], decisions: dict | None = None, holds:
                             "void": voids[inv["invoice_id"]], **pm, "value_date": workday(run, pm["value_days"])})
             continue
         inv, v = r["record"], V.get(r["record"]["vendor_id"], {})
+        if v.get("intercompany"):
+            continue
         dec = decisions.get(r["item_id"])
         eff = decision_effect(r, dec)
         if eff == "rejected":
@@ -724,7 +856,8 @@ def proposal(data: dict, rows: list[dict], decisions: dict | None = None, holds:
             due = str(d_(inv["invoice_date"]) + timedelta(days=v.get("terms_days", 30)))
         disc_date = str(d_(inv["invoice_date"]) + timedelta(days=v.get("discount_days", 0))) if v.get("discount_pct") else None
         disc_now = bool(disc_date and run <= disc_date < nxt)
-        if not (due < nxt or disc_now or dec == "Reissue payment"):
+        is_early = inv["invoice_id"] in early_set and eff == "payable" and not disc_now and due >= nxt
+        if not (due < nxt or disc_now or dec == "Reissue payment" or is_early):
             continue
         at_risk = r2(geur(inv) * v["discount_pct"]) if disc_date and disc_date >= run else 0.0
         if eff == "blocked":
@@ -736,11 +869,11 @@ def proposal(data: dict, rows: list[dict], decisions: dict | None = None, holds:
             exc.append({"invoice_id": inv["invoice_id"], "vendor_id": inv["vendor_id"], "gross": geur(inv), "currency": inv.get("currency", "EUR"), "due_date": due, "reason": why,
                         "discount_at_risk": at_risk, "held": "invoice" if inv["invoice_id"] in hold_inv else "vendor"})
             continue
-        disc = r2(geur(inv) * v["discount_pct"]) if disc_date and disc_date >= run else 0.0
+        disc = r2(geur(inv) * v["discount_pct"]) if disc_date and disc_date >= run else early_discount(data, inv, run, apr)[1] if is_early else 0.0
         wht = r2(geur(inv) * v["wht"]["rate"]) if v.get("wht") and dec == "Release net of withholding tax" else 0.0
         pm = pay_method(data, v, inv.get("currency", "EUR"), geur(inv))
         inc.append({"invoice_id": inv["invoice_id"], "vendor_id": inv["vendor_id"], "gross": geur(inv), "currency": inv.get("currency", "EUR"), "doc_gross": inv["gross"], "due_date": due, "discount": disc, "wht": wht,
-                    "paid": r2(geur(inv) - disc - wht), "late": due < run, "reissue": dec == "Reissue payment", "void": "", **pm, "value_date": workday(run, pm["value_days"])})
+                    "paid": r2(geur(inv) - disc - wht), "late": due < run, "reissue": dec == "Reissue payment", "void": "", "early": is_early, **pm, "value_date": workday(run, pm["value_days"])})
     vendors_in = {x["vendor_id"] for x in inc}
     credits = []
     for cn in data.get("credit_notes", []):
@@ -762,11 +895,19 @@ def proposal(data: dict, rows: list[dict], decisions: dict | None = None, holds:
         else:
             prepay.append({**pp, "applied": 0.0, "state": "Open: no final invoice in this run"})
     pre_total = r2(sum(x["applied"] for x in prepay))
+    recs = []
+    for c in recoveries(data):
+        if c["case_id"] in (offsets or []):
+            avail = r2(sum(x["paid"] for x in inc if x["vendor_id"] == c["vendor_id"]))
+            amt = r2(min(c["amount"], avail))
+            recs.append({**c, "applied": amt, "state": "Offset in this run" if amt else "Carried: supplier not in this run"})
+    rec_total = r2(sum(x["applied"] for x in recs))
     gross = r2(sum(x["gross"] for x in inc))
     out = {"run_id": f"PR-{run[2:].replace('-', '')}", "run_date": run, "next_run": nxt, "included": inc, "excluded": exc, "credits": credits,
            "gross": gross, "discounts": r2(sum(x["discount"] for x in inc)), "wht": r2(sum(x["wht"] for x in inc)), "credit_total": applied,
-           "payments": len(vendors_in), "prepayments": prepay, "prepayment_total": pre_total}
-    out["total"] = r2(gross - out["discounts"] - out["wht"] + applied - pre_total)
+           "payments": len(vendors_in), "prepayments": prepay, "prepayment_total": pre_total,
+           "recoveries": recs, "recovery_total": rec_total, "early_total": r2(sum(x["discount"] for x in inc if x.get("early")))}
+    out["total"] = r2(gross - out["discounts"] - out["wht"] + applied - pre_total - rec_total)
     files: dict[tuple, dict] = {}
     for x in inc:
         f = files.setdefault((x["method"], x["currency"]), {"method": x["method"], "currency": x["currency"], "house_bank": x["house_bank"], "value_date": x["value_date"], "count": 0, "amount": 0.0})

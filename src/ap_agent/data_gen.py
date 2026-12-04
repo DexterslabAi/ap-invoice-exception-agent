@@ -527,6 +527,7 @@ def build_dataset(seed: int = SEED) -> dict:
     supplier_queries = build_queries(invoices, payment_runs, S, V)
 
     byv = {v["vendor_id"]: v for v in vendors}
+
     for vc in vendor_changes:
         v = byv[vc["vendor_id"]]
         if vc["field"] == "Bank details":
@@ -542,10 +543,61 @@ def build_dataset(seed: int = SEED) -> dict:
                            "callback": {"done": True, "by": "Ciara Moran", "on": "2026-11-25", "number_called": byv["V-1009"]["contact_phone_on_file"], "confirmed": True},
                            "approved_by": None, "approved_on": None, "status": "Awaiting approval", "new_iban": bad, "new_bic": "HBRNIE2D"})
 
+    # ---- batch 4: a duplicate paid twice, intercompany, capture channel and confidence ----
+    nxt_id = [max(int(i["invoice_id"][4:]) for i in invoices) + 1]
+
+    def new_id():
+        nxt_id[0] += 1
+        return f"INV-{nxt_id[0] - 1}"
+    # Northwind sent 04-72070 again as 0472070 and it was paid a second time in the 12 November run, before the duplicate was found.
+    orig = next(i for i in invoices if i["vendor_id"] == "V-1004" and i["invoice_number"] == "04-72070")
+    dup_paid = {**json.loads(json.dumps(orig)), "invoice_id": new_id(), "invoice_number": "0472070", "invoice_date": "2026-10-02", "received_date": "2026-10-05",
+                "due_date": "2026-11-16", "paid_on": "2026-11-12", "payment_run": "PR-261112", "discount_taken": 0.0, "note_on_invoice": "Copy invoice"}
+    invoices.append(dup_paid)
+    run12 = next(r for r in payment_runs if r["run_id"] == "PR-261112")
+    run12["items"].append({"invoice_id": dup_paid["invoice_id"], "vendor_id": "V-1004", "gross": dup_paid["gross"], "discount": 0.0, "paid": dup_paid["gross"]})
+    run12["total"] = round(sum(x["paid"] for x in run12["items"]), 2)
+    # Intercompany: the Dutch group company recharges shared services; one charge is booked differently by the partner.
+    vendors.append({"vendor_id": "V-1020", "name": "Harbourline Foods BV", "country": "NL", "category": "Intercompany", "vat_number": "NL8204417B01",
+                    "vat_treatment": "Reverse charge (EU services)", "bank_ref": "NL** **** **** 7730", "bank_last_changed": "2022-04-04", "bank_verified_by_callback": True,
+                    "payment_terms": "NET30", **parse_terms("NET30"), "receipt_type": "None (non-PO spend)", "contact_phone_on_file": "+31 20 555 0177",
+                    "status": "Active", "created_on": "2022-04-04", "wht": None, "currency": "EUR", "email_domain": "harbourlinefoods.nl",
+                    "iban": make_iban("NL", "V-1020", "7730"), "bic": make_bic("NL"), "intercompany": "NL01"})
+    for num, on, desc, amt in (("HFBV-26-0418", date(2026, 11, 2), "Shared finance services recharge, October 2026", 18200.00),
+                               ("HFBV-26-0447", date(2026, 11, 16), "Group IT services recharge, October 2026", 9450.00)):
+        invoices.append({"invoice_id": new_id(), "invoice_number": num, "vendor_id": "V-1020", "po_number": None, "invoice_date": iso(on),
+                         "received_date": iso(on + timedelta(days=2)), "currency": "EUR", "bank_ref": "NL** **** **** 7730", "payment_terms_days": 30,
+                         "lines": [{"line": 1, "description": desc, "qty": 1, "unit_price": amt}], "vat_rate": 0.0, "net": amt, "vat": 0.0, "gross": amt,
+                         "processed_by": "Ciara Moran", "note_on_invoice": None, "non_po_category": "Intercompany recharge", "cost_centre": "CC-510 IT",
+                         "nonpo_approvals": [{"by": "Niamh Walsh", "role": "Financial controller", "on": iso(on + timedelta(days=4))}],
+                         "due_date": iso(on + timedelta(days=30)), "status": "Open", "fx_rate": 1.0, "gross_eur": amt})
+    intercompany = {
+        "netting_date": "2026-11-30", "netting_centre": "Group treasury, monthly netting",
+        "partner_records": [{"entity": "NL01", "document": "HFBV-26-0418", "amount": 18200.00}, {"entity": "NL01", "document": "HFBV-26-0447", "amount": 9540.00}],
+        "receivables": [{"entity": "NL01", "document": "HFL-IC-0291", "date": "2026-11-09", "description": "Group procurement services, October 2026", "amount": 12300.00},
+                        {"entity": "UK01", "document": "HFL-IC-0294", "date": "2026-11-16", "description": "Contract packing services, October 2026", "amount": 6240.00}],
+    }
+    company_codes = [{"code": "IE01", "name": "Harbourline Foods Ltd", "country": "IE", "currency": "EUR"},
+                     {"code": "NL01", "name": "Harbourline Foods BV", "country": "NL", "currency": "EUR"},
+                     {"code": "UK01", "name": "Harbourline Foods UK Ltd", "country": "GB", "currency": "GBP"}]
+    # Capture channel: suppliers on PEPPOL send structured e-invoices; the rest arrive as PDF by email or paper scans read by OCR.
+    crng = random.Random(seed * 7 + 16)
+    peppol, paper = {"V-1001", "V-1003", "V-1004", "V-1008", "V-1011", "V-1020"}, {"V-1006", "V-1012", "V-1016"}
+    for inv in invoices:
+        vid = inv["vendor_id"]
+        inv["company_code"] = "IE01"
+        inv["channel"] = "PEPPOL e-invoice" if vid in peppol else "Paper scan" if vid in paper else "Email PDF"
+        lo = 0.86 if vid in paper else 0.88
+        inv["capture"] = None if vid in peppol else {k: round(crng.uniform(lo, 0.99), 2) for k in ("invoice_number", "invoice_date", "po_number", "net", "vat", "gross", "bank_ref")}
+    used = json.dumps(supplier_queries) + json.dumps(payment_requests) + json.dumps(prepayments)
+    plant = next(i for i in invoices if i["vendor_id"] == "V-1012" and i.get("status") == "Open" and id(i) not in {id(x) for x in S.values()}
+                 and i["due_date"] >= NEXT_RUN and i["invoice_id"] not in used and i["invoice_number"] not in used)
+    plant["capture"].update({"invoice_number": 0.71, "gross": 0.58})
+
     return {
         "company": dict(COMPANY), "people": dict(PEOPLE), "vendors": vendors, "purchase_orders": pos, "goods_receipts": receipts,
         "invoices": invoices, "credit_notes": credit_notes, "vendor_changes": vendor_changes, "payment_runs": payment_runs,
-        "payment_requests": payment_requests, "supplier_queries": supplier_queries, "prepayments": prepayments, "watchlist": json.loads(json.dumps(WATCHLIST)),
+        "payment_requests": payment_requests, "supplier_queries": supplier_queries, "intercompany": intercompany, "company_codes": company_codes, "prepayments": prepayments, "watchlist": json.loads(json.dumps(WATCHLIST)),
         "doa": json.loads(json.dumps(DOA)), "fx_rates": json.loads(json.dumps(FX_RATES)),
         "schedule": {"current_run": CURRENT_RUN, "next_run": NEXT_RUN},
     }

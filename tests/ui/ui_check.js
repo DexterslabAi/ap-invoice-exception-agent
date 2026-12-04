@@ -6,7 +6,7 @@ const { chromium } = require("playwright");
 
 const ROOT = path.resolve(__dirname, "..", "..");
 const URL = "file://" + path.join(ROOT, "docs", "index.html");
-const GROUP = { home: "home", inbox: "work", queries: "work", invoices: "payables", suppliers: "payables", changes: "payables", screening: "payables", credits: "payables", statements: "payables", grir: "payables", proposal: "payments", urgent: "payments", runs: "payments", paycal: "payments",
+const GROUP = { home: "home", inbox: "work", queries: "work", invoices: "payables", suppliers: "payables", changes: "payables", screening: "payables", credits: "payables", statements: "payables", grir: "payables", intake: "payables", ic: "payables", recovery: "payables", early: "payments", proposal: "payments", urgent: "payments", runs: "payments", paycal: "payments",
   report: "reports", evidence: "reports", agent: "reports", practices: "reports", kpis: "reports", audit: "reports", period: "admin", roles: "admin", integrations: "admin", controls: "admin", doa: "admin", settings: "admin" };
 const VIEWS = Object.keys(GROUP);
 const DESK = { viewport: { width: 1440, height: 900 } }, PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
@@ -33,7 +33,7 @@ const checks = {
     assert.match(await page.locator(".view[data-view=home] h1").innerText(), /Good morning, Rahul/);
     assert.match(await page.locator("#role").innerText(), /AP manager/);
     assert.strictEqual(await page.locator(".home-k .kpi").count(), 6);
-    assert.match(await page.locator(".home-k .kpi").first().innerText(), /€613\.1k/);
+    assert.match(await page.locator(".home-k .kpi").first().innerText(), /€640\.8k/);
     assert.match(await page.locator("#ctx").innerText(), /PR-261126|Payment run/);
     assert.match(await page.locator(".view[data-view=home]").innerText(), /Exceptions by type/);
     assert.deepStrictEqual(errors, []);
@@ -93,7 +93,7 @@ const checks = {
 
   async "My work lists every exception, most severe first"(b) {
     const { page, errors } = await open(b, DESK, "inbox");
-    assert.strictEqual(await page.locator(".wi").count(), 40);
+    assert.strictEqual(await page.locator(".wi").count(), 42);
     assert.match(await page.locator(".wi").first().innerText(), /PRQ-502[\s\S]*Critical/);
     assert.match(await page.locator(".wi").nth(1).innerText(), /Bank details mismatch[\s\S]*INV-4269/);
     assert.ok(!(await page.locator(".view[data-view=inbox]").innerText()).includes("Bank details changed"));
@@ -365,6 +365,56 @@ const checks = {
     assert.deepStrictEqual(errors, []);
   },
 
+  async "a low-confidence OCR capture is checked against the image, and intercompany differences are held from netting"(b) {
+    const { page, errors } = await open(b, DESK, "inbox/INV-4196");
+    assert.match(await page.locator(".view[data-view=inbox] .op-head").innerText(), /Release after checking the image/);
+    await page.locator(".view[data-view=inbox] .op-sec [data-s=evidence]").click();
+    assert.match(await page.locator(".view[data-view=inbox] .op-body").innerText(), /Invoice capture[\s\S]*Gross amount[\s\S]*58%[\s\S]*Check against the image/);
+    await go(page, "intake");
+    assert.match(await page.locator(".view[data-view=intake]").innerText(), /PEPPOL e-invoice[\s\S]*Paper scan/);
+    await go(page, "ic");
+    const ic = await page.locator(".view[data-view=ic]").innerText();
+    assert.match(ic, /HFBV-26-0447[\s\S]*Difference, held/);
+    assert.match(ic, /IE01 pays NL01/);
+    await go(page, "proposal");
+    assert.doesNotMatch(await page.locator(".view[data-view=proposal]").innerText(), /HFBV|INV-428[89]/);
+    assert.deepStrictEqual(errors, []);
+  },
+
+  async "early payment offers and duplicate recoveries change the run, and a changed payment file is blocked at release"(b) {
+    const { page, errors } = await open(b, DESK, "early", "CM");
+    const first = await page.locator("[data-act=early-add]").first().getAttribute("data-id");
+    await page.locator("[data-act=early-add]").first().click();
+    await go(page, "recovery");
+    await page.locator("[data-act=offset-add][data-id=RC-001]").click();
+    await page.locator("[data-act=claim][data-id=RC-001]").click();
+    assert.match(await page.locator("#modalbox pre").innerText(), /paid twice[\s\S]*deduct €2,584\.00/);
+    await page.locator("[data-act=claim-send]").click();
+    await go(page, "proposal");
+    const prop = await page.locator(".view[data-view=proposal]").innerText();
+    assert.match(prop, new RegExp(first + "[\\s\\S]*Early payment offer"));
+    assert.match(prop, /Duplicates recovered[\s\S]*-€2,584\.00/);
+    await as(page, "RK");
+    await page.locator("[data-act=run-approve]").click();
+    await as(page, "NW");
+    await page.locator("[data-act=run-approve]").click();
+    assert.strictEqual(await page.evaluate(() => APApp.state().pr.state), "approved");
+    await as(page, "DK");
+    await page.waitForTimeout(200);
+    assert.match(await page.locator(".view[data-view=proposal]").innerText(), /fingerprint at approval, SHA-256 [0-9a-f]{24}/);
+    await page.locator("[data-act=tamper]").click();
+    await page.locator("[data-act=run-release]").click();
+    assert.strictEqual(await page.evaluate(() => APApp.state().pr.state), "approved", "a changed file is not released");
+    await page.locator("[data-act=run-release]").click();
+    assert.strictEqual(await page.evaluate(() => APApp.state().pr.state), "released");
+    await go(page, "audit");
+    const log = await page.locator(".view[data-view=audit]").innerText();
+    assert.match(log, /Release blocked: payment file changed/);
+    assert.match(log, /Integrity check passed/);
+    assert.match(log, /Duplicate payment recovered/);
+    assert.deepStrictEqual(errors, []);
+  },
+
   async "the command palette finds an invoice"(b) {
     const { page } = await open(b, DESK);
     await page.keyboard.press("Control+k");
@@ -382,18 +432,19 @@ const checks = {
     assert.strictEqual(await page.locator(".view[data-view=invoices] tbody tr:not(.more)").count(), 100);
     const [dl] = await Promise.all([page.waitForEvent("download"), page.locator(".view[data-view=invoices] [data-act=export-csv]").click()]);
     const text = require("fs").readFileSync(await dl.path(), "utf8");
-    assert.strictEqual(text.trim().split("\n").length, 287);
+    assert.strictEqual(text.trim().split("\n").length, 290);
   },
 };
 
 (async () => {
   const browser = await chromium.launch();
   let failed = 0;
-  for (const [name, fn] of Object.entries(checks).filter(([n]) => !process.env.ONLY || n.includes(process.env.ONLY))) {
+  const run = Object.entries(checks).filter(([n]) => !process.env.ONLY || n.includes(process.env.ONLY));
+  for (const [name, fn] of run) {
     try { await fn(browser); console.log("ok   " + name); }
     catch (e) { failed++; console.log("FAIL " + name + "\n     " + (e.message || e).split("\n").join("\n     ")); }
   }
   await browser.close();
-  console.log(`${Object.keys(checks).length - failed} of ${Object.keys(checks).length} checks passed`);
+  console.log(`${run.length - failed} of ${run.length} checks passed`);
   process.exit(failed ? 1 : 0);
 })();

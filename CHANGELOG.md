@@ -1,5 +1,18 @@
 # Changelog
 
+## 3.5.0 (4 December 2026)
+
+Invoice intake, group companies and cash controls.
+- **PEPPOL e-invoice intake with capture confidence:** every invoice records its channel. PEPPOL e-invoices (UBL, PEPPOL BIS Billing 3.0) are read field by field with no keying. PDF and paper invoices carry an OCR confidence per field; a field below the threshold (85%, set in Settings) blocks payment until a person compares it with the image. New Invoice intake screen with the touchless rate by channel, and a capture card on each invoice.
+- **Company codes and intercompany:** the ledger now holds three company codes (IE01, NL01, UK01). Invoices from group companies are kept out of the supplier payment run and settled through monthly netting. Each charge must agree with the partner's receivable; a difference is held for group reporting. New Intercompany screen with the net settlement per partner.
+- **Dynamic discounting:** approved invoices due after the next run can be offered for early payment at an annual rate (8%, set in Settings), pro rata to the days paid early. Accepted offers join the run and clear approvals already given.
+- **Post-payment duplicate recovery:** paid history is re-checked for invoices paid twice (same number once formatting is removed, or the same amount within 7 days). The agent drafts a claim to the supplier, and AP can offset the amount against the supplier's next payment.
+- **Payment file integrity:** the payment file is fingerprinted with SHA-256 when the run is approved and rebuilt at release. A changed bank account or amount blocks the release and is logged; a test button on the proposal shows the check working.
+- Fix: the approved proposal now carries voided payments for reissue.
+- Fix: Excel upload now reads the SupplierQueries, SupplierStatements and Prepayments sheets.
+- New controls, evidence pack sheets (invoice capture, intercompany, duplicate recovery) and Excel template columns (company code, channel, capture confidence, intercompany partner).
+- Tests: 72 Python tests and 25 browser end-to-end checks.
+
 ## 3.4.0 (3 December 2026)
 
 Payment execution and period-end controls.

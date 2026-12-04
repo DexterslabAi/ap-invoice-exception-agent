@@ -240,6 +240,25 @@ class OfflineAgent:
                 action = f"Keep the payment block. Treasury to call {name} on {phone}, the number on the supplier master, not any number on the invoice. Pay only to the account on file unless the change is verified and approved."
                 draft = f"To: Treasury and fraud team\nSubject: Payment blocked, bank details mismatch, {name}\n\nInvoice {rec['invoice_number']} ({eur(rec['gross'])}) quotes bank details that do not match our supplier master. Payment is blocked. Please verify by calling {phone} before any change is made."
                 conf = 0.97
+            elif code == "LOW_CAPTURE":
+                hist = use("search_invoice_history", {"vendor_id": rec["vendor_id"]}, "Compare with the supplier's usual invoice amounts")
+                fields = " and ".join(f"{x['label']} ({round(x['confidence'] * 100)}%)" for x in d["fields"])
+                summary = f"{name} invoice {rec['invoice_number']} arrived as a {d['channel'].lower()} and OCR read the {fields} with low confidence."
+                root = (f"Every other control passes on the values as captured, and {len(hist)} earlier invoices from {name} are on file. "
+                        "A misread amount or invoice number would pay the wrong sum or defeat the duplicate check, so a person compares the values with the image first.")
+                action = "Compare the low-confidence values with the invoice image. If they agree, release; if not, correct the capture and re-run the controls."
+                draft = (f"To: AP team\nSubject: Check captured values, invoice {rec['invoice_number']}\n\nOCR confidence is low on the {fields} for {name} invoice {rec['invoice_number']} "
+                         f"({eur(rec['gross'])}). Please compare with the scanned image before release. Ask {name} to send future invoices by PEPPOL or PDF to remove manual capture.")
+                conf = 0.8
+            elif code == "IC_MISMATCH":
+                route = ROUTES[code]
+                summary = f"Intercompany invoice {rec['invoice_number']} from {name} ({d['entity']}) is {eur(rec['gross'])} in our books" + (f" but {eur(d['partner_amount'])} in the partner's." if d.get("partner_amount") is not None else ", and the partner has not booked it.")
+                root = "Intercompany balances must agree before monthly netting and group consolidation. A difference of this size is usually a keying error on one side."
+                action = f"Hold from netting. Group reporting to agree the amount with {d['entity']}; the entity with the error posts a correction, then the invoice joins the next netting cycle."
+                draft = (f"To: Group reporting, {d['entity']} finance\nSubject: Intercompany difference, {rec['invoice_number']}\n\nWe hold {rec['invoice_number']} at {eur(rec['gross'])}"
+                         + (f"; your receivable shows {eur(d['partner_amount'])}." if d.get("partner_amount") is not None else "; we cannot find it in your receivables.")
+                         + " Please confirm the correct amount so the correcting entry can be posted before netting.")
+                conf = 0.9
             elif code == "CURRENCY_MISMATCH":
                 summary = f"{name} billed invoice {rec['invoice_number']} in {d['invoice_currency']}, but the order and the supplier master are in {d['master_currency']}."
                 root = "Paying in a currency other than the agreed one moves the exchange rate risk to us and leaves the supplier's ledger out of balance with the PO."
