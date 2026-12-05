@@ -12,9 +12,9 @@ A rules engine screens each open invoice against 13 controls (three-way match, d
 
 **[Open the live demo](https://dexterslabai.github.io/ap-invoice-exception-agent/)**. The demo runs in the browser, requires no sign-in or API key, and uses synthetic data only.
 
-[![Demo of AP Control Centre](docs/demo/demo.gif)](https://dexterslabai.github.io/ap-invoice-exception-agent/)
+[![Demo of AP Control Centre](docs/demo/ap-control-centre-3.5.gif)](https://dexterslabai.github.io/ap-invoice-exception-agent/)
 
-*A 50-second walkthrough: Home, a bank details mismatch, a duplicate invoice reviewed and rejected, a vendor bank change with no callback, and the payment run approved and released. [Watch the full-quality video (MP4)](docs/demo/demo.mp4) or [open the live demo](https://dexterslabai.github.io/ap-invoice-exception-agent/).*
+*A 105-second walkthrough of version 3.5: Home, a bank details mismatch, a duplicate reviewed and rejected, a vendor bank change with no callback, an impersonation request, sanctions screening, non-PO approval limits, the supplier query desk, an OCR capture check, invoice intake, intercompany netting, GR/IR accruals, duplicate recovery, early payment offers, payment practices, team KPIs, and the payment run approved and released. [Watch the full-quality video (MP4)](docs/demo/ap-control-centre-3.5.mp4) or [open the live demo](https://dexterslabai.github.io/ap-invoice-exception-agent/).*
 
 ---
 
