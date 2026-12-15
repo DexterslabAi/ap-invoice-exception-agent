@@ -12,9 +12,9 @@ A rules engine screens each open invoice against 13 controls (three-way match, d
 
 **[Open the live demo](https://dexterslabai.github.io/ap-invoice-exception-agent/)**. The demo runs in the browser, requires no sign-in or API key, and uses synthetic data only.
 
-[![Demo of AP Control Centre](docs/demo/ap-control-centre-3.5.gif)](https://dexterslabai.github.io/ap-invoice-exception-agent/)
+[![Demo of AP Control Centre](docs/demo/ap-control-centre-3.6.gif)](https://dexterslabai.github.io/ap-invoice-exception-agent/)
 
-*A 105-second walkthrough of version 3.5: Home, a bank details mismatch, a duplicate reviewed and rejected, a vendor bank change with no callback, an impersonation request, sanctions screening, non-PO approval limits, the supplier query desk, an OCR capture check, invoice intake, intercompany netting, GR/IR accruals, duplicate recovery, early payment offers, payment practices, team KPIs, and the payment run approved and released. [Watch the full-quality video (MP4)](docs/demo/ap-control-centre-3.5.mp4) or [open the live demo](https://dexterslabai.github.io/ap-invoice-exception-agent/).*
+*A 111-second walkthrough of version 3.6: Home with the agent investigating every exception live, the agent log, a bank details mismatch, two-way matching for services and non-stock items (delivery not confirmed, billed above the PO quantity, a price outside the two-way tolerance and a stock item set to two-way), the match type filter and settings, a duplicate, a vendor bank change with no callback, an impersonation request, sanctions screening, non-PO approval limits, the supplier query desk, an OCR capture check, invoice intake, intercompany netting, GR/IR accruals, duplicate recovery, early payment offers, payment practices, team KPIs and the payment proposal. [Watch the full-quality video (MP4)](docs/demo/ap-control-centre-3.6.mp4) or [open the live demo](https://dexterslabai.github.io/ap-invoice-exception-agent/).*
 
 ---
 

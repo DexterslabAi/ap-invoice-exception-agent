@@ -10,6 +10,7 @@ Two-way matching for services and non-stock items.
 - The object page shows a Two-way match section with the requester confirmation in place of the receipt, and the match type and quantity already invoiced on each line. The Invoices list has a Match filter. GR/IR no longer lists two-way invoices as invoiced without a receipt.
 - New synthetic data: a facilities maintenance supplier on a 12-month service PO, a software subscription, non-stock PPE, electrical and laboratory consumables, and a laboratory calibration service.
 - Excel template: new PurchaseOrders columns (item_category, match, requested_by) and Invoices columns (confirmed_by, confirmed_on).
+- Demo video re-recorded for 3.6.
 - Tests: 82 Python tests and 26 browser end-to-end checks.
 
 ## 3.5.0 (4 December 2026)
