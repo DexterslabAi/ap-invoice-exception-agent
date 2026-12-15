@@ -250,6 +250,43 @@ class OfflineAgent:
                 draft = (f"To: AP team\nSubject: Check captured values, invoice {rec['invoice_number']}\n\nOCR confidence is low on the {fields} for {name} invoice {rec['invoice_number']} "
                          f"({eur(rec['gross'])}). Please compare with the scanned image before release. Ask {name} to send future invoices by PEPPOL or PDF to remove manual capture.")
                 conf = 0.8
+            elif code == "TWO_WAY_PRICE":
+                ln = max(d["lines"], key=lambda x: x["overcharge"])
+                summary = f"{name} billed two-way line {ln['line']} at {eur(ln['invoice_price'])} against the agreed {eur(ln['po_price'])} (+{ln['pct']:g}%)."
+                root = (f"The line is matched on the PO and invoice only, so no receipt confirms the value and the tighter two-way tolerance of {d['tol_pct'] * 100:g}% applies. "
+                        f"The overcharge across the invoice is {eur(p['value'])}.")
+                action = f"Keep the price block and request a credit note for {eur(p['value'])}. If buyer {buyer} confirms an agreed rate increase, amend the PO price and release."
+                draft = (f"To: {name} accounts\nSubject: Price query, invoice {rec['invoice_number']}\n\nLine {ln['line']} is billed at {eur(ln['invoice_price'])}; "
+                         f"PO {rec['po_number']} agrees {eur(ln['po_price'])}. Please send a credit note for {eur(p['value'])} or confirm the change with our buyer.")
+                conf = 0.88
+            elif code == "PO_QTY_EXCEEDED":
+                use("search_invoice_history", {"vendor_id": rec["vendor_id"]}, "Find earlier invoices against the same PO")
+                q = d["lines"][0]
+                related = list(d["earlier"])
+                summary = f"Two-way line {q['line']} bills {q['invoiced']:g} units, but only {q['remaining']:g} of the {q['ordered']:g} ordered on {rec['po_number']} are left to invoice."
+                root = (f"{q['invoiced_before']:g} units were invoiced earlier on {', '.join(d['earlier'])}. Two-way lines have no receipt, so the PO quantity is the only limit on what can be billed.")
+                action = f"Keep the quantity block. Buyer {buyer} to confirm whether more was ordered and amend the PO, or ask {name} for a credit note for the {q['excess']:g} excess units ({eur(p['value'])})."
+                draft = (f"To: {buyer}\nSubject: PO quantity exceeded, {rec['po_number']}\n\nInvoice {rec['invoice_number']} from {name} bills {q['invoiced']:g} units on line {q['line']}, "
+                         f"but only {q['remaining']:g} remain on the PO. Please amend the PO if the extra units were ordered, or we will ask the supplier for a credit note.")
+                conf = 0.87
+            elif code == "NO_CONFIRMATION":
+                who = d["requester"]
+                summary = f"{name} invoice {rec['invoice_number']} ({eur(rec['gross'])}) is matched two-way on {rec['po_number']}, with no confirmation that the service or items were delivered."
+                root = (f"Two-way lines have no goods receipt or service entry. Above {eur(d['limit'])} the requester must confirm delivery before payment"
+                        + (f"; the confirmation on file is by {d['confirmed_by']}, who processed the invoice." if d.get("confirmed_by") else "."))
+                action = f"Hold. Ask {who} to confirm delivery in the system. Release once the confirmation is recorded by someone other than the AP processor. Due date {fd(rec['due_date'])}."
+                draft = (f"To: {who}\nSubject: Please confirm delivery, {rec['po_number']}\n\nWe hold invoice {rec['invoice_number']} ({eur(rec['gross'])}) from {name}. "
+                         f"Please confirm that the service or items were delivered as ordered so that we can release it for payment.")
+                conf = 0.9
+            elif code == "MATCH_SETUP":
+                use("get_receipt", {"po_number": rec["po_number"]}, "Check for a goods receipt")
+                summary = f"{rec['po_number']} line {d['lines'][0]} is a stock item set to two-way match, and no goods receipt is recorded."
+                root = ("Stock items must be received into inventory, so two-way match is not allowed for them. The match type was set on the PO by the buyer; "
+                        "the control ignores it and still asks for a goods receipt.")
+                action = f"Hold. Buyer {buyer} to correct the PO line to three-way match, and goods-in to post the receipt if the goods arrived. Then rematch."
+                draft = (f"To: {buyer}\nSubject: PO set-up, {rec['po_number']}\n\nLine {d['lines'][0]} of {rec['po_number']} is a stock item but is set to two-way match. "
+                         f"Please change it to three-way and ask goods-in to post the receipt for invoice {rec['invoice_number']} from {name}.")
+                conf = 0.9
             elif code == "IC_MISMATCH":
                 route = ROUTES[code]
                 summary = f"Intercompany invoice {rec['invoice_number']} from {name} ({d['entity']}) is {eur(rec['gross'])} in our books" + (f" but {eur(d['partner_amount'])} in the partner's." if d.get("partner_amount") is not None else ", and the partner has not booked it.")

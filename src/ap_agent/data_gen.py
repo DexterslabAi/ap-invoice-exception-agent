@@ -571,6 +571,7 @@ def build_dataset(seed: int = SEED) -> dict:
                          "processed_by": "Ciara Moran", "note_on_invoice": None, "non_po_category": "Intercompany recharge", "cost_centre": "CC-510 IT",
                          "nonpo_approvals": [{"by": "Niamh Walsh", "role": "Financial controller", "on": iso(on + timedelta(days=4))}],
                          "due_date": iso(on + timedelta(days=30)), "status": "Open", "fx_rate": 1.0, "gross_eur": amt})
+    two_way_invoices(vendors, V, pos, invoices, payment_runs, make_po, make_invoice, new_id)
     intercompany = {
         "netting_date": "2026-11-30", "netting_centre": "Group treasury, monthly netting",
         "partner_records": [{"entity": "NL01", "document": "HFBV-26-0418", "amount": 18200.00}, {"entity": "NL01", "document": "HFBV-26-0447", "amount": 9540.00}],
@@ -601,6 +602,81 @@ def build_dataset(seed: int = SEED) -> dict:
         "doa": json.loads(json.dumps(DOA)), "fx_rates": json.loads(json.dumps(FX_RATES)),
         "schedule": {"current_run": CURRENT_RUN, "next_run": NEXT_RUN},
     }
+
+
+ITEM_CATEGORY = {"Packaging": "Stock material", "Raw materials": "Stock material", "Freight": "Service", "Facilities": "Service", "Patent licence": "Service"}
+
+
+def two_way_invoices(vendors, V, pos, invoices, payment_runs, make_po, make_invoice, new_id) -> None:
+    """Two-way match: services and non-stock items are matched on the PO and the invoice only, with no goods receipt.
+    The buyer sets the match type per PO line. Planted cases: price outside the tighter two-way tolerance, billing above
+    the PO quantity, no delivery confirmation above the limit, and a stock item wrongly set to two-way."""
+    vendors.append({"vendor_id": "V-1021", "name": "Tolka Facilities Maintenance Ltd", "country": "IE", "category": "Facilities maintenance", "vat_number": "IE6388214T",
+                    "vat_treatment": "Domestic", "bank_ref": "IE** **** **** 4826", "bank_last_changed": "2023-03-08", "bank_verified_by_callback": True,
+                    "payment_terms": "NET30", **parse_terms("NET30"), "receipt_type": "None (two-way match)", "contact_phone_on_file": "+353 1 555 0163",
+                    "status": "Active", "created_on": "2023-03-08", "wht": None, "currency": "EUR", "email_domain": "tolkafacilities.ie",
+                    "iban": make_iban("IE", "V-1021", "4826"), "bic": make_bic("IE")})
+    V["V-1021"] = vendors[-1]
+
+    def po2(vid, on, lines, buyer, requester, cc):
+        po = make_po(vid, on, lines=[{**x, "match": x.get("match", "2-way")} for x in lines])
+        po.update({"buyer": buyer, "requested_by": requester, "cost_centre": cc, "approved_by": "Niamh Walsh" if sum(x["qty"] * x["unit_price"] for x in lines) > 20000 else requester})
+        return po
+
+    def inv2(vid, po, on, number, received, lines, confirmed=None, paid=None):
+        i = make_invoice(vid, po, on, invoice_number=number, received_date=received,
+                         lines=[{"line": n, "description": next(x["description"] for x in po["lines"] if x["line"] == n), "qty": q, "unit_price": u} for n, q, u in lines])
+        i.update({"invoice_id": new_id(), "due_date": iso(on + timedelta(days=i["payment_terms_days"])), "status": "Open", "fx_rate": 1.0, "gross_eur": i["gross"]})
+        if confirmed:
+            i["delivery_confirmation"] = {"by": confirmed[0], "role": PEOPLE[confirmed[0]], "on": confirmed[1]}
+        if paid:
+            run = next(r for r in payment_runs if r["run_date"] == paid)
+            run["items"].append({"invoice_id": i["invoice_id"], "vendor_id": vid, "gross": i["gross"], "discount": 0.0, "paid": i["gross"]})
+            run["total"] = round(sum(x["paid"] for x in run["items"]), 2)
+            i.update({"status": "Paid", "paid_on": paid, "payment_run": run["run_id"], "discount_taken": 0.0})
+        return i
+
+    tfm = po2("V-1021", date(2026, 8, 25), [
+        {"line": 1, "sku": "SV-HV12", "description": "Planned maintenance, HVAC and refrigeration, monthly fee", "qty": 12, "unit_price": 2450.00, "item_category": "Service"},
+        {"line": 2, "sku": "SV-CL01", "description": "Reactive call-out labour, per hour", "qty": 120, "unit_price": 78.00, "item_category": "Service"}],
+        "Orla Keane", "Sinead Murphy", "CC-410 Facilities")
+    inv2("V-1021", tfm, date(2026, 9, 30), "TFM-2026-0930", "2026-10-02", [(1, 1, 2450.00), (2, 14, 78.00)], paid="2026-10-29")
+    inv2("V-1021", tfm, date(2026, 10, 31), "TFM-2026-1031", "2026-11-03", [(1, 1, 2450.00), (2, 22, 78.00)], confirmed=("Sinead Murphy", "2026-11-04"), paid="2026-11-19")
+    # Call-out rate billed 1.6% above the PO: inside the three-way tolerance, outside the tighter two-way tolerance.
+    inv2("V-1021", tfm, date(2026, 11, 24), "TFM-2026-1124", "2026-11-25", [(1, 1, 2450.00), (2, 18, 79.25)])
+    # Non-stock electrical consumables: the second invoice takes the fuses past the quantity ordered.
+    cop = po2("V-1003", date(2026, 10, 6), [
+        {"line": 1, "sku": "EL-071", "description": "Assorted fuses, box of 10", "qty": 50, "unit_price": 14.20, "item_category": "Non-stock material"},
+        {"line": 2, "sku": "EL-088", "description": "Cable ties, pack of 100", "qty": 30, "unit_price": 6.90, "item_category": "Non-stock material"}],
+        "Ciaran Walsh", "Declan Ryan", "CC-110 Production")
+    inv2("V-1003", cop, date(2026, 10, 20), "03-61027", "2026-10-22", [(1, 40, 14.20), (2, 30, 6.90)], paid="2026-11-19")
+    inv2("V-1003", cop, date(2026, 11, 20), "03-62210", "2026-11-23", [(1, 20, 14.20)])
+    # Software subscription above the confirmation limit with no confirmation from the requester.
+    kit = po2("V-1007", date(2026, 11, 3), [
+        {"line": 1, "sku": "SW-WMS27", "description": "Warehouse scanner software, annual subscription 2027", "qty": 1, "unit_price": 8400.00, "item_category": "Service"},
+        {"line": 2, "sku": "SW-MDM01", "description": "Mobile device management licence, per device", "qty": 40, "unit_price": 4.50, "item_category": "Service"}],
+        "Tomasz Nowak", "Declan Ryan", "CC-510 IT")
+    inv2("V-1007", kit, date(2026, 11, 18), "KIT-55821", "2026-11-19", [(1, 1, 8400.00), (2, 40, 4.50)])
+    # A stock item set to two-way match by the buyer: stock must be received, so the line is still matched three-way.
+    gmd = po2("V-1008", date(2026, 11, 9), [{"line": 1, "sku": "RM-210", "description": "Whole milk powder, 25kg", "qty": 60, "unit_price": 96.00, "item_category": "Stock material"}],
+              "Aoife Byrne", "Declan Ryan", "CC-110 Production")
+    inv2("V-1008", gmd, date(2026, 11, 23), "08-39114", "2026-11-24", [(1, 60, 96.00)])
+    # Clean two-way invoices: below the confirmation limit, and above it with the requester's confirmation.
+    bsw = po2("V-1010", date(2026, 11, 2), [
+        {"line": 1, "sku": "SF-120", "description": "Disposable ear plugs, box of 200", "qty": 30, "unit_price": 24.60, "item_category": "Non-stock material"},
+        {"line": 2, "sku": "SF-134", "description": "Hairnets, pack of 1000", "qty": 20, "unit_price": 18.40, "item_category": "Non-stock material"}],
+        "Grace Doyle", "Sinead Murphy", "CC-110 Production")
+    inv2("V-1010", bsw, date(2026, 11, 10), "10-58240", "2026-11-11", [(1, 30, 24.60), (2, 20, 18.40)])
+    hlc = po2("V-1011", date(2026, 10, 27), [
+        {"line": 1, "sku": "SV-CAL1", "description": "Annual calibration of laboratory balances", "qty": 1, "unit_price": 4980.00, "item_category": "Service"},
+        {"line": 2, "sku": "LB-315", "description": "Calibration buffer solutions, set", "qty": 12, "unit_price": 46.00, "item_category": "Non-stock material"}],
+        "Ciaran Walsh", "Declan Ryan", "CC-310 Quality")
+    inv2("V-1011", hlc, date(2026, 11, 17), "HLC-2026-4471", "2026-11-19", [(1, 1, 4980.00), (2, 12, 46.00)], confirmed=("Declan Ryan", "2026-11-20"))
+    # Every other PO line is three-way: stock and non-stock goods need a goods receipt, services a service entry.
+    for p in pos:
+        for ln in p["lines"]:
+            ln.setdefault("item_category", ITEM_CATEGORY.get(V[p["vendor_id"]]["category"], "Non-stock material"))
+            ln.setdefault("match", "3-way")
 
 
 def build_queries(invoices: list, payment_runs: list, S: dict, V: dict) -> list:

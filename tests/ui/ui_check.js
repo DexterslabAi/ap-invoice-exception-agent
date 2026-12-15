@@ -33,7 +33,7 @@ const checks = {
     assert.match(await page.locator(".view[data-view=home] h1").innerText(), /Good morning, Rahul/);
     assert.match(await page.locator("#role").innerText(), /AP manager/);
     assert.strictEqual(await page.locator(".home-k .kpi").count(), 6);
-    assert.match(await page.locator(".home-k .kpi").first().innerText(), /€640\.8k/);
+    assert.match(await page.locator(".home-k .kpi").first().innerText(), /€670\.4k/);
     assert.match(await page.locator("#ctx").innerText(), /PR-261126|Payment run/);
     assert.match(await page.locator(".view[data-view=home]").innerText(), /Exceptions by type/);
     assert.deepStrictEqual(errors, []);
@@ -93,7 +93,7 @@ const checks = {
 
   async "My work lists every exception, most severe first"(b) {
     const { page, errors } = await open(b, DESK, "inbox");
-    assert.strictEqual(await page.locator(".wi").count(), 42);
+    assert.strictEqual(await page.locator(".wi").count(), 46);
     assert.match(await page.locator(".wi").first().innerText(), /PRQ-502[\s\S]*Critical/);
     assert.match(await page.locator(".wi").nth(1).innerText(), /Bank details mismatch[\s\S]*INV-4269/);
     assert.ok(!(await page.locator(".view[data-view=inbox]").innerText()).includes("Bank details changed"));
@@ -111,6 +111,17 @@ const checks = {
     }
     await page.locator(".op-sec button", { hasText: "Three-way match" }).click();
     assert.ok(await page.locator(".mflow .mnode").count() === 3);
+    assert.deepStrictEqual(errors, []);
+  },
+
+  async "two-way match shows requester confirmation instead of a receipt"(b) {
+    const { page, errors } = await open(b, DESK, "inbox/INV-4295");
+    await page.locator(".op-sec button:visible", { hasText: "Two-way match" }).click();
+    assert.match(await page.locator(".op-body").innerText(), /requester confirmation[\s\S]*Needed from Declan Ryan/i);
+    assert.ok(await page.locator(".mflow .mnode.bad").count() >= 1);
+    await go(page, "invoices");
+    await page.selectOption(".view[data-view=invoices] select[data-f=im]", "2-way");
+    assert.strictEqual(await page.locator(".view[data-view=invoices] tbody tr:not(.more)").count(), 8);
     assert.deepStrictEqual(errors, []);
   },
 
@@ -432,7 +443,7 @@ const checks = {
     assert.strictEqual(await page.locator(".view[data-view=invoices] tbody tr:not(.more)").count(), 100);
     const [dl] = await Promise.all([page.waitForEvent("download"), page.locator(".view[data-view=invoices] [data-act=export-csv]").click()]);
     const text = require("fs").readFileSync(await dl.path(), "utf8");
-    assert.strictEqual(text.trim().split("\n").length, 290);
+    assert.strictEqual(text.trim().split("\n").length, 299);
   },
 };
 

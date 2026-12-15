@@ -495,6 +495,30 @@
    "iban": "NL65POLD1020107730",
    "bic": "POLDNL2A",
    "intercompany": "NL01"
+  },
+  {
+   "vendor_id": "V-1021",
+   "name": "Tolka Facilities Maintenance Ltd",
+   "country": "IE",
+   "category": "Facilities maintenance",
+   "vat_number": "IE6388214T",
+   "vat_treatment": "Domestic",
+   "bank_ref": "IE** **** **** 4826",
+   "bank_last_changed": "2023-03-08",
+   "bank_verified_by_callback": true,
+   "payment_terms": "NET30",
+   "terms_days": 30,
+   "discount_pct": 0.0,
+   "discount_days": 0,
+   "receipt_type": "None (two-way match)",
+   "contact_phone_on_file": "+353 1 555 0163",
+   "status": "Active",
+   "created_on": "2023-03-08",
+   "wht": null,
+   "currency": "EUR",
+   "email_domain": "tolkafacilities.ie",
+   "iban": "IE43HBRN10211021104826",
+   "bic": "HBRNIE2D"
   }
  ],
  "purchase_orders": [
@@ -513,7 +537,9 @@
      "sku": "PK-118",
      "description": "Tray insert, food grade",
      "qty": 500,
-     "unit_price": 0.62
+     "unit_price": 0.62,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -532,14 +558,18 @@
      "sku": "FR-014",
      "description": "Pallet consolidation, per pallet",
      "qty": 40,
-     "unit_price": 38.5
+     "unit_price": 38.5,
+     "item_category": "Service",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "FR-001",
      "description": "Full truckload Dublin to Cork",
      "qty": 3,
-     "unit_price": 640.0
+     "unit_price": 640.0,
+     "item_category": "Service",
+     "match": "3-way"
     }
    ]
   },
@@ -558,21 +588,27 @@
      "sku": "EL-445",
      "description": "Motor contactor 32A",
      "qty": 10,
-     "unit_price": 86.4
+     "unit_price": 86.4,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "EL-900",
      "description": "LED high bay 150W",
      "qty": 8,
-     "unit_price": 129.0
+     "unit_price": 129.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 3,
      "sku": "EL-120",
      "description": "Cable tray 3m galvanised",
      "qty": 100,
-     "unit_price": 24.75
+     "unit_price": 24.75,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -591,7 +627,9 @@
      "sku": "RM-501",
      "description": "Organic oat flour, 25kg",
      "qty": 100,
-     "unit_price": 31.2
+     "unit_price": 31.2,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -610,7 +648,9 @@
      "sku": "ST-077",
      "description": "Stainless hopper, custom",
      "qty": 6,
-     "unit_price": 2350.0
+     "unit_price": 2350.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -629,14 +669,18 @@
      "sku": "FC-010",
      "description": "Deep clean, production hall",
      "qty": 5,
-     "unit_price": 1850.0
+     "unit_price": 1850.0,
+     "item_category": "Service",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "FC-022",
      "description": "Washroom service, monthly",
      "qty": 4,
-     "unit_price": 420.0
+     "unit_price": 420.0,
+     "item_category": "Service",
+     "match": "3-way"
     }
    ]
   },
@@ -655,14 +699,18 @@
      "sku": "IT-512",
      "description": "Barcode scanner, cordless",
      "qty": 4,
-     "unit_price": 245.0
+     "unit_price": 245.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "IT-330",
      "description": "Rugged tablet, warehouse",
      "qty": 4,
-     "unit_price": 689.0
+     "unit_price": 689.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -681,7 +729,9 @@
      "sku": "RM-210",
      "description": "Whole milk powder, 25kg",
      "qty": 20,
-     "unit_price": 96.0
+     "unit_price": 96.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -700,21 +750,27 @@
      "sku": "PK-118",
      "description": "Tray insert, food grade",
      "qty": 500,
-     "unit_price": 0.62
+     "unit_price": 0.62,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "PK-310",
      "description": "Shrink film roll 500m",
      "qty": 40,
-     "unit_price": 42.0
+     "unit_price": 42.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 3,
      "sku": "PK-220",
      "description": "Corrugated shipper 400x300",
      "qty": 1000,
-     "unit_price": 1.85
+     "unit_price": 1.85,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -733,14 +789,18 @@
      "sku": "SF-040",
      "description": "Hi-vis vest, class 2",
      "qty": 40,
-     "unit_price": 6.8
+     "unit_price": 6.8,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "SF-091",
      "description": "Safety boot S3",
      "qty": 40,
-     "unit_price": 58.0
+     "unit_price": 58.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -759,7 +819,9 @@
      "sku": "LB-101",
      "description": "Petri dishes, case of 500",
      "qty": 5,
-     "unit_price": 118.0
+     "unit_price": 118.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -778,21 +840,27 @@
      "sku": "PK-118",
      "description": "Tray insert, food grade",
      "qty": 4000,
-     "unit_price": 0.62
+     "unit_price": 0.62,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "PK-220",
      "description": "Corrugated shipper 400x300",
      "qty": 2000,
-     "unit_price": 1.85
+     "unit_price": 1.85,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 3,
      "sku": "PK-310",
      "description": "Shrink film roll 500m",
      "qty": 60,
-     "unit_price": 42.0
+     "unit_price": 42.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -811,21 +879,27 @@
      "sku": "PK-118",
      "description": "Tray insert, food grade",
      "qty": 500,
-     "unit_price": 0.62
+     "unit_price": 0.62,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "PK-220",
      "description": "Corrugated shipper 400x300",
      "qty": 500,
-     "unit_price": 1.85
+     "unit_price": 1.85,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 3,
      "sku": "PK-310",
      "description": "Shrink film roll 500m",
      "qty": 10,
-     "unit_price": 42.0
+     "unit_price": 42.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -844,14 +918,18 @@
      "sku": "FR-014",
      "description": "Pallet consolidation, per pallet",
      "qty": 100,
-     "unit_price": 38.5
+     "unit_price": 38.5,
+     "item_category": "Service",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "FR-001",
      "description": "Full truckload Dublin to Cork",
      "qty": 2,
-     "unit_price": 640.0
+     "unit_price": 640.0,
+     "item_category": "Service",
+     "match": "3-way"
     }
    ]
   },
@@ -870,7 +948,9 @@
      "sku": "EL-445",
      "description": "Motor contactor 32A",
      "qty": 10,
-     "unit_price": 86.4
+     "unit_price": 86.4,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -889,7 +969,9 @@
      "sku": "RM-501",
      "description": "Organic oat flour, 25kg",
      "qty": 60,
-     "unit_price": 31.2
+     "unit_price": 31.2,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -908,14 +990,18 @@
      "sku": "ST-077",
      "description": "Stainless hopper, custom",
      "qty": 4,
-     "unit_price": 2350.0
+     "unit_price": 2350.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "ST-150",
      "description": "Conveyor guard panel",
      "qty": 2,
-     "unit_price": 412.0
+     "unit_price": 412.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -934,7 +1020,9 @@
      "sku": "FC-010",
      "description": "Deep clean, production hall",
      "qty": 2,
-     "unit_price": 1850.0
+     "unit_price": 1850.0,
+     "item_category": "Service",
+     "match": "3-way"
     }
    ]
   },
@@ -953,14 +1041,18 @@
      "sku": "IT-330",
      "description": "Rugged tablet, warehouse",
      "qty": 3,
-     "unit_price": 689.0
+     "unit_price": 689.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "IT-512",
      "description": "Barcode scanner, cordless",
      "qty": 4,
-     "unit_price": 245.0
+     "unit_price": 245.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -979,7 +1071,9 @@
      "sku": "RM-501",
      "description": "Organic oat flour, 25kg",
      "qty": 100,
-     "unit_price": 31.2
+     "unit_price": 31.2,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -998,21 +1092,27 @@
      "sku": "PK-220",
      "description": "Corrugated shipper 400x300",
      "qty": 1000,
-     "unit_price": 1.85
+     "unit_price": 1.85,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "PK-118",
      "description": "Tray insert, food grade",
      "qty": 500,
-     "unit_price": 0.62
+     "unit_price": 0.62,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 3,
      "sku": "PK-310",
      "description": "Shrink film roll 500m",
      "qty": 100,
-     "unit_price": 42.0
+     "unit_price": 42.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -1031,7 +1131,9 @@
      "sku": "SF-040",
      "description": "Hi-vis vest, class 2",
      "qty": 60,
-     "unit_price": 6.8
+     "unit_price": 6.8,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -1050,14 +1152,18 @@
      "sku": "LB-101",
      "description": "Petri dishes, case of 500",
      "qty": 10,
-     "unit_price": 118.0
+     "unit_price": 118.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "LB-208",
      "description": "Nitrile gloves, case",
      "qty": 5,
-     "unit_price": 64.5
+     "unit_price": 64.5,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -1076,7 +1182,9 @@
      "sku": "PK-220",
      "description": "Corrugated shipper 400x300",
      "qty": 1000,
-     "unit_price": 1.85
+     "unit_price": 1.85,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -1095,7 +1203,9 @@
      "sku": "PK-310",
      "description": "Shrink film roll 500m",
      "qty": 100,
-     "unit_price": 42.0
+     "unit_price": 42.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -1114,7 +1224,9 @@
      "sku": "FR-001",
      "description": "Full truckload Dublin to Cork",
      "qty": 3,
-     "unit_price": 640.0
+     "unit_price": 640.0,
+     "item_category": "Service",
+     "match": "3-way"
     }
    ]
   },
@@ -1133,7 +1245,9 @@
      "sku": "EL-900",
      "description": "LED high bay 150W",
      "qty": 8,
-     "unit_price": 129.0
+     "unit_price": 129.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -1152,14 +1266,18 @@
      "sku": "RM-733",
      "description": "Sunflower oil, 1000L IBC",
      "qty": 1,
-     "unit_price": 1480.0
+     "unit_price": 1480.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "RM-501",
      "description": "Organic oat flour, 25kg",
      "qty": 40,
-     "unit_price": 31.2
+     "unit_price": 31.2,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -1178,14 +1296,18 @@
      "sku": "ST-077",
      "description": "Stainless hopper, custom",
      "qty": 1,
-     "unit_price": 2350.0
+     "unit_price": 2350.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "ST-150",
      "description": "Conveyor guard panel",
      "qty": 6,
-     "unit_price": 412.0
+     "unit_price": 412.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -1204,7 +1326,9 @@
      "sku": "FC-010",
      "description": "Deep clean, production hall",
      "qty": 3,
-     "unit_price": 1850.0
+     "unit_price": 1850.0,
+     "item_category": "Service",
+     "match": "3-way"
     }
    ]
   },
@@ -1223,7 +1347,9 @@
      "sku": "IT-512",
      "description": "Barcode scanner, cordless",
      "qty": 5,
-     "unit_price": 245.0
+     "unit_price": 245.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -1242,7 +1368,9 @@
      "sku": "RM-210",
      "description": "Whole milk powder, 25kg",
      "qty": 8,
-     "unit_price": 96.0
+     "unit_price": 96.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -1261,7 +1389,9 @@
      "sku": "PK-220",
      "description": "Corrugated shipper 400x300",
      "qty": 4000,
-     "unit_price": 1.85
+     "unit_price": 1.85,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -1280,14 +1410,18 @@
      "sku": "SF-091",
      "description": "Safety boot S3",
      "qty": 10,
-     "unit_price": 58.0
+     "unit_price": 58.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "SF-040",
      "description": "Hi-vis vest, class 2",
      "qty": 10,
-     "unit_price": 6.8
+     "unit_price": 6.8,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -1306,14 +1440,18 @@
      "sku": "LB-208",
      "description": "Nitrile gloves, case",
      "qty": 20,
-     "unit_price": 64.5
+     "unit_price": 64.5,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "LB-101",
      "description": "Petri dishes, case of 500",
      "qty": 20,
-     "unit_price": 118.0
+     "unit_price": 118.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -1332,7 +1470,9 @@
      "sku": "PK-118",
      "description": "Tray insert, food grade",
      "qty": 1000,
-     "unit_price": 0.62
+     "unit_price": 0.62,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -1351,7 +1491,9 @@
      "sku": "PK-118",
      "description": "Tray insert, food grade",
      "qty": 2000,
-     "unit_price": 0.62
+     "unit_price": 0.62,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -1370,7 +1512,9 @@
      "sku": "FR-001",
      "description": "Full truckload Dublin to Cork",
      "qty": 4,
-     "unit_price": 640.0
+     "unit_price": 640.0,
+     "item_category": "Service",
+     "match": "3-way"
     }
    ]
   },
@@ -1389,7 +1533,9 @@
      "sku": "EL-120",
      "description": "Cable tray 3m galvanised",
      "qty": 40,
-     "unit_price": 24.75
+     "unit_price": 24.75,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -1408,14 +1554,18 @@
      "sku": "RM-210",
      "description": "Whole milk powder, 25kg",
      "qty": 20,
-     "unit_price": 96.0
+     "unit_price": 96.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "RM-501",
      "description": "Organic oat flour, 25kg",
      "qty": 60,
-     "unit_price": 31.2
+     "unit_price": 31.2,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -1434,14 +1584,18 @@
      "sku": "ST-077",
      "description": "Stainless hopper, custom",
      "qty": 2,
-     "unit_price": 2350.0
+     "unit_price": 2350.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "ST-150",
      "description": "Conveyor guard panel",
      "qty": 1,
-     "unit_price": 412.0
+     "unit_price": 412.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -1460,14 +1614,18 @@
      "sku": "FC-010",
      "description": "Deep clean, production hall",
      "qty": 4,
-     "unit_price": 1850.0
+     "unit_price": 1850.0,
+     "item_category": "Service",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "FC-022",
      "description": "Washroom service, monthly",
      "qty": 4,
-     "unit_price": 420.0
+     "unit_price": 420.0,
+     "item_category": "Service",
+     "match": "3-way"
     }
    ]
   },
@@ -1486,14 +1644,18 @@
      "sku": "IT-512",
      "description": "Barcode scanner, cordless",
      "qty": 5,
-     "unit_price": 245.0
+     "unit_price": 245.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "IT-330",
      "description": "Rugged tablet, warehouse",
      "qty": 2,
-     "unit_price": 689.0
+     "unit_price": 689.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -1512,14 +1674,18 @@
      "sku": "RM-733",
      "description": "Sunflower oil, 1000L IBC",
      "qty": 5,
-     "unit_price": 1480.0
+     "unit_price": 1480.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "RM-210",
      "description": "Whole milk powder, 25kg",
      "qty": 10,
-     "unit_price": 96.0
+     "unit_price": 96.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -1538,21 +1704,27 @@
      "sku": "PK-310",
      "description": "Shrink film roll 500m",
      "qty": 60,
-     "unit_price": 42.0
+     "unit_price": 42.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "PK-220",
      "description": "Corrugated shipper 400x300",
      "qty": 500,
-     "unit_price": 1.85
+     "unit_price": 1.85,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 3,
      "sku": "PK-118",
      "description": "Tray insert, food grade",
      "qty": 2000,
-     "unit_price": 0.62
+     "unit_price": 0.62,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -1571,7 +1743,9 @@
      "sku": "SF-091",
      "description": "Safety boot S3",
      "qty": 20,
-     "unit_price": 58.0
+     "unit_price": 58.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -1590,7 +1764,9 @@
      "sku": "LB-101",
      "description": "Petri dishes, case of 500",
      "qty": 10,
-     "unit_price": 118.0
+     "unit_price": 118.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -1609,14 +1785,18 @@
      "sku": "PK-310",
      "description": "Shrink film roll 500m",
      "qty": 100,
-     "unit_price": 42.0
+     "unit_price": 42.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "PK-118",
      "description": "Tray insert, food grade",
      "qty": 1000,
-     "unit_price": 0.62
+     "unit_price": 0.62,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -1635,21 +1815,27 @@
      "sku": "PK-118",
      "description": "Tray insert, food grade",
      "qty": 4000,
-     "unit_price": 0.62
+     "unit_price": 0.62,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "PK-310",
      "description": "Shrink film roll 500m",
      "qty": 20,
-     "unit_price": 42.0
+     "unit_price": 42.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 3,
      "sku": "PK-220",
      "description": "Corrugated shipper 400x300",
      "qty": 500,
-     "unit_price": 1.85
+     "unit_price": 1.85,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -1668,7 +1854,9 @@
      "sku": "FR-014",
      "description": "Pallet consolidation, per pallet",
      "qty": 20,
-     "unit_price": 38.5
+     "unit_price": 38.5,
+     "item_category": "Service",
+     "match": "3-way"
     }
    ]
   },
@@ -1687,14 +1875,18 @@
      "sku": "EL-120",
      "description": "Cable tray 3m galvanised",
      "qty": 60,
-     "unit_price": 24.75
+     "unit_price": 24.75,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "EL-900",
      "description": "LED high bay 150W",
      "qty": 8,
-     "unit_price": 129.0
+     "unit_price": 129.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -1713,21 +1905,27 @@
      "sku": "RM-501",
      "description": "Organic oat flour, 25kg",
      "qty": 20,
-     "unit_price": 31.2
+     "unit_price": 31.2,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "RM-210",
      "description": "Whole milk powder, 25kg",
      "qty": 5,
-     "unit_price": 96.0
+     "unit_price": 96.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 3,
      "sku": "RM-733",
      "description": "Sunflower oil, 1000L IBC",
      "qty": 1,
-     "unit_price": 1480.0
+     "unit_price": 1480.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -1746,7 +1944,9 @@
      "sku": "ST-150",
      "description": "Conveyor guard panel",
      "qty": 6,
-     "unit_price": 412.0
+     "unit_price": 412.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -1765,7 +1965,9 @@
      "sku": "FC-022",
      "description": "Washroom service, monthly",
      "qty": 1,
-     "unit_price": 420.0
+     "unit_price": 420.0,
+     "item_category": "Service",
+     "match": "3-way"
     }
    ]
   },
@@ -1784,14 +1986,18 @@
      "sku": "IT-330",
      "description": "Rugged tablet, warehouse",
      "qty": 5,
-     "unit_price": 689.0
+     "unit_price": 689.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "IT-512",
      "description": "Barcode scanner, cordless",
      "qty": 6,
-     "unit_price": 245.0
+     "unit_price": 245.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -1810,7 +2016,9 @@
      "sku": "RM-733",
      "description": "Sunflower oil, 1000L IBC",
      "qty": 5,
-     "unit_price": 1480.0
+     "unit_price": 1480.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -1829,14 +2037,18 @@
      "sku": "PK-220",
      "description": "Corrugated shipper 400x300",
      "qty": 2000,
-     "unit_price": 1.85
+     "unit_price": 1.85,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "PK-310",
      "description": "Shrink film roll 500m",
      "qty": 60,
-     "unit_price": 42.0
+     "unit_price": 42.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -1855,14 +2067,18 @@
      "sku": "SF-091",
      "description": "Safety boot S3",
      "qty": 60,
-     "unit_price": 58.0
+     "unit_price": 58.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "SF-040",
      "description": "Hi-vis vest, class 2",
      "qty": 100,
-     "unit_price": 6.8
+     "unit_price": 6.8,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -1881,14 +2097,18 @@
      "sku": "LB-208",
      "description": "Nitrile gloves, case",
      "qty": 4,
-     "unit_price": 64.5
+     "unit_price": 64.5,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "LB-101",
      "description": "Petri dishes, case of 500",
      "qty": 10,
-     "unit_price": 118.0
+     "unit_price": 118.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -1907,21 +2127,27 @@
      "sku": "PK-118",
      "description": "Tray insert, food grade",
      "qty": 1000,
-     "unit_price": 0.62
+     "unit_price": 0.62,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "PK-310",
      "description": "Shrink film roll 500m",
      "qty": 10,
-     "unit_price": 42.0
+     "unit_price": 42.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 3,
      "sku": "PK-220",
      "description": "Corrugated shipper 400x300",
      "qty": 1000,
-     "unit_price": 1.85
+     "unit_price": 1.85,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -1940,14 +2166,18 @@
      "sku": "PK-220",
      "description": "Corrugated shipper 400x300",
      "qty": 2000,
-     "unit_price": 1.85
+     "unit_price": 1.85,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "PK-118",
      "description": "Tray insert, food grade",
      "qty": 1000,
-     "unit_price": 0.62
+     "unit_price": 0.62,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -1966,14 +2196,18 @@
      "sku": "FR-014",
      "description": "Pallet consolidation, per pallet",
      "qty": 100,
-     "unit_price": 38.5
+     "unit_price": 38.5,
+     "item_category": "Service",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "FR-001",
      "description": "Full truckload Dublin to Cork",
      "qty": 3,
-     "unit_price": 640.0
+     "unit_price": 640.0,
+     "item_category": "Service",
+     "match": "3-way"
     }
    ]
   },
@@ -1992,21 +2226,27 @@
      "sku": "EL-445",
      "description": "Motor contactor 32A",
      "qty": 20,
-     "unit_price": 86.4
+     "unit_price": 86.4,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "EL-120",
      "description": "Cable tray 3m galvanised",
      "qty": 20,
-     "unit_price": 24.75
+     "unit_price": 24.75,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 3,
      "sku": "EL-900",
      "description": "LED high bay 150W",
      "qty": 5,
-     "unit_price": 129.0
+     "unit_price": 129.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -2025,7 +2265,9 @@
      "sku": "RM-501",
      "description": "Organic oat flour, 25kg",
      "qty": 40,
-     "unit_price": 31.2
+     "unit_price": 31.2,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -2044,14 +2286,18 @@
      "sku": "ST-077",
      "description": "Stainless hopper, custom",
      "qty": 5,
-     "unit_price": 2350.0
+     "unit_price": 2350.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "ST-150",
      "description": "Conveyor guard panel",
      "qty": 3,
-     "unit_price": 412.0
+     "unit_price": 412.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -2070,14 +2316,18 @@
      "sku": "FC-022",
      "description": "Washroom service, monthly",
      "qty": 1,
-     "unit_price": 420.0
+     "unit_price": 420.0,
+     "item_category": "Service",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "FC-010",
      "description": "Deep clean, production hall",
      "qty": 3,
-     "unit_price": 1850.0
+     "unit_price": 1850.0,
+     "item_category": "Service",
+     "match": "3-way"
     }
    ]
   },
@@ -2096,14 +2346,18 @@
      "sku": "IT-330",
      "description": "Rugged tablet, warehouse",
      "qty": 1,
-     "unit_price": 689.0
+     "unit_price": 689.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "IT-512",
      "description": "Barcode scanner, cordless",
      "qty": 5,
-     "unit_price": 245.0
+     "unit_price": 245.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -2122,14 +2376,18 @@
      "sku": "RM-733",
      "description": "Sunflower oil, 1000L IBC",
      "qty": 3,
-     "unit_price": 1480.0
+     "unit_price": 1480.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "RM-210",
      "description": "Whole milk powder, 25kg",
      "qty": 20,
-     "unit_price": 96.0
+     "unit_price": 96.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -2148,14 +2406,18 @@
      "sku": "PK-118",
      "description": "Tray insert, food grade",
      "qty": 1000,
-     "unit_price": 0.62
+     "unit_price": 0.62,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "PK-220",
      "description": "Corrugated shipper 400x300",
      "qty": 1000,
-     "unit_price": 1.85
+     "unit_price": 1.85,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -2174,14 +2436,18 @@
      "sku": "SF-091",
      "description": "Safety boot S3",
      "qty": 10,
-     "unit_price": 58.0
+     "unit_price": 58.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "SF-040",
      "description": "Hi-vis vest, class 2",
      "qty": 20,
-     "unit_price": 6.8
+     "unit_price": 6.8,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -2200,14 +2466,18 @@
      "sku": "LB-101",
      "description": "Petri dishes, case of 500",
      "qty": 4,
-     "unit_price": 118.0
+     "unit_price": 118.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "LB-208",
      "description": "Nitrile gloves, case",
      "qty": 20,
-     "unit_price": 64.5
+     "unit_price": 64.5,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -2226,14 +2496,18 @@
      "sku": "PK-118",
      "description": "Tray insert, food grade",
      "qty": 4000,
-     "unit_price": 0.62
+     "unit_price": 0.62,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "PK-310",
      "description": "Shrink film roll 500m",
      "qty": 10,
-     "unit_price": 42.0
+     "unit_price": 42.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -2252,14 +2526,18 @@
      "sku": "PK-118",
      "description": "Tray insert, food grade",
      "qty": 2000,
-     "unit_price": 0.62
+     "unit_price": 0.62,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "PK-310",
      "description": "Shrink film roll 500m",
      "qty": 10,
-     "unit_price": 42.0
+     "unit_price": 42.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -2278,14 +2556,18 @@
      "sku": "FR-014",
      "description": "Pallet consolidation, per pallet",
      "qty": 20,
-     "unit_price": 38.5
+     "unit_price": 38.5,
+     "item_category": "Service",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "FR-001",
      "description": "Full truckload Dublin to Cork",
      "qty": 5,
-     "unit_price": 640.0
+     "unit_price": 640.0,
+     "item_category": "Service",
+     "match": "3-way"
     }
    ]
   },
@@ -2304,14 +2586,18 @@
      "sku": "EL-900",
      "description": "LED high bay 150W",
      "qty": 5,
-     "unit_price": 129.0
+     "unit_price": 129.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "EL-445",
      "description": "Motor contactor 32A",
      "qty": 8,
-     "unit_price": 86.4
+     "unit_price": 86.4,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -2330,7 +2616,9 @@
      "sku": "RM-733",
      "description": "Sunflower oil, 1000L IBC",
      "qty": 3,
-     "unit_price": 1480.0
+     "unit_price": 1480.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -2349,14 +2637,18 @@
      "sku": "ST-077",
      "description": "Stainless hopper, custom",
      "qty": 4,
-     "unit_price": 2350.0
+     "unit_price": 2350.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "ST-150",
      "description": "Conveyor guard panel",
      "qty": 6,
-     "unit_price": 412.0
+     "unit_price": 412.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -2375,14 +2667,18 @@
      "sku": "FC-010",
      "description": "Deep clean, production hall",
      "qty": 1,
-     "unit_price": 1850.0
+     "unit_price": 1850.0,
+     "item_category": "Service",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "FC-022",
      "description": "Washroom service, monthly",
      "qty": 2,
-     "unit_price": 420.0
+     "unit_price": 420.0,
+     "item_category": "Service",
+     "match": "3-way"
     }
    ]
   },
@@ -2401,7 +2697,9 @@
      "sku": "IT-512",
      "description": "Barcode scanner, cordless",
      "qty": 2,
-     "unit_price": 245.0
+     "unit_price": 245.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -2420,21 +2718,27 @@
      "sku": "RM-733",
      "description": "Sunflower oil, 1000L IBC",
      "qty": 6,
-     "unit_price": 1480.0
+     "unit_price": 1480.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "RM-501",
      "description": "Organic oat flour, 25kg",
      "qty": 40,
-     "unit_price": 31.2
+     "unit_price": 31.2,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 3,
      "sku": "RM-210",
      "description": "Whole milk powder, 25kg",
      "qty": 20,
-     "unit_price": 96.0
+     "unit_price": 96.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -2453,21 +2757,27 @@
      "sku": "PK-118",
      "description": "Tray insert, food grade",
      "qty": 2000,
-     "unit_price": 0.62
+     "unit_price": 0.62,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "PK-310",
      "description": "Shrink film roll 500m",
      "qty": 20,
-     "unit_price": 42.0
+     "unit_price": 42.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 3,
      "sku": "PK-220",
      "description": "Corrugated shipper 400x300",
      "qty": 1000,
-     "unit_price": 1.85
+     "unit_price": 1.85,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -2486,14 +2796,18 @@
      "sku": "SF-091",
      "description": "Safety boot S3",
      "qty": 20,
-     "unit_price": 58.0
+     "unit_price": 58.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "SF-040",
      "description": "Hi-vis vest, class 2",
      "qty": 60,
-     "unit_price": 6.8
+     "unit_price": 6.8,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -2512,14 +2826,18 @@
      "sku": "LB-101",
      "description": "Petri dishes, case of 500",
      "qty": 10,
-     "unit_price": 118.0
+     "unit_price": 118.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "LB-208",
      "description": "Nitrile gloves, case",
      "qty": 8,
-     "unit_price": 64.5
+     "unit_price": 64.5,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -2538,14 +2856,18 @@
      "sku": "PK-310",
      "description": "Shrink film roll 500m",
      "qty": 100,
-     "unit_price": 42.0
+     "unit_price": 42.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "PK-118",
      "description": "Tray insert, food grade",
      "qty": 500,
-     "unit_price": 0.62
+     "unit_price": 0.62,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -2564,7 +2886,9 @@
      "sku": "PK-310",
      "description": "Shrink film roll 500m",
      "qty": 10,
-     "unit_price": 42.0
+     "unit_price": 42.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -2583,7 +2907,9 @@
      "sku": "FC-022",
      "description": "Washroom service, monthly",
      "qty": 3,
-     "unit_price": 420.0
+     "unit_price": 420.0,
+     "item_category": "Service",
+     "match": "3-way"
     }
    ]
   },
@@ -2602,21 +2928,27 @@
      "sku": "EL-445",
      "description": "Motor contactor 32A",
      "qty": 4,
-     "unit_price": 86.4
+     "unit_price": 86.4,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "EL-900",
      "description": "LED high bay 150W",
      "qty": 20,
-     "unit_price": 129.0
+     "unit_price": 129.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 3,
      "sku": "EL-120",
      "description": "Cable tray 3m galvanised",
      "qty": 60,
-     "unit_price": 24.75
+     "unit_price": 24.75,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -2635,14 +2967,18 @@
      "sku": "RM-733",
      "description": "Sunflower oil, 1000L IBC",
      "qty": 6,
-     "unit_price": 1480.0
+     "unit_price": 1480.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "RM-210",
      "description": "Whole milk powder, 25kg",
      "qty": 4,
-     "unit_price": 96.0
+     "unit_price": 96.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -2661,14 +2997,18 @@
      "sku": "ST-150",
      "description": "Conveyor guard panel",
      "qty": 4,
-     "unit_price": 412.0
+     "unit_price": 412.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "ST-077",
      "description": "Stainless hopper, custom",
      "qty": 3,
-     "unit_price": 2350.0
+     "unit_price": 2350.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -2687,14 +3027,18 @@
      "sku": "FC-022",
      "description": "Washroom service, monthly",
      "qty": 1,
-     "unit_price": 420.0
+     "unit_price": 420.0,
+     "item_category": "Service",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "FC-010",
      "description": "Deep clean, production hall",
      "qty": 6,
-     "unit_price": 1850.0
+     "unit_price": 1850.0,
+     "item_category": "Service",
+     "match": "3-way"
     }
    ]
   },
@@ -2713,14 +3057,18 @@
      "sku": "IT-512",
      "description": "Barcode scanner, cordless",
      "qty": 2,
-     "unit_price": 245.0
+     "unit_price": 245.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "IT-330",
      "description": "Rugged tablet, warehouse",
      "qty": 5,
-     "unit_price": 689.0
+     "unit_price": 689.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -2739,21 +3087,27 @@
      "sku": "RM-210",
      "description": "Whole milk powder, 25kg",
      "qty": 4,
-     "unit_price": 96.0
+     "unit_price": 96.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "RM-501",
      "description": "Organic oat flour, 25kg",
      "qty": 40,
-     "unit_price": 31.2
+     "unit_price": 31.2,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 3,
      "sku": "RM-733",
      "description": "Sunflower oil, 1000L IBC",
      "qty": 4,
-     "unit_price": 1480.0
+     "unit_price": 1480.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -2772,21 +3126,27 @@
      "sku": "PK-310",
      "description": "Shrink film roll 500m",
      "qty": 20,
-     "unit_price": 42.0
+     "unit_price": 42.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "PK-220",
      "description": "Corrugated shipper 400x300",
      "qty": 2000,
-     "unit_price": 1.85
+     "unit_price": 1.85,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 3,
      "sku": "PK-118",
      "description": "Tray insert, food grade",
      "qty": 2000,
-     "unit_price": 0.62
+     "unit_price": 0.62,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -2805,14 +3165,18 @@
      "sku": "SF-091",
      "description": "Safety boot S3",
      "qty": 60,
-     "unit_price": 58.0
+     "unit_price": 58.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "SF-040",
      "description": "Hi-vis vest, class 2",
      "qty": 10,
-     "unit_price": 6.8
+     "unit_price": 6.8,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -2831,14 +3195,18 @@
      "sku": "LB-208",
      "description": "Nitrile gloves, case",
      "qty": 4,
-     "unit_price": 64.5
+     "unit_price": 64.5,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "LB-101",
      "description": "Petri dishes, case of 500",
      "qty": 5,
-     "unit_price": 118.0
+     "unit_price": 118.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -2857,7 +3225,9 @@
      "sku": "PK-118",
      "description": "Tray insert, food grade",
      "qty": 4000,
-     "unit_price": 0.62
+     "unit_price": 0.62,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -2876,7 +3246,9 @@
      "sku": "PK-220",
      "description": "Corrugated shipper 400x300",
      "qty": 1000,
-     "unit_price": 1.85
+     "unit_price": 1.85,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -2895,14 +3267,18 @@
      "sku": "FC-022",
      "description": "Washroom service, monthly",
      "qty": 4,
-     "unit_price": 420.0
+     "unit_price": 420.0,
+     "item_category": "Service",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "FC-010",
      "description": "Deep clean, production hall",
      "qty": 6,
-     "unit_price": 1850.0
+     "unit_price": 1850.0,
+     "item_category": "Service",
+     "match": "3-way"
     }
    ]
   },
@@ -2921,14 +3297,18 @@
      "sku": "EL-445",
      "description": "Motor contactor 32A",
      "qty": 10,
-     "unit_price": 86.4
+     "unit_price": 86.4,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "EL-120",
      "description": "Cable tray 3m galvanised",
      "qty": 20,
-     "unit_price": 24.75
+     "unit_price": 24.75,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -2947,14 +3327,18 @@
      "sku": "RM-501",
      "description": "Organic oat flour, 25kg",
      "qty": 60,
-     "unit_price": 31.2
+     "unit_price": 31.2,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "RM-210",
      "description": "Whole milk powder, 25kg",
      "qty": 4,
-     "unit_price": 96.0
+     "unit_price": 96.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -2973,14 +3357,18 @@
      "sku": "ST-077",
      "description": "Stainless hopper, custom",
      "qty": 5,
-     "unit_price": 2350.0
+     "unit_price": 2350.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "ST-150",
      "description": "Conveyor guard panel",
      "qty": 2,
-     "unit_price": 412.0
+     "unit_price": 412.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -2999,7 +3387,9 @@
      "sku": "FC-010",
      "description": "Deep clean, production hall",
      "qty": 5,
-     "unit_price": 1850.0
+     "unit_price": 1850.0,
+     "item_category": "Service",
+     "match": "3-way"
     }
    ]
   },
@@ -3018,14 +3408,18 @@
      "sku": "IT-330",
      "description": "Rugged tablet, warehouse",
      "qty": 1,
-     "unit_price": 689.0
+     "unit_price": 689.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "IT-512",
      "description": "Barcode scanner, cordless",
      "qty": 2,
-     "unit_price": 245.0
+     "unit_price": 245.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -3044,7 +3438,9 @@
      "sku": "RM-733",
      "description": "Sunflower oil, 1000L IBC",
      "qty": 4,
-     "unit_price": 1480.0
+     "unit_price": 1480.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -3063,7 +3459,9 @@
      "sku": "PK-118",
      "description": "Tray insert, food grade",
      "qty": 2000,
-     "unit_price": 0.62
+     "unit_price": 0.62,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -3082,14 +3480,18 @@
      "sku": "SF-091",
      "description": "Safety boot S3",
      "qty": 10,
-     "unit_price": 58.0
+     "unit_price": 58.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "SF-040",
      "description": "Hi-vis vest, class 2",
      "qty": 40,
-     "unit_price": 6.8
+     "unit_price": 6.8,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -3108,14 +3510,18 @@
      "sku": "LB-208",
      "description": "Nitrile gloves, case",
      "qty": 4,
-     "unit_price": 64.5
+     "unit_price": 64.5,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "LB-101",
      "description": "Petri dishes, case of 500",
      "qty": 4,
-     "unit_price": 118.0
+     "unit_price": 118.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -3134,14 +3540,18 @@
      "sku": "PK-310",
      "description": "Shrink film roll 500m",
      "qty": 40,
-     "unit_price": 42.0
+     "unit_price": 42.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "PK-220",
      "description": "Corrugated shipper 400x300",
      "qty": 4000,
-     "unit_price": 1.85
+     "unit_price": 1.85,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -3160,21 +3570,27 @@
      "sku": "PK-118",
      "description": "Tray insert, food grade",
      "qty": 500,
-     "unit_price": 0.62
+     "unit_price": 0.62,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "PK-310",
      "description": "Shrink film roll 500m",
      "qty": 100,
-     "unit_price": 42.0
+     "unit_price": 42.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 3,
      "sku": "PK-220",
      "description": "Corrugated shipper 400x300",
      "qty": 2000,
-     "unit_price": 1.85
+     "unit_price": 1.85,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -3193,14 +3609,18 @@
      "sku": "FC-022",
      "description": "Washroom service, monthly",
      "qty": 1,
-     "unit_price": 420.0
+     "unit_price": 420.0,
+     "item_category": "Service",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "FC-010",
      "description": "Deep clean, production hall",
      "qty": 5,
-     "unit_price": 1850.0
+     "unit_price": 1850.0,
+     "item_category": "Service",
+     "match": "3-way"
     }
    ]
   },
@@ -3219,14 +3639,18 @@
      "sku": "EL-900",
      "description": "LED high bay 150W",
      "qty": 4,
-     "unit_price": 129.0
+     "unit_price": 129.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "EL-120",
      "description": "Cable tray 3m galvanised",
      "qty": 40,
-     "unit_price": 24.75
+     "unit_price": 24.75,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -3245,21 +3669,27 @@
      "sku": "RM-501",
      "description": "Organic oat flour, 25kg",
      "qty": 20,
-     "unit_price": 31.2
+     "unit_price": 31.2,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "RM-733",
      "description": "Sunflower oil, 1000L IBC",
      "qty": 3,
-     "unit_price": 1480.0
+     "unit_price": 1480.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 3,
      "sku": "RM-210",
      "description": "Whole milk powder, 25kg",
      "qty": 8,
-     "unit_price": 96.0
+     "unit_price": 96.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -3278,14 +3708,18 @@
      "sku": "ST-077",
      "description": "Stainless hopper, custom",
      "qty": 6,
-     "unit_price": 2350.0
+     "unit_price": 2350.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "ST-150",
      "description": "Conveyor guard panel",
      "qty": 5,
-     "unit_price": 412.0
+     "unit_price": 412.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -3304,14 +3738,18 @@
      "sku": "FC-022",
      "description": "Washroom service, monthly",
      "qty": 1,
-     "unit_price": 420.0
+     "unit_price": 420.0,
+     "item_category": "Service",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "FC-010",
      "description": "Deep clean, production hall",
      "qty": 2,
-     "unit_price": 1850.0
+     "unit_price": 1850.0,
+     "item_category": "Service",
+     "match": "3-way"
     }
    ]
   },
@@ -3330,14 +3768,18 @@
      "sku": "IT-512",
      "description": "Barcode scanner, cordless",
      "qty": 5,
-     "unit_price": 245.0
+     "unit_price": 245.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "IT-330",
      "description": "Rugged tablet, warehouse",
      "qty": 4,
-     "unit_price": 689.0
+     "unit_price": 689.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -3356,14 +3798,18 @@
      "sku": "RM-210",
      "description": "Whole milk powder, 25kg",
      "qty": 20,
-     "unit_price": 96.0
+     "unit_price": 96.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "RM-733",
      "description": "Sunflower oil, 1000L IBC",
      "qty": 6,
-     "unit_price": 1480.0
+     "unit_price": 1480.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -3382,14 +3828,18 @@
      "sku": "PK-220",
      "description": "Corrugated shipper 400x300",
      "qty": 2000,
-     "unit_price": 1.85
+     "unit_price": 1.85,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "PK-118",
      "description": "Tray insert, food grade",
      "qty": 2000,
-     "unit_price": 0.62
+     "unit_price": 0.62,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -3408,7 +3858,9 @@
      "sku": "SF-091",
      "description": "Safety boot S3",
      "qty": 100,
-     "unit_price": 58.0
+     "unit_price": 58.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -3427,14 +3879,18 @@
      "sku": "LB-101",
      "description": "Petri dishes, case of 500",
      "qty": 5,
-     "unit_price": 118.0
+     "unit_price": 118.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "LB-208",
      "description": "Nitrile gloves, case",
      "qty": 20,
-     "unit_price": 64.5
+     "unit_price": 64.5,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -3453,14 +3909,18 @@
      "sku": "PK-118",
      "description": "Tray insert, food grade",
      "qty": 4000,
-     "unit_price": 0.62
+     "unit_price": 0.62,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "PK-220",
      "description": "Corrugated shipper 400x300",
      "qty": 2000,
-     "unit_price": 1.85
+     "unit_price": 1.85,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -3479,21 +3939,27 @@
      "sku": "PK-118",
      "description": "Tray insert, food grade",
      "qty": 2000,
-     "unit_price": 0.62
+     "unit_price": 0.62,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "PK-220",
      "description": "Corrugated shipper 400x300",
      "qty": 1000,
-     "unit_price": 1.85
+     "unit_price": 1.85,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 3,
      "sku": "PK-310",
      "description": "Shrink film roll 500m",
      "qty": 20,
-     "unit_price": 42.0
+     "unit_price": 42.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -3512,14 +3978,18 @@
      "sku": "FC-022",
      "description": "Washroom service, monthly",
      "qty": 6,
-     "unit_price": 420.0
+     "unit_price": 420.0,
+     "item_category": "Service",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "FC-010",
      "description": "Deep clean, production hall",
      "qty": 3,
-     "unit_price": 1850.0
+     "unit_price": 1850.0,
+     "item_category": "Service",
+     "match": "3-way"
     }
    ]
   },
@@ -3538,14 +4008,18 @@
      "sku": "EL-900",
      "description": "LED high bay 150W",
      "qty": 8,
-     "unit_price": 129.0
+     "unit_price": 129.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "EL-445",
      "description": "Motor contactor 32A",
      "qty": 20,
-     "unit_price": 86.4
+     "unit_price": 86.4,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -3564,7 +4038,9 @@
      "sku": "RM-210",
      "description": "Whole milk powder, 25kg",
      "qty": 4,
-     "unit_price": 96.0
+     "unit_price": 96.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -3583,14 +4059,18 @@
      "sku": "ST-077",
      "description": "Stainless hopper, custom",
      "qty": 5,
-     "unit_price": 2350.0
+     "unit_price": 2350.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "ST-150",
      "description": "Conveyor guard panel",
      "qty": 6,
-     "unit_price": 412.0
+     "unit_price": 412.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -3609,7 +4089,9 @@
      "sku": "FC-022",
      "description": "Washroom service, monthly",
      "qty": 6,
-     "unit_price": 420.0
+     "unit_price": 420.0,
+     "item_category": "Service",
+     "match": "3-way"
     }
    ]
   },
@@ -3628,14 +4110,18 @@
      "sku": "IT-330",
      "description": "Rugged tablet, warehouse",
      "qty": 3,
-     "unit_price": 689.0
+     "unit_price": 689.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "IT-512",
      "description": "Barcode scanner, cordless",
      "qty": 3,
-     "unit_price": 245.0
+     "unit_price": 245.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -3654,14 +4140,18 @@
      "sku": "RM-501",
      "description": "Organic oat flour, 25kg",
      "qty": 10,
-     "unit_price": 31.2
+     "unit_price": 31.2,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "RM-733",
      "description": "Sunflower oil, 1000L IBC",
      "qty": 5,
-     "unit_price": 1480.0
+     "unit_price": 1480.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -3680,7 +4170,9 @@
      "sku": "PK-118",
      "description": "Tray insert, food grade",
      "qty": 1000,
-     "unit_price": 0.62
+     "unit_price": 0.62,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -3699,14 +4191,18 @@
      "sku": "SF-091",
      "description": "Safety boot S3",
      "qty": 20,
-     "unit_price": 58.0
+     "unit_price": 58.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "SF-040",
      "description": "Hi-vis vest, class 2",
      "qty": 100,
-     "unit_price": 6.8
+     "unit_price": 6.8,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -3725,7 +4221,9 @@
      "sku": "LB-208",
      "description": "Nitrile gloves, case",
      "qty": 10,
-     "unit_price": 64.5
+     "unit_price": 64.5,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -3744,21 +4242,27 @@
      "sku": "PK-118",
      "description": "Tray insert, food grade",
      "qty": 1000,
-     "unit_price": 0.62
+     "unit_price": 0.62,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "PK-220",
      "description": "Corrugated shipper 400x300",
      "qty": 4000,
-     "unit_price": 1.85
+     "unit_price": 1.85,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 3,
      "sku": "PK-310",
      "description": "Shrink film roll 500m",
      "qty": 20,
-     "unit_price": 42.0
+     "unit_price": 42.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -3777,21 +4281,27 @@
      "sku": "PK-118",
      "description": "Tray insert, food grade",
      "qty": 2000,
-     "unit_price": 0.62
+     "unit_price": 0.62,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "PK-220",
      "description": "Corrugated shipper 400x300",
      "qty": 4000,
-     "unit_price": 1.85
+     "unit_price": 1.85,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 3,
      "sku": "PK-310",
      "description": "Shrink film roll 500m",
      "qty": 20,
-     "unit_price": 42.0
+     "unit_price": 42.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -3810,14 +4320,18 @@
      "sku": "FC-022",
      "description": "Washroom service, monthly",
      "qty": 2,
-     "unit_price": 420.0
+     "unit_price": 420.0,
+     "item_category": "Service",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "FC-010",
      "description": "Deep clean, production hall",
      "qty": 5,
-     "unit_price": 1850.0
+     "unit_price": 1850.0,
+     "item_category": "Service",
+     "match": "3-way"
     }
    ]
   },
@@ -3836,7 +4350,9 @@
      "sku": "EL-900",
      "description": "LED high bay 150W",
      "qty": 20,
-     "unit_price": 129.0
+     "unit_price": 129.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -3855,14 +4371,18 @@
      "sku": "RM-501",
      "description": "Organic oat flour, 25kg",
      "qty": 60,
-     "unit_price": 31.2
+     "unit_price": 31.2,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "RM-210",
      "description": "Whole milk powder, 25kg",
      "qty": 8,
-     "unit_price": 96.0
+     "unit_price": 96.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -3881,7 +4401,9 @@
      "sku": "ST-150",
      "description": "Conveyor guard panel",
      "qty": 2,
-     "unit_price": 412.0
+     "unit_price": 412.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -3900,7 +4422,9 @@
      "sku": "FC-022",
      "description": "Washroom service, monthly",
      "qty": 4,
-     "unit_price": 420.0
+     "unit_price": 420.0,
+     "item_category": "Service",
+     "match": "3-way"
     }
    ]
   },
@@ -3919,14 +4443,18 @@
      "sku": "IT-512",
      "description": "Barcode scanner, cordless",
      "qty": 3,
-     "unit_price": 245.0
+     "unit_price": 245.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "IT-330",
      "description": "Rugged tablet, warehouse",
      "qty": 2,
-     "unit_price": 689.0
+     "unit_price": 689.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -3945,7 +4473,9 @@
      "sku": "RM-501",
      "description": "Organic oat flour, 25kg",
      "qty": 60,
-     "unit_price": 31.2
+     "unit_price": 31.2,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -3964,7 +4494,9 @@
      "sku": "PK-310",
      "description": "Shrink film roll 500m",
      "qty": 60,
-     "unit_price": 42.0
+     "unit_price": 42.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -3983,14 +4515,18 @@
      "sku": "SF-040",
      "description": "Hi-vis vest, class 2",
      "qty": 10,
-     "unit_price": 6.8
+     "unit_price": 6.8,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "SF-091",
      "description": "Safety boot S3",
      "qty": 100,
-     "unit_price": 58.0
+     "unit_price": 58.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -4009,14 +4545,18 @@
      "sku": "LB-208",
      "description": "Nitrile gloves, case",
      "qty": 8,
-     "unit_price": 64.5
+     "unit_price": 64.5,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "LB-101",
      "description": "Petri dishes, case of 500",
      "qty": 4,
-     "unit_price": 118.0
+     "unit_price": 118.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -4035,21 +4575,27 @@
      "sku": "PK-118",
      "description": "Tray insert, food grade",
      "qty": 500,
-     "unit_price": 0.62
+     "unit_price": 0.62,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "PK-310",
      "description": "Shrink film roll 500m",
      "qty": 40,
-     "unit_price": 42.0
+     "unit_price": 42.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 3,
      "sku": "PK-220",
      "description": "Corrugated shipper 400x300",
      "qty": 2000,
-     "unit_price": 1.85
+     "unit_price": 1.85,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -4068,14 +4614,18 @@
      "sku": "PK-220",
      "description": "Corrugated shipper 400x300",
      "qty": 1000,
-     "unit_price": 1.85
+     "unit_price": 1.85,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "PK-310",
      "description": "Shrink film roll 500m",
      "qty": 10,
-     "unit_price": 42.0
+     "unit_price": 42.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -4094,14 +4644,18 @@
      "sku": "FC-010",
      "description": "Deep clean, production hall",
      "qty": 3,
-     "unit_price": 1850.0
+     "unit_price": 1850.0,
+     "item_category": "Service",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "FC-022",
      "description": "Washroom service, monthly",
      "qty": 3,
-     "unit_price": 420.0
+     "unit_price": 420.0,
+     "item_category": "Service",
+     "match": "3-way"
     }
    ]
   },
@@ -4120,21 +4674,27 @@
      "sku": "EL-120",
      "description": "Cable tray 3m galvanised",
      "qty": 20,
-     "unit_price": 24.75
+     "unit_price": 24.75,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "EL-900",
      "description": "LED high bay 150W",
      "qty": 10,
-     "unit_price": 129.0
+     "unit_price": 129.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 3,
      "sku": "EL-445",
      "description": "Motor contactor 32A",
      "qty": 10,
-     "unit_price": 86.4
+     "unit_price": 86.4,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -4153,7 +4713,9 @@
      "sku": "RM-210",
      "description": "Whole milk powder, 25kg",
      "qty": 8,
-     "unit_price": 96.0
+     "unit_price": 96.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -4172,14 +4734,18 @@
      "sku": "ST-150",
      "description": "Conveyor guard panel",
      "qty": 6,
-     "unit_price": 412.0
+     "unit_price": 412.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "ST-077",
      "description": "Stainless hopper, custom",
      "qty": 3,
-     "unit_price": 2350.0
+     "unit_price": 2350.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -4198,14 +4764,18 @@
      "sku": "FC-022",
      "description": "Washroom service, monthly",
      "qty": 1,
-     "unit_price": 420.0
+     "unit_price": 420.0,
+     "item_category": "Service",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "FC-010",
      "description": "Deep clean, production hall",
      "qty": 1,
-     "unit_price": 1850.0
+     "unit_price": 1850.0,
+     "item_category": "Service",
+     "match": "3-way"
     }
    ]
   },
@@ -4224,14 +4794,18 @@
      "sku": "IT-512",
      "description": "Barcode scanner, cordless",
      "qty": 5,
-     "unit_price": 245.0
+     "unit_price": 245.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "IT-330",
      "description": "Rugged tablet, warehouse",
      "qty": 3,
-     "unit_price": 689.0
+     "unit_price": 689.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -4250,14 +4824,18 @@
      "sku": "RM-501",
      "description": "Organic oat flour, 25kg",
      "qty": 40,
-     "unit_price": 31.2
+     "unit_price": 31.2,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "RM-733",
      "description": "Sunflower oil, 1000L IBC",
      "qty": 6,
-     "unit_price": 1480.0
+     "unit_price": 1480.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -4276,21 +4854,27 @@
      "sku": "PK-118",
      "description": "Tray insert, food grade",
      "qty": 1000,
-     "unit_price": 0.62
+     "unit_price": 0.62,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "PK-220",
      "description": "Corrugated shipper 400x300",
      "qty": 500,
-     "unit_price": 1.85
+     "unit_price": 1.85,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 3,
      "sku": "PK-310",
      "description": "Shrink film roll 500m",
      "qty": 20,
-     "unit_price": 42.0
+     "unit_price": 42.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -4309,14 +4893,18 @@
      "sku": "SF-040",
      "description": "Hi-vis vest, class 2",
      "qty": 10,
-     "unit_price": 6.8
+     "unit_price": 6.8,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "SF-091",
      "description": "Safety boot S3",
      "qty": 40,
-     "unit_price": 58.0
+     "unit_price": 58.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -4335,14 +4923,18 @@
      "sku": "LB-101",
      "description": "Petri dishes, case of 500",
      "qty": 10,
-     "unit_price": 118.0
+     "unit_price": 118.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "LB-208",
      "description": "Nitrile gloves, case",
      "qty": 20,
-     "unit_price": 64.5
+     "unit_price": 64.5,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -4361,21 +4953,27 @@
      "sku": "PK-220",
      "description": "Corrugated shipper 400x300",
      "qty": 2000,
-     "unit_price": 1.85
+     "unit_price": 1.85,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "PK-118",
      "description": "Tray insert, food grade",
      "qty": 1000,
-     "unit_price": 0.62
+     "unit_price": 0.62,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 3,
      "sku": "PK-310",
      "description": "Shrink film roll 500m",
      "qty": 20,
-     "unit_price": 42.0
+     "unit_price": 42.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -4394,21 +4992,27 @@
      "sku": "PK-118",
      "description": "Tray insert, food grade",
      "qty": 2000,
-     "unit_price": 0.62
+     "unit_price": 0.62,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "PK-310",
      "description": "Shrink film roll 500m",
      "qty": 100,
-     "unit_price": 42.0
+     "unit_price": 42.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 3,
      "sku": "PK-220",
      "description": "Corrugated shipper 400x300",
      "qty": 500,
-     "unit_price": 1.85
+     "unit_price": 1.85,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -4427,7 +5031,9 @@
      "sku": "FC-022",
      "description": "Washroom service, monthly",
      "qty": 5,
-     "unit_price": 420.0
+     "unit_price": 420.0,
+     "item_category": "Service",
+     "match": "3-way"
     }
    ]
   },
@@ -4446,7 +5052,9 @@
      "sku": "EL-900",
      "description": "LED high bay 150W",
      "qty": 10,
-     "unit_price": 129.0
+     "unit_price": 129.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -4465,14 +5073,18 @@
      "sku": "RM-733",
      "description": "Sunflower oil, 1000L IBC",
      "qty": 3,
-     "unit_price": 1480.0
+     "unit_price": 1480.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "RM-501",
      "description": "Organic oat flour, 25kg",
      "qty": 100,
-     "unit_price": 31.2
+     "unit_price": 31.2,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -4491,14 +5103,18 @@
      "sku": "ST-077",
      "description": "Stainless hopper, custom",
      "qty": 2,
-     "unit_price": 2350.0
+     "unit_price": 2350.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "ST-150",
      "description": "Conveyor guard panel",
      "qty": 4,
-     "unit_price": 412.0
+     "unit_price": 412.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -4517,14 +5133,18 @@
      "sku": "FC-022",
      "description": "Washroom service, monthly",
      "qty": 2,
-     "unit_price": 420.0
+     "unit_price": 420.0,
+     "item_category": "Service",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "FC-010",
      "description": "Deep clean, production hall",
      "qty": 3,
-     "unit_price": 1850.0
+     "unit_price": 1850.0,
+     "item_category": "Service",
+     "match": "3-way"
     }
    ]
   },
@@ -4543,14 +5163,18 @@
      "sku": "IT-512",
      "description": "Barcode scanner, cordless",
      "qty": 1,
-     "unit_price": 245.0
+     "unit_price": 245.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "IT-330",
      "description": "Rugged tablet, warehouse",
      "qty": 1,
-     "unit_price": 689.0
+     "unit_price": 689.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -4569,21 +5193,27 @@
      "sku": "RM-210",
      "description": "Whole milk powder, 25kg",
      "qty": 20,
-     "unit_price": 96.0
+     "unit_price": 96.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "RM-733",
      "description": "Sunflower oil, 1000L IBC",
      "qty": 1,
-     "unit_price": 1480.0
+     "unit_price": 1480.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 3,
      "sku": "RM-501",
      "description": "Organic oat flour, 25kg",
      "qty": 10,
-     "unit_price": 31.2
+     "unit_price": 31.2,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -4602,7 +5232,9 @@
      "sku": "PK-310",
      "description": "Shrink film roll 500m",
      "qty": 100,
-     "unit_price": 42.0
+     "unit_price": 42.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -4621,7 +5253,9 @@
      "sku": "SF-091",
      "description": "Safety boot S3",
      "qty": 40,
-     "unit_price": 58.0
+     "unit_price": 58.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -4640,14 +5274,18 @@
      "sku": "LB-101",
      "description": "Petri dishes, case of 500",
      "qty": 4,
-     "unit_price": 118.0
+     "unit_price": 118.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "LB-208",
      "description": "Nitrile gloves, case",
      "qty": 5,
-     "unit_price": 64.5
+     "unit_price": 64.5,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -4666,14 +5304,18 @@
      "sku": "PK-118",
      "description": "Tray insert, food grade",
      "qty": 1000,
-     "unit_price": 0.62
+     "unit_price": 0.62,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "PK-310",
      "description": "Shrink film roll 500m",
      "qty": 60,
-     "unit_price": 42.0
+     "unit_price": 42.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -4692,21 +5334,27 @@
      "sku": "PK-118",
      "description": "Tray insert, food grade",
      "qty": 500,
-     "unit_price": 0.62
+     "unit_price": 0.62,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "PK-310",
      "description": "Shrink film roll 500m",
      "qty": 40,
-     "unit_price": 42.0
+     "unit_price": 42.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 3,
      "sku": "PK-220",
      "description": "Corrugated shipper 400x300",
      "qty": 2000,
-     "unit_price": 1.85
+     "unit_price": 1.85,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -4725,7 +5373,9 @@
      "sku": "FC-022",
      "description": "Washroom service, monthly",
      "qty": 2,
-     "unit_price": 420.0
+     "unit_price": 420.0,
+     "item_category": "Service",
+     "match": "3-way"
     }
    ]
   },
@@ -4744,14 +5394,18 @@
      "sku": "EL-120",
      "description": "Cable tray 3m galvanised",
      "qty": 60,
-     "unit_price": 24.75
+     "unit_price": 24.75,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "EL-445",
      "description": "Motor contactor 32A",
      "qty": 5,
-     "unit_price": 86.4
+     "unit_price": 86.4,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -4770,21 +5424,27 @@
      "sku": "RM-733",
      "description": "Sunflower oil, 1000L IBC",
      "qty": 2,
-     "unit_price": 1480.0
+     "unit_price": 1480.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "RM-210",
      "description": "Whole milk powder, 25kg",
      "qty": 10,
-     "unit_price": 96.0
+     "unit_price": 96.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 3,
      "sku": "RM-501",
      "description": "Organic oat flour, 25kg",
      "qty": 100,
-     "unit_price": 31.2
+     "unit_price": 31.2,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -4803,14 +5463,18 @@
      "sku": "ST-150",
      "description": "Conveyor guard panel",
      "qty": 2,
-     "unit_price": 412.0
+     "unit_price": 412.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "ST-077",
      "description": "Stainless hopper, custom",
      "qty": 3,
-     "unit_price": 2350.0
+     "unit_price": 2350.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -4829,14 +5493,18 @@
      "sku": "FC-022",
      "description": "Washroom service, monthly",
      "qty": 4,
-     "unit_price": 420.0
+     "unit_price": 420.0,
+     "item_category": "Service",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "FC-010",
      "description": "Deep clean, production hall",
      "qty": 3,
-     "unit_price": 1850.0
+     "unit_price": 1850.0,
+     "item_category": "Service",
+     "match": "3-way"
     }
    ]
   },
@@ -4855,14 +5523,18 @@
      "sku": "IT-512",
      "description": "Barcode scanner, cordless",
      "qty": 2,
-     "unit_price": 245.0
+     "unit_price": 245.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "IT-330",
      "description": "Rugged tablet, warehouse",
      "qty": 3,
-     "unit_price": 689.0
+     "unit_price": 689.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -4881,14 +5553,18 @@
      "sku": "RM-501",
      "description": "Organic oat flour, 25kg",
      "qty": 100,
-     "unit_price": 31.2
+     "unit_price": 31.2,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "RM-210",
      "description": "Whole milk powder, 25kg",
      "qty": 8,
-     "unit_price": 96.0
+     "unit_price": 96.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -4907,7 +5583,9 @@
      "sku": "PK-220",
      "description": "Corrugated shipper 400x300",
      "qty": 1000,
-     "unit_price": 1.85
+     "unit_price": 1.85,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -4926,14 +5604,18 @@
      "sku": "SF-091",
      "description": "Safety boot S3",
      "qty": 20,
-     "unit_price": 58.0
+     "unit_price": 58.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "SF-040",
      "description": "Hi-vis vest, class 2",
      "qty": 40,
-     "unit_price": 6.8
+     "unit_price": 6.8,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -4952,7 +5634,9 @@
      "sku": "LB-208",
      "description": "Nitrile gloves, case",
      "qty": 4,
-     "unit_price": 64.5
+     "unit_price": 64.5,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -4971,21 +5655,27 @@
      "sku": "PK-118",
      "description": "Tray insert, food grade",
      "qty": 4000,
-     "unit_price": 0.62
+     "unit_price": 0.62,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "PK-310",
      "description": "Shrink film roll 500m",
      "qty": 40,
-     "unit_price": 42.0
+     "unit_price": 42.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 3,
      "sku": "PK-220",
      "description": "Corrugated shipper 400x300",
      "qty": 1000,
-     "unit_price": 1.85
+     "unit_price": 1.85,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -5004,7 +5694,9 @@
      "sku": "PK-220",
      "description": "Corrugated shipper 400x300",
      "qty": 2000,
-     "unit_price": 1.85
+     "unit_price": 1.85,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -5023,14 +5715,18 @@
      "sku": "FC-010",
      "description": "Deep clean, production hall",
      "qty": 6,
-     "unit_price": 1850.0
+     "unit_price": 1850.0,
+     "item_category": "Service",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "FC-022",
      "description": "Washroom service, monthly",
      "qty": 3,
-     "unit_price": 420.0
+     "unit_price": 420.0,
+     "item_category": "Service",
+     "match": "3-way"
     }
    ]
   },
@@ -5049,21 +5745,27 @@
      "sku": "EL-900",
      "description": "LED high bay 150W",
      "qty": 8,
-     "unit_price": 129.0
+     "unit_price": 129.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "EL-120",
      "description": "Cable tray 3m galvanised",
      "qty": 40,
-     "unit_price": 24.75
+     "unit_price": 24.75,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 3,
      "sku": "EL-445",
      "description": "Motor contactor 32A",
      "qty": 20,
-     "unit_price": 86.4
+     "unit_price": 86.4,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -5082,14 +5784,18 @@
      "sku": "RM-733",
      "description": "Sunflower oil, 1000L IBC",
      "qty": 5,
-     "unit_price": 1480.0
+     "unit_price": 1480.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "RM-210",
      "description": "Whole milk powder, 25kg",
      "qty": 5,
-     "unit_price": 96.0
+     "unit_price": 96.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -5108,7 +5814,9 @@
      "sku": "ST-077",
      "description": "Stainless hopper, custom",
      "qty": 1,
-     "unit_price": 2350.0
+     "unit_price": 2350.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -5127,14 +5835,18 @@
      "sku": "FC-022",
      "description": "Washroom service, monthly",
      "qty": 6,
-     "unit_price": 420.0
+     "unit_price": 420.0,
+     "item_category": "Service",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "FC-010",
      "description": "Deep clean, production hall",
      "qty": 2,
-     "unit_price": 1850.0
+     "unit_price": 1850.0,
+     "item_category": "Service",
+     "match": "3-way"
     }
    ]
   },
@@ -5153,7 +5865,9 @@
      "sku": "IT-512",
      "description": "Barcode scanner, cordless",
      "qty": 4,
-     "unit_price": 245.0
+     "unit_price": 245.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -5172,14 +5886,18 @@
      "sku": "RM-733",
      "description": "Sunflower oil, 1000L IBC",
      "qty": 6,
-     "unit_price": 1480.0
+     "unit_price": 1480.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "RM-501",
      "description": "Organic oat flour, 25kg",
      "qty": 20,
-     "unit_price": 31.2
+     "unit_price": 31.2,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -5198,14 +5916,18 @@
      "sku": "PK-310",
      "description": "Shrink film roll 500m",
      "qty": 60,
-     "unit_price": 42.0
+     "unit_price": 42.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "PK-118",
      "description": "Tray insert, food grade",
      "qty": 4000,
-     "unit_price": 0.62
+     "unit_price": 0.62,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -5224,14 +5946,18 @@
      "sku": "SF-091",
      "description": "Safety boot S3",
      "qty": 100,
-     "unit_price": 58.0
+     "unit_price": 58.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "SF-040",
      "description": "Hi-vis vest, class 2",
      "qty": 60,
-     "unit_price": 6.8
+     "unit_price": 6.8,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -5250,14 +5976,18 @@
      "sku": "LB-101",
      "description": "Petri dishes, case of 500",
      "qty": 4,
-     "unit_price": 118.0
+     "unit_price": 118.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "LB-208",
      "description": "Nitrile gloves, case",
      "qty": 10,
-     "unit_price": 64.5
+     "unit_price": 64.5,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -5276,7 +6006,9 @@
      "sku": "PK-118",
      "description": "Tray insert, food grade",
      "qty": 2000,
-     "unit_price": 0.62
+     "unit_price": 0.62,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -5295,7 +6027,9 @@
      "sku": "PK-310",
      "description": "Shrink film roll 500m",
      "qty": 40,
-     "unit_price": 42.0
+     "unit_price": 42.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -5314,14 +6048,18 @@
      "sku": "FC-022",
      "description": "Washroom service, monthly",
      "qty": 6,
-     "unit_price": 420.0
+     "unit_price": 420.0,
+     "item_category": "Service",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "FC-010",
      "description": "Deep clean, production hall",
      "qty": 4,
-     "unit_price": 1850.0
+     "unit_price": 1850.0,
+     "item_category": "Service",
+     "match": "3-way"
     }
    ]
   },
@@ -5340,7 +6078,9 @@
      "sku": "EL-445",
      "description": "Motor contactor 32A",
      "qty": 8,
-     "unit_price": 86.4
+     "unit_price": 86.4,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -5359,7 +6099,9 @@
      "sku": "RM-733",
      "description": "Sunflower oil, 1000L IBC",
      "qty": 2,
-     "unit_price": 1480.0
+     "unit_price": 1480.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -5378,14 +6120,18 @@
      "sku": "ST-077",
      "description": "Stainless hopper, custom",
      "qty": 2,
-     "unit_price": 2350.0
+     "unit_price": 2350.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "ST-150",
      "description": "Conveyor guard panel",
      "qty": 5,
-     "unit_price": 412.0
+     "unit_price": 412.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -5404,7 +6150,9 @@
      "sku": "FC-010",
      "description": "Deep clean, production hall",
      "qty": 6,
-     "unit_price": 1850.0
+     "unit_price": 1850.0,
+     "item_category": "Service",
+     "match": "3-way"
     }
    ]
   },
@@ -5423,14 +6171,18 @@
      "sku": "IT-512",
      "description": "Barcode scanner, cordless",
      "qty": 4,
-     "unit_price": 245.0
+     "unit_price": 245.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "IT-330",
      "description": "Rugged tablet, warehouse",
      "qty": 5,
-     "unit_price": 689.0
+     "unit_price": 689.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -5449,21 +6201,27 @@
      "sku": "RM-733",
      "description": "Sunflower oil, 1000L IBC",
      "qty": 3,
-     "unit_price": 1480.0
+     "unit_price": 1480.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "RM-210",
      "description": "Whole milk powder, 25kg",
      "qty": 8,
-     "unit_price": 96.0
+     "unit_price": 96.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 3,
      "sku": "RM-501",
      "description": "Organic oat flour, 25kg",
      "qty": 60,
-     "unit_price": 31.2
+     "unit_price": 31.2,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -5482,21 +6240,27 @@
      "sku": "PK-118",
      "description": "Tray insert, food grade",
      "qty": 1000,
-     "unit_price": 0.62
+     "unit_price": 0.62,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "PK-310",
      "description": "Shrink film roll 500m",
      "qty": 20,
-     "unit_price": 42.0
+     "unit_price": 42.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 3,
      "sku": "PK-220",
      "description": "Corrugated shipper 400x300",
      "qty": 2000,
-     "unit_price": 1.85
+     "unit_price": 1.85,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -5515,14 +6279,18 @@
      "sku": "SF-091",
      "description": "Safety boot S3",
      "qty": 60,
-     "unit_price": 58.0
+     "unit_price": 58.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "SF-040",
      "description": "Hi-vis vest, class 2",
      "qty": 60,
-     "unit_price": 6.8
+     "unit_price": 6.8,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -5541,7 +6309,9 @@
      "sku": "LB-208",
      "description": "Nitrile gloves, case",
      "qty": 5,
-     "unit_price": 64.5
+     "unit_price": 64.5,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -5560,21 +6330,27 @@
      "sku": "PK-310",
      "description": "Shrink film roll 500m",
      "qty": 100,
-     "unit_price": 42.0
+     "unit_price": 42.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "PK-220",
      "description": "Corrugated shipper 400x300",
      "qty": 4000,
-     "unit_price": 1.85
+     "unit_price": 1.85,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 3,
      "sku": "PK-118",
      "description": "Tray insert, food grade",
      "qty": 500,
-     "unit_price": 0.62
+     "unit_price": 0.62,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -5593,21 +6369,27 @@
      "sku": "PK-310",
      "description": "Shrink film roll 500m",
      "qty": 10,
-     "unit_price": 42.0
+     "unit_price": 42.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "PK-220",
      "description": "Corrugated shipper 400x300",
      "qty": 1000,
-     "unit_price": 1.85
+     "unit_price": 1.85,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 3,
      "sku": "PK-118",
      "description": "Tray insert, food grade",
      "qty": 1000,
-     "unit_price": 0.62
+     "unit_price": 0.62,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -5626,14 +6408,18 @@
      "sku": "FC-022",
      "description": "Washroom service, monthly",
      "qty": 5,
-     "unit_price": 420.0
+     "unit_price": 420.0,
+     "item_category": "Service",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "FC-010",
      "description": "Deep clean, production hall",
      "qty": 2,
-     "unit_price": 1850.0
+     "unit_price": 1850.0,
+     "item_category": "Service",
+     "match": "3-way"
     }
    ]
   },
@@ -5652,14 +6438,18 @@
      "sku": "EL-120",
      "description": "Cable tray 3m galvanised",
      "qty": 100,
-     "unit_price": 24.75
+     "unit_price": 24.75,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "EL-900",
      "description": "LED high bay 150W",
      "qty": 10,
-     "unit_price": 129.0
+     "unit_price": 129.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -5678,14 +6468,18 @@
      "sku": "RM-210",
      "description": "Whole milk powder, 25kg",
      "qty": 20,
-     "unit_price": 96.0
+     "unit_price": 96.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "RM-501",
      "description": "Organic oat flour, 25kg",
      "qty": 10,
-     "unit_price": 31.2
+     "unit_price": 31.2,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -5704,14 +6498,18 @@
      "sku": "ST-077",
      "description": "Stainless hopper, custom",
      "qty": 3,
-     "unit_price": 2350.0
+     "unit_price": 2350.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "ST-150",
      "description": "Conveyor guard panel",
      "qty": 1,
-     "unit_price": 412.0
+     "unit_price": 412.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -5730,14 +6528,18 @@
      "sku": "FC-010",
      "description": "Deep clean, production hall",
      "qty": 6,
-     "unit_price": 1850.0
+     "unit_price": 1850.0,
+     "item_category": "Service",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "FC-022",
      "description": "Washroom service, monthly",
      "qty": 5,
-     "unit_price": 420.0
+     "unit_price": 420.0,
+     "item_category": "Service",
+     "match": "3-way"
     }
    ]
   },
@@ -5756,7 +6558,9 @@
      "sku": "IT-330",
      "description": "Rugged tablet, warehouse",
      "qty": 4,
-     "unit_price": 689.0
+     "unit_price": 689.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -5775,14 +6579,18 @@
      "sku": "RM-501",
      "description": "Organic oat flour, 25kg",
      "qty": 60,
-     "unit_price": 31.2
+     "unit_price": 31.2,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "RM-733",
      "description": "Sunflower oil, 1000L IBC",
      "qty": 4,
-     "unit_price": 1480.0
+     "unit_price": 1480.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -5801,21 +6609,27 @@
      "sku": "PK-310",
      "description": "Shrink film roll 500m",
      "qty": 20,
-     "unit_price": 42.0
+     "unit_price": 42.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "PK-220",
      "description": "Corrugated shipper 400x300",
      "qty": 500,
-     "unit_price": 1.85
+     "unit_price": 1.85,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 3,
      "sku": "PK-118",
      "description": "Tray insert, food grade",
      "qty": 500,
-     "unit_price": 0.62
+     "unit_price": 0.62,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -5834,7 +6648,9 @@
      "sku": "SF-040",
      "description": "Hi-vis vest, class 2",
      "qty": 20,
-     "unit_price": 6.8
+     "unit_price": 6.8,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -5853,7 +6669,9 @@
      "sku": "LB-208",
      "description": "Nitrile gloves, case",
      "qty": 20,
-     "unit_price": 64.5
+     "unit_price": 64.5,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -5872,14 +6690,18 @@
      "sku": "PK-220",
      "description": "Corrugated shipper 400x300",
      "qty": 1000,
-     "unit_price": 1.85
+     "unit_price": 1.85,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "PK-118",
      "description": "Tray insert, food grade",
      "qty": 4000,
-     "unit_price": 0.62
+     "unit_price": 0.62,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -5898,14 +6720,18 @@
      "sku": "PK-220",
      "description": "Corrugated shipper 400x300",
      "qty": 1000,
-     "unit_price": 1.85
+     "unit_price": 1.85,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "PK-310",
      "description": "Shrink film roll 500m",
      "qty": 60,
-     "unit_price": 42.0
+     "unit_price": 42.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -5924,14 +6750,18 @@
      "sku": "FC-010",
      "description": "Deep clean, production hall",
      "qty": 3,
-     "unit_price": 1850.0
+     "unit_price": 1850.0,
+     "item_category": "Service",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "FC-022",
      "description": "Washroom service, monthly",
      "qty": 5,
-     "unit_price": 420.0
+     "unit_price": 420.0,
+     "item_category": "Service",
+     "match": "3-way"
     }
    ]
   },
@@ -5950,21 +6780,27 @@
      "sku": "EL-900",
      "description": "LED high bay 150W",
      "qty": 8,
-     "unit_price": 129.0
+     "unit_price": 129.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "EL-120",
      "description": "Cable tray 3m galvanised",
      "qty": 60,
-     "unit_price": 24.75
+     "unit_price": 24.75,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 3,
      "sku": "EL-445",
      "description": "Motor contactor 32A",
      "qty": 8,
-     "unit_price": 86.4
+     "unit_price": 86.4,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -5983,21 +6819,27 @@
      "sku": "RM-210",
      "description": "Whole milk powder, 25kg",
      "qty": 5,
-     "unit_price": 96.0
+     "unit_price": 96.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "RM-501",
      "description": "Organic oat flour, 25kg",
      "qty": 60,
-     "unit_price": 31.2
+     "unit_price": 31.2,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 3,
      "sku": "RM-733",
      "description": "Sunflower oil, 1000L IBC",
      "qty": 3,
-     "unit_price": 1480.0
+     "unit_price": 1480.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -6016,14 +6858,18 @@
      "sku": "ST-077",
      "description": "Stainless hopper, custom",
      "qty": 4,
-     "unit_price": 2350.0
+     "unit_price": 2350.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "ST-150",
      "description": "Conveyor guard panel",
      "qty": 1,
-     "unit_price": 412.0
+     "unit_price": 412.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -6042,14 +6888,18 @@
      "sku": "FC-022",
      "description": "Washroom service, monthly",
      "qty": 6,
-     "unit_price": 420.0
+     "unit_price": 420.0,
+     "item_category": "Service",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "FC-010",
      "description": "Deep clean, production hall",
      "qty": 5,
-     "unit_price": 1850.0
+     "unit_price": 1850.0,
+     "item_category": "Service",
+     "match": "3-way"
     }
    ]
   },
@@ -6068,14 +6918,18 @@
      "sku": "IT-330",
      "description": "Rugged tablet, warehouse",
      "qty": 1,
-     "unit_price": 689.0
+     "unit_price": 689.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "IT-512",
      "description": "Barcode scanner, cordless",
      "qty": 4,
-     "unit_price": 245.0
+     "unit_price": 245.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -6094,14 +6948,18 @@
      "sku": "RM-733",
      "description": "Sunflower oil, 1000L IBC",
      "qty": 2,
-     "unit_price": 1480.0
+     "unit_price": 1480.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "RM-210",
      "description": "Whole milk powder, 25kg",
      "qty": 20,
-     "unit_price": 96.0
+     "unit_price": 96.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -6120,14 +6978,18 @@
      "sku": "PK-220",
      "description": "Corrugated shipper 400x300",
      "qty": 500,
-     "unit_price": 1.85
+     "unit_price": 1.85,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "PK-310",
      "description": "Shrink film roll 500m",
      "qty": 10,
-     "unit_price": 42.0
+     "unit_price": 42.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -6146,7 +7008,9 @@
      "sku": "SF-040",
      "description": "Hi-vis vest, class 2",
      "qty": 40,
-     "unit_price": 6.8
+     "unit_price": 6.8,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -6165,14 +7029,18 @@
      "sku": "LB-208",
      "description": "Nitrile gloves, case",
      "qty": 4,
-     "unit_price": 64.5
+     "unit_price": 64.5,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "LB-101",
      "description": "Petri dishes, case of 500",
      "qty": 20,
-     "unit_price": 118.0
+     "unit_price": 118.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -6191,7 +7059,9 @@
      "sku": "PK-310",
      "description": "Shrink film roll 500m",
      "qty": 10,
-     "unit_price": 42.0
+     "unit_price": 42.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -6210,7 +7080,9 @@
      "sku": "PK-310",
      "description": "Shrink film roll 500m",
      "qty": 60,
-     "unit_price": 42.0
+     "unit_price": 42.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -6229,14 +7101,18 @@
      "sku": "FC-010",
      "description": "Deep clean, production hall",
      "qty": 4,
-     "unit_price": 1850.0
+     "unit_price": 1850.0,
+     "item_category": "Service",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "FC-022",
      "description": "Washroom service, monthly",
      "qty": 2,
-     "unit_price": 420.0
+     "unit_price": 420.0,
+     "item_category": "Service",
+     "match": "3-way"
     }
    ]
   },
@@ -6255,14 +7131,18 @@
      "sku": "EL-900",
      "description": "LED high bay 150W",
      "qty": 8,
-     "unit_price": 129.0
+     "unit_price": 129.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "EL-445",
      "description": "Motor contactor 32A",
      "qty": 4,
-     "unit_price": 86.4
+     "unit_price": 86.4,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -6281,14 +7161,18 @@
      "sku": "RM-210",
      "description": "Whole milk powder, 25kg",
      "qty": 10,
-     "unit_price": 96.0
+     "unit_price": 96.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "RM-733",
      "description": "Sunflower oil, 1000L IBC",
      "qty": 6,
-     "unit_price": 1480.0
+     "unit_price": 1480.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -6307,14 +7191,18 @@
      "sku": "ST-150",
      "description": "Conveyor guard panel",
      "qty": 4,
-     "unit_price": 412.0
+     "unit_price": 412.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "ST-077",
      "description": "Stainless hopper, custom",
      "qty": 5,
-     "unit_price": 2350.0
+     "unit_price": 2350.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -6333,14 +7221,18 @@
      "sku": "FC-010",
      "description": "Deep clean, production hall",
      "qty": 1,
-     "unit_price": 1850.0
+     "unit_price": 1850.0,
+     "item_category": "Service",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "FC-022",
      "description": "Washroom service, monthly",
      "qty": 6,
-     "unit_price": 420.0
+     "unit_price": 420.0,
+     "item_category": "Service",
+     "match": "3-way"
     }
    ]
   },
@@ -6359,14 +7251,18 @@
      "sku": "IT-330",
      "description": "Rugged tablet, warehouse",
      "qty": 2,
-     "unit_price": 689.0
+     "unit_price": 689.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "IT-512",
      "description": "Barcode scanner, cordless",
      "qty": 6,
-     "unit_price": 245.0
+     "unit_price": 245.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -6385,7 +7281,9 @@
      "sku": "RM-501",
      "description": "Organic oat flour, 25kg",
      "qty": 10,
-     "unit_price": 31.2
+     "unit_price": 31.2,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -6404,14 +7302,18 @@
      "sku": "PK-220",
      "description": "Corrugated shipper 400x300",
      "qty": 1000,
-     "unit_price": 1.85
+     "unit_price": 1.85,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "PK-310",
      "description": "Shrink film roll 500m",
      "qty": 20,
-     "unit_price": 42.0
+     "unit_price": 42.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -6430,14 +7332,18 @@
      "sku": "SF-040",
      "description": "Hi-vis vest, class 2",
      "qty": 60,
-     "unit_price": 6.8
+     "unit_price": 6.8,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "SF-091",
      "description": "Safety boot S3",
      "qty": 40,
-     "unit_price": 58.0
+     "unit_price": 58.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -6456,7 +7362,9 @@
      "sku": "LB-208",
      "description": "Nitrile gloves, case",
      "qty": 8,
-     "unit_price": 64.5
+     "unit_price": 64.5,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -6475,14 +7383,18 @@
      "sku": "PK-310",
      "description": "Shrink film roll 500m",
      "qty": 60,
-     "unit_price": 42.0
+     "unit_price": 42.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "PK-220",
      "description": "Corrugated shipper 400x300",
      "qty": 1000,
-     "unit_price": 1.85
+     "unit_price": 1.85,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -6501,7 +7413,9 @@
      "sku": "PK-310",
      "description": "Shrink film roll 500m",
      "qty": 20,
-     "unit_price": 42.0
+     "unit_price": 42.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -6520,14 +7434,18 @@
      "sku": "FC-010",
      "description": "Deep clean, production hall",
      "qty": 2,
-     "unit_price": 1850.0
+     "unit_price": 1850.0,
+     "item_category": "Service",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "FC-022",
      "description": "Washroom service, monthly",
      "qty": 4,
-     "unit_price": 420.0
+     "unit_price": 420.0,
+     "item_category": "Service",
+     "match": "3-way"
     }
    ]
   },
@@ -6546,7 +7464,9 @@
      "sku": "EL-120",
      "description": "Cable tray 3m galvanised",
      "qty": 20,
-     "unit_price": 24.75
+     "unit_price": 24.75,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -6565,14 +7485,18 @@
      "sku": "RM-733",
      "description": "Sunflower oil, 1000L IBC",
      "qty": 2,
-     "unit_price": 1480.0
+     "unit_price": 1480.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "RM-210",
      "description": "Whole milk powder, 25kg",
      "qty": 10,
-     "unit_price": 96.0
+     "unit_price": 96.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -6591,7 +7515,9 @@
      "sku": "ST-150",
      "description": "Conveyor guard panel",
      "qty": 3,
-     "unit_price": 412.0
+     "unit_price": 412.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -6610,7 +7536,9 @@
      "sku": "FC-010",
      "description": "Deep clean, production hall",
      "qty": 1,
-     "unit_price": 1850.0
+     "unit_price": 1850.0,
+     "item_category": "Service",
+     "match": "3-way"
     }
    ]
   },
@@ -6629,14 +7557,18 @@
      "sku": "IT-330",
      "description": "Rugged tablet, warehouse",
      "qty": 5,
-     "unit_price": 689.0
+     "unit_price": 689.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "IT-512",
      "description": "Barcode scanner, cordless",
      "qty": 5,
-     "unit_price": 245.0
+     "unit_price": 245.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -6655,21 +7587,27 @@
      "sku": "RM-210",
      "description": "Whole milk powder, 25kg",
      "qty": 8,
-     "unit_price": 96.0
+     "unit_price": 96.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "RM-501",
      "description": "Organic oat flour, 25kg",
      "qty": 10,
-     "unit_price": 31.2
+     "unit_price": 31.2,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 3,
      "sku": "RM-733",
      "description": "Sunflower oil, 1000L IBC",
      "qty": 2,
-     "unit_price": 1480.0
+     "unit_price": 1480.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -6688,21 +7626,27 @@
      "sku": "PK-220",
      "description": "Corrugated shipper 400x300",
      "qty": 1000,
-     "unit_price": 1.85
+     "unit_price": 1.85,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "PK-310",
      "description": "Shrink film roll 500m",
      "qty": 60,
-     "unit_price": 42.0
+     "unit_price": 42.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 3,
      "sku": "PK-118",
      "description": "Tray insert, food grade",
      "qty": 4000,
-     "unit_price": 0.62
+     "unit_price": 0.62,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -6721,7 +7665,9 @@
      "sku": "SF-091",
      "description": "Safety boot S3",
      "qty": 10,
-     "unit_price": 58.0
+     "unit_price": 58.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -6740,7 +7686,9 @@
      "sku": "LB-101",
      "description": "Petri dishes, case of 500",
      "qty": 4,
-     "unit_price": 118.0
+     "unit_price": 118.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -6759,21 +7707,27 @@
      "sku": "PK-118",
      "description": "Tray insert, food grade",
      "qty": 500,
-     "unit_price": 0.62
+     "unit_price": 0.62,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "PK-220",
      "description": "Corrugated shipper 400x300",
      "qty": 1000,
-     "unit_price": 1.85
+     "unit_price": 1.85,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 3,
      "sku": "PK-310",
      "description": "Shrink film roll 500m",
      "qty": 10,
-     "unit_price": 42.0
+     "unit_price": 42.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -6792,14 +7746,18 @@
      "sku": "PK-220",
      "description": "Corrugated shipper 400x300",
      "qty": 500,
-     "unit_price": 1.85
+     "unit_price": 1.85,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "PK-310",
      "description": "Shrink film roll 500m",
      "qty": 10,
-     "unit_price": 42.0
+     "unit_price": 42.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -6818,14 +7776,18 @@
      "sku": "FC-010",
      "description": "Deep clean, production hall",
      "qty": 4,
-     "unit_price": 1850.0
+     "unit_price": 1850.0,
+     "item_category": "Service",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "FC-022",
      "description": "Washroom service, monthly",
      "qty": 5,
-     "unit_price": 420.0
+     "unit_price": 420.0,
+     "item_category": "Service",
+     "match": "3-way"
     }
    ]
   },
@@ -6844,14 +7806,18 @@
      "sku": "EL-445",
      "description": "Motor contactor 32A",
      "qty": 5,
-     "unit_price": 86.4
+     "unit_price": 86.4,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "EL-900",
      "description": "LED high bay 150W",
      "qty": 20,
-     "unit_price": 129.0
+     "unit_price": 129.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -6870,7 +7836,9 @@
      "sku": "RM-501",
      "description": "Organic oat flour, 25kg",
      "qty": 10,
-     "unit_price": 31.2
+     "unit_price": 31.2,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -6889,14 +7857,18 @@
      "sku": "ST-077",
      "description": "Stainless hopper, custom",
      "qty": 1,
-     "unit_price": 2350.0
+     "unit_price": 2350.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "ST-150",
      "description": "Conveyor guard panel",
      "qty": 5,
-     "unit_price": 412.0
+     "unit_price": 412.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -6915,14 +7887,18 @@
      "sku": "FC-010",
      "description": "Deep clean, production hall",
      "qty": 2,
-     "unit_price": 1850.0
+     "unit_price": 1850.0,
+     "item_category": "Service",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "FC-022",
      "description": "Washroom service, monthly",
      "qty": 3,
-     "unit_price": 420.0
+     "unit_price": 420.0,
+     "item_category": "Service",
+     "match": "3-way"
     }
    ]
   },
@@ -6941,14 +7917,18 @@
      "sku": "IT-330",
      "description": "Rugged tablet, warehouse",
      "qty": 2,
-     "unit_price": 689.0
+     "unit_price": 689.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "IT-512",
      "description": "Barcode scanner, cordless",
      "qty": 1,
-     "unit_price": 245.0
+     "unit_price": 245.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -6967,14 +7947,18 @@
      "sku": "RM-501",
      "description": "Organic oat flour, 25kg",
      "qty": 40,
-     "unit_price": 31.2
+     "unit_price": 31.2,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "RM-733",
      "description": "Sunflower oil, 1000L IBC",
      "qty": 1,
-     "unit_price": 1480.0
+     "unit_price": 1480.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -6993,21 +7977,27 @@
      "sku": "PK-310",
      "description": "Shrink film roll 500m",
      "qty": 60,
-     "unit_price": 42.0
+     "unit_price": 42.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "PK-220",
      "description": "Corrugated shipper 400x300",
      "qty": 1000,
-     "unit_price": 1.85
+     "unit_price": 1.85,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 3,
      "sku": "PK-118",
      "description": "Tray insert, food grade",
      "qty": 1000,
-     "unit_price": 0.62
+     "unit_price": 0.62,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -7026,14 +8016,18 @@
      "sku": "SF-091",
      "description": "Safety boot S3",
      "qty": 60,
-     "unit_price": 58.0
+     "unit_price": 58.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "SF-040",
      "description": "Hi-vis vest, class 2",
      "qty": 40,
-     "unit_price": 6.8
+     "unit_price": 6.8,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -7052,14 +8046,18 @@
      "sku": "EL-900",
      "description": "LED high bay 150W",
      "qty": 120,
-     "unit_price": 129.0
+     "unit_price": 129.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "EL-445",
      "description": "Motor contactor 32A",
      "qty": 60,
-     "unit_price": 86.4
+     "unit_price": 86.4,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -7078,14 +8076,18 @@
      "sku": "IT-512",
      "description": "Barcode scanner, cordless",
      "qty": 1,
-     "unit_price": 245.0
+     "unit_price": 245.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "IT-330",
      "description": "Rugged tablet, warehouse",
      "qty": 5,
-     "unit_price": 689.0
+     "unit_price": 689.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -7104,14 +8106,18 @@
      "sku": "PK-220",
      "description": "Corrugated shipper 400x300",
      "qty": 1000,
-     "unit_price": 1.85
+     "unit_price": 1.85,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "PK-118",
      "description": "Tray insert, food grade",
      "qty": 2000,
-     "unit_price": 0.62
+     "unit_price": 0.62,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -7130,14 +8136,18 @@
      "sku": "RM-733",
      "description": "Sunflower oil, 1000L IBC",
      "qty": 8,
-     "unit_price": 1480.0
+     "unit_price": 1480.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "RM-501",
      "description": "Organic oat flour, 25kg",
      "qty": 100,
-     "unit_price": 31.2
+     "unit_price": 31.2,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -7156,14 +8166,18 @@
      "sku": "PK-220",
      "description": "Corrugated shipper 400x300",
      "qty": 4000,
-     "unit_price": 1.85
+     "unit_price": 1.85,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "PK-118",
      "description": "Tray insert, food grade",
      "qty": 4000,
-     "unit_price": 0.62
+     "unit_price": 0.62,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -7182,7 +8196,9 @@
      "sku": "PK-220",
      "description": "Corrugated shipper 400x300",
      "qty": 500,
-     "unit_price": 1.85
+     "unit_price": 1.85,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -7201,7 +8217,9 @@
      "sku": "ST-150",
      "description": "Conveyor guard panel",
      "qty": 10,
-     "unit_price": 412.0
+     "unit_price": 412.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -7220,14 +8238,18 @@
      "sku": "LB-208",
      "description": "Nitrile gloves, case",
      "qty": 4,
-     "unit_price": 64.5
+     "unit_price": 64.5,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "LB-101",
      "description": "Petri dishes, case of 500",
      "qty": 8,
-     "unit_price": 118.0
+     "unit_price": 118.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -7246,14 +8268,18 @@
      "sku": "FC-010",
      "description": "Deep clean, production hall",
      "qty": 2,
-     "unit_price": 1850.0
+     "unit_price": 1850.0,
+     "item_category": "Service",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "FC-022",
      "description": "Washroom service, monthly",
      "qty": 2,
-     "unit_price": 420.0
+     "unit_price": 420.0,
+     "item_category": "Service",
+     "match": "3-way"
     }
    ]
   },
@@ -7272,21 +8298,27 @@
      "sku": "RM-501",
      "description": "Organic oat flour, 25kg",
      "qty": 60,
-     "unit_price": 31.2
+     "unit_price": 31.2,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "RM-733",
      "description": "Sunflower oil, 1000L IBC",
      "qty": 5,
-     "unit_price": 1480.0
+     "unit_price": 1480.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 3,
      "sku": "RM-210",
      "description": "Whole milk powder, 25kg",
      "qty": 10,
-     "unit_price": 96.0
+     "unit_price": 96.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -7305,14 +8337,18 @@
      "sku": "PK-220",
      "description": "Corrugated shipper 400x300",
      "qty": 500,
-     "unit_price": 1.85
+     "unit_price": 1.85,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "PK-118",
      "description": "Tray insert, food grade",
      "qty": 4000,
-     "unit_price": 0.62
+     "unit_price": 0.62,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -7331,21 +8367,27 @@
      "sku": "PK-118",
      "description": "Tray insert, food grade",
      "qty": 2000,
-     "unit_price": 0.62
+     "unit_price": 0.62,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "PK-310",
      "description": "Shrink film roll 500m",
      "qty": 20,
-     "unit_price": 42.0
+     "unit_price": 42.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 3,
      "sku": "PK-220",
      "description": "Corrugated shipper 400x300",
      "qty": 500,
-     "unit_price": 1.85
+     "unit_price": 1.85,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -7364,14 +8406,18 @@
      "sku": "LB-101",
      "description": "Petri dishes, case of 500",
      "qty": 20,
-     "unit_price": 118.0
+     "unit_price": 118.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "LB-208",
      "description": "Nitrile gloves, case",
      "qty": 10,
-     "unit_price": 64.5
+     "unit_price": 64.5,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -7390,7 +8436,9 @@
      "sku": "SF-040",
      "description": "Hi-vis vest, class 2",
      "qty": 10,
-     "unit_price": 6.8
+     "unit_price": 6.8,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -7409,7 +8457,9 @@
      "sku": "LI-100",
      "description": "Process patent licence royalty, quarterly",
      "qty": 1,
-     "unit_price": 18400.0
+     "unit_price": 18400.0,
+     "item_category": "Service",
+     "match": "3-way"
     }
    ]
   },
@@ -7428,14 +8478,18 @@
      "sku": "FR-001",
      "description": "Full truckload Dublin to Cork",
      "qty": 6,
-     "unit_price": 640.0
+     "unit_price": 640.0,
+     "item_category": "Service",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "FR-014",
      "description": "Pallet consolidation, per pallet",
      "qty": 60,
-     "unit_price": 38.5
+     "unit_price": 38.5,
+     "item_category": "Service",
+     "match": "3-way"
     }
    ]
   },
@@ -7454,14 +8508,18 @@
      "sku": "FR-014",
      "description": "Pallet consolidation, per pallet",
      "qty": 100,
-     "unit_price": 38.5
+     "unit_price": 38.5,
+     "item_category": "Service",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "FR-001",
      "description": "Full truckload Dublin to Cork",
      "qty": 2,
-     "unit_price": 640.0
+     "unit_price": 640.0,
+     "item_category": "Service",
+     "match": "3-way"
     }
    ]
   },
@@ -7480,14 +8538,18 @@
      "sku": "FL-210",
      "description": "Natural vanilla extract, 5kg",
      "qty": 12,
-     "unit_price": 186.0
+     "unit_price": 186.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "FL-305",
      "description": "Caramel flavour concentrate, 20kg",
      "qty": 6,
-     "unit_price": 412.5
+     "unit_price": 412.5,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -7506,7 +8568,9 @@
      "sku": "FL-210",
      "description": "Natural vanilla extract, 5kg",
      "qty": 20,
-     "unit_price": 186.0
+     "unit_price": 186.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -7525,14 +8589,18 @@
      "sku": "PK-220",
      "description": "Corrugated shipper 400x300",
      "qty": 2000,
-     "unit_price": 1.85
+     "unit_price": 1.85,
+     "item_category": "Stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "PK-118",
      "description": "Tray insert, food grade",
      "qty": 4000,
-     "unit_price": 0.62
+     "unit_price": 0.62,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -7551,7 +8619,9 @@
      "sku": "RM-210",
      "description": "Whole milk powder, 25kg",
      "qty": 4,
-     "unit_price": 96.0
+     "unit_price": 96.0,
+     "item_category": "Stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -7570,14 +8640,18 @@
      "sku": "FC-022",
      "description": "Washroom service, monthly",
      "qty": 1,
-     "unit_price": 420.0
+     "unit_price": 420.0,
+     "item_category": "Service",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "FC-010",
      "description": "Deep clean, production hall",
      "qty": 4,
-     "unit_price": 1850.0
+     "unit_price": 1850.0,
+     "item_category": "Service",
+     "match": "3-way"
     }
    ]
   },
@@ -7596,14 +8670,18 @@
      "sku": "LB-101",
      "description": "Petri dishes, case of 500",
      "qty": 8,
-     "unit_price": 118.0
+     "unit_price": 118.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     },
     {
      "line": 2,
      "sku": "LB-208",
      "description": "Nitrile gloves, case",
      "qty": 20,
-     "unit_price": 64.5
+     "unit_price": 64.5,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
   },
@@ -7622,9 +8700,188 @@
      "sku": "ST-077",
      "description": "Stainless hopper, custom",
      "qty": 4,
-     "unit_price": 2350.0
+     "unit_price": 2350.0,
+     "item_category": "Non-stock material",
+     "match": "3-way"
     }
    ]
+  },
+  {
+   "po_number": "PO-451287",
+   "vendor_id": "V-1021",
+   "currency": "EUR",
+   "buyer": "Orla Keane",
+   "cost_centre": "CC-410 Facilities",
+   "created": "2026-08-25",
+   "status": "Open",
+   "approved_by": "Niamh Walsh",
+   "lines": [
+    {
+     "line": 1,
+     "sku": "SV-HV12",
+     "description": "Planned maintenance, HVAC and refrigeration, monthly fee",
+     "qty": 12,
+     "unit_price": 2450.0,
+     "item_category": "Service",
+     "match": "2-way"
+    },
+    {
+     "line": 2,
+     "sku": "SV-CL01",
+     "description": "Reactive call-out labour, per hour",
+     "qty": 120,
+     "unit_price": 78.0,
+     "item_category": "Service",
+     "match": "2-way"
+    }
+   ],
+   "requested_by": "Sinead Murphy"
+  },
+  {
+   "po_number": "PO-451288",
+   "vendor_id": "V-1003",
+   "currency": "EUR",
+   "buyer": "Ciaran Walsh",
+   "cost_centre": "CC-110 Production",
+   "created": "2026-10-06",
+   "status": "Open",
+   "approved_by": "Declan Ryan",
+   "lines": [
+    {
+     "line": 1,
+     "sku": "EL-071",
+     "description": "Assorted fuses, box of 10",
+     "qty": 50,
+     "unit_price": 14.2,
+     "item_category": "Non-stock material",
+     "match": "2-way"
+    },
+    {
+     "line": 2,
+     "sku": "EL-088",
+     "description": "Cable ties, pack of 100",
+     "qty": 30,
+     "unit_price": 6.9,
+     "item_category": "Non-stock material",
+     "match": "2-way"
+    }
+   ],
+   "requested_by": "Declan Ryan"
+  },
+  {
+   "po_number": "PO-451289",
+   "vendor_id": "V-1007",
+   "currency": "EUR",
+   "buyer": "Tomasz Nowak",
+   "cost_centre": "CC-510 IT",
+   "created": "2026-11-03",
+   "status": "Open",
+   "approved_by": "Declan Ryan",
+   "lines": [
+    {
+     "line": 1,
+     "sku": "SW-WMS27",
+     "description": "Warehouse scanner software, annual subscription 2027",
+     "qty": 1,
+     "unit_price": 8400.0,
+     "item_category": "Service",
+     "match": "2-way"
+    },
+    {
+     "line": 2,
+     "sku": "SW-MDM01",
+     "description": "Mobile device management licence, per device",
+     "qty": 40,
+     "unit_price": 4.5,
+     "item_category": "Service",
+     "match": "2-way"
+    }
+   ],
+   "requested_by": "Declan Ryan"
+  },
+  {
+   "po_number": "PO-451290",
+   "vendor_id": "V-1008",
+   "currency": "EUR",
+   "buyer": "Aoife Byrne",
+   "cost_centre": "CC-110 Production",
+   "created": "2026-11-09",
+   "status": "Open",
+   "approved_by": "Declan Ryan",
+   "lines": [
+    {
+     "line": 1,
+     "sku": "RM-210",
+     "description": "Whole milk powder, 25kg",
+     "qty": 60,
+     "unit_price": 96.0,
+     "item_category": "Stock material",
+     "match": "2-way"
+    }
+   ],
+   "requested_by": "Declan Ryan"
+  },
+  {
+   "po_number": "PO-451291",
+   "vendor_id": "V-1010",
+   "currency": "EUR",
+   "buyer": "Grace Doyle",
+   "cost_centre": "CC-110 Production",
+   "created": "2026-11-02",
+   "status": "Open",
+   "approved_by": "Sinead Murphy",
+   "lines": [
+    {
+     "line": 1,
+     "sku": "SF-120",
+     "description": "Disposable ear plugs, box of 200",
+     "qty": 30,
+     "unit_price": 24.6,
+     "item_category": "Non-stock material",
+     "match": "2-way"
+    },
+    {
+     "line": 2,
+     "sku": "SF-134",
+     "description": "Hairnets, pack of 1000",
+     "qty": 20,
+     "unit_price": 18.4,
+     "item_category": "Non-stock material",
+     "match": "2-way"
+    }
+   ],
+   "requested_by": "Sinead Murphy"
+  },
+  {
+   "po_number": "PO-451292",
+   "vendor_id": "V-1011",
+   "currency": "EUR",
+   "buyer": "Ciaran Walsh",
+   "cost_centre": "CC-310 Quality",
+   "created": "2026-10-27",
+   "status": "Open",
+   "approved_by": "Declan Ryan",
+   "lines": [
+    {
+     "line": 1,
+     "sku": "SV-CAL1",
+     "description": "Annual calibration of laboratory balances",
+     "qty": 1,
+     "unit_price": 4980.0,
+     "item_category": "Service",
+     "match": "2-way"
+    },
+    {
+     "line": 2,
+     "sku": "LB-315",
+     "description": "Calibration buffer solutions, set",
+     "qty": 12,
+     "unit_price": 46.0,
+     "item_category": "Non-stock material",
+     "match": "2-way"
+    }
+   ],
+   "requested_by": "Declan Ryan"
   }
  ],
  "goods_receipts": [
@@ -24876,6 +26133,395 @@
    "company_code": "IE01",
    "channel": "PEPPOL e-invoice",
    "capture": null
+  },
+  {
+   "invoice_number": "TFM-2026-0930",
+   "vendor_id": "V-1021",
+   "po_number": "PO-451287",
+   "invoice_date": "2026-09-30",
+   "received_date": "2026-10-02",
+   "currency": "EUR",
+   "bank_ref": "IE** **** **** 4826",
+   "payment_terms_days": 30,
+   "lines": [
+    {
+     "line": 1,
+     "description": "Planned maintenance, HVAC and refrigeration, monthly fee",
+     "qty": 1,
+     "unit_price": 2450.0
+    },
+    {
+     "line": 2,
+     "description": "Reactive call-out labour, per hour",
+     "qty": 14,
+     "unit_price": 78.0
+    }
+   ],
+   "vat_rate": 0.23,
+   "net": 3542.0,
+   "vat": 814.66,
+   "gross": 4356.66,
+   "processed_by": "Ciara Moran",
+   "note_on_invoice": null,
+   "invoice_id": "INV-4290",
+   "due_date": "2026-10-30",
+   "status": "Paid",
+   "fx_rate": 1.0,
+   "gross_eur": 4356.66,
+   "paid_on": "2026-10-29",
+   "payment_run": "PR-261029",
+   "discount_taken": 0.0,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.97,
+    "invoice_date": 0.88,
+    "po_number": 0.88,
+    "net": 0.92,
+    "vat": 0.92,
+    "gross": 0.98,
+    "bank_ref": 0.93
+   }
+  },
+  {
+   "invoice_number": "TFM-2026-1031",
+   "vendor_id": "V-1021",
+   "po_number": "PO-451287",
+   "invoice_date": "2026-10-31",
+   "received_date": "2026-11-03",
+   "currency": "EUR",
+   "bank_ref": "IE** **** **** 4826",
+   "payment_terms_days": 30,
+   "lines": [
+    {
+     "line": 1,
+     "description": "Planned maintenance, HVAC and refrigeration, monthly fee",
+     "qty": 1,
+     "unit_price": 2450.0
+    },
+    {
+     "line": 2,
+     "description": "Reactive call-out labour, per hour",
+     "qty": 22,
+     "unit_price": 78.0
+    }
+   ],
+   "vat_rate": 0.23,
+   "net": 4166.0,
+   "vat": 958.18,
+   "gross": 5124.18,
+   "processed_by": "Ciara Moran",
+   "note_on_invoice": null,
+   "invoice_id": "INV-4291",
+   "due_date": "2026-11-30",
+   "status": "Paid",
+   "fx_rate": 1.0,
+   "gross_eur": 5124.18,
+   "delivery_confirmation": {
+    "by": "Sinead Murphy",
+    "role": "Budget holder",
+    "on": "2026-11-04"
+   },
+   "paid_on": "2026-11-19",
+   "payment_run": "PR-261119",
+   "discount_taken": 0.0,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.98,
+    "invoice_date": 0.98,
+    "po_number": 0.88,
+    "net": 0.91,
+    "vat": 0.91,
+    "gross": 0.92,
+    "bank_ref": 0.99
+   }
+  },
+  {
+   "invoice_number": "TFM-2026-1124",
+   "vendor_id": "V-1021",
+   "po_number": "PO-451287",
+   "invoice_date": "2026-11-24",
+   "received_date": "2026-11-25",
+   "currency": "EUR",
+   "bank_ref": "IE** **** **** 4826",
+   "payment_terms_days": 30,
+   "lines": [
+    {
+     "line": 1,
+     "description": "Planned maintenance, HVAC and refrigeration, monthly fee",
+     "qty": 1,
+     "unit_price": 2450.0
+    },
+    {
+     "line": 2,
+     "description": "Reactive call-out labour, per hour",
+     "qty": 18,
+     "unit_price": 79.25
+    }
+   ],
+   "vat_rate": 0.23,
+   "net": 3876.5,
+   "vat": 891.6,
+   "gross": 4768.1,
+   "processed_by": "Ciara Moran",
+   "note_on_invoice": null,
+   "invoice_id": "INV-4292",
+   "due_date": "2026-12-24",
+   "status": "Open",
+   "fx_rate": 1.0,
+   "gross_eur": 4768.1,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.98,
+    "invoice_date": 0.9,
+    "po_number": 0.98,
+    "net": 0.95,
+    "vat": 0.98,
+    "gross": 0.92,
+    "bank_ref": 0.96
+   }
+  },
+  {
+   "invoice_number": "03-61027",
+   "vendor_id": "V-1003",
+   "po_number": "PO-451288",
+   "invoice_date": "2026-10-20",
+   "received_date": "2026-10-22",
+   "currency": "EUR",
+   "bank_ref": "IE** **** **** 7912",
+   "payment_terms_days": 30,
+   "lines": [
+    {
+     "line": 1,
+     "description": "Assorted fuses, box of 10",
+     "qty": 40,
+     "unit_price": 14.2
+    },
+    {
+     "line": 2,
+     "description": "Cable ties, pack of 100",
+     "qty": 30,
+     "unit_price": 6.9
+    }
+   ],
+   "vat_rate": 0.23,
+   "net": 775.0,
+   "vat": 178.25,
+   "gross": 953.25,
+   "processed_by": "Ciara Moran",
+   "note_on_invoice": null,
+   "invoice_id": "INV-4293",
+   "due_date": "2026-11-19",
+   "status": "Paid",
+   "fx_rate": 1.0,
+   "gross_eur": 953.25,
+   "paid_on": "2026-11-19",
+   "payment_run": "PR-261119",
+   "discount_taken": 0.0,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
+  },
+  {
+   "invoice_number": "03-62210",
+   "vendor_id": "V-1003",
+   "po_number": "PO-451288",
+   "invoice_date": "2026-11-20",
+   "received_date": "2026-11-23",
+   "currency": "EUR",
+   "bank_ref": "IE** **** **** 7912",
+   "payment_terms_days": 30,
+   "lines": [
+    {
+     "line": 1,
+     "description": "Assorted fuses, box of 10",
+     "qty": 20,
+     "unit_price": 14.2
+    }
+   ],
+   "vat_rate": 0.23,
+   "net": 284.0,
+   "vat": 65.32,
+   "gross": 349.32,
+   "processed_by": "Ciara Moran",
+   "note_on_invoice": null,
+   "invoice_id": "INV-4294",
+   "due_date": "2026-12-20",
+   "status": "Open",
+   "fx_rate": 1.0,
+   "gross_eur": 349.32,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
+  },
+  {
+   "invoice_number": "KIT-55821",
+   "vendor_id": "V-1007",
+   "po_number": "PO-451289",
+   "invoice_date": "2026-11-18",
+   "received_date": "2026-11-19",
+   "currency": "EUR",
+   "bank_ref": "IE** **** **** 1106",
+   "payment_terms_days": 30,
+   "lines": [
+    {
+     "line": 1,
+     "description": "Warehouse scanner software, annual subscription 2027",
+     "qty": 1,
+     "unit_price": 8400.0
+    },
+    {
+     "line": 2,
+     "description": "Mobile device management licence, per device",
+     "qty": 40,
+     "unit_price": 4.5
+    }
+   ],
+   "vat_rate": 0.23,
+   "net": 8580.0,
+   "vat": 1973.4,
+   "gross": 10553.4,
+   "processed_by": "Ciara Moran",
+   "note_on_invoice": null,
+   "invoice_id": "INV-4295",
+   "due_date": "2026-12-18",
+   "status": "Open",
+   "fx_rate": 1.0,
+   "gross_eur": 10553.4,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.94,
+    "invoice_date": 0.91,
+    "po_number": 0.94,
+    "net": 0.9,
+    "vat": 0.93,
+    "gross": 0.95,
+    "bank_ref": 0.92
+   }
+  },
+  {
+   "invoice_number": "08-39114",
+   "vendor_id": "V-1008",
+   "po_number": "PO-451290",
+   "invoice_date": "2026-11-23",
+   "received_date": "2026-11-24",
+   "currency": "EUR",
+   "bank_ref": "IE** **** **** 6574",
+   "payment_terms_days": 30,
+   "lines": [
+    {
+     "line": 1,
+     "description": "Whole milk powder, 25kg",
+     "qty": 60,
+     "unit_price": 96.0
+    }
+   ],
+   "vat_rate": 0.23,
+   "net": 5760.0,
+   "vat": 1324.8,
+   "gross": 7084.8,
+   "processed_by": "Ciara Moran",
+   "note_on_invoice": null,
+   "invoice_id": "INV-4296",
+   "due_date": "2026-12-23",
+   "status": "Open",
+   "fx_rate": 1.0,
+   "gross_eur": 7084.8,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
+  },
+  {
+   "invoice_number": "10-58240",
+   "vendor_id": "V-1010",
+   "po_number": "PO-451291",
+   "invoice_date": "2026-11-10",
+   "received_date": "2026-11-11",
+   "currency": "EUR",
+   "bank_ref": "IE** **** **** 2584",
+   "payment_terms_days": 60,
+   "lines": [
+    {
+     "line": 1,
+     "description": "Disposable ear plugs, box of 200",
+     "qty": 30,
+     "unit_price": 24.6
+    },
+    {
+     "line": 2,
+     "description": "Hairnets, pack of 1000",
+     "qty": 20,
+     "unit_price": 18.4
+    }
+   ],
+   "vat_rate": 0.23,
+   "net": 1106.0,
+   "vat": 254.38,
+   "gross": 1360.38,
+   "processed_by": "Ciara Moran",
+   "note_on_invoice": null,
+   "invoice_id": "INV-4297",
+   "due_date": "2027-01-09",
+   "status": "Open",
+   "fx_rate": 1.0,
+   "gross_eur": 1360.38,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.9,
+    "invoice_date": 0.9,
+    "po_number": 0.91,
+    "net": 0.94,
+    "vat": 0.96,
+    "gross": 0.89,
+    "bank_ref": 0.97
+   }
+  },
+  {
+   "invoice_number": "HLC-2026-4471",
+   "vendor_id": "V-1011",
+   "po_number": "PO-451292",
+   "invoice_date": "2026-11-17",
+   "received_date": "2026-11-19",
+   "currency": "EUR",
+   "bank_ref": "DE** **** **** 5333",
+   "payment_terms_days": 45,
+   "lines": [
+    {
+     "line": 1,
+     "description": "Annual calibration of laboratory balances",
+     "qty": 1,
+     "unit_price": 4980.0
+    },
+    {
+     "line": 2,
+     "description": "Calibration buffer solutions, set",
+     "qty": 12,
+     "unit_price": 46.0
+    }
+   ],
+   "vat_rate": 0.0,
+   "net": 5532.0,
+   "vat": 0.0,
+   "gross": 5532.0,
+   "processed_by": "Ciara Moran",
+   "note_on_invoice": null,
+   "invoice_id": "INV-4298",
+   "due_date": "2027-01-01",
+   "status": "Open",
+   "fx_rate": 1.0,
+   "gross_eur": 5532.0,
+   "delivery_confirmation": {
+    "by": "Declan Ryan",
+    "role": "Department head",
+    "on": "2026-11-20"
+   },
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
   }
  ],
  "credit_notes": [
@@ -25792,9 +27438,16 @@
      "gross": 5166.0,
      "discount": 51.66,
      "paid": 5114.34
+    },
+    {
+     "invoice_id": "INV-4290",
+     "vendor_id": "V-1021",
+     "gross": 4356.66,
+     "discount": 0.0,
+     "paid": 4356.66
     }
    ],
-   "total": 136818.04,
+   "total": 141174.7,
    "discounts": 172.32,
    "bank_ack": "Accepted (pain.002)",
    "bank_status": "Settled (camt.054)"
@@ -26386,9 +28039,23 @@
      "gross": 3308.7,
      "discount": 33.09,
      "paid": 3275.61
+    },
+    {
+     "invoice_id": "INV-4291",
+     "vendor_id": "V-1021",
+     "gross": 5124.18,
+     "discount": 0.0,
+     "paid": 5124.18
+    },
+    {
+     "invoice_id": "INV-4293",
+     "vendor_id": "V-1003",
+     "gross": 953.25,
+     "discount": 0.0,
+     "paid": 953.25
     }
    ],
-   "total": 105321.59,
+   "total": 111399.02,
    "discounts": 317.71,
    "bank_ack": "Accepted (pain.002)",
    "bank_status": "Settled, 1 payment returned (camt.054)"

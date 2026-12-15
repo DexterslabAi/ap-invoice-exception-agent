@@ -2,7 +2,7 @@
    Same rules, same thresholds, so uploaded data is processed locally and never leaves the browser.
    tests/test_parity.py runs both and compares the results. */
 (function () {
-  const DEFAULTS = { PRICE_TOL_PCT: 0.02, PRICE_TOL_ABS: 250, DUP_WINDOW: 45, DUAL_APPROVAL: 10000, RUN_DUAL_LIMIT: 50000, COOLING_OFF: 14, LOW_CONF: 0.75, SCREEN_THRESHOLD: 0.8, CAPTURE_MIN: 0.85, EARLY_PAY_APR: 0.08 };
+  const DEFAULTS = { PRICE_TOL_PCT: 0.02, PRICE_TOL_ABS: 250, TWO_WAY_TOL_PCT: 0.01, TWO_WAY_TOL_ABS: 100, CONFIRM_LIMIT: 5000, DUP_WINDOW: 45, DUAL_APPROVAL: 10000, RUN_DUAL_LIMIT: 50000, COOLING_OFF: 14, LOW_CONF: 0.75, SCREEN_THRESHOLD: 0.8, CAPTURE_MIN: 0.85, EARLY_PAY_APR: 0.08 };
   const config = { ...DEFAULTS };
   const IE_VAT = [0, 0.09, 0.135, 0.23];
   const RANK = { critical: 4, high: 3, medium: 2, low: 1 };
@@ -10,6 +10,7 @@
     invoice: { BANK_CHECK: "Bank details match the supplier master", COOLING_CHECK: "No bank change inside the cooling-off period", INJECTION_CHECK: "No instruction-like text",
       DUPLICATE_CHECK: "Not a duplicate", VAT_CHECK: "VAT calculated correctly", VAT_TREATMENT_CHECK: "VAT treatment matches the supplier", PO_FOUND: "Purchase order found",
       VENDOR_MATCH: "Supplier matches the PO", PRICE_MATCH: "Price within tolerance", RECEIPT_FOUND: "Goods receipt or service entry found", QTY_MATCH: "Quantity within received",
+      MATCH_TYPE_CHECK: "Match type valid for the item category", PO_QTY_CHECK: "Two-way quantity within the PO, less already invoiced", CONFIRM_CHECK: "Two-way delivery confirmed by the requester",
       TERMS_CHECK: "Payment terms match the supplier master", WHT_CHECK: "Withholding tax position valid", RETURN_CHECK: "No returned payment outstanding",
       SANCTIONS_CHECK: "Supplier clear of watch list screening", CURRENCY_CHECK: "Currency matches the PO and supplier master", DOA_CHECK: "Non-PO spend approved within delegated authority",
       CAPTURE_CHECK: "Captured fields above the confidence threshold", IC_CHECK: "Intercompany invoice agrees with the partner's receivable" },
@@ -33,6 +34,7 @@
     QUERY_READY: "Supplier query, reply drafted", STATEMENT_GAP: "Statement difference", QUERY_SENDER: "Sender not on file",
     QUERY_BANK_CHANGE: "Bank change requested by email", QUERY_INJECTION: "Instruction-like text in query",
     LOW_CAPTURE: "Low capture confidence", IC_MISMATCH: "Intercompany difference",
+    TWO_WAY_PRICE: "Two-way price variance", PO_QTY_EXCEEDED: "Billed above PO quantity", NO_CONFIRMATION: "Delivery not confirmed", MATCH_SETUP: "Stock item set to two-way",
   };
   const BLOCK_REASONS = {
     BANK_MISMATCH: "Payment block: bank details", BANK_COOLING: "Payment block: cooling-off", PROMPT_INJECTION: "Payment block: security review",
@@ -41,6 +43,7 @@
     PAYMENT_TERMS: "Payment block: terms", WHT_CERT: "Payment block: withholding tax", PAYMENT_RETURNED: "Payment block: returned payment",
     SANCTIONS_HIT: "Payment block: sanctions screening", CURRENCY_MISMATCH: "Payment block: currency", DOA_LIMIT: "Payment block: approval limit",
     LOW_CAPTURE: "Payment block: capture check", IC_MISMATCH: "Payment block: intercompany difference",
+    TWO_WAY_PRICE: "Price block", PO_QTY_EXCEEDED: "Quantity block", NO_CONFIRMATION: "Payment block: awaiting confirmation", MATCH_SETUP: "Payment block: PO set-up",
   };
   const RECOMMENDATION = {
     BANK_MISMATCH: "Keep blocked, verify by callback", BANK_COOLING: "Hold until cooling-off ends", PROMPT_INJECTION: "Hold for security review", DUPLICATE: "Reject as duplicate",
@@ -53,9 +56,11 @@
     IBAN_INVALID: "Return for correction",
     QUERY_READY: "Send reply", STATEMENT_GAP: "Send reply", QUERY_INJECTION: "Send reply", QUERY_SENDER: "Verify sender by callback",
     QUERY_BANK_CHANGE: "Refer to fraud team, do not reply", LOW_CAPTURE: "Release after checking the image", IC_MISMATCH: "Agree with partner before netting",
+    TWO_WAY_PRICE: "Request credit note", PO_QTY_EXCEEDED: "Hold for PO amendment", NO_CONFIRMATION: "Await requester confirmation", MATCH_SETUP: "Hold for PO amendment",
   };
   const RECOMMENDATIONS = {
-    invoice: ["Keep blocked, verify by callback", "Hold until cooling-off ends", "Hold for security review", "Hold for PO confirmation", "Await receipt", "Request credit note",
+    invoice: ["Keep blocked, verify by callback", "Hold until cooling-off ends", "Hold for security review", "Hold for PO confirmation", "Await receipt",
+      "Await requester confirmation", "Hold for PO amendment", "Request credit note",
       "Route for higher approval", "Hold for new bank details", "Hold for compliance review", "Release for payment", "Release on master terms", "Release net of withholding tax", "Reissue payment",
       "Release after checking the image", "Agree with partner before netting", "Reject as duplicate", "Return to supplier"],
     vendor_change: ["Approve change", "Reject change", "Hold for callback", "Reverse and re-approve", "Block duplicate supplier", "Block supplier, refer to compliance", "Return for correction"],
@@ -73,6 +78,7 @@
     CURRENCY_MISMATCH: "AP team", DOA_LIMIT: "Department head", IBAN_INVALID: "Vendor master team",
     QUERY_READY: "AP team", STATEMENT_GAP: "AP team", QUERY_INJECTION: "AP team", QUERY_SENDER: "AP team", QUERY_BANK_CHANGE: "Treasury and fraud team",
     LOW_CAPTURE: "AP team", IC_MISMATCH: "Group reporting team",
+    TWO_WAY_PRICE: "Buyer", PO_QTY_EXCEEDED: "Buyer", NO_CONFIRMATION: "Requester", MATCH_SETUP: "Buyer",
   };
   /* what a supplier may be told about an invoice on hold; fraud, duplicate and screening reasons are never disclosed */
   const SUPPLIER_SAFE = {
@@ -87,8 +93,14 @@
     PAYMENT_TERMS: "due for payment on our agreed terms", DOA_LIMIT: "in our internal approval process",
     PAYMENT_RETURNED: "returned by your bank. We will reissue the payment once your new bank details are verified",
     LOW_CAPTURE: "being checked by our accounts team and is expected to be paid on its due date",
+    TWO_WAY_PRICE: "on hold because the price differs from our purchase order. Our buyer will contact you, or please send a credit note for the difference",
+    PO_QTY_EXCEEDED: "on hold because the quantity invoiced is more than the quantity left on our purchase order. Our buyer will contact you",
+    NO_CONFIRMATION: "on hold until our requester confirms the service or items were delivered",
+    MATCH_SETUP: "on hold while we correct our purchase order",
   };
   const CAPTURE_FIELDS = { invoice_number: "invoice number", invoice_date: "invoice date", po_number: "PO number", net: "net amount", vat: "VAT amount", gross: "gross amount", bank_ref: "bank account" };
+  /* two-way match (PO and invoice only): set by the buyer per PO line, allowed for services and non-stock items; stock always needs a goods receipt */
+  const twoWay = l => l.match === "2-way" && ["Service", "Non-stock material"].includes(l.item_category);
   const andList = a => a.length === 1 ? a[0] : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
   const icRecord = (data, inv) => ((data.intercompany || {}).partner_records || []).find(x => x.document === inv.invoice_number) || null;
   const SAFE_DEFAULT = "under review. We will contact you if we need anything further";
@@ -230,23 +242,41 @@
           checks.VENDOR_MATCH = "fail";
           F.push(finding("VENDOR_MISMATCH", "high", `PO ${po.po_number} was raised with ${vendors[po.vendor_id]?.name || po.vendor_id}, not with this supplier.`, inv.gross, { po_vendor: po.vendor_id }));
         } else checks.VENDOR_MATCH = "pass";
-        const pl = Object.fromEntries(po.lines.map(l => [l.line, l])), issues = []; let val = 0;
+        const pl = Object.fromEntries(po.lines.map(l => [l.line, l])), issues = [], issues2 = []; let val = 0, val2 = 0;
+        const two = new Set(inv.lines.filter(l => pl[l.line] && twoWay(pl[l.line])).map(l => l.line));
+        const setup = po.lines.filter(x => x.match === "2-way" && !twoWay(x) && inv.lines.some(l => l.line === x.line));
+        checks.MATCH_TYPE_CHECK = setup.length ? "fail" : "pass";
+        if (setup.length) {
+          const x = setup[0];
+          F.push(finding("MATCH_SETUP", "high", `Line ${x.line} of ${po.po_number} (${x.description.toLowerCase()}) is a stock item set to two-way match. Stock must be received, so the line is matched three-way and needs a goods receipt.`,
+            inv.gross, { lines: setup.map(y => y.line), item_category: x.item_category }));
+        }
         for (const l of inv.lines) {
           const p = pl[l.line]; if (!p) continue;
-          const diff = (l.unit_price - p.unit_price) * l.qty, pct = (l.unit_price - p.unit_price) / p.unit_price;
-          if (pct > c.PRICE_TOL_PCT || diff > c.PRICE_TOL_ABS) { issues.push({ line: l.line, po_price: p.unit_price, invoice_price: l.unit_price, pct: Math.round(pct * 1000) / 10, overcharge: r2(diff) }); val += diff; }
+          const diff = (l.unit_price - p.unit_price) * l.qty, pct = (l.unit_price - p.unit_price) / p.unit_price, is2 = two.has(l.line);
+          if (pct > (is2 ? c.TWO_WAY_TOL_PCT : c.PRICE_TOL_PCT) || diff > (is2 ? c.TWO_WAY_TOL_ABS : c.PRICE_TOL_ABS)) {
+            const item = { line: l.line, po_price: p.unit_price, invoice_price: l.unit_price, pct: Math.round(pct * 1000) / 10, overcharge: r2(diff) };
+            if (is2) { issues2.push(item); val2 += diff; } else { issues.push(item); val += diff; }
+          }
         }
+        checks.PRICE_MATCH = issues.length || issues2.length ? "fail" : "pass";
         if (issues.length) {
-          checks.PRICE_MATCH = "fail";
           const w = issues.reduce((a, b) => b.pct > a.pct ? b : a);
           F.push(finding("PRICE_VARIANCE", val > 1000 ? "high" : "medium", `Line ${w.line} is billed ${w.pct}% above the PO price.`, val, { lines: issues }));
-        } else checks.PRICE_MATCH = "pass";
+        }
+        if (issues2.length) {
+          const w = issues2.reduce((a, b) => b.pct > a.pct ? b : a);
+          F.push(finding("TWO_WAY_PRICE", val2 > 1000 ? "high" : "medium", `Two-way line ${w.line} is billed ${w.pct}% above the PO price. With no receipt to confirm the value, the two-way tolerance is ${g(c.TWO_WAY_TOL_PCT)}% or ${eur(c.TWO_WAY_TOL_ABS)} per line.`,
+            val2, { lines: issues2, tol_pct: c.TWO_WAY_TOL_PCT, tol_abs: c.TWO_WAY_TOL_ABS }));
+        }
+        if (two.size) twoWayChecks(inv, po, pl, two, checks, F);
         const kind = v ? v.receipt_type.toLowerCase() : "goods receipt";
-        if (!rec) { checks.RECEIPT_FOUND = "fail"; F.push(finding("NO_RECEIPT", "medium", `No ${kind} is recorded against ${po.po_number}.`, inv.gross, { receipt_type: kind })); }
+        if (two.size && inv.lines.filter(l => pl[l.line]).every(l => two.has(l.line))) { /* every line is two-way: no receipt is expected */ }
+        else if (!rec) { checks.RECEIPT_FOUND = "fail"; F.push(finding("NO_RECEIPT", "medium", `No ${kind} is recorded against ${po.po_number}.`, inv.gross, { receipt_type: kind })); }
         else {
           checks.RECEIPT_FOUND = "pass";
           const got = Object.fromEntries(rec.lines.map(l => [l.line, l.qty_received])), q = []; let qv = 0;
-          for (const l of inv.lines) { const r = got[l.line] ?? 0; if (l.qty > r) { q.push({ line: l.line, invoiced: l.qty, received: r, excess: l.qty - r }); qv += (l.qty - r) * l.unit_price; } }
+          for (const l of inv.lines) { if (two.has(l.line)) continue; const r = got[l.line] ?? 0; if (l.qty > r) { q.push({ line: l.line, invoiced: l.qty, received: r, excess: l.qty - r }); qv += (l.qty - r) * l.unit_price; } }
           if (q.length) { checks.QTY_MATCH = "fail"; F.push(finding("QTY_VARIANCE", "medium", `Line ${q[0].line} bills ${q[0].invoiced} units, but ${rec.grn_number} records ${q[0].received} received.`, qv, { lines: q })); }
           else checks.QTY_MATCH = "pass";
         }
@@ -290,6 +320,30 @@
       return { checks, findings: F, severity: F[0]?.severity || null, impact: r2(Math.max(0, ...F.map(f => f.value))) };
     }
 
+    function twoWayChecks(inv, po, pl, two, checks, F) {
+      const before = data.invoices.filter(o => o.po_number === po.po_number && !["Rejected", "Cancelled"].includes(o.status)
+        && (cmp(o.received_date, inv.received_date) || cmp(o.invoice_id, inv.invoice_id)) < 0);
+      const over = []; let val = 0;
+      for (const l of inv.lines) {
+        if (!two.has(l.line)) continue;
+        const prior = before.reduce((s, o) => s + o.lines.filter(x => x.line === l.line).reduce((t, x) => t + x.qty, 0), 0);
+        const left = pl[l.line].qty - prior;
+        if (l.qty > left) { over.push({ line: l.line, ordered: pl[l.line].qty, invoiced_before: prior, remaining: Math.max(left, 0), invoiced: l.qty, excess: l.qty - Math.max(left, 0) }); val += (l.qty - Math.max(left, 0)) * l.unit_price; }
+      }
+      checks.PO_QTY_CHECK = over.length ? "fail" : "pass";
+      if (over.length) {
+        const q = over[0];
+        F.push(finding("PO_QTY_EXCEEDED", "medium", `Two-way line ${q.line} bills ${q.invoiced} units, but ${po.po_number} orders ${q.ordered} and ${q.invoiced_before} are already invoiced, so ${q.remaining} remain.`,
+          val, { lines: over, earlier: before.map(o => o.invoice_id) }));
+      }
+      if (ge(inv) <= c.CONFIRM_LIMIT) { checks.CONFIRM_CHECK = "pass"; return; }
+      const conf = inv.delivery_confirmation, who = po.requested_by || po.buyer;
+      if (conf && conf.by && conf.by !== inv.processed_by) { checks.CONFIRM_CHECK = "pass"; return; }
+      checks.CONFIRM_CHECK = "fail";
+      const msg = conf && conf.by ? `Delivery was confirmed by ${conf.by}, who also processed the invoice. The requester must confirm, not the AP team.`
+        : `No delivery confirmation is recorded. Two-way invoices above ${eur(c.CONFIRM_LIMIT)} need the requester, ${who}, to confirm the service or items were delivered.`;
+      F.push(finding("NO_CONFIRMATION", "medium", msg, inv.gross, { requester: who, limit: c.CONFIRM_LIMIT, confirmed_by: conf ? conf.by : null }));
+    }
     function doa(inv, checks, F) {
       const levels = (data.doa || {}).levels || [];
       if (!levels.length) return;
@@ -617,6 +671,36 @@
         action = "Compare the low-confidence values with the invoice image. If they agree, release; if not, correct the capture and re-run the controls.";
         draft = `To: AP team\nSubject: Check captured values, invoice ${rec.invoice_number}\n\nOCR confidence is low on the ${fields} for ${name} invoice ${rec.invoice_number} (${eur(rec.gross)}). Please compare with the scanned image before release. Ask ${name} to send future invoices by PEPPOL or PDF to remove manual capture.`;
         conf = 0.8;
+      } else if (code === "TWO_WAY_PRICE") {
+        const l = d.lines.reduce((a, b) => b.overcharge > a.overcharge ? b : a);
+        summary = `${name} billed two-way line ${l.line} at ${eur(l.invoice_price)} against the agreed ${eur(l.po_price)} (+${l.pct}%).`;
+        root = `The line is matched on the PO and invoice only, so no receipt confirms the value and the tighter two-way tolerance of ${g(d.tol_pct)}% applies. The overcharge across the invoice is ${eur(p.value)}.`;
+        action = `Keep the price block and request a credit note for ${eur(p.value)}. If buyer ${buyer} confirms an agreed rate increase, amend the PO price and release.`;
+        draft = `To: ${name} accounts\nSubject: Price query, invoice ${rec.invoice_number}\n\nLine ${l.line} is billed at ${eur(l.invoice_price)}; PO ${rec.po_number} agrees ${eur(l.po_price)}. Please send a credit note for ${eur(p.value)} or confirm the change with our buyer.`;
+        conf = 0.88;
+      } else if (code === "PO_QTY_EXCEEDED") {
+        use("search_invoice_history", { vendor_id: rec.vendor_id }, "Find earlier invoices against the same PO");
+        const q = d.lines[0];
+        related = [...d.earlier];
+        summary = `Two-way line ${q.line} bills ${q.invoiced} units, but only ${q.remaining} of the ${q.ordered} ordered on ${rec.po_number} are left to invoice.`;
+        root = `${q.invoiced_before} units were invoiced earlier on ${d.earlier.join(", ")}. Two-way lines have no receipt, so the PO quantity is the only limit on what can be billed.`;
+        action = `Keep the quantity block. Buyer ${buyer} to confirm whether more was ordered and amend the PO, or ask ${name} for a credit note for the ${q.excess} excess units (${eur(p.value)}).`;
+        draft = `To: ${buyer}\nSubject: PO quantity exceeded, ${rec.po_number}\n\nInvoice ${rec.invoice_number} from ${name} bills ${q.invoiced} units on line ${q.line}, but only ${q.remaining} remain on the PO. Please amend the PO if the extra units were ordered, or we will ask the supplier for a credit note.`;
+        conf = 0.87;
+      } else if (code === "NO_CONFIRMATION") {
+        const who = d.requester;
+        summary = `${name} invoice ${rec.invoice_number} (${eur(rec.gross)}) is matched two-way on ${rec.po_number}, with no confirmation that the service or items were delivered.`;
+        root = `Two-way lines have no goods receipt or service entry. Above ${eur(d.limit)} the requester must confirm delivery before payment${d.confirmed_by ? `; the confirmation on file is by ${d.confirmed_by}, who processed the invoice.` : "."}`;
+        action = `Hold. Ask ${who} to confirm delivery in the system. Release once the confirmation is recorded by someone other than the AP processor. Due date ${fd(rec.due_date)}.`;
+        draft = `To: ${who}\nSubject: Please confirm delivery, ${rec.po_number}\n\nWe hold invoice ${rec.invoice_number} (${eur(rec.gross)}) from ${name}. Please confirm that the service or items were delivered as ordered so that we can release it for payment.`;
+        conf = 0.9;
+      } else if (code === "MATCH_SETUP") {
+        use("get_receipt", { po_number: rec.po_number }, "Check for a goods receipt");
+        summary = `${rec.po_number} line ${d.lines[0]} is a stock item set to two-way match, and no goods receipt is recorded.`;
+        root = "Stock items must be received into inventory, so two-way match is not allowed for them. The match type was set on the PO by the buyer; the control ignores it and still asks for a goods receipt.";
+        action = `Hold. Buyer ${buyer} to correct the PO line to three-way match, and goods-in to post the receipt if the goods arrived. Then rematch.`;
+        draft = `To: ${buyer}\nSubject: PO set-up, ${rec.po_number}\n\nLine ${d.lines[0]} of ${rec.po_number} is a stock item but is set to two-way match. Please change it to three-way and ask goods-in to post the receipt for invoice ${rec.invoice_number} from ${name}.`;
+        conf = 0.9;
       } else if (code === "IC_MISMATCH") {
         route = ROUTES[code];
         const has = d.partner_amount !== null && d.partner_amount !== undefined;
@@ -942,6 +1026,7 @@
       grni.push({ grn_number: g.grn_number, po_number: p.po_number, vendor_id: p.vendor_id, received_on: g.received_on, cost_centre: p.cost_centre, type: g.type, value: r2(g.lines.reduce((s, x) => s + x.qty_received * (price[x.line] || 0), 0)), age: days(g.received_on, end) });
     }
     const received = new Set(data.goods_receipts.map(g => g.po_number));
+    for (const p of data.purchase_orders) if (p.lines.every(twoWay)) received.add(p.po_number);   // two-way orders need no receipt
     const ir = data.invoices.filter(i => i.po_number && i.status === "Open" && !received.has(i.po_number)).map(i => ({ invoice_id: i.invoice_id, po_number: i.po_number, vendor_id: i.vendor_id, net: i.net }));
     const total = r2(grni.reduce((s, x) => s + x.value, 0));
     const journal = grni.map(x => ({ account: "Goods received not invoiced (expense or stock)", cost_centre: x.cost_centre, debit: x.value, credit: 0, reference: x.grn_number }));
@@ -967,12 +1052,12 @@
       first_pass: invRows.length ? Math.round((1 - flagged.length / invRows.length) * 1000) / 1000 : 0, flagged: flagged.length,
       by_code: Object.values(byCode).sort((a, b) => RANK[b.severity] - RANK[a.severity] || b.value - a.value),
       duplicates_stopped: G(flagged.filter(r => r.findings.some(f => f.code === "DUPLICATE"))),
-      overcharges_held: r2(flagged.reduce((s, r) => s + r.findings.filter(f => f.code === "PRICE_VARIANCE").reduce((t, f) => t + f.value, 0), 0)),
+      overcharges_held: r2(flagged.reduce((s, r) => s + r.findings.filter(f => f.code === "PRICE_VARIANCE" || f.code === "TWO_WAY_PRICE").reduce((t, f) => t + f.value, 0), 0)),
       discounts_captured: r2((data.payment_runs || []).reduce((s, r) => s + r.discounts, 0) + prop.discounts), discounts_lost: r2(lost),
       discounts_at_risk: r2(prop.excluded.reduce((s, x) => s + x.discount_at_risk, 0)), dual_limit: cfg.RUN_DUAL_LIMIT,
     };
   }
 
   window.APEngine = Object.freeze({ Engine, runAll, triage, proposal, position, effect, scanInjection, config, DEFAULTS, CHECK_LABELS, FINDING_LABELS, BLOCK_REASONS,
-    RECOMMENDATION, RECOMMENDATIONS, RELEASE, REJECT, ROUTES, RANK, AGEING, SUPPLIER_SAFE, eur, money, fd, payMethod, remittance, paymentPractices, teamKpis, grir, earlyOffers, recoveries, icPosition, paymentFile, CAPTURE_FIELDS, addDays, days, similarity, ibanValid, bicValid, ge });
+    RECOMMENDATION, RECOMMENDATIONS, RELEASE, REJECT, ROUTES, RANK, AGEING, SUPPLIER_SAFE, eur, money, fd, payMethod, remittance, paymentPractices, teamKpis, grir, earlyOffers, recoveries, icPosition, paymentFile, CAPTURE_FIELDS, addDays, days, similarity, ibanValid, bicValid, ge, twoWay });
 })();

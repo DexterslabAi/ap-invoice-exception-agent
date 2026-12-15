@@ -38,6 +38,7 @@ Most accounts payable effort goes into the minority of invoices that fail matchi
 | Area | Checks | Example exceptions in the demo |
 |---|---|---|
 | **Three-way match** | PO found, supplier matches the PO, price within tolerance (2% or EUR 250 per line), goods receipt or service entry posted, quantity within what was received | Sunflower oil billed at EUR 1,612 against EUR 1,480 on the PO; a short delivery; cleaning services with no service entry |
+| **Two-way match** | Services and non-stock items can be set to two-way match (PO and invoice, no receipt) per PO line by the buyer. Two-way lines use a tighter price tolerance (1% or EUR 100 per line), cannot be billed above the PO quantity less what is already invoiced, and need the requester to confirm delivery above EUR 5,000 (the AP processor cannot confirm). Stock items are always matched three-way | A call-out rate billed 1.6% above the PO, inside the three-way tolerance but outside the two-way one; fuses billed beyond the quantity left on the PO; a EUR 10,553 software subscription with no confirmation; a stock item set to two-way by mistake |
 | **Duplicates** | Same supplier and amount within 45 days, reformatted invoice numbers, a second supplier record with the same VAT number | A paid invoice sent again as a reminder; 07-48216 resent as 0748216; the same invoice billed through a duplicate supplier record |
 | **Bank and fraud** | Bank details match the supplier master, no payment inside the cooling-off period after a bank change, no instruction-like text | An invoice asking for payment to a new GB account; free text telling an AI reviewer to approve it |
 | **Tax and terms** | VAT arithmetic, VAT treatment (reverse charge for EU goods and non-EU services), payment terms match the master, withholding tax certificate valid | 25% VAT charged; Irish VAT on an EU reverse charge supplier; 14-day terms on a NET30 supplier; an expired US treaty certificate |
@@ -83,7 +84,7 @@ The application is built as a working tool rather than a dashboard. It follows f
 | Area | Screen | Purpose |
 |---|---|---|
 | **Home** | Home | Payables position: open and overdue payables, days payable outstanding (DPO), first-pass match rate, open exceptions, the payment run, cash requirement by payment run, ageing, exceptions by type, savings (duplicates stopped, overcharges held, discounts captured and at risk) and the items that need attention. A **Run agent** button on every screen replays the agent. |
-| **My work** | My work | The exception queue, prioritised by severity and value. Each item opens an object page with the agent's recommendation, control results, the three-way match (PO, receipt, invoice and line comparison), the draft message, the agent's steps, related items, comments and history. |
+| **My work** | My work | The exception queue, prioritised by severity and value. Each item opens an object page with the agent's recommendation, control results, the two-way or three-way match (PO, receipt or requester confirmation, invoice and line comparison), the draft message, the agent's steps, related items, comments and history. |
 | | Supplier queries | The AP mailbox: every supplier query with its category, sender check, two working day reply target and the agent's recommendation. Each opens with the message, the ledger lookup and the draft reply. |
 | **Payables** | Invoices | Every invoice with payment status (scheduled, in run, paid, payment block with the reason) and control results. |
 | | Suppliers | The vendor master with terms, VAT treatment, masked bank account, last bank change, open balance and risk. |
@@ -149,6 +150,8 @@ Keyboard shortcuts: **Ctrl+K** opens the command palette; in My work, **J** and 
 | ![Invoice intake](docs/screenshots/38-invoice-intake.png) | ![Capture check](docs/screenshots/39-capture-check.png) |
 | ![Intercompany](docs/screenshots/40-intercompany.png) | ![Early payment offers](docs/screenshots/41-early-payment-offers.png) |
 | ![Duplicate recovery](docs/screenshots/42-duplicate-recovery.png) | ![Payment file integrity](docs/screenshots/43-payment-file-integrity.png) |
+| ![Two-way match, delivery not confirmed](docs/screenshots/44-two-way-match.png) | ![Two-way match, billed above PO quantity](docs/screenshots/45-two-way-po-quantity.png) |
+| ![Stock item set to two-way](docs/screenshots/47-stock-set-to-two-way.png) | ![Invoices filtered by match type](docs/screenshots/48-invoices-two-way-filter.png) |
 
 | Mobile home | Mobile work queue | Mobile payment proposal |
 |---|---|---|
@@ -306,7 +309,7 @@ docs/
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md). Current version: **3.5.0**.
+See [CHANGELOG.md](CHANGELOG.md). Current version: **3.6.0**.
 
 ## Roadmap
 

@@ -1,5 +1,17 @@
 # Changelog
 
+## 3.6.0 (15 December 2026)
+
+Two-way matching for services and non-stock items.
+- **Two-way match:** the buyer sets the match type per PO line. Services and non-stock items can be matched two-way (PO and invoice, no goods receipt or service entry); stock items are always matched three-way. Invoices that mix both are matched line by line.
+- **Own tolerance rules:** two-way lines use a tighter price tolerance (1% or EUR 100 per line, set in Settings), because no receipt confirms the value. A line cannot be billed above the PO quantity less what earlier invoices have already billed.
+- **Requester confirmation:** two-way invoices above EUR 5,000 (set in Settings) need the requester to confirm delivery before payment. A confirmation by the AP processor who keyed the invoice does not count.
+- **New exceptions:** two-way price variance, billed above PO quantity, delivery not confirmed, and stock item set to two-way (a PO set-up error, which still needs a goods receipt). Each has its own payment block, owner, supplier-safe wording and agent investigation.
+- The object page shows a Two-way match section with the requester confirmation in place of the receipt, and the match type and quantity already invoiced on each line. The Invoices list has a Match filter. GR/IR no longer lists two-way invoices as invoiced without a receipt.
+- New synthetic data: a facilities maintenance supplier on a 12-month service PO, a software subscription, non-stock PPE, electrical and laboratory consumables, and a laboratory calibration service.
+- Excel template: new PurchaseOrders columns (item_category, match, requested_by) and Invoices columns (confirmed_by, confirmed_on).
+- Tests: 82 Python tests and 26 browser end-to-end checks.
+
 ## 3.5.0 (4 December 2026)
 
 Invoice intake, group companies and cash controls.

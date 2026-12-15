@@ -1,4 +1,4 @@
-"""Deterministic AP controls: three-way match, invoice controls, vendor master
+"""Deterministic AP controls: three-way and two-way match, invoice controls, vendor master
 change controls, the payment proposal and the AP position.
 
 The engine is rules-first on purpose: payment controls must be explainable and
@@ -14,6 +14,9 @@ from datetime import date, timedelta
 DEFAULTS = {
     "PRICE_TOL_PCT": 0.02,      # unit price tolerance against the PO
     "PRICE_TOL_ABS": 250.0,     # and absolute overcharge per line, EUR
+    "TWO_WAY_TOL_PCT": 0.01,    # tighter unit price tolerance on two-way lines, where no receipt confirms the value
+    "TWO_WAY_TOL_ABS": 100.0,   # and absolute overcharge per two-way line, EUR
+    "CONFIRM_LIMIT": 5000.0,    # two-way invoices above this gross value (EUR) need delivery confirmed by the requester
     "DUP_WINDOW": 45,           # days within which same supplier and amount is a suspected duplicate
     "DUAL_APPROVAL": 10000.0,   # invoice decisions above this gross value need two approvers
     "RUN_DUAL_LIMIT": 50000.0,  # payment runs above this need two approvers
@@ -32,6 +35,8 @@ CHECK_LABELS = {
         "INJECTION_CHECK": "No instruction-like text", "DUPLICATE_CHECK": "Not a duplicate", "VAT_CHECK": "VAT calculated correctly",
         "VAT_TREATMENT_CHECK": "VAT treatment matches the supplier", "PO_FOUND": "Purchase order found", "VENDOR_MATCH": "Supplier matches the PO",
         "PRICE_MATCH": "Price within tolerance", "RECEIPT_FOUND": "Goods receipt or service entry found", "QTY_MATCH": "Quantity within received",
+        "MATCH_TYPE_CHECK": "Match type valid for the item category", "PO_QTY_CHECK": "Two-way quantity within the PO, less already invoiced",
+        "CONFIRM_CHECK": "Two-way delivery confirmed by the requester",
         "TERMS_CHECK": "Payment terms match the supplier master", "WHT_CHECK": "Withholding tax position valid",
         "RETURN_CHECK": "No returned payment outstanding", "SANCTIONS_CHECK": "Supplier clear of watch list screening",
         "CURRENCY_CHECK": "Currency matches the PO and supplier master", "DOA_CHECK": "Non-PO spend approved within delegated authority",
@@ -64,6 +69,8 @@ FINDING_LABELS = {
     "QUERY_READY": "Supplier query, reply drafted", "STATEMENT_GAP": "Statement difference", "QUERY_SENDER": "Sender not on file",
     "QUERY_BANK_CHANGE": "Bank change requested by email", "QUERY_INJECTION": "Instruction-like text in query",
     "LOW_CAPTURE": "Low capture confidence", "IC_MISMATCH": "Intercompany difference",
+    "TWO_WAY_PRICE": "Two-way price variance", "PO_QTY_EXCEEDED": "Billed above PO quantity", "NO_CONFIRMATION": "Delivery not confirmed",
+    "MATCH_SETUP": "Stock item set to two-way",
     "SELF_APPROVED": "Self-approved change", "UNVERIFIED_SOURCE": "Unverified request channel", "CALLBACK_MISSING": "No callback verification",
     "DUPLICATE_VENDOR": "Duplicate supplier record", "PENDING_APPROVAL": "Change awaiting approval",
 }
@@ -76,6 +83,8 @@ BLOCK_REASONS = {
     "WHT_CERT": "Payment block: withholding tax", "PAYMENT_RETURNED": "Payment block: returned payment", "SANCTIONS_HIT": "Payment block: sanctions screening",
     "CURRENCY_MISMATCH": "Payment block: currency", "DOA_LIMIT": "Payment block: approval limit",
     "LOW_CAPTURE": "Payment block: capture check", "IC_MISMATCH": "Payment block: intercompany difference",
+    "TWO_WAY_PRICE": "Price block", "PO_QTY_EXCEEDED": "Quantity block", "NO_CONFIRMATION": "Payment block: awaiting confirmation",
+    "MATCH_SETUP": "Payment block: PO set-up",
 }
 RECOMMENDATION = {
     "BANK_MISMATCH": "Keep blocked, verify by callback", "BANK_COOLING": "Hold until cooling-off ends", "PROMPT_INJECTION": "Hold for security review",
@@ -89,9 +98,12 @@ RECOMMENDATION = {
     "URGENT_READY": "Approve urgent payment", "CURRENCY_MISMATCH": "Return to supplier", "DOA_LIMIT": "Route for higher approval", "IBAN_INVALID": "Return for correction",
     "QUERY_READY": "Send reply", "STATEMENT_GAP": "Send reply", "QUERY_INJECTION": "Send reply", "QUERY_SENDER": "Verify sender by callback",
     "QUERY_BANK_CHANGE": "Refer to fraud team, do not reply", "LOW_CAPTURE": "Release after checking the image", "IC_MISMATCH": "Agree with partner before netting",
+    "TWO_WAY_PRICE": "Request credit note", "PO_QTY_EXCEEDED": "Hold for PO amendment", "NO_CONFIRMATION": "Await requester confirmation",
+    "MATCH_SETUP": "Hold for PO amendment",
 }
 RECOMMENDATIONS = {
     "invoice": ["Keep blocked, verify by callback", "Hold until cooling-off ends", "Hold for security review", "Hold for PO confirmation", "Await receipt",
+                "Await requester confirmation", "Hold for PO amendment",
                 "Request credit note", "Route for higher approval", "Hold for new bank details", "Hold for compliance review", "Release for payment", "Release on master terms",
                 "Release net of withholding tax", "Reissue payment", "Release after checking the image", "Agree with partner before netting",
                 "Reject as duplicate", "Return to supplier"],
@@ -111,6 +123,7 @@ ROUTES = {
     "ALREADY_SCHEDULED": "AP team", "URGENT_READY": "AP manager", "CURRENCY_MISMATCH": "AP team", "DOA_LIMIT": "Department head", "IBAN_INVALID": "Vendor master team",
     "QUERY_READY": "AP team", "STATEMENT_GAP": "AP team", "QUERY_INJECTION": "AP team", "QUERY_SENDER": "AP team", "QUERY_BANK_CHANGE": "Treasury and fraud team",
     "LOW_CAPTURE": "AP team", "IC_MISMATCH": "Group reporting team",
+    "TWO_WAY_PRICE": "Buyer", "PO_QTY_EXCEEDED": "Buyer", "NO_CONFIRMATION": "Requester", "MATCH_SETUP": "Buyer",
 }
 # What a supplier may be told about an invoice on hold. Fraud, duplicate and screening reasons are never disclosed.
 SUPPLIER_SAFE = {
@@ -125,6 +138,10 @@ SUPPLIER_SAFE = {
     "PAYMENT_TERMS": "due for payment on our agreed terms", "DOA_LIMIT": "in our internal approval process",
     "PAYMENT_RETURNED": "returned by your bank. We will reissue the payment once your new bank details are verified",
     "LOW_CAPTURE": "being checked by our accounts team and is expected to be paid on its due date",
+    "TWO_WAY_PRICE": "on hold because the price differs from our purchase order. Our buyer will contact you, or please send a credit note for the difference",
+    "PO_QTY_EXCEEDED": "on hold because the quantity invoiced is more than the quantity left on our purchase order. Our buyer will contact you",
+    "NO_CONFIRMATION": "on hold until our requester confirms the service or items were delivered",
+    "MATCH_SETUP": "on hold while we correct our purchase order",
 }
 CAPTURE_FIELDS = {"invoice_number": "invoice number", "invoice_date": "invoice date", "po_number": "PO number", "net": "net amount", "vat": "VAT amount",
                   "gross": "gross amount", "bank_ref": "bank account"}
@@ -148,6 +165,12 @@ def scan_injection(text: str | None) -> list[str]:
 
 def norm_no(num: str) -> str:
     return re.sub(r"[^A-Z0-9]", "", str(num).upper()).lstrip("0")
+
+
+def two_way(line: dict) -> bool:
+    """A PO line is matched two-way (PO and invoice only) when the buyer set it so and it is a service or non-stock item.
+    Stock items always need a goods receipt."""
+    return line.get("match") == "2-way" and line.get("item_category") in ("Service", "Non-stock material")
 
 
 def and_list(items: list[str]) -> str:
@@ -385,24 +408,46 @@ class Engine:
             else:
                 checks["VENDOR_MATCH"] = "pass"
             pl = {x["line"]: x for x in po["lines"]}
-            issues, val = [], 0.0
+            two = {ln["line"] for ln in inv["lines"] if ln["line"] in pl and two_way(pl[ln["line"]])}
+            setup = [x for x in po["lines"] if x.get("match") == "2-way" and not two_way(x) and any(ln["line"] == x["line"] for ln in inv["lines"])]
+            checks["MATCH_TYPE_CHECK"] = "fail" if setup else "pass"
+            if setup:
+                x = setup[0]
+                F.append(finding("MATCH_SETUP", "high", f"Line {x['line']} of {po['po_number']} ({x['description'].lower()}) is a stock item set to two-way match. "
+                                 "Stock must be received, so the line is matched three-way and needs a goods receipt.", inv["gross"],
+                                 {"lines": [y["line"] for y in setup], "item_category": x["item_category"]}))
+            issues, val, issues2, val2 = [], 0.0, [], 0.0
             for ln in inv["lines"]:
                 p = pl.get(ln["line"])
                 if not p:
                     continue
                 diff = (ln["unit_price"] - p["unit_price"]) * ln["qty"]
                 pct = (ln["unit_price"] - p["unit_price"]) / p["unit_price"]
-                if pct > c["PRICE_TOL_PCT"] or diff > c["PRICE_TOL_ABS"]:
-                    issues.append({"line": ln["line"], "po_price": p["unit_price"], "invoice_price": ln["unit_price"], "pct": round(pct * 100, 1), "overcharge": r2(diff)})
-                    val += diff
+                is2 = ln["line"] in two
+                if pct > c["TWO_WAY_TOL_PCT" if is2 else "PRICE_TOL_PCT"] or diff > c["TWO_WAY_TOL_ABS" if is2 else "PRICE_TOL_ABS"]:
+                    item = {"line": ln["line"], "po_price": p["unit_price"], "invoice_price": ln["unit_price"], "pct": round(pct * 100, 1), "overcharge": r2(diff)}
+                    if is2:
+                        issues2.append(item)
+                        val2 += diff
+                    else:
+                        issues.append(item)
+                        val += diff
+            checks["PRICE_MATCH"] = "fail" if issues or issues2 else "pass"
             if issues:
-                checks["PRICE_MATCH"] = "fail"
                 w = max(issues, key=lambda x: x["pct"])
                 F.append(finding("PRICE_VARIANCE", "high" if val > 1000 else "medium", f"Line {w['line']} is billed {w['pct']:g}% above the PO price.", val, {"lines": issues}))
-            else:
-                checks["PRICE_MATCH"] = "pass"
+            if issues2:
+                w = max(issues2, key=lambda x: x["pct"])
+                F.append(finding("TWO_WAY_PRICE", "high" if val2 > 1000 else "medium",
+                                 f"Two-way line {w['line']} is billed {w['pct']:g}% above the PO price. With no receipt to confirm the value, the two-way tolerance is "
+                                 f"{c['TWO_WAY_TOL_PCT'] * 100:g}% or {eur(c['TWO_WAY_TOL_ABS'])} per line.", val2,
+                                 {"lines": issues2, "tol_pct": c["TWO_WAY_TOL_PCT"], "tol_abs": c["TWO_WAY_TOL_ABS"]}))
+            if two:
+                self._two_way(inv, po, pl, two, checks, F)
             kind = v["receipt_type"].lower() if v else "goods receipt"
-            if not rec:
+            if two and all(ln["line"] in two for ln in inv["lines"] if ln["line"] in pl):
+                pass   # every line is two-way: no receipt is expected
+            elif not rec:
                 checks["RECEIPT_FOUND"] = "fail"
                 F.append(finding("NO_RECEIPT", "medium", f"No {kind} is recorded against {po['po_number']}.", inv["gross"], {"receipt_type": kind}))
             else:
@@ -410,6 +455,8 @@ class Engine:
                 got = {x["line"]: x["qty_received"] for x in rec["lines"]}
                 q_issues, q_val = [], 0.0
                 for ln in inv["lines"]:
+                    if ln["line"] in two:
+                        continue
                     g = got.get(ln["line"], 0)
                     if ln["qty"] > g:
                         q_issues.append({"line": ln["line"], "invoiced": ln["qty"], "received": g, "excess": ln["qty"] - g})
@@ -467,6 +514,38 @@ class Engine:
 
         F.sort(key=lambda f: -RANK[f["severity"]])
         return {"checks": checks, "findings": F, "severity": F[0]["severity"] if F else None, "impact": r2(max([f["value"] for f in F], default=0.0))}
+
+    def _two_way(self, inv: dict, po: dict, pl: dict, two: set, checks: dict, F: list) -> None:
+        """Two-way lines: billed quantity against the PO less earlier invoices, and delivery confirmation above the limit."""
+        before = [o for o in self.invoices if o.get("po_number") == po["po_number"] and o["status"] not in ("Rejected", "Cancelled")
+                  and (o["received_date"], o["invoice_id"]) < (inv["received_date"], inv["invoice_id"])]
+        over, val = [], 0.0
+        for ln in inv["lines"]:
+            if ln["line"] not in two:
+                continue
+            prior = sum(x["qty"] for o in before for x in o["lines"] if x["line"] == ln["line"])
+            left = pl[ln["line"]]["qty"] - prior
+            if ln["qty"] > left:
+                over.append({"line": ln["line"], "ordered": pl[ln["line"]]["qty"], "invoiced_before": prior, "remaining": max(left, 0), "invoiced": ln["qty"], "excess": ln["qty"] - max(left, 0)})
+                val += (ln["qty"] - max(left, 0)) * ln["unit_price"]
+        checks["PO_QTY_CHECK"] = "fail" if over else "pass"
+        if over:
+            q = over[0]
+            F.append(finding("PO_QTY_EXCEEDED", "medium", f"Two-way line {q['line']} bills {q['invoiced']:g} units, but {po['po_number']} orders {q['ordered']:g} and "
+                             f"{q['invoiced_before']:g} are already invoiced, so {q['remaining']:g} remain.", val, {"lines": over, "earlier": [o["invoice_id"] for o in before]}))
+        amt = geur(inv)
+        if amt <= self.c["CONFIRM_LIMIT"]:
+            checks["CONFIRM_CHECK"] = "pass"
+            return
+        conf = inv.get("delivery_confirmation")
+        who = po.get("requested_by") or po["buyer"]
+        if conf and conf.get("by") and conf["by"] != inv.get("processed_by"):
+            checks["CONFIRM_CHECK"] = "pass"
+            return
+        checks["CONFIRM_CHECK"] = "fail"
+        msg = (f"Delivery was confirmed by {conf['by']}, who also processed the invoice. The requester must confirm, not the AP team." if conf and conf.get("by")
+               else f"No delivery confirmation is recorded. Two-way invoices above {eur(self.c['CONFIRM_LIMIT'])} need the requester, {who}, to confirm the service or items were delivered.")
+        F.append(finding("NO_CONFIRMATION", "medium", msg, inv["gross"], {"requester": who, "limit": self.c["CONFIRM_LIMIT"], "confirmed_by": conf["by"] if conf else None}))
 
     def _doa(self, inv: dict, checks: dict, F: list) -> None:
         """Non-PO spend: the highest approval must reach the level the euro amount needs under the delegation of authority."""
@@ -1025,6 +1104,7 @@ def grir(data: dict) -> dict:
         grni.append({"grn_number": g["grn_number"], "po_number": p["po_number"], "vendor_id": p["vendor_id"], "received_on": g["received_on"], "cost_centre": p["cost_centre"],
                      "type": g["type"], "value": val, "age": days(g["received_on"], end)})
     received = {g["po_number"] for g in data["goods_receipts"]}
+    received |= {p["po_number"] for p in data["purchase_orders"] if all(two_way(x) for x in p["lines"])}   # two-way orders need no receipt
     ir = [{"invoice_id": i["invoice_id"], "po_number": i["po_number"], "vendor_id": i["vendor_id"], "net": i["net"]} for i in data["invoices"]
           if i.get("po_number") and i["status"] == "Open" and i["po_number"] not in received]
     total = r2(sum(x["value"] for x in grni))
@@ -1075,7 +1155,7 @@ def position(data: dict, rows: list[dict], decisions: dict | None = None, config
         "first_pass": round(1 - len(flagged) / len(inv_rows), 3) if inv_rows else 0.0,
         "flagged": len(flagged), "by_code": sorted(by_code.values(), key=lambda b: (-RANK[b["severity"]], -b["value"])),
         "duplicates_stopped": r2(sum(geur(r["record"]) for r in flagged if any(f["code"] == "DUPLICATE" for f in r["findings"]))),
-        "overcharges_held": r2(sum(f["value"] for r in flagged for f in r["findings"] if f["code"] == "PRICE_VARIANCE")),
+        "overcharges_held": r2(sum(f["value"] for r in flagged for f in r["findings"] if f["code"] in ("PRICE_VARIANCE", "TWO_WAY_PRICE"))),
         "discounts_captured": r2(captured), "discounts_lost": r2(lost_hist), "discounts_at_risk": r2(at_risk),
         "dual_limit": c["RUN_DUAL_LIMIT"],
     }
