@@ -1,5 +1,19 @@
 # Changelog
 
+## 3.7.0 (18 December 2026)
+
+Fixes and additions from a senior AP review.
+- **Cumulative three-way match:** received quantity is now the sum of every goods receipt or service entry on the PO, net of goods returned, and quantity already billed on earlier invoices is deducted. Before, only one receipt per PO was read and earlier invoices were ignored, so a second invoice could pay for the same goods twice. Exact duplicates now also fail the quantity check.
+- **Recurring fees:** PO lines can be flagged as a recurring fee (for example monthly), and invoices carry a service period. The same amount billed for a new period on the same recurring line is no longer flagged as a duplicate. The same invoice number still is.
+- **Approvals:** two approvers are needed only to release or reject an invoice above EUR 10,000. Keeping an invoice on hold needs one.
+- **Release guard:** a two-way invoice above the confirmation limit cannot be released, by recommendation or by override, until the requester's delivery confirmation is recorded.
+- **Requester confirmation in the app:** new requester user (Declan Ryan, department head) with a Record delivery confirmation action on the invoice. Only the requester on the PO can confirm, never the processor; the confirmation is logged and the controls re-run.
+- **Credit note matching:** credit and debit notes can be matched to an invoice line. A price credit clears the price block and the invoice is paid net of it. The Credit notes screen shows what each note is matched to.
+- **Goods returns and debit notes:** new goods returns register and a Returns and debit notes screen. AP raises a debit note for the returned quantity, which clears the quantity block.
+- New synthetic data: split deliveries, a second delivery invoiced beyond what remains, a monthly managed print fee, a handrail price variance with a matched credit note, and two goods returns (one with a debit note, one awaiting it). 306 invoices, 29 invoice exceptions.
+- Excel template: new GoodsReturns sheet, PurchaseOrders column recurring, Invoices column service_period and CreditNotes columns for type and line matching.
+- Tests: 89 Python tests and 28 browser end-to-end checks.
+
 ## 3.6.0 (15 December 2026)
 
 Two-way matching for services and non-stock items.

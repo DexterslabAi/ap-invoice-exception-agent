@@ -48,7 +48,7 @@ const ico = (n, s = 16) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" 
 const NAV = [
   { id: "home", label: "Home", views: [["home", "Home"]] },
   { id: "work", label: "My work", views: [["inbox", "My work"], ["queries", "Supplier queries"]] },
-  { id: "payables", label: "Payables", views: [["invoices", "Invoices"], ["suppliers", "Suppliers"], ["changes", "Vendor master changes"], ["screening", "Sanctions screening"], ["credits", "Credit notes"], ["statements", "Statement reconciliation"], ["grir", "GR/IR and accruals"], ["intake", "Invoice intake"], ["ic", "Intercompany"], ["recovery", "Duplicate recovery"]] },
+  { id: "payables", label: "Payables", views: [["invoices", "Invoices"], ["suppliers", "Suppliers"], ["changes", "Vendor master changes"], ["screening", "Sanctions screening"], ["credits", "Credit notes"], ["returns", "Returns and debit notes"], ["statements", "Statement reconciliation"], ["grir", "GR/IR and accruals"], ["intake", "Invoice intake"], ["ic", "Intercompany"], ["recovery", "Duplicate recovery"]] },
   { id: "payments", label: "Payments", views: [["proposal", "Payment proposal"], ["urgent", "Urgent payments"], ["early", "Early payment offers"], ["runs", "Payment runs and bank status"], ["paycal", "Payment calendar"]] },
   { id: "reports", label: "Reports", views: [["report", "AP report"], ["practices", "Payment practices"], ["kpis", "Team KPIs"], ["evidence", "Audit evidence pack"], ["agent", "Agent activity"], ["audit", "Audit log"]] },
   { id: "admin", label: "Admin", views: [["period", "Period close"], ["roles", "Users and roles"], ["integrations", "Integrations"], ["controls", "Controls"], ["doa", "Delegation of authority"], ["settings", "Settings"]] },
@@ -56,23 +56,25 @@ const NAV = [
 const TABS = NAV.flatMap(g => g.views.map(([id, label]) => ({ id, label, group: g.id })));
 const groupOf = v => TABS.find(t => t.id === v)?.group || "home";
 const USERS = { RK: { name: "Rahul Dilip Kumar", role: "AP manager" }, CM: { name: "Ciara Moran", role: "AP processor" }, PS: { name: "Patrick Sheehan", role: "Vendor master data officer" },
-  DK: { name: "David Kearney", role: "Treasury manager" }, NW: { name: "Niamh Walsh", role: "Financial controller" } };
+  DK: { name: "David Kearney", role: "Treasury manager" }, NW: { name: "Niamh Walsh", role: "Financial controller" }, DR: { name: "Declan Ryan", role: "Requester (department head)" } };
 const PERMS = [["view", "View payables, payments and evidence"], ["process", "Process and code invoices"], ["reply", "Send replies to supplier queries"], ["approve_invoice", "Approve invoice decisions"], ["maintain_vendor", "Request vendor master changes"],
   ["approve_vendor", "Approve vendor master changes"], ["propose_run", "Propose payment runs"], ["approve_run", "Approve payment runs"], ["release_run", "Release payment files to the bank"],
   ["override", "Override a recommendation"], ["reassign", "Reassign items"], ["settings", "Change control settings"], ["upload", "Upload AP data"], ["integrations", "Refresh integrations"],
-  ["evidence", "Export the audit evidence pack"], ["lock", "Close the AP period"], ["reopen", "Reopen a closed period"]];
+  ["evidence", "Export the audit evidence pack"], ["lock", "Close the AP period"], ["reopen", "Reopen a closed period"], ["debit_note", "Raise debit notes for goods returned"], ["confirm_delivery", "Confirm delivery on own two-way orders"]];
 const ROLES = {
-  "AP manager": ["view", "reply", "approve_invoice", "approve_vendor", "propose_run", "approve_run", "override", "reassign", "settings", "upload", "integrations", "evidence", "lock"],
-  "AP processor": ["view", "process", "reply", "propose_run", "reassign", "upload"],
+  "AP manager": ["view", "reply", "approve_invoice", "approve_vendor", "propose_run", "approve_run", "override", "reassign", "settings", "upload", "integrations", "evidence", "lock", "debit_note"],
+  "AP processor": ["view", "process", "reply", "propose_run", "reassign", "upload", "debit_note"],
   "Vendor master data officer": ["view", "maintain_vendor"],
   "Treasury manager": ["view", "approve_invoice", "release_run", "integrations", "evidence"],
   "Financial controller": ["view", "approve_invoice", "approve_vendor", "approve_run", "override", "reassign", "settings", "evidence", "lock", "reopen"],
+  "Requester (department head)": ["view", "confirm_delivery"],
   "Internal audit (read only)": ["view", "evidence"],
 };
 const SOD_RULES = [["Request vendor master changes", "Approve vendor master changes", "Nobody approves a change they requested"], ["Request vendor master changes", "Process invoices or release payments", "Vendor master officers hold no AP or payment rights"],
   ["Process an invoice", "Approve its exception decision", "The processor of an invoice cannot approve its decision"], ["Propose a payment run", "Approve the same run", "The proposer cannot approve the run"],
   ["Approve a payment run", "Be the only approver above the dual limit", "Runs above the limit need two approvers"], ["Approve a payment run", "Release the payment file", "Treasury releases only runs it did not propose or approve"],
-  ["Edit a payment proposal", "Approve the same run", "Whoever holds or re-includes an invoice cannot approve that run"], ["Request an urgent payment", "Approve or release it", "Urgent payments need two approvers other than the requester, then treasury release"]];
+  ["Edit a payment proposal", "Approve the same run", "Whoever holds or re-includes an invoice cannot approve that run"], ["Request an urgent payment", "Approve or release it", "Urgent payments need two approvers other than the requester, then treasury release"],
+  ["Process an invoice", "Confirm delivery for it", "Only the requester on the PO confirms delivery of two-way services and items, never the AP team"]];
 const can = p => ROLES[USERS[S.user].role].includes(p);
 const KIND = { invoice: "Invoice", vendor_change: "Vendor change", payment_request: "Urgent payment", supplier_query: "Supplier query" };
 const KIND_VIEW = { invoice: "invoices", vendor_change: "changes", payment_request: "urgent", supplier_query: "queries" };
@@ -120,8 +122,12 @@ const qSla = r => { const by = qInfo(r).reply_by, today = S.data.company.as_of.s
   return by < today ? `<span class="chip r">${X.days(by, today)} ${X.days(by, today) === 1 ? "day" : "days"} late</span>` : by === today ? '<span class="chip a">Due today</span>' : `<span class="chip n">Due ${dm(by)}</span>`; };
 const STATE_TONE = { Paid: "g", Scheduled: "g", Approved: "b", "On hold": "a", "Not received": "r" };
 const decisionOf = r => r.wf.decision || r.wf.override?.to || r.agent?.recommendation;
-/* approvals needed: urgent payments need two only to pay; rejecting a request needs one */
-const needOf = r => r.kind === "payment_request" ? (decisionOf(r) === "Approve urgent payment" ? 2 : 1) : r.agent.approvals_required;
+/* approvals needed: urgent payments need two only to pay; rejecting a request needs one. Invoices above the dual limit need two only to release or reject; holds need one. */
+const moves = d => X.RELEASE.includes(d) || X.REJECT.includes(d);
+const needOf = r => r.kind === "payment_request" ? (decisionOf(r) === "Approve urgent payment" ? 2 : 1) : r.kind === "invoice" ? (X.ge(r.record) > X.config.DUAL_APPROVAL && moves(decisionOf(r)) ? 2 : 1) : r.agent.approvals_required;
+const andL = a => a.length > 1 ? a.slice(0, -1).join(", ") + " and " + a.at(-1) : a.join("");
+const noConf = r => r.kind === "invoice" && r.findings.some(f => f.code === "NO_CONFIRMATION");
+const requesterOf = r => { const po = S.data.purchase_orders.find(p => p.po_number === r.record.po_number); return po ? po.requested_by || po.buyer : ""; };
 const isOpen = r => r.agent && (r.wf.state === "open" || r.wf.state === "pending2");
 const statusText = r => !r.agent ? "Clear" : { open: "Awaiting decision", pending2: "Awaiting second approver", done: "Decided" }[r.wf.state];
 const sevHtml = s => s ? `<span class="sev ${s}"><i></i>${s[0].toUpperCase() + s.slice(1)}</span>` : `<span class="chip g">${ico("check", 12)}Clear</span>`;
@@ -226,9 +232,36 @@ function gate(r) {
   const perm = { invoice: "approve_invoice", vendor_change: "approve_vendor", payment_request: "approve_run", supplier_query: "reply" }[r.kind];
   if (!can(perm)) return { ok: false, msg: ["warn", `Your role (${lcRole(USERS[S.user].role)}) cannot approve ${{ invoice: "invoice decisions", vendor_change: "vendor master changes", payment_request: "urgent payments", supplier_query: "supplier replies" }[r.kind]}. Approvers: ${orList(holders(perm))}.`] };
   if (preparerOf(r) === me()) return { ok: false, sod: true, msg: ["err", `You ${{ invoice: "processed this invoice", vendor_change: "requested this change", payment_request: "are named as the requester" }[r.kind]}. Segregation of duties prevents you approving the decision. Switch to ${orList(holders(perm).filter(n => n !== me()))}.`] };
+  if (noConf(r) && X.RELEASE.includes(decisionOf(r))) return { ok: false, msg: ["warn", `${decisionOf(r)} is not possible until the requester, ${requesterOf(r)}, records the delivery confirmation.`] };
   if (r.wf.approvals.includes(me())) return { ok: false, msg: ["warn", `You gave the first approval. A second approver (${orList(holders(perm).filter(n => n !== me() && n !== preparerOf(r)))}) must complete it.`] };
   if (needOf(r) > 1) return { ok: true, msg: ["info", `Dual approval: ${r.wf.approvals.length} of 2 given.${r.wf.approvals.length ? ` First approval by ${r.wf.approvals[0]}.` : ""}`] };
   return { ok: true, msg: ["info", "One approval completes this decision. The agent cannot release payments or change master data."] };
+}
+function confGate(r) {
+  const who = requesterOf(r);
+  if (locked()) return { ok: false, msg: "The AP period is closed." };
+  if (!can("confirm_delivery")) return { ok: false, msg: `Only the requester on the PO, ${who}, can confirm delivery. The AP team cannot. Switch user to ${who} to record it.` };
+  if (me() !== who) return { ok: false, msg: `Only the requester on the PO, ${who}, can confirm delivery of this order.` };
+  if (r.record.processed_by === me()) return { ok: false, msg: "You processed this invoice. Segregation of duties prevents you confirming delivery." };
+  return { ok: true, msg: "Confirm that the services or items on this invoice were delivered as ordered." };
+}
+function confirmModal(id) {
+  const r = S.byId[id], i = r.record, g = confGate(r);
+  if (!g.ok) { toast(g.msg); return; }
+  modal(`<h2 id="modal-title">Record delivery confirmation for <span class="nw">${esc(id)}</span></h2>
+    <p class="hint" style="margin:0">${esc(V(i.vendor_id).name)}, invoice ${esc(i.invoice_number)}, ${esc(amtOf(i))}, against ${esc(i.po_number)}. Two-way invoices above ${eur(X.config.CONFIRM_LIMIT, 0)} need the requester's confirmation because no goods receipt or service entry is posted.</p>
+    <div class="msgstrip info">${ico("info")}<span>I, ${esc(me())}, confirm that the services or items billed on this invoice were delivered or performed as ordered. The confirmation is recorded in the audit log and the controls are re-run.</span></div>
+    <div class="acts"><button class="btn" data-act="modal-close">Cancel</button><button class="btn pri" data-act="conf-save" data-id="${esc(id)}">Confirm delivery</button></div>`);
+}
+function saveConfirm(id) {
+  const r = S.byId[id], g = confGate(r); if (!g.ok) { toast(g.msg); return; }
+  const today = S.data.company.as_of.slice(0, 10);
+  r.record.delivery_confirmation = { by: me(), role: S.data.people[me()] || USERS[S.user].role, on: today };
+  log(me(), id, "Delivery confirmed", `Requester confirmed the services or items on ${r.record.invoice_number} were delivered as ordered`);
+  closeModal(); compute(false);
+  const n = S.byId[id];
+  log("Rules engine", id, "Controls re-run", n.findings.length ? `Still open: ${n.findings.map(f => X.FINDING_LABELS[f.code]).join("; ")}` : "All controls passed; payment block removed, invoice eligible for the next run");
+  toast(n.findings.length ? `${id}: delivery confirmed. Other controls are still open.` : `${id}: delivery confirmed. All controls passed and the payment block is removed.`); renderAll();
 }
 function guardsFor(r) {
   if (!r.agent) return [["check", "All controls passed. No action is required."]];
@@ -290,6 +323,7 @@ function opPage(r, inDrawer) {
   const approveLbl = a ? (r.wf.state === "pending2" ? "Give second approval" : `Approve: ${decisionOf(r)}`) : "";
   const actions = `${live ? `<button class="btn pri" data-act="approve" data-id="${id}" ${g.ok ? "" : "disabled"} title="${g.ok ? "Approve the recommended decision (A)" : esc(g.msg?.[1] || "")}">${ico("check", 14)}${esc(approveLbl)}</button>
       <button class="btn" data-act="override" data-id="${id}" ${g.sod || g.lock || !can("override") ? "disabled" : ""}>${ico("swap", 14)}Override</button><button class="btn" data-act="reassign" data-id="${id}" ${g.lock || !can("reassign") ? "disabled" : ""}>${ico("users", 14)}Reassign</button>` : ""}
+      ${noConf(r) && r.wf.state !== "done" ? `<button class="btn" data-act="confirm-delivery" data-id="${id}" ${confGate(r).ok ? "" : "disabled"} title="${esc(confGate(r).msg)}">${ico("check", 14)}Record delivery confirmation</button>` : ""}
       ${urgentReleasable(r) ? `<button class="btn pri" data-act="urgent-release" data-id="${id}" ${urgentGate(r).ok ? "" : "disabled"} title="${esc(urgentGate(r).msg)}">${ico("send", 14)}Release urgent payment</button>` : ""}
       ${inDrawer ? `<button class="btn ghost" data-act="close-drawer" aria-label="Close">${ico("x")}</button>` : (a ? `<button class="btn ghost" data-act="next" title="Next item (J)">${ico("arrow", 14)}Next</button>` : "")}`;
   return `<div class="op" data-id="${id}">
@@ -313,7 +347,10 @@ function captureCard(r) {
     : `<p style="margin:0">Received as a structured PEPPOL e-invoice (UBL, PEPPOL BIS Billing 3.0). Every field is read from the e-invoice itself, so no OCR or manual keying is needed.</p>`}</div></div>`;
 }
 function invoiceEvidence(r) {
-  const i = r.record, v = V(i.vendor_id), po = S.data.purchase_orders.find(p => p.po_number === i.po_number), rc = po ? S.data.goods_receipts.find(g => g.po_number === po.po_number) : null;
+  const i = r.record, v = V(i.vendor_id), po = S.data.purchase_orders.find(p => p.po_number === i.po_number), rc = po ? X.mergeReceipts(S.data)[po.po_number] || null : null;
+  const notes = (S.data.credit_notes || []).filter(c => c.invoice_id === i.invoice_id);
+  const noteQty = (o, ln) => (S.data.credit_notes || []).filter(c => c.invoice_id === o.invoice_id && c.line === ln && c.qty).reduce((t, c) => t + c.qty, 0);
+  const billedQ = (o, ln) => o.lines.filter(x => x.line === ln).reduce((t, x) => t + x.qty, 0) - noteQty(o, ln);
   const fail = c => r.findings.some(f => f.code === c);
   const node = (k, t, sub, bad, note) => `<div class="mnode ${bad ? "bad" : t ? "" : "miss"}"><span class="k">${k}</span><b class="mono">${esc(t || "Missing")}</b><span class="muted">${sub}</span>${note ? `<span class="chip r">${esc(note)}</span>` : ""}</div>`;
   const link = (ok, l) => `<div class="mlink ${ok ? "" : "bad"}"><span class="chip ${ok ? "g" : "r"}">${l}</span></div>`;
@@ -321,22 +358,29 @@ function invoiceEvidence(r) {
   const is2 = l => pl[l.line] && X.twoWay(pl[l.line]), anyTwo = i.lines.some(is2), allTwo = anyTwo && i.lines.filter(l => pl[l.line]).every(is2);
   const priceBad = fail("PRICE_VARIANCE") || fail("TWO_WAY_PRICE"), qtyBad = fail("QTY_VARIANCE") || fail("PO_QTY_EXCEEDED");
   const conf = i.delivery_confirmation, needConf = anyTwo && X.ge(i) > X.config.CONFIRM_LIMIT;
+  const qd = (r.findings.find(f => f.code === "QTY_VARIANCE")?.detail.lines || [])[0];
+  const qtyNote = () => !qd ? "" : qd.returned ? "Returned" : qd.invoiced_before ? "Already invoiced" : "Short";
   const middle = allTwo
     ? `${link(!fail("NO_CONFIRMATION"), needConf ? (fail("NO_CONFIRMATION") ? "Not confirmed" : "Confirmed") : "Below limit")}
     ${node("Requester confirmation", needConf ? conf?.by : "Not required", needConf ? (conf && !fail("NO_CONFIRMATION") ? `${dm(conf.on)}, ${esc(conf.role || "")}` : `Needed from ${esc(po.requested_by || po.buyer)} above ${eur(X.config.CONFIRM_LIMIT, 0)}`) : `Two-way invoice of ${eur(X.ge(i), 0)}, below the ${eur(X.config.CONFIRM_LIMIT, 0)} limit`, fail("NO_CONFIRMATION"), fail("NO_CONFIRMATION") ? "No confirmation" : "")}`
     : `${link(!!rc, v.receipt_type === "Service entry" ? "Service confirmed" : "Received")}
-    ${node(rc?.type || (v.receipt_type.startsWith("None") ? "Goods receipt" : v.receipt_type), rc?.grn_number, rc ? `${dm(rc.received_on)}, ${esc(rc.received_by)}` : `No ${(v.receipt_type.startsWith("None") ? "goods receipt" : v.receipt_type).toLowerCase()}`, !rc || fail("QTY_VARIANCE"), fail("QTY_VARIANCE") ? "Short" : "")}`;
+    ${node(rc ? (rc.receipts.length > 1 ? `${rc.type}s` : rc.type) : (v.receipt_type.startsWith("None") ? "Goods receipt" : v.receipt_type), rc?.grn_number, rc ? (rc.receipts.length > 1 ? `${rc.receipts.length} deliveries, last ${dm(rc.received_on)}` : `${dm(rc.received_on)}, ${esc(rc.received_by)}`) + (rc.returns.length ? `; ${plural(rc.returns.reduce((t, x) => t + x.qty, 0), "unit")} returned` : "") : `No ${(v.receipt_type.startsWith("None") ? "goods receipt" : v.receipt_type).toLowerCase()}`, !rc || fail("QTY_VARIANCE"), qtyNote())}`;
   const flow = `<div class="mflow">${node("Purchase order", po?.po_number, po ? `${esc(po.buyer)}, ${dm(po.created)}, ${eur(po.lines.reduce((s, l) => s + l.qty * l.unit_price, 0))}` : "No PO quoted", fail("VENDOR_MISMATCH") || fail("MATCH_SETUP"), fail("VENDOR_MISMATCH") ? "Other supplier" : fail("MATCH_SETUP") ? "Match type" : "")}
     ${middle}
-    ${link(!qtyBad && !priceBad && !!po, priceBad ? "Price over PO" : fail("PO_QTY_EXCEEDED") ? "Over PO qty" : "Matched")}
+    ${link(!qtyBad && !priceBad && !!po, priceBad ? "Price over PO" : fail("PO_QTY_EXCEEDED") ? "Over PO qty" : fail("QTY_VARIANCE") ? "Over received qty" : "Matched")}
     ${node("Invoice", i.invoice_number, `${dm(i.invoice_date)}, ${amtOf(i)}`, r.findings.length > 0, r.findings.length ? plural(r.findings.length, "issue") : "")}</div>`;
-  const before = Object.fromEntries((r.findings.find(f => f.code === "PO_QTY_EXCEEDED")?.detail.lines || []).map(x => [x.line, x]));
-  const prior = l => before[l.line]?.invoiced_before ?? S.data.invoices.filter(o => o.po_number === i.po_number && o.invoice_id !== i.invoice_id && !["Rejected", "Cancelled"].includes(o.status)
-    && (o.received_date < i.received_date || (o.received_date === i.received_date && o.invoice_id < i.invoice_id))).reduce((s, o) => s + o.lines.filter(x => x.line === l.line).reduce((t, x) => t + x.qty, 0), 0);
-  const lines = i.lines.map(l => { const p = pl[l.line], two = is2(l), got = two ? undefined : gl[l.line], pct = two ? X.config.TWO_WAY_TOL_PCT : X.config.PRICE_TOL_PCT, abs = two ? X.config.TWO_WAY_TOL_ABS : X.config.PRICE_TOL_ABS;
-    const pBad = p && (l.unit_price > p.unit_price * (1 + pct) || (l.unit_price - p.unit_price) * l.qty > abs), qBad = two ? !!before[l.line] : got !== undefined && l.qty > got;
-    const typ = p ? `<span class="chip ${two ? "b" : p.match === "2-way" ? "r" : "n"}">${two ? "2-way" : p.match === "2-way" ? "2-way, not allowed" : "3-way"}</span> <span class="muted">${esc(p.item_category || "")}</span>` : "";
-    return `<tr><td data-l="Line" class="mono">${l.line}</td><td data-l="Description">${esc(l.description)}</td><td data-l="Match">${typ}</td><td data-l="PO qty" class="r mono">${p ? p.qty : ""}</td><td data-l="${two ? "Invoiced before" : "Received"}" class="r mono ${qBad ? "neg" : ""}">${two ? prior(l) : got ?? ""}</td><td data-l="Invoiced qty" class="r mono ${qBad ? "neg" : ""}">${l.qty}</td><td data-l="PO price" class="r amt">${p ? eur(p.unit_price) : ""}</td><td data-l="Invoice price" class="r amt ${pBad ? "neg" : ""}">${eur(l.unit_price)}</td><td data-l="Line value" class="r amt">${eur(l.qty * l.unit_price)}</td></tr>`; }).join("");
+  const earlier = S.data.invoices.filter(o => o.po_number === i.po_number && o.invoice_id !== i.invoice_id && !["Rejected", "Cancelled"].includes(o.status)
+    && (o.received_date < i.received_date || (o.received_date === i.received_date && o.invoice_id < i.invoice_id)));
+  const prior = l => earlier.reduce((t, o) => t + billedQ(o, l.line), 0);
+  const back = Object.fromEntries((rc?.lines || []).map(l => [l.line, l.qty_returned]));
+  const bad = new Set([...(r.findings.find(f => f.code === "PO_QTY_EXCEEDED")?.detail.lines || []), ...(r.findings.find(f => f.code === "QTY_VARIANCE")?.detail.lines || [])].map(x => x.line));
+  const priceBadL = new Set([...(r.findings.find(f => f.code === "PRICE_VARIANCE")?.detail.lines || []), ...(r.findings.find(f => f.code === "TWO_WAY_PRICE")?.detail.lines || [])].map(x => x.line));
+  const lines = i.lines.map(l => { const p = pl[l.line], two = is2(l), got = two ? undefined : gl[l.line], qBad = bad.has(l.line), pBad = priceBadL.has(l.line), nq = noteQty(i, l.line);
+    const cr = notes.filter(c => c.line === l.line && !c.qty).reduce((t, c) => t - c.net, 0);
+    const typ = p ? `<span class="chip ${two ? "b" : p.match === "2-way" ? "r" : "n"}">${two ? "2-way" : p.match === "2-way" ? "2-way, not allowed" : "3-way"}</span> <span class="muted">${esc(p.item_category || "")}${p.recurring ? `, ${esc(p.recurring.toLowerCase())} fee` : ""}</span>` : "";
+    return `<tr><td data-l="Line" class="mono">${l.line}</td><td data-l="Description">${esc(l.description)}</td><td data-l="Match">${typ}</td><td data-l="PO qty" class="r mono">${p ? p.qty : ""}</td>
+      <td data-l="Received" class="r mono ${qBad && !two ? "neg" : ""}">${two ? '<span class="faint">Not needed</span>' : got ?? ""}${back[l.line] ? `<div class="muted">${back[l.line]} returned</div>` : ""}</td><td data-l="Invoiced before" class="r mono">${p ? prior(l) : ""}</td>
+      <td data-l="Invoiced qty" class="r mono ${qBad ? "neg" : ""}">${l.qty}${nq ? `<div class="muted">less ${nq} debited</div>` : ""}</td><td data-l="PO price" class="r amt">${p ? eur(p.unit_price) : ""}</td><td data-l="Invoice price" class="r amt ${pBad ? "neg" : ""}">${eur(l.unit_price)}${cr ? `<div class="muted">${eur(cr)} credited</div>` : ""}</td><td data-l="Line value" class="r amt">${eur(l.qty * l.unit_price)}</td></tr>`; }).join("");
   const dups = r.findings.find(f => f.code === "DUPLICATE")?.detail.matches || [];
   const bankBad = fail("BANK_MISMATCH");
   const nonPo = !po && i.non_po_category;
@@ -347,8 +391,10 @@ function invoiceEvidence(r) {
   const t2 = `${pc(X.config.TWO_WAY_TOL_PCT)} or ${eur(X.config.TWO_WAY_TOL_ABS, 0)}`, t3 = `${pc(X.config.PRICE_TOL_PCT)} or ${eur(X.config.PRICE_TOL_ABS, 0)}`;
   const tol = allTwo ? `two-way, ${t2} per line` : anyTwo ? `two-way ${t2}, three-way ${t3} per line` : `${t3} per line`;
   return `<div class="card"><header><h3>${title}</h3><span class="grow"></span><span class="hint">${hint}</span></header><div class="body">${flow}</div></div>
-    <div class="card"><header><h3>Line comparison</h3><span class="grow"></span><span class="hint">Tolerance ${tol}</span></header><div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Line</th><th>Description</th><th>Match</th><th class="r">PO qty</th><th class="r">${allTwo ? "Invoiced before" : anyTwo ? "Received or invoiced before" : "Received"}</th><th class="r">Invoiced qty</th><th class="r">PO price</th><th class="r">Invoice price</th><th class="r">Line value</th></tr></thead><tbody>${lines}</tbody>
-      <tfoot><tr><td colspan="8">Net ${eur(i.net)}, VAT ${eur(i.vat)} at ${+(i.vat_rate * 100).toFixed(1)}%</td><td class="r amt">${amtOf(i)}</td></tr></tfoot></table></div></div>
+    <div class="card"><header><h3>Line comparison</h3><span class="grow"></span><span class="hint">Tolerance ${tol}</span></header><div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Line</th><th>Description</th><th>Match</th><th class="r">PO qty</th><th class="r">Received</th><th class="r">Invoiced before</th><th class="r">Invoiced qty</th><th class="r">PO price</th><th class="r">Invoice price</th><th class="r">Line value</th></tr></thead><tbody>${lines}</tbody>
+      <tfoot><tr><td colspan="9">Net ${eur(i.net)}, VAT ${eur(i.vat)} at ${+(i.vat_rate * 100).toFixed(1)}%</td><td class="r amt">${amtOf(i)}</td></tr></tfoot></table></div>${earlier.length ? `<p class="hint" style="margin:8px 14px 12px">Received quantities are cumulative across every receipt on the PO, net of returns. Invoiced before counts ${andL(earlier.map(o => o.invoice_id))}.</p>` : ""}</div>
+    ${notes.length ? `<div class="card"><header><h3>Credit and debit notes matched to this invoice</h3><span class="grow"></span><span class="hint">Paid net of these notes</span></header><div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Document</th><th>Type</th><th>Line</th><th class="r">Qty</th><th>Reason</th><th class="r">Gross</th></tr></thead><tbody>${notes.map(c => `<tr><td data-l="Document" class="mono">${esc(c.credit_id)}<div class="muted">${esc(c.credit_number)}</div></td><td data-l="Type">${esc(c.type || "Credit note")}</td><td data-l="Line" class="mono">${c.line}</td><td data-l="Qty" class="r mono">${c.qty || ""}</td><td data-l="Reason">${esc(c.reason)}</td><td data-l="Gross" class="r amt">${eur(c.gross)}</td></tr>`).join("")}</tbody>
+      <tfoot><tr><td colspan="5">Net payable after notes</td><td class="r amt">${eur(i.gross + notes.reduce((t, c) => t + c.gross, 0))}</td></tr></tfoot></table></div></div>` : ""}
     <div class="grid2"><div class="card"><header><h3>Supplier master</h3><span class="grow"></span><button type="button" class="btn sm ghost" data-act="vendor" data-id="${esc(v.vendor_id)}">Open supplier</button></header><div class="body"><dl class="kv" style="margin:0">
       <dt>Supplier</dt><dd>${esc(v.vendor_id)} ${esc(v.name)}, ${esc(v.country)}</dd><dt>Bank on master</dt><dd class="mono">${esc(v.bank_ref)}</dd><dt>Bank on invoice</dt><dd class="mono ${bankBad ? "neg" : ""}">${esc(i.bank_ref)}${bankBad ? " (mismatch)" : ""}</dd>
       <dt>Callback number</dt><dd class="mono">${esc(v.contact_phone_on_file)}</dd><dt>Terms</dt><dd>${esc(v.payment_terms)}${i.payment_terms_days < v.terms_days ? ` <span class="neg">(invoice says ${i.payment_terms_days} days)</span>` : ""}</dd><dt>VAT treatment</dt><dd>${esc(v.vat_treatment)}</dd>
@@ -511,10 +557,61 @@ function renderChanges() {
 }
 function renderCredits() {
   const el = $('[data-view="credits"]'), p = prop();
-  el.innerHTML = lr("Credit notes", `Credit notes are matched to the original invoice and netted in the next payment run with the supplier. A credit note without an invoice reference is held until the supplier provides one.`, "",
-    `<th>Credit note</th><th>Supplier</th><th>Supplier ref.</th><th>Date</th><th>Original invoice</th><th>Reason</th><th class="r">Gross</th><th>Status</th>`,
-    p.credits.map(c => `<tr class="click" data-act="vendor" data-id="${c.vendor_id}"><td data-l="Credit note" class="id mono">${esc(c.credit_id)}</td><td data-l="Supplier">${esc(V(c.vendor_id).name)}</td><td data-l="Supplier ref." class="mono">${esc(c.credit_number)}</td><td data-l="Date" class="mono nw">${dm(c.date)}</td><td data-l="Original" class="mono">${esc(c.reference || "None quoted")}</td><td data-l="Reason">${esc(c.reason)}</td><td data-l="Gross" class="r amt">${eur(c.gross)}</td><td data-l="Status"><span class="chip ${c.state === "Applied" ? "g" : c.state.startsWith("Held") ? "a" : "n"}">${esc(c.state === "Applied" ? `Netted in ${p.run_id}` : c.state)}</span></td></tr>`).join(""),
-    `<td colspan="6">Total</td><td class="r amt">${eur(p.credits.reduce((s, c) => s + c.gross, 0))}</td><td></td>`, `${plural(p.credits.length, "credit note")} shown`);
+  el.innerHTML = lr("Credit notes", `Credit and debit notes are matched to the invoice line they correct, or to the original invoice by the supplier's reference. A matched note clears the price or quantity block on that line, and the invoice is paid net of it. A note with no reference is held until the supplier provides one.`, "",
+    `<th>Document</th><th>Type</th><th>Supplier</th><th>Supplier ref.</th><th>Date</th><th>Matched to</th><th>Reason</th><th class="r">Gross</th><th>Status</th>`,
+    p.credits.map(c => `<tr class="click" data-act="${c.match.invoice_id ? "open" : "vendor"}" data-id="${esc(c.match.invoice_id || c.vendor_id)}"><td data-l="Document" class="id mono">${esc(c.credit_id)}</td><td data-l="Type">${esc(c.type || "Credit note")}${c.raised_by ? `<div class="muted">Raised by ${esc(c.raised_by)}</div>` : ""}</td><td data-l="Supplier">${esc(V(c.vendor_id).name)}</td><td data-l="Supplier ref." class="mono">${esc(c.credit_number)}</td><td data-l="Date" class="mono nw">${dm(c.date)}</td>
+      <td data-l="Matched to"><span class="chip ${c.match.status === "Matched" ? "g" : "a"}">${c.match.status}</span> <span class="mono">${esc(c.match.text)}</span></td><td data-l="Reason">${esc(c.reason)}</td><td data-l="Gross" class="r amt">${eur(c.gross)}</td><td data-l="Status"><span class="chip ${c.state === "Applied" ? "g" : c.state.startsWith("Held") ? "a" : "n"}">${esc(c.state === "Applied" ? `Netted in ${p.run_id}` : c.state)}</span></td></tr>`).join(""),
+    `<td colspan="7">Total</td><td class="r amt">${eur(p.credits.reduce((s, c) => s + c.gross, 0))}</td><td></td>`, `${plural(p.credits.length, "document")} shown, ${p.credits.filter(c => c.match.status === "Matched").length} matched`);
+}
+/* goods returned to suppliers after receipt, and the debit notes AP raises for them */
+const dnOf = rt => (S.data.credit_notes || []).find(c => c.return_id === rt.return_id);
+function returnInvoice(rt) {
+  const cand = S.data.invoices.filter(i => i.po_number === rt.po_number && !["Rejected", "Cancelled"].includes(i.status) && i.lines.some(l => l.line === rt.line));
+  return cand.find(i => i.status === "Open") || cand[cand.length - 1] || null;
+}
+function dnGate(rt) {
+  if (locked()) return { ok: false, msg: "The AP period is closed." };
+  if (!can("debit_note")) return { ok: false, msg: `Your role (${lcRole(USERS[S.user].role)}) cannot raise debit notes. AP processors and the AP manager can.` };
+  if (dnOf(rt)) return { ok: false, msg: `${dnOf(rt).credit_id} is already raised for this return.` };
+  if (!returnInvoice(rt)) return { ok: false, msg: "No invoice has been received for this order yet. Raise the debit note when it arrives." };
+  return { ok: true, msg: "Raise a debit note against the invoice for the quantity returned." };
+}
+function renderReturns() {
+  const el = $('[data-view="returns"]'), R = S.data.goods_returns || [];
+  const tile = (k, v, c) => `<div class="kpi"><span class="k">${k}</span><span class="v">${v}</span><span class="c">${c}</span></div>`;
+  const price = rt => (S.data.purchase_orders.find(p => p.po_number === rt.po_number)?.lines.find(l => l.line === rt.line) || {}).unit_price || 0;
+  const open = R.filter(rt => !dnOf(rt)), val = a => a.reduce((t, rt) => t + rt.qty * price(rt), 0);
+  el.innerHTML = `<div class="page"><div class="phead"><div><h1>Returns and debit notes</h1><p>Goods returned to the supplier after receipt reduce the quantity received, so an invoice that still bills them is blocked on the quantity check. AP raises a debit note for the returned quantity, which clears the block, and the invoice is paid net of the debit note.</p></div></div>
+    <div class="kpis">${tile("Returns", String(R.length), `${eur(val(R))} at PO price`)}${tile("Debit notes raised", String(R.length - open.length), eur(val(R.filter(dnOf))))}${tile("Awaiting a debit note", String(open.length), open.length ? `${eur(val(open))} still billed` : "None")}</div>
+    <div class="card"><header class="tbar"><h2>Goods returns <span class="faint">(${R.length})</span></h2><span class="grow"></span><button type="button" class="btn sm" data-act="export-csv" data-name="Returns and debit notes">${ico("download", 13)}Export</button></header>
+    <div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Return</th><th>Supplier</th><th>PO and receipt</th><th>Item</th><th class="r">Qty</th><th class="r">Value</th><th>Returned</th><th>Reason</th><th>Invoice</th><th>Debit note</th></tr></thead><tbody>
+    ${R.map(rt => { const dn = dnOf(rt), inv = returnInvoice(rt), g = dnGate(rt);
+      return `<tr><td data-l="Return" class="id mono">${esc(rt.return_id)}</td><td data-l="Supplier">${esc(V(rt.vendor_id).name)}</td><td data-l="PO and receipt" class="mono">${esc(rt.po_number)}<div class="muted">${esc(rt.grn_number)}</div></td><td data-l="Item">Line ${rt.line}, ${esc(rt.description)}</td><td data-l="Qty" class="r mono">${rt.qty}</td><td data-l="Value" class="r amt">${eur(rt.qty * price(rt))}</td>
+        <td data-l="Returned" class="nw"><span class="mono">${dm(rt.returned_on)}</span><div class="muted">${esc(rt.returned_by)}</div></td><td data-l="Reason">${esc(rt.reason)}</td>
+        <td data-l="Invoice">${inv ? `<button type="button" class="lnk mono" data-act="open" data-id="${esc(inv.invoice_id)}">${esc(inv.invoice_id)}</button><div class="muted">${esc(inv.invoice_number)}</div>` : '<span class="muted">Not received</span>'}</td>
+        <td data-l="Debit note">${dn ? `<span class="chip g">${esc(dn.credit_id)} raised</span><div class="muted">${dm(dn.date)}, ${esc(dn.raised_by || "")}</div>` : `<button type="button" class="btn sm pri" data-act="raise-dn" data-id="${esc(rt.return_id)}" ${g.ok ? "" : "disabled"} title="${esc(g.msg)}">Raise debit note</button>`}</td></tr>`; }).join("") || '<tr><td colspan="10"><div class="empty">No goods returns recorded.</div></td></tr>'}
+    </tbody></table></div><div class="lr-foot"><span>${plural(R.length, "return")} shown</span><span>Returns are posted by goods-in. Debit notes are raised by AP.</span></div></div></div>`;
+}
+function debitModal(rid) {
+  const rt = (S.data.goods_returns || []).find(x => x.return_id === rid), g = dnGate(rt);
+  if (!g.ok) { toast(g.msg); return; }
+  const inv = returnInvoice(rt), l = inv.lines.find(x => x.line === rt.line), net = Math.round(rt.qty * l.unit_price * 100) / 100, vat = Math.round(net * inv.vat_rate * 100) / 100;
+  modal(`<h2 id="modal-title">Raise a debit note for <span class="nw">${esc(rid)}</span></h2>
+    <p class="hint" style="margin:0">${esc(V(rt.vendor_id).name)} still bills ${rt.qty} ${esc(rt.description.toLowerCase())} returned on ${fd(rt.returned_on)}. The debit note is matched to ${esc(inv.invoice_id)} (${esc(inv.invoice_number)}), line ${rt.line}.</p>
+    <div class="tbl-wrap"><table class="tbl"><tbody><tr><td>Quantity</td><td class="r mono">${rt.qty}</td></tr><tr><td>Unit price on the invoice</td><td class="r amt">${money(l.unit_price, inv.currency)}</td></tr><tr><td>Net</td><td class="r amt">${money(-net, inv.currency)}</td></tr><tr><td>VAT</td><td class="r amt">${money(-vat, inv.currency)}</td></tr><tr><td><b>Debit note total</b></td><td class="r amt"><b>${money(-(net + vat), inv.currency)}</b></td></tr></tbody></table></div>
+    <div class="acts"><button class="btn" data-act="modal-close">Cancel</button><button class="btn pri" data-act="dn-save" data-id="${esc(rid)}">Raise debit note</button></div>`);
+}
+function saveDebit(rid) {
+  const rt = (S.data.goods_returns || []).find(x => x.return_id === rid), g = dnGate(rt); if (!g.ok) { toast(g.msg); return; }
+  const inv = returnInvoice(rt), l = inv.lines.find(x => x.line === rt.line), net = Math.round(rt.qty * l.unit_price * 100) / 100, vat = Math.round(net * inv.vat_rate * 100) / 100;
+  const nums = (S.data.credit_notes || []).filter(c => /^DN-\d+$/.test(c.credit_id)).map(c => Number(c.credit_id.slice(3))), id = `DN-${nums.length ? Math.max(...nums) + 1 : 9001}`;
+  (S.data.credit_notes ||= []).push({ credit_id: id, type: "Debit note", vendor_id: rt.vendor_id, credit_number: id, date: S.data.company.as_of.slice(0, 10), reference: inv.invoice_number, reason: `Return ${rt.return_id}: ${rt.qty} ${rt.description.toLowerCase()}, ${rt.reason.toLowerCase()}`,
+    net: -net, vat: -vat, gross: -Math.round((net + vat) * 100) / 100, invoice_id: inv.invoice_id, po_number: rt.po_number, line: rt.line, qty: rt.qty, return_id: rt.return_id, raised_by: me() });
+  log(me(), inv.invoice_id, "Debit note raised", `${id} for ${rt.qty} units returned on ${rt.return_id}, ${eur(-(net + vat))}; sent to ${V(rt.vendor_id).name} (simulated)`);
+  closeModal(); compute(false);
+  const n = S.byId[inv.invoice_id];
+  log("Rules engine", inv.invoice_id, "Controls re-run", n.findings.length ? `Still open: ${n.findings.map(f => X.FINDING_LABELS[f.code]).join("; ")}` : "All controls passed; payment block removed, invoice payable net of the debit note");
+  toast(`${id} raised against ${inv.invoice_id}.${n.findings.length ? "" : " The quantity block is cleared."}`); renderAll();
 }
 
 /* ---------- payments ---------- */
@@ -1120,7 +1217,7 @@ function parseRows(S0, base) {
   const vids = new Set(vendors.map(v => v.vendor_id)), pm = {}, gm = {}, im = {};
   if (S0.PurchaseOrders) S0.PurchaseOrders.forEach(r => { const p = pm[s(r.po_number)] ||= { po_number: s(r.po_number), vendor_id: s(r.vendor_id), buyer: s(r.buyer), cost_centre: s(r.cost_centre), created: dt(r.created), currency: s(r.currency).toUpperCase() || "EUR", status: "Open", approved_by: "", lines: [], ...(s(r.requested_by) ? { requested_by: s(r.requested_by) } : {}) };
     p.lines.push({ line: n(r.line), sku: s(r.sku), description: s(r.description), qty: n(r.qty), unit_price: n(r.unit_price), item_category: s(r.item_category) || "Non-stock material",
-      match: ["2-way", "2way", "two-way"].includes(s(r.match).replace(/ /g, "").toLowerCase()) ? "2-way" : "3-way" }); });
+      match: ["2-way", "2way", "two-way"].includes(s(r.match).replace(/ /g, "").toLowerCase()) ? "2-way" : "3-way", ...(s(r.recurring) ? { recurring: s(r.recurring) } : {}) }); });
   if (S0.Receipts) S0.Receipts.forEach(r => { const g = gm[s(r.grn_number)] ||= { grn_number: s(r.grn_number), type: s(r.type) || "Goods receipt", po_number: s(r.po_number), received_on: dt(r.received_on), received_by: s(r.received_by), lines: [] }; g.lines.push({ line: n(r.line), qty_received: n(r.qty_received) }); });
   const pos = S0.PurchaseOrders ? Object.values(pm) : base.purchase_orders, recs = S0.Receipts ? Object.values(gm) : base.goods_receipts;
   S0.Invoices.forEach((r, i) => { const id = s(r.invoice_id);
@@ -1136,6 +1233,7 @@ function parseRows(S0, base) {
     if (s(r.non_po_category) && !inv.non_po_category) Object.assign(inv, { non_po_category: s(r.non_po_category), cost_centre: s(r.cost_centre) || null,
       nonpo_approvals: s(r.nonpo_approved_by) ? [{ by: s(r.nonpo_approved_by), role: s(r.nonpo_approver_role), on: dt(r.nonpo_approved_on) }] : [] });
     inv.lines.push({ line: n(r.line), description: s(r.description), qty: n(r.qty), unit_price: n(r.unit_price) });
+    if (s(r.service_period)) inv.service_period = s(r.service_period);
     if (s(r.confirmed_by)) inv.delivery_confirmation = { by: s(r.confirmed_by), role: (base.people || {})[s(r.confirmed_by)] || "", on: dt(r.confirmed_on) }; });
   const rates = (base.fx_rates || {}).rates || {};
   for (const i of Object.values(im)) if (i.currency !== "EUR" && !(i.currency in rates)) err(`Invoice ${i.invoice_id}: no exchange rate for ${i.currency}.`);
@@ -1156,7 +1254,9 @@ function parseRows(S0, base) {
     received_on: dt(r.received_on), subject: s(r.subject), body: s(r.body), status: s(r.status) || "Open", ...(sts[s(r.query_id)] ? { statement: sts[s(r.query_id)] } : {}) })) : S0.Vendors ? [] : structuredClone(base.supplier_queries || []);
   return { msgs, data: { company: { ...base.company }, people: base.people, schedule: base.schedule, payment_runs: S0.Vendors ? [] : base.payment_runs, supplier_queries: queries,
     prepayments: S0.Prepayments ? S0.Prepayments.map(r => ({ prepay_id: s(r.prepay_id), vendor_id: s(r.vendor_id), po_number: s(r.po_number), amount: n(r.amount), paid_on: dt(r.paid_on), run_id: s(r.run_id), status: s(r.status) || "Open", reason: s(r.reason) })) : S0.Vendors ? [] : structuredClone(base.prepayments || []), watchlist: base.watchlist, doa: base.doa, fx_rates: base.fx_rates, intercompany: base.intercompany, company_codes: base.company_codes, payment_requests: reqs, vendors, purchase_orders: pos, goods_receipts: recs, invoices,
-    credit_notes: S0.CreditNotes ? S0.CreditNotes.map(r => ({ credit_id: s(r.credit_id), vendor_id: s(r.vendor_id), credit_number: s(r.credit_number), date: dt(r.date), reference: s(r.reference), reason: s(r.reason), net: n(r.net), vat: n(r.vat), gross: n(r.gross) })) : S0.Vendors ? [] : base.credit_notes,
+    credit_notes: S0.CreditNotes ? S0.CreditNotes.map(r => ({ credit_id: s(r.credit_id), vendor_id: s(r.vendor_id), credit_number: s(r.credit_number), date: dt(r.date), reference: s(r.reference), reason: s(r.reason), net: n(r.net), vat: n(r.vat), gross: n(r.gross),
+      ...Object.fromEntries(["type", "invoice_id", "po_number", "return_id", "raised_by"].filter(k => s(r[k])).map(k => [k, s(r[k])])), ...(s(r.line) ? { line: n(r.line) } : {}), ...(s(r.qty) ? { qty: n(r.qty) } : {}) })) : S0.Vendors ? [] : base.credit_notes,
+    goods_returns: S0.GoodsReturns ? S0.GoodsReturns.map(r => ({ return_id: s(r.return_id), vendor_id: s(r.vendor_id), po_number: s(r.po_number), grn_number: s(r.grn_number), line: n(r.line), description: s(r.description), qty: n(r.qty), returned_on: dt(r.returned_on), reason: s(r.reason), returned_by: s(r.returned_by) })) : S0.Vendors ? [] : structuredClone(base.goods_returns || []),
     vendor_changes: S0.VendorChanges ? S0.VendorChanges.map(r => ({ change_id: s(r.change_id), vendor_id: s(r.vendor_id), field: s(r.field), old_value: s(r.old_value), new_value: s(r.new_value), source: s(r.source), requested_by: s(r.requested_by), requested_on: dt(r.requested_on),
       callback: s(r.callback_by) ? { done: true, by: s(r.callback_by), on: dt(r.callback_on), number_called: s(r.number_called), confirmed: ["Y", "YES", "TRUE", "1"].includes(s(r.callback_confirmed).toUpperCase()) } : null, approved_by: s(r.approved_by) || null, approved_on: dt(r.approved_on) || null, status: s(r.status) || "Awaiting approval",
       ...(s(r.new_iban) ? { new_iban: s(r.new_iban).replace(/\s/g, "").toUpperCase(), new_bic: s(r.new_bic).toUpperCase() || null } : {}) })) : S0.Vendors ? [] : base.vendor_changes } };
@@ -1286,10 +1386,10 @@ function closeModal() { $("#modal").classList.remove("on"); }
 function overrideModal(id) {
   const r = S.byId[id];
   let opts = X.RECOMMENDATIONS[r.kind].filter(x => x !== r.agent.recommendation);
-  const hard = r.findings.some(f => ["BANK_MISMATCH", "PROMPT_INJECTION"].includes(f.code));
+  const hard = r.findings.some(f => ["BANK_MISMATCH", "PROMPT_INJECTION", "NO_CONFIRMATION"].includes(f.code));
   if (hard) opts = opts.filter(o => !X.RELEASE.includes(o));
   if (r.findings.some(f => f.code === "DUPLICATE") && opts.includes("Release for payment")) opts = ["Release for payment", ...opts.filter(o => o !== "Release for payment")]; // false positive is the usual reason to override a duplicate
-  modal(`<h2 id="modal-title">Override the recommendation for <span class="nw">${esc(id)}</span></h2><p class="hint" style="margin:0">The agent recommended <b>${esc(r.agent.recommendation)}</b>. ${r.kind === "payment_request" ? "Paying needs two approvals and rejecting needs one; your decision" : `Your decision still needs ${r.agent.approvals_required === 2 ? "two approvals" : "one approval"} and`} is logged with your reason.${hard ? " Release is not available while a bank or text control has failed: verify first, then reprocess the invoice." : ""}</p>
+  modal(`<h2 id="modal-title">Override the recommendation for <span class="nw">${esc(id)}</span></h2><p class="hint" style="margin:0">The agent recommended <b>${esc(r.agent.recommendation)}</b>. ${r.kind === "payment_request" ? "Paying needs two approvals and rejecting needs one; your decision" : X.ge(r.record) > X.config.DUAL_APPROVAL ? `Above ${eur(X.config.DUAL_APPROVAL, 0)}, a release or rejection needs two approvals and a hold needs one; your decision` : "Your decision still needs one approval and"} is logged with your reason.${hard ? (noConf(r) ? " Release is not available until the requester records the delivery confirmation." : " Release is not available while a bank or text control has failed: verify first, then reprocess the invoice.") : ""}</p>
     <label class="hint">Decision<select class="inp" id="ov-to" style="width:100%;margin-top:4px">${opts.map(o => `<option>${esc(o)}</option>`).join("")}</select></label>
     <label class="hint">Reason (required)<textarea class="inp" id="ov-why" rows="3" style="margin-top:4px" placeholder="Why the recommendation does not apply"></textarea></label><span class="err hint" id="ov-err" style="color:var(--red-ink)"></span>
     <div class="acts"><button class="btn" data-act="modal-close">Cancel</button><button class="btn pri" data-act="ov-save" data-id="${esc(id)}">Override and approve</button></div>`);
@@ -1324,7 +1424,7 @@ function renderDrawer() {
   setTimeout(() => d.querySelector(".op-actions .btn")?.focus(), 50);
 }
 function closeDrawer() { S.drawer = null; renderDrawer(); }
-const VIEW = { home: renderHome, inbox: renderInbox, invoices: renderInvoices, suppliers: renderSuppliers, changes: renderChanges, credits: renderCredits, proposal: renderProposal, urgent: renderUrgent, queries: renderQueries, statements: renderStatements, grir: renderGrir, practices: renderPractices, intake: renderIntake, ic: renderIc, early: renderEarly, recovery: renderRecovery, kpis: renderKpis, screening: renderScreening, runs: renderRuns, paycal: renderPaycal,
+const VIEW = { home: renderHome, inbox: renderInbox, invoices: renderInvoices, suppliers: renderSuppliers, changes: renderChanges, credits: renderCredits, returns: renderReturns, proposal: renderProposal, urgent: renderUrgent, queries: renderQueries, statements: renderStatements, grir: renderGrir, practices: renderPractices, intake: renderIntake, ic: renderIc, early: renderEarly, recovery: renderRecovery, kpis: renderKpis, screening: renderScreening, runs: renderRuns, paycal: renderPaycal,
   report: renderReport, evidence: renderEvidence, agent: renderAgent, audit: renderAudit, period: renderPeriod, roles: renderRoles, integrations: renderIntegrations, controls: renderControls, doa: renderDoa, settings: renderSettings };
 /* scroll areas with nothing focusable inside get a tab stop so keyboard users can scroll them (WCAG 2.1.1) */
 function scrollStops() {
@@ -1439,6 +1539,10 @@ document.addEventListener("click", e => {
       <div class="acts"><button type="button" class="btn" data-act="modal-close">Close</button><button type="button" class="btn pri" data-act="remit-send" data-id="${esc(id)}" data-k="${esc(run.run_id)}">${ico("send", 14)}Send remittance</button></div>`);
   } else if (act === "remit-send") { closeModal(); log(me(), el.dataset.k, "Remittance advice sent", `To accounts@${V(id).email_domain || ""}, the address on file (simulated)`); toast(`Remittance advice sent to ${V(id).name} (simulated).`); renderAll(); }
   else if (act === "urgent-release") urgentRelease(id);
+  else if (act === "confirm-delivery") confirmModal(id);
+  else if (act === "conf-save") saveConfirm(id);
+  else if (act === "raise-dn") debitModal(id);
+  else if (act === "dn-save") saveDebit(id);
   else if (act === "bank-ack") bankAck();
   else if (act === "run-sel") { S.runSel = S.runSel === id ? null : id || null; if (S.view !== "runs") go("runs"); else renderRuns(); }
   else if (act === "more") { S.f[el.dataset.k] = (S.f[el.dataset.k] || 50) + 50; VIEW[S.view](); }

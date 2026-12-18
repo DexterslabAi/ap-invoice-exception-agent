@@ -173,6 +173,62 @@ def two_way(line: dict) -> bool:
     return line.get("match") == "2-way" and line.get("item_category") in ("Service", "Non-stock material")
 
 
+def merge_receipts(data: dict) -> dict:
+    """One receipt view per PO: every goods receipt or service entry posted against it, summed by line, net of goods returned to the supplier."""
+    by: dict[str, list] = {}
+    for g in sorted(data["goods_receipts"], key=lambda g: (g["received_on"], g["grn_number"])):
+        by.setdefault(g["po_number"], []).append(g)
+    rets: dict[str, list] = {}
+    for r in sorted(data.get("goods_returns") or [], key=lambda r: (r["returned_on"], r["return_id"])):
+        rets.setdefault(r["po_number"], []).append(r)
+    out = {}
+    for po, gs in by.items():
+        got: dict[int, float] = {}
+        for g in gs:
+            for x in g["lines"]:
+                got[x["line"]] = got.get(x["line"], 0) + x["qty_received"]
+        back: dict[int, float] = {}
+        for r in rets.get(po, []):
+            back[r["line"]] = back.get(r["line"], 0) + r["qty"]
+        last = gs[-1]
+        out[po] = {"grn_number": and_list([g["grn_number"] for g in gs]), "type": last["type"], "po_number": po, "received_on": last["received_on"], "received_by": last["received_by"],
+                   "lines": [{"line": ln, "qty_received": q - back.get(ln, 0), "qty_returned": back.get(ln, 0)} for ln, q in sorted(got.items())],
+                   "receipts": [{"grn_number": g["grn_number"], "received_on": g["received_on"], "received_by": g["received_by"], "lines": g["lines"]} for g in gs],
+                   "returns": rets.get(po, [])}
+    return out
+
+
+def adjustments(data: dict) -> dict:
+    """Credit and debit notes matched to an invoice line: price credits reduce the overcharge, quantity notes reduce the quantity billed."""
+    out: dict[str, dict] = {}
+    for cn in data.get("credit_notes") or []:
+        if not cn.get("invoice_id") or not cn.get("line"):
+            continue
+        a = out.setdefault(cn["invoice_id"], {}).setdefault(cn["line"], {"price": 0.0, "qty": 0, "docs": []})
+        if cn.get("qty"):
+            a["qty"] += cn["qty"]
+        else:
+            a["price"] = r2(a["price"] - cn["net"])
+        a["docs"].append(cn["credit_id"])
+    return out
+
+
+def credit_match(data: dict, cn: dict) -> dict:
+    """How a credit or debit note is matched: to an invoice line, to an invoice by the supplier's reference, or not at all."""
+    if cn.get("invoice_id"):
+        return {"status": "Matched", "invoice_id": cn["invoice_id"], "line": cn.get("line"),
+                "text": f"{cn['invoice_id']}" + (f", line {cn['line']}" if cn.get("line") else "")}
+    ref = norm_no(cn.get("reference") or "")
+    hit = next((i for i in data["invoices"] if ref and i["vendor_id"] == cn["vendor_id"] and norm_no(i["invoice_number"]) == ref), None)
+    if hit:
+        return {"status": "Matched", "invoice_id": hit["invoice_id"], "line": None, "text": hit["invoice_id"]}
+    return {"status": "Unmatched", "invoice_id": None, "line": None, "text": "No invoice reference" if not ref else "Reference not found"}
+
+
+def units(n: float) -> str:
+    return f"{n} unit" if n == 1 else f"{n} units"
+
+
 def and_list(items: list[str]) -> str:
     return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
 
@@ -282,7 +338,8 @@ class Engine:
         self.c = {**DEFAULTS, **(config or {})}
         self.vendors = {v["vendor_id"]: v for v in data["vendors"]}
         self.pos = {p["po_number"]: p for p in data["purchase_orders"]}
-        self.receipts = {g["po_number"]: g for g in data["goods_receipts"]}
+        self.receipts = merge_receipts(data)
+        self.adj = adjustments(data)
         self.invoices = data["invoices"]
         self.today = data["company"]["as_of"][:10]
         self.watch = (data.get("watchlist") or {}).get("entries", [])
@@ -312,6 +369,23 @@ class Engine:
                        {"entry_id": e["entry_id"], "entry_name": e["name"], "score": s["score"]})
 
     # ---------- invoice controls ----------
+    def _before(self, inv: dict, po_number: str) -> list[dict]:
+        """Earlier invoices against the same PO that still count: not rejected or cancelled, in the order received."""
+        return [o for o in self.invoices if o.get("po_number") == po_number and o["status"] not in ("Rejected", "Cancelled")
+                and (o["received_date"], o["invoice_id"]) < (inv["received_date"], inv["invoice_id"])]
+
+    def _billed(self, inv: dict, line: int) -> float:
+        """Quantity billed on a line, less any quantity credited or debited back against it."""
+        return sum(x["qty"] for x in inv["lines"] if x["line"] == line) - self.adj.get(inv.get("invoice_id"), {}).get(line, {}).get("qty", 0)
+
+    def _recurring(self, a: dict, b: dict) -> bool:
+        """Two bills of the same recurring PO line for different service periods are separate charges, not duplicates."""
+        po = self.pos.get(a.get("po_number") or "")
+        if not po or a.get("po_number") != b.get("po_number") or not a.get("service_period") or not b.get("service_period") or a["service_period"] == b["service_period"]:
+            return False
+        rec = {x["line"] for x in po["lines"] if x.get("recurring")}
+        return any(ln["line"] in rec for ln in a["lines"]) and any(ln["line"] in rec for ln in b["lines"])
+
     def _duplicates(self, inv: dict) -> list[dict]:
         """Earlier invoices that look like this one: same supplier, or another supplier record with the same VAT number."""
         v = self.vendors.get(inv["vendor_id"], {})
@@ -324,6 +398,8 @@ class Engine:
             same_vat = not same_vendor and ov.get("vat_number") and ov.get("vat_number") == v.get("vat_number")
             same_no = norm_no(o["invoice_number"]) == norm_no(inv["invoice_number"])
             same_amt = abs(o["gross"] - inv["gross"]) < 0.01
+            if same_vendor and same_amt and not same_no and self._recurring(o, inv):
+                continue
             if same_vendor and (same_no or same_amt and abs(days(o["invoice_date"], inv["invoice_date"])) <= self.c["DUP_WINDOW"]):
                 reason = "same invoice number" if same_no else f"same amount within {int(self.c['DUP_WINDOW'])} days"
             elif same_vat and same_no and same_amt:
@@ -423,9 +499,13 @@ class Engine:
                     continue
                 diff = (ln["unit_price"] - p["unit_price"]) * ln["qty"]
                 pct = (ln["unit_price"] - p["unit_price"]) / p["unit_price"]
+                cr = self.adj.get(inv.get("invoice_id"), {}).get(ln["line"], {}).get("price", 0.0)
+                if cr:
+                    diff -= cr
+                    pct = diff / (p["unit_price"] * ln["qty"])
                 is2 = ln["line"] in two
                 if pct > c["TWO_WAY_TOL_PCT" if is2 else "PRICE_TOL_PCT"] or diff > c["TWO_WAY_TOL_ABS" if is2 else "PRICE_TOL_ABS"]:
-                    item = {"line": ln["line"], "po_price": p["unit_price"], "invoice_price": ln["unit_price"], "pct": round(pct * 100, 1), "overcharge": r2(diff)}
+                    item = {"line": ln["line"], "po_price": p["unit_price"], "invoice_price": ln["unit_price"], "pct": round(pct * 100, 1), "overcharge": r2(diff), "credited": cr}
                     if is2:
                         issues2.append(item)
                         val2 += diff
@@ -453,18 +533,30 @@ class Engine:
             else:
                 checks["RECEIPT_FOUND"] = "pass"
                 got = {x["line"]: x["qty_received"] for x in rec["lines"]}
+                back = {x["line"]: x["qty_returned"] for x in rec["lines"]}
+                before = self._before(inv, po["po_number"])
                 q_issues, q_val = [], 0.0
                 for ln in inv["lines"]:
                     if ln["line"] in two:
                         continue
                     g = got.get(ln["line"], 0)
-                    if ln["qty"] > g:
-                        q_issues.append({"line": ln["line"], "invoiced": ln["qty"], "received": g, "excess": ln["qty"] - g})
-                        q_val += (ln["qty"] - g) * ln["unit_price"]
+                    prior = sum(self._billed(o, ln["line"]) for o in before)
+                    billed = self._billed(inv, ln["line"])
+                    left = g - prior
+                    if billed > left:
+                        q_issues.append({"line": ln["line"], "invoiced": billed, "received": g, "returned": back.get(ln["line"], 0), "invoiced_before": prior,
+                                         "remaining": max(left, 0), "excess": billed - max(left, 0)})
+                        q_val += (billed - max(left, 0)) * ln["unit_price"]
                 if q_issues:
                     checks["QTY_MATCH"] = "fail"
                     q = q_issues[0]
-                    F.append(finding("QTY_VARIANCE", "medium", f"Line {q['line']} bills {q['invoiced']} units, but {rec['grn_number']} records {q['received']} received.", q_val, {"lines": q_issues}))
+                    msg = f"Line {q['line']} bills {units(q['invoiced'])}, but {rec['grn_number']} {'records' if len(rec['receipts']) == 1 else 'record'} {q['received']} received"
+                    if q["returned"]:
+                        msg += f" after {q['returned']} returned to the supplier ({', '.join(r['return_id'] for r in rec['returns'] if r['line'] == q['line'])})"
+                    if q["invoiced_before"]:
+                        msg += f", and {q['invoiced_before']} {'is' if q['invoiced_before'] == 1 else 'are'} already invoiced, so {q['remaining']} remain"
+                    F.append(finding("QTY_VARIANCE", "medium", msg + ".", q_val,
+                                     {"lines": q_issues, "earlier": [o["invoice_id"] for o in before], "returns": [r["return_id"] for r in rec["returns"]]}))
                 else:
                     checks["QTY_MATCH"] = "pass"
 
@@ -517,17 +609,17 @@ class Engine:
 
     def _two_way(self, inv: dict, po: dict, pl: dict, two: set, checks: dict, F: list) -> None:
         """Two-way lines: billed quantity against the PO less earlier invoices, and delivery confirmation above the limit."""
-        before = [o for o in self.invoices if o.get("po_number") == po["po_number"] and o["status"] not in ("Rejected", "Cancelled")
-                  and (o["received_date"], o["invoice_id"]) < (inv["received_date"], inv["invoice_id"])]
+        before = self._before(inv, po["po_number"])
         over, val = [], 0.0
         for ln in inv["lines"]:
             if ln["line"] not in two:
                 continue
-            prior = sum(x["qty"] for o in before for x in o["lines"] if x["line"] == ln["line"])
+            prior = sum(self._billed(o, ln["line"]) for o in before)
+            billed = self._billed(inv, ln["line"])
             left = pl[ln["line"]]["qty"] - prior
-            if ln["qty"] > left:
-                over.append({"line": ln["line"], "ordered": pl[ln["line"]]["qty"], "invoiced_before": prior, "remaining": max(left, 0), "invoiced": ln["qty"], "excess": ln["qty"] - max(left, 0)})
-                val += (ln["qty"] - max(left, 0)) * ln["unit_price"]
+            if billed > left:
+                over.append({"line": ln["line"], "ordered": pl[ln["line"]]["qty"], "invoiced_before": prior, "remaining": max(left, 0), "invoiced": billed, "excess": billed - max(left, 0)})
+                val += (billed - max(left, 0)) * ln["unit_price"]
         checks["PO_QTY_CHECK"] = "fail" if over else "pass"
         if over:
             q = over[0]
@@ -785,7 +877,8 @@ def decision_effect(row: dict, decision: str | None) -> str:
     if not row["findings"]:
         return "payable"
     if decision in RELEASE:
-        return "payable"
+        # a two-way invoice above the limit is never released without the requester's delivery confirmation
+        return "blocked" if any(f["code"] == "NO_CONFIRMATION" for f in row["findings"]) else "payable"
     if decision in REJECT:
         return "rejected"
     return "blocked"
@@ -955,9 +1048,13 @@ def proposal(data: dict, rows: list[dict], decisions: dict | None = None, holds:
                     "paid": r2(geur(inv) - disc - wht), "late": due < run, "reissue": dec == "Reissue payment", "void": "", "early": is_early, **pm, "value_date": workday(run, pm["value_days"])})
     vendors_in = {x["vendor_id"] for x in inc}
     credits = []
+    inc_ids = {x["invoice_id"] for x in inc}
     for cn in data.get("credit_notes", []):
-        state = "Applied" if cn["reference"] and cn["vendor_id"] in vendors_in else "Held: no invoice reference" if not cn["reference"] else "Carried to the next run with this supplier"
-        credits.append({**cn, "state": state})
+        if cn.get("invoice_id"):
+            state = "Applied" if cn["invoice_id"] in inc_ids else f"Held with {cn['invoice_id']} until it is paid"
+        else:
+            state = "Applied" if cn["reference"] and cn["vendor_id"] in vendors_in else "Held: no invoice reference" if not cn["reference"] else "Carried to the next run with this supplier"
+        credits.append({**cn, "state": state, "match": credit_match(data, cn)})
     applied = r2(sum(c["gross"] for c in credits if c["state"] == "Applied"))
     pos_in = {x["vendor_id"]: set() for x in inc}
     for x in inc:
@@ -1011,7 +1108,7 @@ def remittance(data: dict, run: dict, vendor_id: str, credits: list | None = Non
     lines = [f"- Invoice {inv[x['invoice_id']]['invoice_number']} of {fd(inv[x['invoice_id']]['invoice_date'])}: {eur(x['gross'])}"
              + (f", less early payment discount {eur(x['discount'])}" if x.get("discount") else "")
              + (f", less withholding tax {eur(x['wht'])}" if x.get("wht") else "") + f". Paid {eur(x['paid'])}." for x in items]
-    lines += [f"- Credit note {c['credit_number']}: {eur(c['gross'])}." for c in cn]
+    lines += [f"- {c.get('type') or 'Credit note'} {c['credit_number']}: {eur(c['gross'])}." for c in cn]
     lines += [f"- Down payment {p['prepay_id']} cleared: {eur(-p['applied'])}." for p in pp]
     acct = (v.get("iban") or v.get("bank_ref", ""))[-4:]
     return (f"To: accounts@{v.get('email_domain', '')}\nSubject: Remittance advice, payment run {run['run_id']}, {data['company']['name']}\n\n"

@@ -443,6 +443,7 @@ button.kpi:hover { border-color: var(--blue) }
   .rec { min-width: 0 }
   .field .inp { grid-row: auto; grid-column: auto; text-align: left }
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .kpi .v { font-size: 18px }
   .fbar .inp { min-width: 0; width: 100% } .fbar label { flex: 1 1 140px } .fbar .go { margin-left: 0; width: 100% }
   .brow { grid-template-columns: minmax(0, 1fr) 110px } .brow .bt { grid-column: 1 / -1; grid-row: 2 }
   .bd { grid-template-columns: minmax(0, 1fr) 70px } .bd .bt { grid-column: 1 / -1; grid-row: 2 }

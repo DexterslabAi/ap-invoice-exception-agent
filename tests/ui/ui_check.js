@@ -6,7 +6,7 @@ const { chromium } = require("playwright");
 
 const ROOT = path.resolve(__dirname, "..", "..");
 const URL = "file://" + path.join(ROOT, "docs", "index.html");
-const GROUP = { home: "home", inbox: "work", queries: "work", invoices: "payables", suppliers: "payables", changes: "payables", screening: "payables", credits: "payables", statements: "payables", grir: "payables", intake: "payables", ic: "payables", recovery: "payables", early: "payments", proposal: "payments", urgent: "payments", runs: "payments", paycal: "payments",
+const GROUP = { home: "home", inbox: "work", queries: "work", invoices: "payables", suppliers: "payables", changes: "payables", screening: "payables", credits: "payables", returns: "payables", statements: "payables", grir: "payables", intake: "payables", ic: "payables", recovery: "payables", early: "payments", proposal: "payments", urgent: "payments", runs: "payments", paycal: "payments",
   report: "reports", evidence: "reports", agent: "reports", practices: "reports", kpis: "reports", audit: "reports", period: "admin", roles: "admin", integrations: "admin", controls: "admin", doa: "admin", settings: "admin" };
 const VIEWS = Object.keys(GROUP);
 const DESK = { viewport: { width: 1440, height: 900 } }, PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
@@ -33,7 +33,7 @@ const checks = {
     assert.match(await page.locator(".view[data-view=home] h1").innerText(), /Good morning, Rahul/);
     assert.match(await page.locator("#role").innerText(), /AP manager/);
     assert.strictEqual(await page.locator(".home-k .kpi").count(), 6);
-    assert.match(await page.locator(".home-k .kpi").first().innerText(), /€670\.4k/);
+    assert.match(await page.locator(".home-k .kpi").first().innerText(), /€688\.3k/);
     assert.match(await page.locator("#ctx").innerText(), /PR-261126|Payment run/);
     assert.match(await page.locator(".view[data-view=home]").innerText(), /Exceptions by type/);
     assert.deepStrictEqual(errors, []);
@@ -93,7 +93,7 @@ const checks = {
 
   async "My work lists every exception, most severe first"(b) {
     const { page, errors } = await open(b, DESK, "inbox");
-    assert.strictEqual(await page.locator(".wi").count(), 46);
+    assert.strictEqual(await page.locator(".wi").count(), 48);
     assert.match(await page.locator(".wi").first().innerText(), /PRQ-502[\s\S]*Critical/);
     assert.match(await page.locator(".wi").nth(1).innerText(), /Bank details mismatch[\s\S]*INV-4269/);
     assert.ok(!(await page.locator(".view[data-view=inbox]").innerText()).includes("Bank details changed"));
@@ -121,7 +121,41 @@ const checks = {
     assert.ok(await page.locator(".mflow .mnode.bad").count() >= 1);
     await go(page, "invoices");
     await page.selectOption(".view[data-view=invoices] select[data-f=im]", "2-way");
-    assert.strictEqual(await page.locator(".view[data-view=invoices] tbody tr:not(.more)").count(), 8);
+    assert.strictEqual(await page.locator(".view[data-view=invoices] tbody tr:not(.more)").count(), 10);
+    assert.deepStrictEqual(errors, []);
+  },
+
+  async "only the requester can confirm delivery, and the confirmation clears the block"(b) {
+    const { page, errors } = await open(b, DESK, "inbox/INV-4295");
+    const btn = page.locator(".view[data-view=inbox] .op-head button[data-act=confirm-delivery]");
+    assert.ok(await btn.isDisabled(), "the AP manager cannot confirm delivery");
+    await reopen(page, "INV-4295");
+    await page.locator(".view[data-view=inbox] .op-head button[data-act=override]").click();
+    assert.ok(!(await page.locator("#ov-to").innerText()).includes("Release for payment"), "release is not offered without a confirmation");
+    await page.locator("[data-act=modal-close]").click();
+    await as(page, "DR");
+    await reopen(page, "INV-4295");
+    await btn.click();
+    await page.locator("[data-act=conf-save]").click();
+    const st = await page.evaluate(() => { const r = APApp.state().byId["INV-4295"]; return { n: r.findings.length, by: r.record.delivery_confirmation.by, log: APApp.state().audit.some(a => a.event === "Delivery confirmed" && a.actor === "Declan Ryan") }; });
+    assert.deepStrictEqual(st, { n: 0, by: "Declan Ryan", log: true });
+    assert.deepStrictEqual(errors, []);
+  },
+
+  async "receipts are matched cumulatively, and a debit note clears a goods return"(b) {
+    const { page, errors } = await open(b, DESK, "inbox/INV-4300");
+    await page.locator(".op-sec button:visible", { hasText: "Three-way match" }).click();
+    const ev = await page.locator(".op-body").innerText();
+    assert.match(ev, /GRN-\d+ and GRN-\d+/);
+    assert.match(ev, /2 deliveries/);
+    await go(page, "returns");
+    assert.strictEqual(await page.locator(".view[data-view=returns] tbody tr").count(), 2);
+    await page.locator(".view[data-view=returns] [data-act=raise-dn]").click();
+    await page.locator("[data-act=dn-save]").click();
+    const st = await page.evaluate(() => { const S = APApp.state(), dn = S.data.credit_notes.find(c => c.return_id === "RTV-3002"); return { id: dn.credit_id, n: S.byId[dn.invoice_id].findings.length }; });
+    assert.deepStrictEqual(st, { id: "DN-9002", n: 0 });
+    await go(page, "credits");
+    assert.match(await page.locator(".view[data-view=credits] tbody").innerText(), /CN-7004[\s\S]*Matched/);
     assert.deepStrictEqual(errors, []);
   },
 
@@ -171,16 +205,19 @@ const checks = {
     assert.ok(!opts.some(o => /^Release/.test(o)), opts.join());
   },
 
-  async "large invoice decisions need two approvers"(b) {
-    const { page } = await open(b, DESK, "inbox/INV-4226");
+  async "large releases and rejections need two approvers, holds need one"(b) {
+    const { page } = await open(b, DESK, "inbox/INV-4250");
     await approveBtn(page).click();
-    assert.strictEqual((await wf(page, "INV-4226")).state, "pending2");
-    await reopen(page, "INV-4226");
-    assert.match(await page.locator(".op-head h2").innerText(), /INV-4226/);
+    assert.strictEqual((await wf(page, "INV-4250")).state, "pending2");
+    await reopen(page, "INV-4250");
+    assert.match(await page.locator(".op-head h2").innerText(), /INV-4250/);
     assert.ok(await approveBtn(page).isDisabled(), "the first approver cannot give the second approval");
     await as(page, "NW");
     await approveBtn(page).click();
-    assert.strictEqual((await wf(page, "INV-4226")).state, "done");
+    assert.strictEqual((await wf(page, "INV-4250")).state, "done");
+    await reopen(page, "INV-4226");
+    await approveBtn(page).click();
+    assert.strictEqual((await wf(page, "INV-4226")).state, "done", "a hold above the limit needs one approver");
   },
 
   async "payment run: proposer, approvers and releaser are different people"(b) {
@@ -443,7 +480,7 @@ const checks = {
     assert.strictEqual(await page.locator(".view[data-view=invoices] tbody tr:not(.more)").count(), 100);
     const [dl] = await Promise.all([page.waitForEvent("download"), page.locator(".view[data-view=invoices] [data-act=export-csv]").click()]);
     const text = require("fs").readFileSync(await dl.path(), "utf8");
-    assert.strictEqual(text.trim().split("\n").length, 299);
+    assert.strictEqual(text.trim().split("\n").length, 307);
   },
 };
 

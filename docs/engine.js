@@ -102,6 +102,41 @@
   /* two-way match (PO and invoice only): set by the buyer per PO line, allowed for services and non-stock items; stock always needs a goods receipt */
   const twoWay = l => l.match === "2-way" && ["Service", "Non-stock material"].includes(l.item_category);
   const andList = a => a.length === 1 ? a[0] : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+  const units = n => n === 1 ? `${n} unit` : `${n} units`;
+  /* one receipt view per PO: every goods receipt or service entry summed by line, net of goods returned (mirrors engine.merge_receipts) */
+  function mergeReceipts(data) {
+    const by = {}, rets = {}, cmp2 = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+    for (const g of data.goods_receipts.slice().sort((a, b) => cmp2(a.received_on, b.received_on) || cmp2(a.grn_number, b.grn_number))) (by[g.po_number] ||= []).push(g);
+    for (const r of (data.goods_returns || []).slice().sort((a, b) => cmp2(a.returned_on, b.returned_on) || cmp2(a.return_id, b.return_id))) (rets[r.po_number] ||= []).push(r);
+    const out = {};
+    for (const [po, gs] of Object.entries(by)) {
+      const got = {}, back = {};
+      for (const g of gs) for (const x of g.lines) got[x.line] = (got[x.line] || 0) + x.qty_received;
+      for (const r of rets[po] || []) back[r.line] = (back[r.line] || 0) + r.qty;
+      const last = gs[gs.length - 1];
+      out[po] = { grn_number: andList(gs.map(g => g.grn_number)), type: last.type, po_number: po, received_on: last.received_on, received_by: last.received_by,
+        lines: Object.keys(got).map(Number).sort((a, b) => a - b).map(ln => ({ line: ln, qty_received: got[ln] - (back[ln] || 0), qty_returned: back[ln] || 0 })),
+        receipts: gs.map(g => ({ grn_number: g.grn_number, received_on: g.received_on, received_by: g.received_by, lines: g.lines })), returns: rets[po] || [] };
+    }
+    return out;
+  }
+  /* credit and debit notes matched to an invoice line (mirrors engine.adjustments) */
+  function adjustments(data) {
+    const out = {};
+    for (const cn of data.credit_notes || []) {
+      if (!cn.invoice_id || !cn.line) continue;
+      const a = ((out[cn.invoice_id] ||= {})[cn.line] ||= { price: 0, qty: 0, docs: [] });
+      if (cn.qty) a.qty += cn.qty; else a.price = r2(a.price - cn.net);
+      a.docs.push(cn.credit_id);
+    }
+    return out;
+  }
+  function creditMatch(data, cn) {
+    if (cn.invoice_id) return { status: "Matched", invoice_id: cn.invoice_id, line: cn.line || null, text: cn.invoice_id + (cn.line ? `, line ${cn.line}` : "") };
+    const ref = normNo(cn.reference || ""), hit = ref ? data.invoices.find(i => i.vendor_id === cn.vendor_id && normNo(i.invoice_number) === ref) : null;
+    if (hit) return { status: "Matched", invoice_id: hit.invoice_id, line: null, text: hit.invoice_id };
+    return { status: "Unmatched", invoice_id: null, line: null, text: ref ? "Reference not found" : "No invoice reference" };
+  }
   const icRecord = (data, inv) => ((data.intercompany || {}).partner_records || []).find(x => x.document === inv.invoice_number) || null;
   const SAFE_DEFAULT = "under review. We will contact you if we need anything further";
   const SYMBOL = { EUR: "€", GBP: "£", USD: "$" };
@@ -160,7 +195,7 @@
 
   function Engine(data, cfg = config) {
     const c = cfg, vendors = Object.fromEntries(data.vendors.map(v => [v.vendor_id, v]));
-    const pos = Object.fromEntries(data.purchase_orders.map(p => [p.po_number, p])), receipts = Object.fromEntries(data.goods_receipts.map(x => [x.po_number, x]));
+    const pos = Object.fromEntries(data.purchase_orders.map(p => [p.po_number, p])), receipts = mergeReceipts(data), adj = adjustments(data);
     const today = data.company.as_of.slice(0, 10), watch = (data.watchlist || {}).entries || [], screened = {};
     function screen(v) {
       if (!screened[v.vendor_id]) {
@@ -179,6 +214,15 @@
       return finding(code, "critical", `${v.name} matches watch list entry ${e.entry_id} ${e.name} with a name similarity of ${g(s.score)}%. ${tail}`, value, { entry_id: e.entry_id, entry_name: e.name, score: s.score });
     }
 
+    const beforeOf = (inv, poNo) => data.invoices.filter(o => o.po_number === poNo && !["Rejected", "Cancelled"].includes(o.status)
+      && (cmp(o.received_date, inv.received_date) || cmp(o.invoice_id, inv.invoice_id)) < 0);
+    const billed = (inv, line) => inv.lines.filter(x => x.line === line).reduce((s, x) => s + x.qty, 0) - (adj[inv.invoice_id]?.[line]?.qty || 0);
+    function recurring(a, b) {
+      const po = pos[a.po_number || ""];
+      if (!po || a.po_number !== b.po_number || !a.service_period || !b.service_period || a.service_period === b.service_period) return false;
+      const rec = new Set(po.lines.filter(x => x.recurring).map(x => x.line));
+      return a.lines.some(l => rec.has(l.line)) && b.lines.some(l => rec.has(l.line));
+    }
     function duplicates(inv) {
       const v = vendors[inv.vendor_id] || {}, hits = [];
       for (const o of data.invoices) {
@@ -187,6 +231,7 @@
         const sameVat = !sameVendor && ov.vat_number && ov.vat_number === v.vat_number;
         const sameNo = normNo(o.invoice_number) === normNo(inv.invoice_number), sameAmt = Math.abs(o.gross - inv.gross) < 0.01;
         let reason;
+        if (sameVendor && sameAmt && !sameNo && recurring(o, inv)) continue;
         if (sameVendor && (sameNo || (sameAmt && Math.abs(days(o.invoice_date, inv.invoice_date)) <= c.DUP_WINDOW))) reason = sameNo ? "same invoice number" : `same amount within ${Math.round(c.DUP_WINDOW)} days`;
         else if (sameVat && sameNo && sameAmt) reason = `same invoice number and amount under supplier record ${o.vendor_id} with the same VAT number`;
         else continue;
@@ -253,9 +298,11 @@
         }
         for (const l of inv.lines) {
           const p = pl[l.line]; if (!p) continue;
-          const diff = (l.unit_price - p.unit_price) * l.qty, pct = (l.unit_price - p.unit_price) / p.unit_price, is2 = two.has(l.line);
+          let diff = (l.unit_price - p.unit_price) * l.qty, pct = (l.unit_price - p.unit_price) / p.unit_price;
+          const is2 = two.has(l.line), cr = adj[inv.invoice_id]?.[l.line]?.price || 0;
+          if (cr) { diff -= cr; pct = diff / (p.unit_price * l.qty); }
           if (pct > (is2 ? c.TWO_WAY_TOL_PCT : c.PRICE_TOL_PCT) || diff > (is2 ? c.TWO_WAY_TOL_ABS : c.PRICE_TOL_ABS)) {
-            const item = { line: l.line, po_price: p.unit_price, invoice_price: l.unit_price, pct: Math.round(pct * 1000) / 10, overcharge: r2(diff) };
+            const item = { line: l.line, po_price: p.unit_price, invoice_price: l.unit_price, pct: Math.round(pct * 1000) / 10, overcharge: r2(diff), credited: cr };
             if (is2) { issues2.push(item); val2 += diff; } else { issues.push(item); val += diff; }
           }
         }
@@ -275,9 +322,21 @@
         else if (!rec) { checks.RECEIPT_FOUND = "fail"; F.push(finding("NO_RECEIPT", "medium", `No ${kind} is recorded against ${po.po_number}.`, inv.gross, { receipt_type: kind })); }
         else {
           checks.RECEIPT_FOUND = "pass";
-          const got = Object.fromEntries(rec.lines.map(l => [l.line, l.qty_received])), q = []; let qv = 0;
-          for (const l of inv.lines) { if (two.has(l.line)) continue; const r = got[l.line] ?? 0; if (l.qty > r) { q.push({ line: l.line, invoiced: l.qty, received: r, excess: l.qty - r }); qv += (l.qty - r) * l.unit_price; } }
-          if (q.length) { checks.QTY_MATCH = "fail"; F.push(finding("QTY_VARIANCE", "medium", `Line ${q[0].line} bills ${q[0].invoiced} units, but ${rec.grn_number} records ${q[0].received} received.`, qv, { lines: q })); }
+          const got = Object.fromEntries(rec.lines.map(l => [l.line, l.qty_received])), back = Object.fromEntries(rec.lines.map(l => [l.line, l.qty_returned]));
+          const before = beforeOf(inv, po.po_number), q = []; let qv = 0;
+          for (const l of inv.lines) {
+            if (two.has(l.line)) continue;
+            const r = got[l.line] ?? 0, prior = before.reduce((s, o) => s + billed(o, l.line), 0), b = billed(inv, l.line), left = r - prior;
+            if (b > left) { q.push({ line: l.line, invoiced: b, received: r, returned: back[l.line] || 0, invoiced_before: prior, remaining: Math.max(left, 0), excess: b - Math.max(left, 0) }); qv += (b - Math.max(left, 0)) * l.unit_price; }
+          }
+          if (q.length) {
+            checks.QTY_MATCH = "fail";
+            const x = q[0];
+            let msg = `Line ${x.line} bills ${units(x.invoiced)}, but ${rec.grn_number} ${rec.receipts.length === 1 ? "records" : "record"} ${x.received} received`;
+            if (x.returned) msg += ` after ${x.returned} returned to the supplier (${rec.returns.filter(r => r.line === x.line).map(r => r.return_id).join(", ")})`;
+            if (x.invoiced_before) msg += `, and ${x.invoiced_before} ${x.invoiced_before === 1 ? "is" : "are"} already invoiced, so ${x.remaining} remain`;
+            F.push(finding("QTY_VARIANCE", "medium", msg + ".", qv, { lines: q, earlier: before.map(o => o.invoice_id), returns: rec.returns.map(r => r.return_id) }));
+          }
           else checks.QTY_MATCH = "pass";
         }
       }
@@ -321,14 +380,13 @@
     }
 
     function twoWayChecks(inv, po, pl, two, checks, F) {
-      const before = data.invoices.filter(o => o.po_number === po.po_number && !["Rejected", "Cancelled"].includes(o.status)
-        && (cmp(o.received_date, inv.received_date) || cmp(o.invoice_id, inv.invoice_id)) < 0);
+      const before = beforeOf(inv, po.po_number);
       const over = []; let val = 0;
       for (const l of inv.lines) {
         if (!two.has(l.line)) continue;
-        const prior = before.reduce((s, o) => s + o.lines.filter(x => x.line === l.line).reduce((t, x) => t + x.qty, 0), 0);
+        const prior = before.reduce((s, o) => s + billed(o, l.line), 0), b = billed(inv, l.line);
         const left = pl[l.line].qty - prior;
-        if (l.qty > left) { over.push({ line: l.line, ordered: pl[l.line].qty, invoiced_before: prior, remaining: Math.max(left, 0), invoiced: l.qty, excess: l.qty - Math.max(left, 0) }); val += (l.qty - Math.max(left, 0)) * l.unit_price; }
+        if (b > left) { over.push({ line: l.line, ordered: pl[l.line].qty, invoiced_before: prior, remaining: Math.max(left, 0), invoiced: b, excess: b - Math.max(left, 0) }); val += (b - Math.max(left, 0)) * l.unit_price; }
       }
       checks.PO_QTY_CHECK = over.length ? "fail" : "pass";
       if (over.length) {
@@ -779,11 +837,22 @@
         action = `Keep the price block and request a credit note for ${eur(p.value)}. If buyer ${buyer} confirms an agreed increase, release instead.`;
         draft = `To: ${name} accounts\nSubject: Price query, invoice ${rec.invoice_number}\n\nLine ${l.line} is billed at ${eur(l.invoice_price)} per unit; PO ${rec.po_number} agrees ${eur(l.po_price)}. Please send a credit note for ${eur(p.value)}.`;
       } else if (code === "QTY_VARIANCE") {
-        const gr = use("get_receipt", { po_number: rec.po_number }, "Check quantities received"), q = d.lines[0];
-        summary = `The invoice bills ${q.invoiced} units on line ${q.line}, but ${gr.grn_number} records ${q.received} received.`;
-        root = "A short delivery or a receipt not yet posted. Paying in full would pay for goods not received.";
-        action = `Keep the quantity block until goods-in posts the remaining ${q.excess} units, or request a credit note for ${eur(p.value)}.`;
-        draft = `To: Goods-in and ${buyer}\nSubject: Quantity check, ${rec.po_number}\n\n${gr.grn_number} shows ${q.received} units received against ${q.invoiced} invoiced. Please confirm whether a further delivery is due.`;
+        const gr = use("get_receipt", { po_number: rec.po_number }, "Check quantities received and returned"), q = d.lines[0];
+        const got = `${gr.grn_number} ${gr.receipts.length === 1 ? "records" : "record"} ${q.received} received${q.returned ? ` after ${q.returned} returned` : ""}`;
+        const done = q.invoiced_before ? `, and ${q.invoiced_before} ${q.invoiced_before === 1 ? "is" : "are"} already invoiced` : "";
+        summary = `The invoice bills ${units(q.invoiced)} on line ${q.line}, but ${got}${done ? `${done} on ${andList(d.earlier)}` : ""}.`;
+        related = (d.earlier || []).slice();
+        if (q.returned) {
+          root = "Goods were returned to the supplier after receipt, but the invoice still bills them. Paying in full would pay for goods we sent back.";
+          action = `Keep the quantity block. Raise a debit note for the ${q.excess} units returned (${eur(p.value)}) or ask the supplier for a credit note, then release the balance.`;
+        } else if (q.invoiced_before) {
+          root = "Earlier invoices on this PO already cover part of the quantity received. Paying in full would pay twice for the same goods.";
+          action = `Keep the quantity block. Ask the supplier to bill only the ${q.remaining} units not yet invoiced, or wait for goods-in to post the next delivery.`;
+        } else {
+          root = "A short delivery or a receipt not yet posted. Paying in full would pay for goods not received.";
+          action = `Keep the quantity block until goods-in posts the remaining ${q.excess} units, or request a credit note for ${eur(p.value)}.`;
+        }
+        draft = `To: Goods-in and ${buyer}\nSubject: Quantity check, ${rec.po_number}\n\n${got[0].toUpperCase() + got.slice(1)}${done}, against ${q.invoiced} invoiced now. Please confirm whether a further delivery is due.`;
         conf = 0.88;
       } else if (code === "NO_RECEIPT") {
         use("get_receipt", { po_number: rec.po_number }, "Confirm no receipt exists");
@@ -830,7 +899,8 @@
     const recommendation = RECOMMENDATION[code];
     trace.push({ type: "decide", note: `${recommendation}, owner ${route}` });
     const out = { mode: "offline", summary, root_cause: root, recommendation, route_to: route, recommended_action: action, confidence: conf, draft, trace, related };
-    out.approvals_required = (row.kind === "payment_request" && recommendation === "Approve urgent payment") || (row.kind === "invoice" && ge(rec) > cfg.DUAL_APPROVAL) ? 2 : 1;
+    /* two approvers only for decisions that move money or close the invoice: urgent payments, and releases or rejections above the limit. Holds need one. */
+    out.approvals_required = (row.kind === "payment_request" && recommendation === "Approve urgent payment") || (row.kind === "invoice" && ge(rec) > cfg.DUAL_APPROVAL && (RELEASE.includes(recommendation) || REJECT.includes(recommendation))) ? 2 : 1;
     out.low_confidence = conf < cfg.LOW_CONF;
     out.human_review_required = true;
     return out;
@@ -843,7 +913,9 @@
 
   /* ---------- payment proposal and AP position (mirrors engine.py) ---------- */
   function effect(row, decision) {
-    if (!row.findings.length || RELEASE.includes(decision)) return "payable";
+    if (!row.findings.length) return "payable";
+    /* a two-way invoice above the limit is never released without the requester's delivery confirmation */
+    if (RELEASE.includes(decision)) return row.findings.some(f => f.code === "NO_CONFIRMATION") ? "blocked" : "payable";
     return REJECT.includes(decision) ? "rejected" : "blocked";
   }
   const workday = (s, n) => n ? addWorkdays(s, n) : s;
@@ -946,7 +1018,9 @@
       inc.push({ invoice_id: inv.invoice_id, vendor_id: inv.vendor_id, gross: ge(inv), currency: inv.currency || "EUR", doc_gross: inv.gross, due_date: due, discount: disc, wht, paid: r2(ge(inv) - disc - wht), late: due < run, reissue: dec === "Reissue payment", void: "", early: isEarly, ...pm, value_date: workday(run, pm.value_days) });
     }
     const vin = new Set(inc.map(x => x.vendor_id));
-    const credits = (data.credit_notes || []).map(cn => ({ ...cn, state: cn.reference && vin.has(cn.vendor_id) ? "Applied" : !cn.reference ? "Held: no invoice reference" : "Carried to the next run with this supplier" }));
+    const incIds = new Set(inc.map(x => x.invoice_id));
+    const credits = (data.credit_notes || []).map(cn => ({ ...cn, state: cn.invoice_id ? (incIds.has(cn.invoice_id) ? "Applied" : `Held with ${cn.invoice_id} until it is paid`)
+      : cn.reference && vin.has(cn.vendor_id) ? "Applied" : !cn.reference ? "Held: no invoice reference" : "Carried to the next run with this supplier", match: creditMatch(data, cn) }));
     const sum = (a, k) => r2(a.reduce((s, x) => s + x[k], 0));
     const posIn = {};
     for (const x of inc) (posIn[x.vendor_id] ||= new Set()).add((data.invoices.find(i => i.invoice_id === x.invoice_id) || {}).po_number ?? null);
@@ -983,7 +1057,7 @@
     const total = r2(items.reduce((s, x) => s + x.paid, 0) + cn.reduce((s, c) => s + c.gross, 0) - pp.reduce((s, p) => s + p.applied, 0));
     const method = items.length ? items[0].method || "SEPA credit transfer" : "SEPA credit transfer", vd = items.length ? items[0].value_date || workday(run.run_date, 1) : run.run_date;
     const lines = items.map(x => `- Invoice ${inv[x.invoice_id].invoice_number} of ${fd(inv[x.invoice_id].invoice_date)}: ${eur(x.gross)}${x.discount ? `, less early payment discount ${eur(x.discount)}` : ""}${x.wht ? `, less withholding tax ${eur(x.wht)}` : ""}. Paid ${eur(x.paid)}.`)
-      .concat(cn.map(c => `- Credit note ${c.credit_number}: ${eur(c.gross)}.`), pp.map(p => `- Down payment ${p.prepay_id} cleared: ${eur(-p.applied)}.`));
+      .concat(cn.map(c => `- ${c.type || "Credit note"} ${c.credit_number}: ${eur(c.gross)}.`), pp.map(p => `- Down payment ${p.prepay_id} cleared: ${eur(-p.applied)}.`));
     const acct = (v.iban || v.bank_ref || "").slice(-4), co = data.company.name;
     return `To: accounts@${v.email_domain || ""}\nSubject: Remittance advice, payment run ${run.run_id}, ${co}\n\nDear ${v.name || vendorId},\n\nWe have paid ${eur(total)} to your account ending ${acct} by ${method.toLowerCase().replace("sepa", "SEPA").replace("swift", "SWIFT")}, value date ${fd(vd)}. The payment covers:\n\n${lines.join("\n")}\n\nTotal paid: ${eur(total)}.\n\nKind regards,\nAccounts payable, ${co}`;
   }
@@ -1058,6 +1132,6 @@
     };
   }
 
-  window.APEngine = Object.freeze({ Engine, runAll, triage, proposal, position, effect, scanInjection, config, DEFAULTS, CHECK_LABELS, FINDING_LABELS, BLOCK_REASONS,
+  window.APEngine = Object.freeze({ Engine, runAll, triage, proposal, position, effect, scanInjection, mergeReceipts, creditMatch, units, config, DEFAULTS, CHECK_LABELS, FINDING_LABELS, BLOCK_REASONS,
     RECOMMENDATION, RECOMMENDATIONS, RELEASE, REJECT, ROUTES, RANK, AGEING, SUPPLIER_SAFE, eur, money, fd, payMethod, remittance, paymentPractices, teamKpis, grir, earlyOffers, recoveries, icPosition, paymentFile, CAPTURE_FIELDS, addDays, days, similarity, ibanValid, bicValid, ge, twoWay });
 })();

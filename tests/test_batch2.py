@@ -32,7 +32,7 @@ def test_non_po_spend_follows_the_delegation_of_authority(data, rows, triage):
     assert not ok["findings"] and ok["checks"]["DOA_CHECK"] == "pass" and ok["checks"]["PO_FOUND"] == "skipped"
     assert [f["code"] for f in over["findings"]] == ["DOA_LIMIT"]
     a = triage(over)
-    assert a["route_to"] == "Department head" and a["recommendation"] == "Route for higher approval" and a["approvals_required"] == 2
+    assert a["route_to"] == "Department head" and a["recommendation"] == "Route for higher approval" and a["approvals_required"] == 1
 
 
 def test_higher_approval_clears_the_limit(data):

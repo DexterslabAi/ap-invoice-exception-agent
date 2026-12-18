@@ -2,7 +2,7 @@
 import pytest
 
 from ap_agent.agent import with_guardrails
-from ap_agent.engine import RECOMMENDATIONS, RELEASE
+from ap_agent.engine import RECOMMENDATIONS, REJECT, RELEASE, decision_effect
 from ap_agent.tools import TOOL_NAMES, APTools
 
 KEYS = {"mode", "summary", "root_cause", "recommendation", "route_to", "recommended_action", "confidence", "draft", "trace",
@@ -38,10 +38,22 @@ def test_guardrail_overrides_an_unsafe_release(flagged):
     assert out["recommendation"] not in RELEASE and "guardrail_note" in out
 
 
-def test_large_invoices_need_two_approvers(rows, triage):
+def test_large_releases_and_rejections_need_two_approvers_holds_need_one(rows, triage):
+    seen = set()
     for r in rows:
         if r["findings"] and r["kind"] == "invoice":
-            assert triage(r)["approvals_required"] == (2 if r["record"]["gross"] > 10000 else 1)
+            out = triage(r)
+            moves = out["recommendation"] in RELEASE | REJECT
+            assert out["approvals_required"] == (2 if r["record"]["gross"] > 10000 and moves else 1)
+            seen.add((r["record"]["gross"] > 10000, moves))
+    assert (True, False) in seen and (True, True) in seen   # a large hold needs one approver, a large release or rejection two
+
+
+def test_release_is_never_recommended_without_delivery_confirmation(flagged):
+    r = flagged["NO_CONFIRMATION"][0]
+    out = with_guardrails(r, {"recommendation": "Release for payment", "confidence": 0.95})
+    assert out["recommendation"] not in RELEASE and "confirmed delivery" in out["guardrail_note"]
+    assert decision_effect(r, "Release for payment") == "blocked"
 
 
 def test_bank_mismatch_uses_the_master_callback_number(flagged, triage, data):

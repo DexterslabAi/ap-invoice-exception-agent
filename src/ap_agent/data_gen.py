@@ -572,6 +572,7 @@ def build_dataset(seed: int = SEED) -> dict:
                          "nonpo_approvals": [{"by": "Niamh Walsh", "role": "Financial controller", "on": iso(on + timedelta(days=4))}],
                          "due_date": iso(on + timedelta(days=30)), "status": "Open", "fx_rate": 1.0, "gross_eur": amt})
     two_way_invoices(vendors, V, pos, invoices, payment_runs, make_po, make_invoice, new_id)
+    goods_returns = audit_invoices(V, invoices, payment_runs, credit_notes, make_po, make_receipt, make_invoice, new_id)
     intercompany = {
         "netting_date": "2026-11-30", "netting_centre": "Group treasury, monthly netting",
         "partner_records": [{"entity": "NL01", "document": "HFBV-26-0418", "amount": 18200.00}, {"entity": "NL01", "document": "HFBV-26-0447", "amount": 9540.00}],
@@ -596,7 +597,7 @@ def build_dataset(seed: int = SEED) -> dict:
     plant["capture"].update({"invoice_number": 0.71, "gross": 0.58})
 
     return {
-        "company": dict(COMPANY), "people": dict(PEOPLE), "vendors": vendors, "purchase_orders": pos, "goods_receipts": receipts,
+        "company": dict(COMPANY), "people": dict(PEOPLE), "vendors": vendors, "purchase_orders": pos, "goods_receipts": receipts, "goods_returns": goods_returns,
         "invoices": invoices, "credit_notes": credit_notes, "vendor_changes": vendor_changes, "payment_runs": payment_runs,
         "payment_requests": payment_requests, "supplier_queries": supplier_queries, "intercompany": intercompany, "company_codes": company_codes, "prepayments": prepayments, "watchlist": json.loads(json.dumps(WATCHLIST)),
         "doa": json.loads(json.dumps(DOA)), "fx_rates": json.loads(json.dumps(FX_RATES)),
@@ -640,10 +641,11 @@ def two_way_invoices(vendors, V, pos, invoices, payment_runs, make_po, make_invo
         {"line": 1, "sku": "SV-HV12", "description": "Planned maintenance, HVAC and refrigeration, monthly fee", "qty": 12, "unit_price": 2450.00, "item_category": "Service"},
         {"line": 2, "sku": "SV-CL01", "description": "Reactive call-out labour, per hour", "qty": 120, "unit_price": 78.00, "item_category": "Service"}],
         "Orla Keane", "Sinead Murphy", "CC-410 Facilities")
-    inv2("V-1021", tfm, date(2026, 9, 30), "TFM-2026-0930", "2026-10-02", [(1, 1, 2450.00), (2, 14, 78.00)], paid="2026-10-29")
-    inv2("V-1021", tfm, date(2026, 10, 31), "TFM-2026-1031", "2026-11-03", [(1, 1, 2450.00), (2, 22, 78.00)], confirmed=("Sinead Murphy", "2026-11-04"), paid="2026-11-19")
+    tfm["lines"][0]["recurring"] = "Monthly"
+    inv2("V-1021", tfm, date(2026, 9, 30), "TFM-2026-0930", "2026-10-02", [(1, 1, 2450.00), (2, 14, 78.00)], paid="2026-10-29")["service_period"] = "2026-09"
+    inv2("V-1021", tfm, date(2026, 10, 31), "TFM-2026-1031", "2026-11-03", [(1, 1, 2450.00), (2, 22, 78.00)], confirmed=("Sinead Murphy", "2026-11-04"), paid="2026-11-19")["service_period"] = "2026-10"
     # Call-out rate billed 1.6% above the PO: inside the three-way tolerance, outside the tighter two-way tolerance.
-    inv2("V-1021", tfm, date(2026, 11, 24), "TFM-2026-1124", "2026-11-25", [(1, 1, 2450.00), (2, 18, 79.25)])
+    inv2("V-1021", tfm, date(2026, 11, 24), "TFM-2026-1124", "2026-11-25", [(1, 1, 2450.00), (2, 18, 79.25)])["service_period"] = "2026-11"
     # Non-stock electrical consumables: the second invoice takes the fuses past the quantity ordered.
     cop = po2("V-1003", date(2026, 10, 6), [
         {"line": 1, "sku": "EL-071", "description": "Assorted fuses, box of 10", "qty": 50, "unit_price": 14.20, "item_category": "Non-stock material"},
@@ -677,6 +679,76 @@ def two_way_invoices(vendors, V, pos, invoices, payment_runs, make_po, make_invo
         for ln in p["lines"]:
             ln.setdefault("item_category", ITEM_CATEGORY.get(V[p["vendor_id"]]["category"], "Non-stock material"))
             ln.setdefault("match", "3-way")
+
+
+def audit_invoices(V, invoices, payment_runs, credit_notes, make_po, make_receipt, make_invoice, new_id) -> list:
+    """3.7 cases from the SME audit: cumulative three-way match over several receipts, a recurring monthly fee billed at the
+    same amount each month, a price variance cleared by a matched credit note, and goods returned to the supplier (one with
+    a debit note raised by AP, one still to be raised). Returns the goods returns register."""
+    def po_(vid, on, lines, **kw):
+        po = make_po(vid, on, lines=[{"match": "3-way", **x} for x in lines])
+        po.update(kw)
+        return po
+
+    def grn(po, on, qty):
+        g = make_receipt(po, on)
+        for x in g["lines"]:
+            x["qty_received"] = qty[x["line"]]
+        return g
+
+    def inv_(vid, po, on, number, received, lines, paid=None, **kw):
+        i = make_invoice(vid, po, on, invoice_number=number, received_date=received,
+                         lines=[{"line": n, "description": next(x["description"] for x in po["lines"] if x["line"] == n), "qty": q, "unit_price": u} for n, q, u in lines])
+        i.update({"invoice_id": new_id(), "due_date": iso(on + timedelta(days=i["payment_terms_days"])), "status": "Open", "fx_rate": 1.0, "gross_eur": i["gross"], **kw})
+        if paid:
+            run = next(r for r in payment_runs if r["run_date"] == paid)
+            run["items"].append({"invoice_id": i["invoice_id"], "vendor_id": vid, "gross": i["gross"], "discount": 0.0, "paid": i["gross"]})
+            run["total"] = round(sum(x["paid"] for x in run["items"]), 2)
+            i.update({"status": "Paid", "paid_on": paid, "payment_run": run["run_id"], "discount_taken": 0.0})
+        return i
+
+    # Cumulative three-way match: two deliveries of cartons. The first delivery is invoiced and paid; the second invoice bills
+    # more than the second delivery, although it is less than everything received to date.
+    ctn = po_("V-1001", date(2026, 10, 2), [{"line": 1, "sku": "PK-310", "description": "Shipping carton, printed, 12 x 500g", "qty": 4000, "unit_price": 0.86}])
+    grn(ctn, date(2026, 10, 20), {1: 2400})
+    inv_("V-1001", ctn, date(2026, 10, 21), "01-78115", "2026-10-22", [(1, 2400, 0.86)], paid="2026-11-19")
+    grn(ctn, date(2026, 11, 18), {1: 1000})
+    inv_("V-1001", ctn, date(2026, 11, 20), "01-79342", "2026-11-23", [(1, 1600, 0.86)])
+    # Split delivery: labels delivered in two parts and invoiced once for the full quantity. Clean.
+    lab = po_("V-1009", date(2026, 10, 28), [{"line": 1, "sku": "LB-220", "description": "Front labels, oat bar 500g, roll of 2,000", "qty": 60, "unit_price": 38.50}])
+    grn(lab, date(2026, 11, 5), {1: 36})
+    grn(lab, date(2026, 11, 16), {1: 24})
+    inv_("V-1009", lab, date(2026, 11, 18), "09-44871", "2026-11-19", [(1, 60, 38.50)])
+    # Recurring monthly fee: the same amount every month is a separate charge for a new service period, not a duplicate.
+    mps = po_("V-1007", date(2026, 9, 22), [{"line": 1, "sku": "SV-MPS1", "description": "Managed print service, monthly fee", "qty": 12, "unit_price": 1150.00,
+                                             "item_category": "Service", "match": "2-way", "recurring": "Monthly"}],
+              buyer="Tomasz Nowak", requested_by="Sinead Murphy", cost_centre="CC-510 IT", approved_by="Niamh Walsh")
+    inv_("V-1007", mps, date(2026, 10, 1), "KIT-MPS-2610", "2026-10-02", [(1, 1, 1150.00)], paid="2026-10-29", service_period="2026-10")
+    inv_("V-1007", mps, date(2026, 11, 2), "KIT-MPS-2611", "2026-11-03", [(1, 1, 1150.00)], service_period="2026-11")
+    # Price variance cleared by a credit note the supplier issued against the invoice line. Paid net of the credit.
+    rail = po_("V-1005", date(2026, 10, 12), [{"line": 1, "sku": "ST-220", "description": "Stainless handrail section, 2m", "qty": 20, "unit_price": 186.00}])
+    grn(rail, date(2026, 10, 27), {1: 20})
+    pv = inv_("V-1005", rail, date(2026, 10, 30), "SSF-26-1187", "2026-11-02", [(1, 20, 198.00)])
+    credit_notes.append({"credit_id": "CN-7004", "vendor_id": "V-1005", "credit_number": "SSF-CN-0412", "date": "2026-11-18", "reference": pv["invoice_number"],
+                         "reason": "Price correction to the PO price, handrail sections", "net": -240.00, "vat": -55.20, "gross": -295.20,
+                         "invoice_id": pv["invoice_id"], "po_number": rail["po_number"], "line": 1})
+    # Goods returned to the supplier after receipt. AP raised a debit note for the returned bags, so the invoice matches net of it.
+    oats = po_("V-1004", date(2026, 9, 30), [{"line": 1, "sku": "RM-640", "description": "Jumbo rolled oats, 25kg", "qty": 200, "unit_price": 24.80}])
+    g1 = grn(oats, date(2026, 10, 14), {1: 200})
+    oi = inv_("V-1004", oats, date(2026, 10, 16), "04-73318", "2026-10-19", [(1, 200, 24.80)])
+    credit_notes.append({"credit_id": "DN-9001", "type": "Debit note", "vendor_id": "V-1004", "credit_number": "DN-9001", "date": "2026-10-21", "reference": oi["invoice_number"],
+                         "reason": "Return RTV-3001: 20 bags damaged in transit", "net": -496.00, "vat": 0.0, "gross": -496.00,
+                         "invoice_id": oi["invoice_id"], "po_number": oats["po_number"], "line": 1, "qty": 20, "return_id": "RTV-3001", "raised_by": "Ciara Moran"})
+    # Goods returned with no debit note yet: the invoice still bills the returned boxes.
+    tips = po_("V-1011", date(2026, 10, 26), [{"line": 1, "sku": "LB-412", "description": "Pipette tips 1000ul, box of 960", "qty": 40, "unit_price": 52.00}])
+    g2 = grn(tips, date(2026, 11, 10), {1: 40})
+    inv_("V-1011", tips, date(2026, 11, 11), "HLC-2026-4519", "2026-11-16", [(1, 40, 52.00)])
+    return [
+        {"return_id": "RTV-3001", "po_number": oats["po_number"], "grn_number": g1["grn_number"], "vendor_id": "V-1004", "line": 1, "description": "Jumbo rolled oats, 25kg",
+         "qty": 20, "returned_on": "2026-10-20", "reason": "Damaged in transit, bags split", "returned_by": "Goods-in, Warehouse A"},
+        {"return_id": "RTV-3002", "po_number": tips["po_number"], "grn_number": g2["grn_number"], "vendor_id": "V-1011", "line": 1, "description": "Pipette tips 1000ul, box of 960",
+         "qty": 6, "returned_on": "2026-11-17", "reason": "Sterile seal broken, returned for credit", "returned_by": "Goods-in, Cork"},
+    ]
 
 
 def build_queries(invoices: list, payment_runs: list, S: dict, V: dict) -> list:

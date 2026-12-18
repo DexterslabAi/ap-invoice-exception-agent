@@ -1,6 +1,6 @@
 """Excel import and export in the layout the web app accepts.
 
-Sheets: Vendors, PurchaseOrders, Receipts, Invoices, CreditNotes, VendorChanges, BankReturns, PaymentRequests,
+Sheets: Vendors, PurchaseOrders, Receipts, GoodsReturns, Invoices, CreditNotes, VendorChanges, BankReturns, PaymentRequests,
 SupplierQueries, SupplierStatements and Prepayments.
 Order, receipt and invoice lines are one row per line, with header fields
 repeated on each row. The web app also accepts the Invoices sheet on its own as
@@ -15,13 +15,14 @@ from openpyxl.styles import Font, PatternFill
 
 VENDOR_COLS = ["vendor_id", "name", "country", "category", "vat_number", "vat_treatment", "bank_ref", "bank_last_changed", "payment_terms",
                "receipt_type", "contact_phone_on_file", "wht_rate", "wht_certificate_expiry", "currency", "iban", "bic", "email_domain", "intercompany"]
-PO_COLS = ["po_number", "vendor_id", "buyer", "cost_centre", "created", "currency", "line", "sku", "description", "qty", "unit_price", "item_category", "match", "requested_by"]
+PO_COLS = ["po_number", "vendor_id", "buyer", "cost_centre", "created", "currency", "line", "sku", "description", "qty", "unit_price", "item_category", "match", "requested_by", "recurring"]
 REC_COLS = ["grn_number", "type", "po_number", "received_on", "received_by", "line", "qty_received"]
+RTV_COLS = ["return_id", "vendor_id", "po_number", "grn_number", "line", "description", "qty", "returned_on", "reason", "returned_by"]
 INV_COLS = ["invoice_id", "invoice_number", "vendor_id", "po_number", "invoice_date", "received_date", "payment_terms_days", "bank_ref", "vat_rate", "vat",
             "status", "paid_on", "processed_by", "note_on_invoice", "currency", "non_po_category", "cost_centre", "nonpo_approved_by", "nonpo_approver_role",
             "nonpo_approved_on", "company_code", "channel", "capture_confidence", "line", "description", "qty", "unit_price",
-            "confirmed_by", "confirmed_on"]
-CN_COLS = ["credit_id", "vendor_id", "credit_number", "date", "reference", "reason", "net", "vat", "gross"]
+            "confirmed_by", "confirmed_on", "service_period"]
+CN_COLS = ["credit_id", "vendor_id", "credit_number", "date", "reference", "reason", "net", "vat", "gross", "type", "invoice_id", "po_number", "line", "qty", "return_id", "raised_by"]
 VC_COLS = ["change_id", "vendor_id", "field", "old_value", "new_value", "source", "requested_by", "requested_on", "callback_by", "callback_on",
            "number_called", "callback_confirmed", "approved_by", "approved_on", "status", "new_iban", "new_bic"]
 RET_COLS = ["return_id", "invoice_id", "run_id", "returned_on", "reason_code", "reason", "amount", "message"]
@@ -59,10 +60,11 @@ def export_template(data: dict, path: Path) -> None:
     wb = Workbook()
     sheets = [
         ("Vendors", VENDOR_COLS, [_vendor_row(v) for v in data["vendors"]]),
-        ("PurchaseOrders", PO_COLS, [[p.get(c, "EUR") for c in PO_COLS[:6]] + [x.get(c) for c in PO_COLS[6:13]] + [p.get("requested_by")] for p in data["purchase_orders"] for x in p["lines"]]),
+        ("PurchaseOrders", PO_COLS, [[p.get(c, "EUR") for c in PO_COLS[:6]] + [x.get(c) for c in PO_COLS[6:13]] + [p.get("requested_by"), x.get("recurring")] for p in data["purchase_orders"] for x in p["lines"]]),
         ("Receipts", REC_COLS, [[g[c] for c in REC_COLS[:5]] + [x["line"], x["qty_received"]] for g in data["goods_receipts"] for x in g["lines"]]),
+        ("GoodsReturns", RTV_COLS, [[r.get(k) for k in RTV_COLS] for r in data.get("goods_returns", [])]),
         ("Invoices", INV_COLS, [_inv_head(i) + [x["line"], x["description"], x["qty"], x["unit_price"]]
-                                    + [(i.get("delivery_confirmation") or {}).get("by"), (i.get("delivery_confirmation") or {}).get("on")] for i in data["invoices"] for x in i["lines"]]),
+                                    + [(i.get("delivery_confirmation") or {}).get("by"), (i.get("delivery_confirmation") or {}).get("on"), i.get("service_period")] for i in data["invoices"] for x in i["lines"]]),
         ("CreditNotes", CN_COLS, [[c.get(k) for k in CN_COLS] for c in data.get("credit_notes", [])]),
         ("VendorChanges", VC_COLS, [_vc_row(c) for c in data.get("vendor_changes", [])]),
         ("BankReturns", RET_COLS, [[i["invoice_id"] if k == "invoice_id" else i["payment_return"].get(k) for k in RET_COLS] for i in data["invoices"] if i.get("payment_return")]),
@@ -116,7 +118,8 @@ def load_workbook_data(path: Path, base: dict) -> dict:
         p = pos.setdefault(r["po_number"], {k: r[k] for k in PO_COLS[:5]} | {"currency": s(r.get("currency")) or "EUR", "status": "Open", "approved_by": "", "lines": [],
                                                                        **({"requested_by": s(r["requested_by"])} if r.get("requested_by") else {})})
         p["lines"].append({k: r[k] for k in PO_COLS[6:11]} | {"item_category": s(r.get("item_category")) or "Non-stock material",
-                                                              "match": "2-way" if s(r.get("match")).replace(" ", "").lower() in ("2-way", "2way", "two-way") else "3-way"})
+                                                              "match": "2-way" if s(r.get("match")).replace(" ", "").lower() in ("2-way", "2way", "two-way") else "3-way",
+                                                              **({"recurring": s(r["recurring"])} if r.get("recurring") else {})})
     for r in rows("Receipts"):
         g = recs.setdefault(r["grn_number"], {k: r[k] for k in REC_COLS[:5]} | {"lines": []})
         g["lines"].append({"line": r["line"], "qty_received": r["qty_received"]})
@@ -128,6 +131,8 @@ def load_workbook_data(path: Path, base: dict) -> dict:
             i.update({"non_po_category": r["non_po_category"], "cost_centre": r.get("cost_centre"),
                       "nonpo_approvals": [{"by": r["nonpo_approved_by"], "role": r.get("nonpo_approver_role"), "on": s(r.get("nonpo_approved_on"))}] if r.get("nonpo_approved_by") else []})
         i["lines"].append({k: r[k] for k in ("line", "description", "qty", "unit_price")})
+        if r.get("service_period"):
+            i["service_period"] = s(r["service_period"])
         if r.get("confirmed_by"):
             i["delivery_confirmation"] = {"by": s(r["confirmed_by"]), "role": base.get("people", {}).get(s(r["confirmed_by"]), ""), "on": s(r.get("confirmed_on"))[:10]}
     from datetime import date, timedelta
@@ -156,5 +161,6 @@ def load_workbook_data(path: Path, base: dict) -> dict:
                             for r in rows("Prepayments")], "watchlist": base.get("watchlist"), "doa": base.get("doa"), "fx_rates": base.get("fx_rates"),
             "intercompany": base.get("intercompany"), "company_codes": base.get("company_codes"),
             "payment_requests": reqs, "vendors": vendors, "purchase_orders": list(pos.values()),
-            "goods_receipts": list(recs.values()), "invoices": list(invs.values()), "credit_notes": [{k: r.get(k) for k in CN_COLS} for r in rows("CreditNotes")],
+            "goods_receipts": list(recs.values()), "invoices": list(invs.values()), "credit_notes": [{k: r.get(k) for k in CN_COLS if k in CN_COLS[:9] or r.get(k) not in (None, "")} for r in rows("CreditNotes")],
+            "goods_returns": [{k: (s(r.get(k))[:10] if k == "returned_on" else r.get(k)) for k in RTV_COLS} for r in rows("GoodsReturns")],
             "vendor_changes": changes}

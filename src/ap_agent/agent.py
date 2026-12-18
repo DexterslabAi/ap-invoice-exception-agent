@@ -14,7 +14,7 @@ import json
 import os
 import re
 
-from .engine import DEFAULTS, FINDING_LABELS, RECOMMENDATION, RECOMMENDATIONS, RELEASE, ROUTES, eur, fd, money
+from .engine import DEFAULTS, FINDING_LABELS, RECOMMENDATION, RECOMMENDATIONS, REJECT, RELEASE, ROUTES, and_list, eur, fd, money, units
 from .tools import TOOL_SCHEMAS, APTools
 
 DEFAULT_MODEL = os.getenv("AP_AGENT_MODEL", "claude-sonnet-5-5")
@@ -49,6 +49,9 @@ def with_guardrails(row: dict, out: dict, config: dict | None = None) -> dict:
     if out["recommendation"] in RELEASE and codes & {"BANK_MISMATCH", "DUPLICATE", "PROMPT_INJECTION", "SANCTIONS_HIT", "PAYMENT_RETURNED"}:
         out["guardrail_note"] = "Release replaced: a bank, duplicate, screening or text control failed"
         out["recommendation"] = RECOMMENDATION[row["findings"][0]["code"]]
+    if out["recommendation"] in RELEASE and "NO_CONFIRMATION" in codes:
+        out["guardrail_note"] = "Release replaced: the requester has not confirmed delivery"
+        out["recommendation"] = RECOMMENDATION[row["findings"][0]["code"]]
     if out["recommendation"] == "Approve urgent payment" and codes - {"URGENT_READY"}:
         out["guardrail_note"] = "Approval replaced: a payment request control failed"
         out["recommendation"] = RECOMMENDATION[row["findings"][0]["code"]]
@@ -56,7 +59,9 @@ def with_guardrails(row: dict, out: dict, config: dict | None = None) -> dict:
     if out["recommendation"] == "Send reply" and codes & {"QUERY_SENDER", "QUERY_BANK_CHANGE"}:
         out["guardrail_note"] = "Reply replaced: the sender is not verified or the message asks for a bank change"
         out["recommendation"] = RECOMMENDATION[row["findings"][0]["code"]]
-    out["approvals_required"] = 2 if (row["kind"] == "payment_request" and out["recommendation"] == "Approve urgent payment") or (row["kind"] == "invoice" and rec.get("gross_eur", rec["gross"]) > c["DUAL_APPROVAL"]) else 1
+    # two approvers only for decisions that move money or close the invoice: urgent payments, and releases or rejections above the limit. Holds need one.
+    big = row["kind"] == "invoice" and rec.get("gross_eur", rec["gross"]) > c["DUAL_APPROVAL"]
+    out["approvals_required"] = 2 if (row["kind"] == "payment_request" and out["recommendation"] == "Approve urgent payment") or (big and out["recommendation"] in RELEASE | REJECT) else 1
     out["low_confidence"] = out["confidence"] < c["LOW_CONF"]
     out["human_review_required"] = True
     return out
@@ -370,12 +375,22 @@ class OfflineAgent:
                 draft = f"To: {name} accounts\nSubject: Price query, invoice {rec['invoice_number']}\n\nLine {ln['line']} is billed at {eur(ln['invoice_price'])} per unit; PO {rec['po_number']} agrees {eur(ln['po_price'])}. Please send a credit note for {eur(p['value'])}."
                 conf = 0.9
             elif code == "QTY_VARIANCE":
-                g = use("get_receipt", {"po_number": rec["po_number"]}, "Check quantities received")
+                g = use("get_receipt", {"po_number": rec["po_number"]}, "Check quantities received and returned")
                 q = d["lines"][0]
-                summary = f"The invoice bills {q['invoiced']} units on line {q['line']}, but {g['grn_number']} records {q['received']} received."
-                root = "A short delivery or a receipt not yet posted. Paying in full would pay for goods not received."
-                action = f"Keep the quantity block until goods-in posts the remaining {q['excess']} units, or request a credit note for {eur(p['value'])}."
-                draft = f"To: Goods-in and {buyer}\nSubject: Quantity check, {rec['po_number']}\n\n{g['grn_number']} shows {q['received']} units received against {q['invoiced']} invoiced. Please confirm whether a further delivery is due."
+                got = f"{g['grn_number']} {'records' if len(g['receipts']) == 1 else 'record'} {q['received']} received" + (f" after {q['returned']} returned" if q["returned"] else "")
+                done = f", and {q['invoiced_before']} {'is' if q['invoiced_before'] == 1 else 'are'} already invoiced" if q["invoiced_before"] else ""
+                summary = f"The invoice bills {units(q['invoiced'])} on line {q['line']}, but {got}" + (f"{done} on {and_list(d['earlier'])}" if done else "") + "."
+                related = list(d.get("earlier") or [])
+                if q["returned"]:
+                    root = "Goods were returned to the supplier after receipt, but the invoice still bills them. Paying in full would pay for goods we sent back."
+                    action = f"Keep the quantity block. Raise a debit note for the {q['excess']} units returned ({eur(p['value'])}) or ask the supplier for a credit note, then release the balance."
+                elif q["invoiced_before"]:
+                    root = "Earlier invoices on this PO already cover part of the quantity received. Paying in full would pay twice for the same goods."
+                    action = f"Keep the quantity block. Ask the supplier to bill only the {q['remaining']} units not yet invoiced, or wait for goods-in to post the next delivery."
+                else:
+                    root = "A short delivery or a receipt not yet posted. Paying in full would pay for goods not received."
+                    action = f"Keep the quantity block until goods-in posts the remaining {q['excess']} units, or request a credit note for {eur(p['value'])}."
+                draft = f"To: Goods-in and {buyer}\nSubject: Quantity check, {rec['po_number']}\n\n{got[0].upper() + got[1:]}{done}, against {q['invoiced']} invoiced now. Please confirm whether a further delivery is due."
                 conf = 0.88
             elif code == "NO_RECEIPT":
                 use("get_receipt", {"po_number": rec["po_number"]}, "Confirm no receipt exists")
