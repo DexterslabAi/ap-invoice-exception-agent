@@ -14,20 +14,20 @@ from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Font, PatternFill
 
 VENDOR_COLS = ["vendor_id", "name", "country", "category", "vat_number", "vat_treatment", "bank_ref", "bank_last_changed", "payment_terms",
-               "receipt_type", "contact_phone_on_file", "wht_rate", "wht_certificate_expiry", "currency", "iban", "bic", "email_domain", "intercompany"]
+               "receipt_type", "contact_phone_on_file", "wht_rate", "wht_certificate_expiry", "currency", "iban", "bic", "email_domain", "intercompany", "rct_contract", "rct_rate"]
 PO_COLS = ["po_number", "vendor_id", "buyer", "cost_centre", "created", "currency", "line", "sku", "description", "qty", "unit_price", "item_category", "match", "requested_by", "recurring"]
 REC_COLS = ["grn_number", "type", "po_number", "received_on", "received_by", "line", "qty_received"]
 RTV_COLS = ["return_id", "vendor_id", "po_number", "grn_number", "line", "description", "qty", "returned_on", "reason", "returned_by"]
 INV_COLS = ["invoice_id", "invoice_number", "vendor_id", "po_number", "invoice_date", "received_date", "payment_terms_days", "bank_ref", "vat_rate", "vat",
             "status", "paid_on", "processed_by", "note_on_invoice", "currency", "non_po_category", "cost_centre", "nonpo_approved_by", "nonpo_approver_role",
             "nonpo_approved_on", "company_code", "channel", "capture_confidence", "line", "description", "qty", "unit_price",
-            "confirmed_by", "confirmed_on", "service_period"]
+            "confirmed_by", "confirmed_on", "service_period", "relevant_contract"]
 CN_COLS = ["credit_id", "vendor_id", "credit_number", "date", "reference", "reason", "net", "vat", "gross", "type", "invoice_id", "po_number", "line", "qty", "return_id", "raised_by"]
 VC_COLS = ["change_id", "vendor_id", "field", "old_value", "new_value", "source", "requested_by", "requested_on", "callback_by", "callback_on",
-           "number_called", "callback_confirmed", "approved_by", "approved_on", "status", "new_iban", "new_bic"]
+           "number_called", "callback_confirmed", "approved_by", "approved_on", "status", "new_iban", "new_bic", "vop_result", "vop_name", "vop_on"]
 RET_COLS = ["return_id", "invoice_id", "run_id", "returned_on", "reason_code", "reason", "amount", "message"]
 PRQ_COLS = ["request_id", "vendor_id", "invoice_id", "invoice_number", "gross", "bank_ref", "requested_by", "requester_email", "channel", "requested_on",
-            "value_date", "status", "reason"]
+            "value_date", "status", "reason", "vop_result", "vop_name", "vop_on"]
 SQ_COLS = ["query_id", "vendor_id", "from_name", "from_email", "channel", "received_on", "subject", "body", "status"]
 SST_COLS = ["query_id", "invoice_number", "invoice_date", "amount"]
 PP_COLS = ["prepay_id", "vendor_id", "po_number", "amount", "paid_on", "run_id", "status", "reason"]
@@ -42,12 +42,23 @@ def _safe(v):
 
 def _vendor_row(v: dict) -> list:
     w = v.get("wht") or {}
-    return [v.get(c) for c in VENDOR_COLS[:11]] + [w.get("rate"), w.get("certificate_expiry"), v.get("currency", "EUR"), v.get("iban"), v.get("bic"), v.get("email_domain"), v.get("intercompany")]
+    return [v.get(c) for c in VENDOR_COLS[:11]] + [w.get("rate"), w.get("certificate_expiry"), v.get("currency", "EUR"), v.get("iban"), v.get("bic"), v.get("email_domain"), v.get("intercompany"),
+                                                     (v.get("rct") or {}).get("contract_id"), (v.get("rct") or {}).get("rate")]
+
+
+def _vop_cells(c: dict) -> list:
+    x = c.get("vop") or {}
+    return [x.get("result"), x.get("name_returned"), x.get("checked_on")]
+
+
+def _vop_of(r: dict) -> dict:
+    return {"vop": {"result": str(r["vop_result"]), "name_returned": r.get("vop_name") or None, "checked_on": str(r.get("vop_on") or "")[:10]} if r.get("vop_result") else None}
 
 
 def _vc_row(c: dict) -> list:
     cb = c.get("callback") or {}
-    return [c.get(k) for k in VC_COLS[:8]] + [cb.get("by"), cb.get("on"), cb.get("number_called"), "Y" if cb.get("confirmed") else "", c.get("approved_by"), c.get("approved_on"), c["status"], c.get("new_iban"), c.get("new_bic")]
+    return [c.get(k) for k in VC_COLS[:8]] + [cb.get("by"), cb.get("on"), cb.get("number_called"), "Y" if cb.get("confirmed") else "",
+                                              c.get("approved_by"), c.get("approved_on"), c["status"], c.get("new_iban"), c.get("new_bic"), *_vop_cells(c)]
 
 
 def _inv_head(i: dict) -> list:
@@ -64,11 +75,11 @@ def export_template(data: dict, path: Path) -> None:
         ("Receipts", REC_COLS, [[g[c] for c in REC_COLS[:5]] + [x["line"], x["qty_received"]] for g in data["goods_receipts"] for x in g["lines"]]),
         ("GoodsReturns", RTV_COLS, [[r.get(k) for k in RTV_COLS] for r in data.get("goods_returns", [])]),
         ("Invoices", INV_COLS, [_inv_head(i) + [x["line"], x["description"], x["qty"], x["unit_price"]]
-                                    + [(i.get("delivery_confirmation") or {}).get("by"), (i.get("delivery_confirmation") or {}).get("on"), i.get("service_period")] for i in data["invoices"] for x in i["lines"]]),
+                                    + [(i.get("delivery_confirmation") or {}).get("by"), (i.get("delivery_confirmation") or {}).get("on"), i.get("service_period"), i.get("relevant_contract")] for i in data["invoices"] for x in i["lines"]]),
         ("CreditNotes", CN_COLS, [[c.get(k) for k in CN_COLS] for c in data.get("credit_notes", [])]),
         ("VendorChanges", VC_COLS, [_vc_row(c) for c in data.get("vendor_changes", [])]),
         ("BankReturns", RET_COLS, [[i["invoice_id"] if k == "invoice_id" else i["payment_return"].get(k) for k in RET_COLS] for i in data["invoices"] if i.get("payment_return")]),
-        ("PaymentRequests", PRQ_COLS, [[c.get(k) for k in PRQ_COLS] for c in data.get("payment_requests", [])]),
+        ("PaymentRequests", PRQ_COLS, [[c.get(k) for k in PRQ_COLS[:13]] + _vop_cells(c) for c in data.get("payment_requests", [])]),
         ("SupplierQueries", SQ_COLS, [[q.get(k) for k in SQ_COLS] for q in data.get("supplier_queries", [])]),
         ("SupplierStatements", SST_COLS, [[q["query_id"]] + [s.get(k) for k in SST_COLS[1:]] for q in data.get("supplier_queries", []) for s in q.get("statement") or []]),
         ("Prepayments", PP_COLS, [[x.get(k) for k in PP_COLS] for x in data.get("prepayments", [])]),
@@ -110,6 +121,8 @@ def load_workbook_data(path: Path, base: dict) -> dict:
                                                     **({"intercompany": s(r["intercompany"])} if r.get("intercompany") else {})}
         v.update(parse_terms(s(r["payment_terms"]) or "NET30"))
         v.update({"bank_verified_by_callback": True, "status": "Active", "created_on": "", "wht": None})
+        if r.get("rct_contract"):
+            v["rct"] = {"contract_id": s(r["rct_contract"]), "rate": float(r.get("rct_rate") or 0.35), "notified_on": "", "description": ""}
         if r.get("wht_rate"):
             v["wht"] = {"type": "Royalties", "rate": float(r["wht_rate"]), "treaty_rate": 0.0, "certificate": "Certificate of residence", "certificate_expiry": s(r.get("wht_certificate_expiry"))}
         vendors.append(v)
@@ -131,6 +144,8 @@ def load_workbook_data(path: Path, base: dict) -> dict:
             i.update({"non_po_category": r["non_po_category"], "cost_centre": r.get("cost_centre"),
                       "nonpo_approvals": [{"by": r["nonpo_approved_by"], "role": r.get("nonpo_approver_role"), "on": s(r.get("nonpo_approved_on"))}] if r.get("nonpo_approved_by") else []})
         i["lines"].append({k: r[k] for k in ("line", "description", "qty", "unit_price")})
+        if r.get("relevant_contract"):
+            i["relevant_contract"] = s(r["relevant_contract"])
         if r.get("service_period"):
             i["service_period"] = s(r["service_period"])
         if r.get("confirmed_by"):
@@ -146,11 +161,11 @@ def load_workbook_data(path: Path, base: dict) -> dict:
     changes = [{**{k: r.get(k) for k in VC_COLS[:8]}, "callback": {"done": True, "by": r["callback_by"], "on": s(r.get("callback_on")), "number_called": r.get("number_called"),
                 "confirmed": s(r.get("callback_confirmed")).upper() in ("Y", "YES", "TRUE", "1")} if r.get("callback_by") else None,
                 "approved_by": r.get("approved_by"), "approved_on": r.get("approved_on"), "status": r["status"],
-                **({"new_iban": r["new_iban"], "new_bic": r.get("new_bic")} if r.get("new_iban") else {})} for r in rows("VendorChanges")]
+                **({"new_iban": r["new_iban"], "new_bic": r.get("new_bic")} if r.get("new_iban") else {}), **_vop_of(r)} for r in rows("VendorChanges")]
     for r in rows("BankReturns"):
         if r.get("invoice_id") in invs:
             invs[r["invoice_id"]]["payment_return"] = {k: (s(r.get(k)) if k != "amount" else float(r["amount"] or 0)) for k in RET_COLS if k != "invoice_id"}
-    reqs = [{k: (float(r[k] or 0) if k == "gross" else (r.get(k) or None) if k == "invoice_id" else s(r.get(k))) for k in PRQ_COLS} for r in rows("PaymentRequests")]
+    reqs = [{**{k: (float(r[k] or 0) if k == "gross" else (r.get(k) or None) if k == "invoice_id" else s(r.get(k))) for k in PRQ_COLS[:13]}, **_vop_of(r)} for r in rows("PaymentRequests")]
     sts: dict[str, list] = {}
     for r in rows("SupplierStatements"):
         sts.setdefault(s(r["query_id"]), []).append({"invoice_number": s(r["invoice_number"]), "invoice_date": s(r.get("invoice_date"))[:10], "amount": float(r["amount"] or 0)})

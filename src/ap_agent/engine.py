@@ -25,6 +25,7 @@ DEFAULTS = {
     "SCREEN_THRESHOLD": 0.8,    # name similarity at or above this is a potential watch list match
     "CAPTURE_MIN": 0.85,        # OCR field confidence below this needs a person to check the invoice image
     "EARLY_PAY_APR": 0.08,      # annual rate offered to suppliers for paying early (dynamic discounting)
+    "UDC_LIMIT": 50.0,          # unplanned delivery costs (lines not on the PO) accepted up to this net value per invoice, EUR
 }
 IE_VAT_RATES = (0.0, 0.09, 0.135, 0.23)
 RANK = {"critical": 4, "high": 3, "medium": 2, "low": 1}
@@ -41,16 +42,18 @@ CHECK_LABELS = {
         "RETURN_CHECK": "No returned payment outstanding", "SANCTIONS_CHECK": "Supplier clear of watch list screening",
         "CURRENCY_CHECK": "Currency matches the PO and supplier master", "DOA_CHECK": "Non-PO spend approved within delegated authority",
         "CAPTURE_CHECK": "Captured fields above the confidence threshold", "IC_CHECK": "Intercompany invoice agrees with the partner's receivable",
+        "UDC_CHECK": "Charges not on the PO within the unplanned delivery cost limit", "RCT_CHECK": "Relevant Contracts Tax treatment correct",
     },
     "vendor_change": {
         "MAKER_CHECKER": "Approver is not the requester", "CHANNEL_CHECK": "Request from a verified channel",
         "CALLBACK_CHECK": "Callback on the number held on file", "DUP_VENDOR_CHECK": "No existing supplier with the same VAT number",
         "SANCTIONS_CHECK": "Supplier screened against the watch list", "IBAN_CHECK": "IBAN format and check digits valid",
-        "BIC_CHECK": "BIC valid for the IBAN country",
+        "BIC_CHECK": "BIC valid for the IBAN country", "VOP_CHECK": "Verification of Payee: account name matches the supplier",
     },
     "payment_request": {
         "SENDER_CHECK": "Request from the company email domain", "BANK_CHECK": "Bank details match the supplier master",
         "INVOICE_CHECK": "Linked to a posted, payable invoice", "SCHEDULE_CHECK": "Not already due in the regular run",
+        "VOP_CHECK": "Verification of Payee: account name matches the supplier",
     },
     "supplier_query": {
         "SENDER_CHECK": "Sender matches the supplier's email domain on file", "BANK_REQUEST_CHECK": "No bank detail change requested by email",
@@ -70,7 +73,8 @@ FINDING_LABELS = {
     "QUERY_BANK_CHANGE": "Bank change requested by email", "QUERY_INJECTION": "Instruction-like text in query",
     "LOW_CAPTURE": "Low capture confidence", "IC_MISMATCH": "Intercompany difference",
     "TWO_WAY_PRICE": "Two-way price variance", "PO_QTY_EXCEEDED": "Billed above PO quantity", "NO_CONFIRMATION": "Delivery not confirmed",
-    "MATCH_SETUP": "Stock item set to two-way",
+    "MATCH_SETUP": "Stock item set to two-way", "UNPLANNED_COST": "Charge not on the PO", "RCT_VAT": "VAT charged under RCT",
+    "VOP_NO_MATCH": "Payee name does not match", "VOP_CLOSE": "Payee name is a close match",
     "SELF_APPROVED": "Self-approved change", "UNVERIFIED_SOURCE": "Unverified request channel", "CALLBACK_MISSING": "No callback verification",
     "DUPLICATE_VENDOR": "Duplicate supplier record", "PENDING_APPROVAL": "Change awaiting approval",
 }
@@ -84,7 +88,7 @@ BLOCK_REASONS = {
     "CURRENCY_MISMATCH": "Payment block: currency", "DOA_LIMIT": "Payment block: approval limit",
     "LOW_CAPTURE": "Payment block: capture check", "IC_MISMATCH": "Payment block: intercompany difference",
     "TWO_WAY_PRICE": "Price block", "PO_QTY_EXCEEDED": "Quantity block", "NO_CONFIRMATION": "Payment block: awaiting confirmation",
-    "MATCH_SETUP": "Payment block: PO set-up",
+    "MATCH_SETUP": "Payment block: PO set-up", "UNPLANNED_COST": "Price block", "RCT_VAT": "Payment block: VAT",
 }
 RECOMMENDATION = {
     "BANK_MISMATCH": "Keep blocked, verify by callback", "BANK_COOLING": "Hold until cooling-off ends", "PROMPT_INJECTION": "Hold for security review",
@@ -99,11 +103,12 @@ RECOMMENDATION = {
     "QUERY_READY": "Send reply", "STATEMENT_GAP": "Send reply", "QUERY_INJECTION": "Send reply", "QUERY_SENDER": "Verify sender by callback",
     "QUERY_BANK_CHANGE": "Refer to fraud team, do not reply", "LOW_CAPTURE": "Release after checking the image", "IC_MISMATCH": "Agree with partner before netting",
     "TWO_WAY_PRICE": "Request credit note", "PO_QTY_EXCEEDED": "Hold for PO amendment", "NO_CONFIRMATION": "Await requester confirmation",
-    "MATCH_SETUP": "Hold for PO amendment",
+    "MATCH_SETUP": "Hold for PO amendment", "UNPLANNED_COST": "Hold for buyer approval", "RCT_VAT": "Return to supplier",
+    "VOP_NO_MATCH": "Reject change", "VOP_CLOSE": "Hold for callback",
 }
 RECOMMENDATIONS = {
     "invoice": ["Keep blocked, verify by callback", "Hold until cooling-off ends", "Hold for security review", "Hold for PO confirmation", "Await receipt",
-                "Await requester confirmation", "Hold for PO amendment",
+                "Await requester confirmation", "Hold for PO amendment", "Hold for buyer approval",
                 "Request credit note", "Route for higher approval", "Hold for new bank details", "Hold for compliance review", "Release for payment", "Release on master terms",
                 "Release net of withholding tax", "Reissue payment", "Release after checking the image", "Agree with partner before netting",
                 "Reject as duplicate", "Return to supplier"],
@@ -124,6 +129,7 @@ ROUTES = {
     "QUERY_READY": "AP team", "STATEMENT_GAP": "AP team", "QUERY_INJECTION": "AP team", "QUERY_SENDER": "AP team", "QUERY_BANK_CHANGE": "Treasury and fraud team",
     "LOW_CAPTURE": "AP team", "IC_MISMATCH": "Group reporting team",
     "TWO_WAY_PRICE": "Buyer", "PO_QTY_EXCEEDED": "Buyer", "NO_CONFIRMATION": "Requester", "MATCH_SETUP": "Buyer",
+    "UNPLANNED_COST": "Buyer", "RCT_VAT": "Tax team", "VOP_NO_MATCH": "Treasury and fraud team", "VOP_CLOSE": "Vendor master team",
 }
 # What a supplier may be told about an invoice on hold. Fraud, duplicate and screening reasons are never disclosed.
 SUPPLIER_SAFE = {
@@ -142,6 +148,8 @@ SUPPLIER_SAFE = {
     "PO_QTY_EXCEEDED": "on hold because the quantity invoiced is more than the quantity left on our purchase order. Our buyer will contact you",
     "NO_CONFIRMATION": "on hold until our requester confirms the service or items were delivered",
     "MATCH_SETUP": "on hold while we correct our purchase order",
+    "UNPLANNED_COST": "on hold because it includes charges that are not on our purchase order. Our buyer will contact you",
+    "RCT_VAT": "not payable as issued because VAT must not be charged on construction services under Relevant Contracts Tax. Please send a credit note and a corrected invoice",
 }
 CAPTURE_FIELDS = {"invoice_number": "invoice number", "invoice_date": "invoice date", "po_number": "PO number", "net": "net amount", "vat": "VAT amount",
                   "gross": "gross amount", "bank_ref": "bank account"}
@@ -537,7 +545,7 @@ class Engine:
                 before = self._before(inv, po["po_number"])
                 q_issues, q_val = [], 0.0
                 for ln in inv["lines"]:
-                    if ln["line"] in two:
+                    if ln["line"] in two or ln["line"] not in pl:
                         continue
                     g = got.get(ln["line"], 0)
                     prior = sum(self._billed(o, ln["line"]) for o in before)
@@ -560,6 +568,22 @@ class Engine:
                 else:
                     checks["QTY_MATCH"] = "pass"
 
+        if po:
+            extra = [ln for ln in inv["lines"] if ln["line"] not in {x["line"] for x in po["lines"]}]
+            val = r2(sum(ln["qty"] * ln["unit_price"] for ln in extra) * inv.get("fx_rate", 1.0))
+            checks["UDC_CHECK"] = "pass" if val <= c["UDC_LIMIT"] else "fail"
+            if val > c["UDC_LIMIT"]:
+                F.append(finding("UNPLANNED_COST", "medium", f"{and_list([x['description'] for x in extra])} of {eur(val)} {'is' if len(extra) == 1 else 'are'} not on {po['po_number']} "
+                                 f"and above the {eur(c['UDC_LIMIT'])} limit for unplanned delivery costs. The buyer must approve the charge or the supplier must remove it.", val,
+                                 {"lines": [{"line": x["line"], "description": x["description"], "value": r2(x["qty"] * x["unit_price"])} for x in extra], "limit": c["UDC_LIMIT"]}))
+        if inv.get("relevant_contract"):
+            if inv["vat"] > 0:
+                checks["RCT_CHECK"] = "fail"
+                F.append(finding("RCT_VAT", "medium", f"The invoice is for construction work under relevant contract {inv['relevant_contract']}, so the VAT reverse charge applies and we self-account. "
+                                 f"{v['name'] if v else 'The supplier'} charged {eur(inv['vat'])} of VAT; the invoice must be reissued without VAT.", inv["vat"],
+                                 {"contract": inv["relevant_contract"], "charged_vat": inv["vat"]}))
+            else:
+                checks["RCT_CHECK"] = "pass"
         if v:
             if inv["payment_terms_days"] < v["terms_days"]:
                 checks["TERMS_CHECK"] = "fail"
@@ -694,6 +718,8 @@ class Engine:
                                  {"iban": vc["new_iban"], "bic": vc.get("new_bic")}))
             elif not ok_b:
                 F.append(finding("IBAN_INVALID", "high", f"BIC {vc.get('new_bic')} does not belong to IBAN country {country}.", 0.0, {"iban": vc["new_iban"], "bic": vc.get("new_bic")}))
+        if vc["field"] == "Bank details" and checks["IBAN_CHECK"] != "fail":
+            self._vop(vc.get("vop"), v, checks, F, 0.0)
         if vc["field"] == "New supplier":
             twins = [o for o in self.data["vendors"] if o["vendor_id"] != vc["vendor_id"] and o.get("vat_number") and o["vat_number"] == v.get("vat_number")]
             checks["DUP_VENDOR_CHECK"] = "fail" if twins else "pass"
@@ -706,6 +732,23 @@ class Engine:
             F.append(finding("PENDING_APPROVAL", "low", f"{vc['field']} change for {v.get('name', vc['vendor_id'])} is ready for approval. All change controls passed.", 0.0))
         F.sort(key=lambda f: -RANK[f["severity"]])
         return {"checks": checks, "findings": F, "severity": F[0]["severity"] if F else None, "impact": 0.0}
+
+    def _vop(self, vop: dict | None, v: dict, checks: dict, F: list, value: float) -> None:
+        """Verification of Payee: the payee's bank compares the account holder's name with the name we send (SEPA VoP, from October 2025)."""
+        name = v.get("name", "the supplier")
+        res = (vop or {}).get("result")
+        if res == "Match":
+            checks["VOP_CHECK"] = "pass"
+            return
+        checks["VOP_CHECK"] = "fail"
+        if res == "Close match":
+            F.append(finding("VOP_CLOSE", "medium", f"Verification of Payee returned a close match: the account is held by {vop['name_returned']}, not {name}. "
+                             "Confirm the account holder with the supplier on the number on file before approval.", value, dict(vop)))
+        elif res == "No match":
+            F.append(finding("VOP_NO_MATCH", "critical", f"Verification of Payee returned no match: the account is not held by {name}"
+                             + (f" (the bank returned {vop['name_returned']})" if vop.get("name_returned") else "") + ". Do not pay to this account.", value, dict(vop)))
+        else:
+            F.append(finding("VOP_NO_MATCH", "critical", f"No Verification of Payee result is recorded for the new account of {name}. The check must be run before the account is used.", value, {"result": None}))
 
     # ---------- urgent off-cycle payment requests ----------
     def evaluate_request(self, pr: dict) -> dict:
@@ -727,6 +770,7 @@ class Engine:
             F.append(finding("REQUEST_BANK", "critical", f"The request asks for payment to {pr['bank_ref']}; the supplier master holds {v.get('bank_ref', 'no account')}.", pr["gross"]))
         else:
             checks["BANK_CHECK"] = "pass"
+        self._vop(pr.get("vop"), v, checks, F, pr["gross"])
         inv = next((i for i in self.invoices if i["invoice_id"] == pr.get("invoice_id")), None)
         if not inv:
             checks["INVOICE_CHECK"] = "fail"
@@ -872,6 +916,55 @@ class Engine:
 
 
 # ---------- payment proposal and AP position (pure functions over the rows) ----------
+GL_EXPENSE = {"Packaging": "510100 Packaging materials", "Raw materials": "510000 Raw materials", "Flavourings": "510000 Raw materials", "Freight": "530100 Freight inwards",
+              "MRO": "540200 Repairs and maintenance", "Facilities maintenance": "540200 Repairs and maintenance", "Capex parts": "540200 Repairs and maintenance",
+              "Facilities": "540100 Facilities services", "IT hardware": "550100 IT services and software", "PPE": "540300 Health and safety",
+              "Lab supplies": "540400 Laboratory consumables", "Patent licence": "560100 Royalties", "Utilities": "540500 Energy", "Legal services": "560200 Legal fees",
+              "Intercompany": "590100 Intercompany recharges"}
+GL = {"grir": "211000 GR/IR clearing", "ppv": "520900 Purchase price variance", "freight": "530100 Freight inwards", "vat_in": "150100 Input VAT recoverable",
+      "vat_rc": "250300 VAT payable, reverse charge", "creditors": "200000 Trade creditors"}
+RC_RATE = {"rct": 0.135, "eu": 0.23}
+
+
+def posting(data: dict, inv: dict) -> dict:
+    """The journal AP would post for an invoice: GR/IR at PO price for receipted lines with any price difference to purchase price
+    variance, expense by supplier category for two-way and non-PO lines, charges not on the PO to freight inwards, input VAT,
+    reverse charge self-accounting for EU and RCT supplies, and the supplier credit. In the invoice currency."""
+    V = {v["vendor_id"]: v for v in data["vendors"]}
+    v = V.get(inv["vendor_id"], {})
+    po = next((p for p in data["purchase_orders"] if p["po_number"] == inv.get("po_number")), None)
+    pl = {x["line"]: x for x in (po or {}).get("lines", [])}
+    cc = (po or {}).get("cost_centre") or inv.get("cost_centre") or ""
+    exp = GL_EXPENSE.get(v.get("category", ""), "549000 Other operating costs")
+    out = []
+
+    def add(acct, dr, cr, text, centre=""):
+        out.append({"account": acct, "cost_centre": centre, "debit": r2(dr), "credit": r2(cr), "text": text})
+    for ln in inv["lines"]:
+        p, val = pl.get(ln["line"]), r2(ln["qty"] * ln["unit_price"])
+        if p and not two_way(p) and po["vendor_id"] == inv["vendor_id"]:
+            at_po = r2(ln["qty"] * p["unit_price"])
+            add(GL["grir"], at_po, 0, f"Line {ln['line']}, {ln['qty']} at PO price")
+            if abs(val - at_po) >= 0.01:
+                add(GL["ppv"], max(val - at_po, 0), max(at_po - val, 0), f"Line {ln['line']}, price difference to the PO", cc)
+        elif po and not p:
+            add(GL["freight"], val, 0, f"Line {ln['line']}, {ln['description'].lower()} (not on the PO)", cc)
+        else:
+            add(exp, val, 0, f"Line {ln['line']}, {ln['description']}", cc)
+    if inv["vat"]:
+        add(GL["vat_in"], max(inv["vat"], 0), max(-inv["vat"], 0), f"Input VAT at {inv['vat_rate'] * 100:g}%")
+    else:
+        kind = "rct" if inv.get("relevant_contract") else "eu" if v.get("vat_treatment", "").startswith("Reverse charge") else None
+        if kind:
+            rc = ((round(inv["net"] * 100) * round(RC_RATE[kind] * 1000) + 500) // 1000) / 100   # half up in whole cents, same in both engines
+            label = "RCT construction services" if kind == "rct" else "EU reverse charge"
+            add(GL["vat_in"], rc, 0, f"Self-accounted VAT, {label}, {RC_RATE[kind] * 100:g}%")
+            add(GL["vat_rc"], 0, rc, f"Self-accounted VAT, {label}, {RC_RATE[kind] * 100:g}%")
+    add(GL["creditors"], 0, inv["gross"], f"{v.get('name', inv['vendor_id'])}, invoice {inv['invoice_number']}")
+    dr, cr = r2(sum(x["debit"] for x in out)), r2(sum(x["credit"] for x in out))
+    return {"invoice_id": inv["invoice_id"], "currency": inv.get("currency", "EUR"), "lines": out, "debit": dr, "credit": cr, "balanced": abs(dr - cr) < 0.01}
+
+
 def decision_effect(row: dict, decision: str | None) -> str:
     """'payable', 'blocked' or 'rejected' for an open invoice, given the approved decision (if any)."""
     if not row["findings"]:
@@ -1043,9 +1136,10 @@ def proposal(data: dict, rows: list[dict], decisions: dict | None = None, holds:
             continue
         disc = r2(geur(inv) * v["discount_pct"]) if disc_date and disc_date >= run else early_discount(data, inv, run, apr)[1] if is_early else 0.0
         wht = r2(geur(inv) * v["wht"]["rate"]) if v.get("wht") and dec == "Release net of withholding tax" else 0.0
+        rct = r2(geur(inv) * v["rct"]["rate"]) if inv.get("relevant_contract") and v.get("rct") else 0.0   # RCT deducted at the rate on Revenue's deduction authorisation
         pm = pay_method(data, v, inv.get("currency", "EUR"), geur(inv))
-        inc.append({"invoice_id": inv["invoice_id"], "vendor_id": inv["vendor_id"], "gross": geur(inv), "currency": inv.get("currency", "EUR"), "doc_gross": inv["gross"], "due_date": due, "discount": disc, "wht": wht,
-                    "paid": r2(geur(inv) - disc - wht), "late": due < run, "reissue": dec == "Reissue payment", "void": "", "early": is_early, **pm, "value_date": workday(run, pm["value_days"])})
+        inc.append({"invoice_id": inv["invoice_id"], "vendor_id": inv["vendor_id"], "gross": geur(inv), "currency": inv.get("currency", "EUR"), "doc_gross": inv["gross"], "due_date": due, "discount": disc, "wht": wht, "rct": rct,
+                    "paid": r2(geur(inv) - disc - wht - rct), "late": due < run, "reissue": dec == "Reissue payment", "void": "", "early": is_early, **pm, "value_date": workday(run, pm["value_days"])})
     vendors_in = {x["vendor_id"] for x in inc}
     credits = []
     inc_ids = {x["invoice_id"] for x in inc}
@@ -1080,10 +1174,10 @@ def proposal(data: dict, rows: list[dict], decisions: dict | None = None, holds:
     rec_total = r2(sum(x["applied"] for x in recs))
     gross = r2(sum(x["gross"] for x in inc))
     out = {"run_id": f"PR-{run[2:].replace('-', '')}", "run_date": run, "next_run": nxt, "included": inc, "excluded": exc, "credits": credits,
-           "gross": gross, "discounts": r2(sum(x["discount"] for x in inc)), "wht": r2(sum(x["wht"] for x in inc)), "credit_total": applied,
+           "gross": gross, "discounts": r2(sum(x["discount"] for x in inc)), "wht": r2(sum(x["wht"] for x in inc)), "rct": r2(sum(x.get("rct", 0.0) for x in inc)), "credit_total": applied,
            "payments": len(vendors_in), "prepayments": prepay, "prepayment_total": pre_total,
            "recoveries": recs, "recovery_total": rec_total, "early_total": r2(sum(x["discount"] for x in inc if x.get("early")))}
-    out["total"] = r2(gross - out["discounts"] - out["wht"] + applied - pre_total - rec_total)
+    out["total"] = r2(gross - out["discounts"] - out["wht"] - out["rct"] + applied - pre_total - rec_total)
     files: dict[tuple, dict] = {}
     for x in inc:
         f = files.setdefault((x["method"], x["currency"]), {"method": x["method"], "currency": x["currency"], "house_bank": x["house_bank"], "value_date": x["value_date"], "count": 0, "amount": 0.0})
@@ -1107,7 +1201,8 @@ def remittance(data: dict, run: dict, vendor_id: str, credits: list | None = Non
     vd = items[0].get("value_date", workday(run["run_date"], 1)) if items else run["run_date"]
     lines = [f"- Invoice {inv[x['invoice_id']]['invoice_number']} of {fd(inv[x['invoice_id']]['invoice_date'])}: {eur(x['gross'])}"
              + (f", less early payment discount {eur(x['discount'])}" if x.get("discount") else "")
-             + (f", less withholding tax {eur(x['wht'])}" if x.get("wht") else "") + f". Paid {eur(x['paid'])}." for x in items]
+             + (f", less withholding tax {eur(x['wht'])}" if x.get("wht") else "")
+             + (f", less Relevant Contracts Tax {eur(x['rct'])} (paid to Revenue for you)" if x.get("rct") else "") + f". Paid {eur(x['paid'])}." for x in items]
     lines += [f"- {c.get('type') or 'Credit note'} {c['credit_number']}: {eur(c['gross'])}." for c in cn]
     lines += [f"- Down payment {p['prepay_id']} cleared: {eur(-p['applied'])}." for p in pp]
     acct = (v.get("iban") or v.get("bank_ref", ""))[-4:]

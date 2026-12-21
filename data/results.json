@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-18 10:01 UTC",
+ "generated_at": "2026-12-21 01:27 UTC",
  "agent_mode": "offline",
  "company": {
   "name": "Harbourline Foods Ltd",
@@ -43,7 +43,9 @@
    "CURRENCY_CHECK": "Currency matches the PO and supplier master",
    "DOA_CHECK": "Non-PO spend approved within delegated authority",
    "CAPTURE_CHECK": "Captured fields above the confidence threshold",
-   "IC_CHECK": "Intercompany invoice agrees with the partner's receivable"
+   "IC_CHECK": "Intercompany invoice agrees with the partner's receivable",
+   "UDC_CHECK": "Charges not on the PO within the unplanned delivery cost limit",
+   "RCT_CHECK": "Relevant Contracts Tax treatment correct"
   },
   "vendor_change": {
    "MAKER_CHECKER": "Approver is not the requester",
@@ -52,13 +54,15 @@
    "DUP_VENDOR_CHECK": "No existing supplier with the same VAT number",
    "SANCTIONS_CHECK": "Supplier screened against the watch list",
    "IBAN_CHECK": "IBAN format and check digits valid",
-   "BIC_CHECK": "BIC valid for the IBAN country"
+   "BIC_CHECK": "BIC valid for the IBAN country",
+   "VOP_CHECK": "Verification of Payee: account name matches the supplier"
   },
   "payment_request": {
    "SENDER_CHECK": "Request from the company email domain",
    "BANK_CHECK": "Bank details match the supplier master",
    "INVOICE_CHECK": "Linked to a posted, payable invoice",
-   "SCHEDULE_CHECK": "Not already due in the regular run"
+   "SCHEDULE_CHECK": "Not already due in the regular run",
+   "VOP_CHECK": "Verification of Payee: account name matches the supplier"
   },
   "supplier_query": {
    "SENDER_CHECK": "Sender matches the supplier's email domain on file",
@@ -68,17 +72,17 @@
   }
  },
  "position": {
-  "open_count": 132,
-  "open_gross": 688284.33,
+  "open_count": 135,
+  "open_gross": 713028.93,
   "overdue_count": 5,
   "overdue_gross": 37085.69,
-  "due_7": 183107.08,
-  "due_30": 572805.98,
+  "due_7": 201707.08,
+  "due_30": 597507.53,
   "ageing": [
    {
     "bucket": "Not yet due",
-    "count": 127,
-    "gross": 651198.64
+    "count": 130,
+    "gross": 675943.24
    },
    {
     "bucket": "1 to 30 days",
@@ -101,11 +105,11 @@
     "gross": 0.0
    }
   ],
-  "dpo": 37.9,
-  "days_to_pay": 27.9,
+  "dpo": 38.3,
+  "days_to_pay": 28.0,
   "on_time": 0.971,
-  "first_pass": 0.905,
-  "flagged": 29,
+  "first_pass": 0.9,
+  "flagged": 31,
   "by_code": [
    {
     "code": "BANK_MISMATCH",
@@ -234,6 +238,20 @@
     "severity": "medium"
    },
    {
+    "code": "RCT_VAT",
+    "label": "VAT charged under RCT",
+    "count": 1,
+    "value": 567.0,
+    "severity": "medium"
+   },
+   {
+    "code": "UNPLANNED_COST",
+    "label": "Charge not on the PO",
+    "count": 1,
+    "value": 185.0,
+    "severity": "medium"
+   },
+   {
     "code": "PO_QTY_EXCEEDED",
     "label": "Billed above PO quantity",
     "count": 1,
@@ -290,6 +308,7 @@
     "due_date": "2026-11-28",
     "discount": 0.0,
     "wht": 0.0,
+    "rct": 0.0,
     "paid": 1928.64,
     "late": false,
     "reissue": false,
@@ -309,6 +328,7 @@
     "due_date": "2026-12-01",
     "discount": 0.0,
     "wht": 0.0,
+    "rct": 0.0,
     "paid": 4364.04,
     "late": false,
     "reissue": false,
@@ -328,6 +348,7 @@
     "due_date": "2026-11-28",
     "discount": 0.0,
     "wht": 0.0,
+    "rct": 0.0,
     "paid": 645.0,
     "late": false,
     "reissue": false,
@@ -347,6 +368,7 @@
     "due_date": "2026-11-30",
     "discount": 0.0,
     "wht": 0.0,
+    "rct": 0.0,
     "paid": 2640.0,
     "late": false,
     "reissue": false,
@@ -366,6 +388,7 @@
     "due_date": "2026-12-01",
     "discount": 0.0,
     "wht": 0.0,
+    "rct": 0.0,
     "paid": 988.0,
     "late": false,
     "reissue": false,
@@ -385,6 +408,7 @@
     "due_date": "2026-11-26",
     "discount": 0.0,
     "wht": 0.0,
+    "rct": 0.0,
     "paid": 6998.7,
     "late": false,
     "reissue": false,
@@ -404,6 +428,7 @@
     "due_date": "2026-11-26",
     "discount": 0.0,
     "wht": 0.0,
+    "rct": 0.0,
     "paid": 1033.2,
     "late": false,
     "reissue": false,
@@ -423,6 +448,7 @@
     "due_date": "2026-11-27",
     "discount": 0.0,
     "wht": 0.0,
+    "rct": 0.0,
     "paid": 9685.02,
     "late": false,
     "reissue": false,
@@ -442,6 +468,7 @@
     "due_date": "2026-11-28",
     "discount": 0.0,
     "wht": 0.0,
+    "rct": 0.0,
     "paid": 4612.5,
     "late": false,
     "reissue": false,
@@ -461,6 +488,7 @@
     "due_date": "2026-11-28",
     "discount": 0.0,
     "wht": 0.0,
+    "rct": 0.0,
     "paid": 4551.0,
     "late": false,
     "reissue": false,
@@ -480,6 +508,7 @@
     "due_date": "2026-11-28",
     "discount": 0.0,
     "wht": 0.0,
+    "rct": 0.0,
     "paid": 3145.11,
     "late": false,
     "reissue": false,
@@ -499,6 +528,7 @@
     "due_date": "2026-11-28",
     "discount": 0.0,
     "wht": 0.0,
+    "rct": 0.0,
     "paid": 7392.3,
     "late": false,
     "reissue": false,
@@ -518,6 +548,7 @@
     "due_date": "2026-11-29",
     "discount": 0.0,
     "wht": 0.0,
+    "rct": 0.0,
     "paid": 15202.8,
     "late": false,
     "reissue": false,
@@ -537,6 +568,7 @@
     "due_date": "2026-11-29",
     "discount": 0.0,
     "wht": 0.0,
+    "rct": 0.0,
     "paid": 7650.6,
     "late": false,
     "reissue": false,
@@ -556,6 +588,7 @@
     "due_date": "2026-11-29",
     "discount": 0.0,
     "wht": 0.0,
+    "rct": 0.0,
     "paid": 1205.4,
     "late": false,
     "reissue": false,
@@ -575,6 +608,7 @@
     "due_date": "2026-12-01",
     "discount": 0.0,
     "wht": 0.0,
+    "rct": 0.0,
     "paid": 2890.5,
     "late": false,
     "reissue": false,
@@ -594,6 +628,7 @@
     "due_date": "2026-12-17",
     "discount": 7.68,
     "wht": 0.0,
+    "rct": 0.0,
     "paid": 376.08,
     "late": false,
     "reissue": false,
@@ -613,6 +648,7 @@
     "due_date": "2026-12-20",
     "discount": 99.38,
     "wht": 0.0,
+    "rct": 0.0,
     "paid": 4869.82,
     "late": false,
     "reissue": false,
@@ -632,6 +668,7 @@
     "due_date": "2026-12-02",
     "discount": 0.0,
     "wht": 0.0,
+    "rct": 0.0,
     "paid": 5422.46,
     "late": false,
     "reissue": false,
@@ -651,6 +688,7 @@
     "due_date": "2026-12-01",
     "discount": 0.0,
     "wht": 0.0,
+    "rct": 0.0,
     "paid": 3840.12,
     "late": false,
     "reissue": false,
@@ -670,6 +708,7 @@
     "due_date": "2026-12-02",
     "discount": 0.0,
     "wht": 0.0,
+    "rct": 0.0,
     "paid": 1414.5,
     "late": false,
     "reissue": false,
@@ -689,6 +728,7 @@
     "due_date": "2026-11-29",
     "discount": 0.0,
     "wht": 0.0,
+    "rct": 0.0,
     "paid": 4870.8,
     "late": false,
     "reissue": false,
@@ -708,7 +748,28 @@
     "due_date": "2026-11-30",
     "discount": 0.0,
     "wht": 0.0,
+    "rct": 0.0,
     "paid": 4960.0,
+    "late": false,
+    "reissue": false,
+    "void": "",
+    "early": false,
+    "method": "SEPA credit transfer",
+    "house_bank": "Corran Bank, EUR operating account IE** 2207",
+    "value_days": 1,
+    "value_date": "2026-11-27"
+   },
+   {
+    "invoice_id": "INV-4309",
+    "vendor_id": "V-1005",
+    "gross": 18600.0,
+    "currency": "EUR",
+    "doc_gross": 18600.0,
+    "due_date": "2026-11-29",
+    "discount": 0.0,
+    "wht": 0.0,
+    "rct": 3720.0,
+    "paid": 14880.0,
     "late": false,
     "reissue": false,
     "void": "",
@@ -913,9 +974,10 @@
     }
    }
   ],
-  "gross": 100793.65,
+  "gross": 119393.65,
   "discounts": 107.06,
   "wht": 0.0,
+  "rct": 3720.0,
   "credit_total": -2043.36,
   "payments": 12,
   "prepayments": [
@@ -948,15 +1010,15 @@
   "recoveries": [],
   "recovery_total": 0.0,
   "early_total": 0.0,
-  "total": 95737.72,
+  "total": 110617.72,
   "files": [
    {
     "method": "SEPA credit transfer",
     "currency": "EUR",
     "house_bank": "Corran Bank, EUR operating account IE** 2207",
     "value_date": "2026-11-27",
-    "count": 22,
-    "amount": 95264.13
+    "count": 23,
+    "amount": 110144.13
    },
    {
     "method": "Cross-border transfer (SWIFT)",
@@ -1516,7 +1578,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [
     {
@@ -1839,7 +1903,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -1934,7 +2000,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [
     {
@@ -2068,7 +2136,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2226,7 +2296,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2267,7 +2339,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2398,7 +2472,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2484,7 +2560,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2561,7 +2639,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2602,7 +2682,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2661,7 +2743,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2729,7 +2813,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2779,7 +2865,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2874,7 +2962,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2906,7 +2996,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -2965,7 +3057,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3006,7 +3100,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [
     {
@@ -3103,7 +3199,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3135,7 +3233,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3167,7 +3267,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3208,7 +3310,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3249,7 +3353,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3281,7 +3387,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3322,7 +3430,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3354,7 +3464,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3386,7 +3498,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3427,7 +3541,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3459,7 +3575,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3491,7 +3609,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3523,7 +3643,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3555,7 +3677,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3596,7 +3720,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3628,7 +3754,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3660,7 +3788,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3692,7 +3822,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3724,7 +3856,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [
     {
@@ -3816,7 +3950,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "fail",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [
     {
@@ -3926,7 +4062,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3958,7 +4096,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -3990,7 +4130,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4022,7 +4164,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4054,7 +4198,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4086,7 +4232,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4118,7 +4266,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4150,7 +4300,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4191,7 +4343,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4223,7 +4377,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4255,7 +4411,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4296,7 +4454,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4328,7 +4488,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4360,7 +4522,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4392,7 +4556,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4424,7 +4590,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4465,7 +4633,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4497,7 +4667,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [
     {
@@ -4630,7 +4802,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4662,7 +4836,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4703,7 +4879,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [
     {
@@ -4814,7 +4992,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4846,7 +5026,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4878,7 +5060,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -4910,7 +5094,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [
     {
@@ -5000,7 +5186,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -5032,7 +5220,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [
     {
@@ -5114,7 +5304,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -5146,7 +5338,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -5178,7 +5372,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -5219,7 +5415,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -5260,7 +5458,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -5292,7 +5492,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -5324,7 +5526,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -5356,7 +5560,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -5388,7 +5594,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -5420,7 +5628,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -5452,7 +5662,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -5484,7 +5696,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -5525,7 +5739,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -5566,7 +5782,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -5598,7 +5816,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -5630,7 +5850,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [
     {
@@ -5712,7 +5934,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [
     {
@@ -5854,7 +6078,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [
     {
@@ -5987,7 +6213,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [
     {
@@ -6088,7 +6316,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -6120,7 +6350,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -6152,7 +6384,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [
     {
@@ -6239,7 +6473,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -6271,7 +6507,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -6303,7 +6541,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "skipped",
+    "RCT_CHECK": "skipped"
    },
    "findings": [
     {
@@ -6382,7 +6622,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -6414,7 +6656,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -6446,7 +6690,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -6478,7 +6724,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [
     {
@@ -6567,7 +6815,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -6599,7 +6849,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -6631,7 +6883,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -6663,7 +6917,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [
     {
@@ -6746,7 +7002,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -6778,7 +7036,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -6810,7 +7070,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -6842,7 +7104,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [
     {
@@ -6942,7 +7206,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -6974,7 +7240,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -7006,7 +7274,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -7038,7 +7308,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [
     {
@@ -7130,7 +7402,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -7162,7 +7436,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -7194,7 +7470,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -7226,7 +7504,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -7258,7 +7538,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -7290,7 +7572,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [
     {
@@ -7383,7 +7667,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -7415,7 +7701,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -7447,7 +7735,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -7479,7 +7769,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -7511,7 +7803,9 @@
     "CURRENCY_CHECK": "fail",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [
     {
@@ -7593,7 +7887,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "pass",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "skipped",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -7625,7 +7921,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "fail",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "skipped",
+    "RCT_CHECK": "skipped"
    },
    "findings": [
     {
@@ -7710,7 +8008,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "pass",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "pass"
+    "IC_CHECK": "pass",
+    "UDC_CHECK": "skipped",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -7742,7 +8042,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "pass",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "fail"
+    "IC_CHECK": "fail",
+    "UDC_CHECK": "skipped",
+    "RCT_CHECK": "skipped"
    },
    "findings": [
     {
@@ -7835,7 +8137,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [
     {
@@ -7936,7 +8240,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [
     {
@@ -8039,7 +8345,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [
     {
@@ -8122,7 +8430,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [
     {
@@ -8223,7 +8533,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -8255,7 +8567,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -8296,7 +8610,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [
     {
@@ -8401,7 +8717,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -8442,7 +8760,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -8474,7 +8794,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -8506,7 +8828,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -8538,7 +8862,9 @@
     "CURRENCY_CHECK": "pass",
     "DOA_CHECK": "skipped",
     "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped"
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped"
    },
    "findings": [
     {
@@ -8617,6 +8943,223 @@
    }
   },
   {
+   "item_id": "INV-4307",
+   "kind": "invoice",
+   "checks": {
+    "BANK_CHECK": "pass",
+    "COOLING_CHECK": "pass",
+    "INJECTION_CHECK": "pass",
+    "DUPLICATE_CHECK": "pass",
+    "VAT_CHECK": "pass",
+    "VAT_TREATMENT_CHECK": "pass",
+    "PO_FOUND": "pass",
+    "VENDOR_MATCH": "pass",
+    "PRICE_MATCH": "pass",
+    "RECEIPT_FOUND": "pass",
+    "QTY_MATCH": "pass",
+    "MATCH_TYPE_CHECK": "pass",
+    "PO_QTY_CHECK": "skipped",
+    "CONFIRM_CHECK": "skipped",
+    "TERMS_CHECK": "pass",
+    "WHT_CHECK": "skipped",
+    "RETURN_CHECK": "pass",
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "fail",
+    "RCT_CHECK": "skipped"
+   },
+   "findings": [
+    {
+     "code": "UNPLANNED_COST",
+     "severity": "medium",
+     "message": "Fuel and energy surcharge of \u20ac185.00 is not on PO-451299 and above the \u20ac50.00 limit for unplanned delivery costs. The buyer must approve the charge or the supplier must remove it.",
+     "value": 185.0,
+     "detail": {
+      "lines": [
+       {
+        "line": 9,
+        "description": "Fuel and energy surcharge",
+        "value": 185.0
+       }
+      ],
+      "limit": 50.0
+     }
+    }
+   ],
+   "severity": "medium",
+   "impact": 185.0,
+   "agent": {
+    "mode": "offline",
+    "summary": "Copperline Electrical Supplies invoice 03-62877 adds fuel and energy surcharge of \u20ac185.00, which is not on PO-451299.",
+    "root_cause": "Charges not on the PO are accepted up to \u20ac50.00 per invoice as unplanned delivery costs. Above that the buyer must agree the charge, because the PO terms may already include delivery.",
+    "recommendation": "Hold for buyer approval",
+    "route_to": "Buyer",
+    "recommended_action": "Hold. Buyer Orla Keane to confirm whether the charge was agreed. If it was, amend the PO and release; if not, ask Copperline Electrical Supplies for a credit note for \u20ac185.00.",
+    "confidence": 0.86,
+    "draft": "To: Orla Keane\nSubject: Charge not on the PO, PO-451299\n\nInvoice 03-62877 from Copperline Electrical Supplies includes fuel and energy surcharge of \u20ac185.00, which is not on the PO. Please confirm whether it was agreed, or we will ask the supplier to remove it.",
+    "trace": [
+     {
+      "type": "think",
+      "note": "1 finding. Leading with charge not on the PO (medium)."
+     },
+     {
+      "type": "tool",
+      "tool": "get_vendor",
+      "input": {
+       "vendor_id": "V-1003"
+      },
+      "note": "Load the supplier master record"
+     },
+     {
+      "type": "tool",
+      "tool": "get_purchase_order",
+      "input": {
+       "po_number": "PO-451299"
+      },
+      "note": "Load the PO and agreed prices"
+     },
+     {
+      "type": "decide",
+      "note": "Hold for buyer approval, owner Buyer"
+     }
+    ],
+    "related": [],
+    "approvals_required": 1,
+    "low_confidence": false,
+    "human_review_required": true
+   }
+  },
+  {
+   "item_id": "INV-4308",
+   "kind": "invoice",
+   "checks": {},
+   "findings": [],
+   "severity": null,
+   "impact": 0.0,
+   "agent": null
+  },
+  {
+   "item_id": "INV-4309",
+   "kind": "invoice",
+   "checks": {
+    "BANK_CHECK": "pass",
+    "COOLING_CHECK": "pass",
+    "INJECTION_CHECK": "pass",
+    "DUPLICATE_CHECK": "pass",
+    "VAT_CHECK": "pass",
+    "VAT_TREATMENT_CHECK": "pass",
+    "PO_FOUND": "pass",
+    "VENDOR_MATCH": "pass",
+    "PRICE_MATCH": "pass",
+    "RECEIPT_FOUND": "skipped",
+    "QTY_MATCH": "skipped",
+    "MATCH_TYPE_CHECK": "pass",
+    "PO_QTY_CHECK": "pass",
+    "CONFIRM_CHECK": "pass",
+    "TERMS_CHECK": "pass",
+    "WHT_CHECK": "skipped",
+    "RETURN_CHECK": "pass",
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "pass"
+   },
+   "findings": [],
+   "severity": null,
+   "impact": 0.0,
+   "agent": null
+  },
+  {
+   "item_id": "INV-4310",
+   "kind": "invoice",
+   "checks": {
+    "BANK_CHECK": "pass",
+    "COOLING_CHECK": "pass",
+    "INJECTION_CHECK": "pass",
+    "DUPLICATE_CHECK": "pass",
+    "VAT_CHECK": "pass",
+    "VAT_TREATMENT_CHECK": "pass",
+    "PO_FOUND": "pass",
+    "VENDOR_MATCH": "pass",
+    "PRICE_MATCH": "pass",
+    "RECEIPT_FOUND": "skipped",
+    "QTY_MATCH": "skipped",
+    "MATCH_TYPE_CHECK": "pass",
+    "PO_QTY_CHECK": "pass",
+    "CONFIRM_CHECK": "pass",
+    "TERMS_CHECK": "pass",
+    "WHT_CHECK": "skipped",
+    "RETURN_CHECK": "pass",
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "fail"
+   },
+   "findings": [
+    {
+     "code": "RCT_VAT",
+     "severity": "medium",
+     "message": "The invoice is for construction work under relevant contract RCT-C-2026-0315, so the VAT reverse charge applies and we self-account. Slaney Steel Fabrication charged \u20ac567.00 of VAT; the invoice must be reissued without VAT.",
+     "value": 567.0,
+     "detail": {
+      "contract": "RCT-C-2026-0315",
+      "charged_vat": 567.0
+     }
+    }
+   ],
+   "severity": "medium",
+   "impact": 567.0,
+   "agent": {
+    "mode": "offline",
+    "summary": "Slaney Steel Fabrication charged \u20ac567.00 of VAT on construction work under relevant contract RCT-C-2026-0315.",
+    "root_cause": "Construction services by an RCT subcontractor fall under the VAT reverse charge: the subcontractor charges no VAT and the principal self-accounts. An invoice with VAT is not a valid VAT invoice for this supply, and paying it would overpay the supplier.",
+    "recommendation": "Return to supplier",
+    "route_to": "Tax team",
+    "recommended_action": "Return the invoice to Slaney Steel Fabrication for a credit note and a reissued invoice without VAT, marked as reverse charged. When paid, deduct RCT at the rate on Revenue's deduction authorisation.",
+    "confidence": 0.92,
+    "draft": "To: Slaney Steel Fabrication accounts\nSubject: Invoice SSF-26-1251, VAT under RCT\n\nThis work is under relevant contract RCT-C-2026-0315, so the VAT reverse charge applies. Please issue a credit note and a new invoice without VAT, stating that VAT on this supply is to be accounted for by the principal contractor.",
+    "trace": [
+     {
+      "type": "think",
+      "note": "1 finding. Leading with VAT charged under RCT (medium)."
+     },
+     {
+      "type": "tool",
+      "tool": "get_vendor",
+      "input": {
+       "vendor_id": "V-1005"
+      },
+      "note": "Load the supplier master record"
+     },
+     {
+      "type": "tool",
+      "tool": "get_purchase_order",
+      "input": {
+       "po_number": "PO-451301"
+      },
+      "note": "Load the PO and agreed prices"
+     },
+     {
+      "type": "decide",
+      "note": "Return to supplier, owner Tax team"
+     }
+    ],
+    "related": [],
+    "approvals_required": 1,
+    "low_confidence": false,
+    "human_review_required": true
+   }
+  },
+  {
    "item_id": "VC-301",
    "kind": "vendor_change",
    "checks": {
@@ -8626,7 +9169,8 @@
     "DUP_VENDOR_CHECK": "skipped",
     "SANCTIONS_CHECK": "skipped",
     "IBAN_CHECK": "pass",
-    "BIC_CHECK": "pass"
+    "BIC_CHECK": "pass",
+    "VOP_CHECK": "pass"
    },
    "findings": [],
    "severity": null,
@@ -8643,7 +9187,8 @@
     "DUP_VENDOR_CHECK": "skipped",
     "SANCTIONS_CHECK": "skipped",
     "IBAN_CHECK": "skipped",
-    "BIC_CHECK": "skipped"
+    "BIC_CHECK": "skipped",
+    "VOP_CHECK": "skipped"
    },
    "findings": [],
    "severity": null,
@@ -8660,7 +9205,8 @@
     "DUP_VENDOR_CHECK": "skipped",
     "SANCTIONS_CHECK": "skipped",
     "IBAN_CHECK": "skipped",
-    "BIC_CHECK": "skipped"
+    "BIC_CHECK": "skipped",
+    "VOP_CHECK": "skipped"
    },
    "findings": [
     {
@@ -8724,7 +9270,8 @@
     "DUP_VENDOR_CHECK": "fail",
     "SANCTIONS_CHECK": "pass",
     "IBAN_CHECK": "pass",
-    "BIC_CHECK": "pass"
+    "BIC_CHECK": "pass",
+    "VOP_CHECK": "skipped"
    },
    "findings": [
     {
@@ -8800,7 +9347,8 @@
     "DUP_VENDOR_CHECK": "skipped",
     "SANCTIONS_CHECK": "skipped",
     "IBAN_CHECK": "pass",
-    "BIC_CHECK": "pass"
+    "BIC_CHECK": "pass",
+    "VOP_CHECK": "pass"
    },
    "findings": [
     {
@@ -8864,7 +9412,8 @@
     "DUP_VENDOR_CHECK": "skipped",
     "SANCTIONS_CHECK": "skipped",
     "IBAN_CHECK": "pass",
-    "BIC_CHECK": "pass"
+    "BIC_CHECK": "pass",
+    "VOP_CHECK": "fail"
    },
    "findings": [
     {
@@ -8873,6 +9422,17 @@
      "message": "No callback to Corrib Pallet Company on the number held on file (+353 91 673 7216).",
      "value": 0.0,
      "detail": {}
+    },
+    {
+     "code": "VOP_NO_MATCH",
+     "severity": "critical",
+     "message": "Verification of Payee returned no match: the account is not held by Corrib Pallet Company (the bank returned CPC Trading Partners Ltd). Do not pay to this account.",
+     "value": 0.0,
+     "detail": {
+      "result": "No match",
+      "name_returned": "CPC Trading Partners Ltd",
+      "checked_on": "2026-11-23"
+     }
     },
     {
      "code": "UNVERIFIED_SOURCE",
@@ -8887,7 +9447,7 @@
    "agent": {
     "mode": "offline",
     "summary": "Bank change for Corrib Pallet Company to GB** **** **** 7781 was requested by email and has not been verified by callback.",
-    "root_cause": "The request came from accounts@corrib-pallets.co, which is not the supplier's domain on file. Invoice INV-4269 quotes the same new account. This matches the pattern of a payment redirection attempt. Also flagged: unverified request channel.",
+    "root_cause": "The request came from accounts@corrib-pallets.co, which is not the supplier's domain on file. Invoice INV-4269 quotes the same new account. This matches the pattern of a payment redirection attempt. Also flagged: payee name does not match, unverified request channel.",
     "recommendation": "Reject change",
     "route_to": "Treasury and fraud team",
     "recommended_action": "Reject the change. Treasury to call Corrib Pallet Company on +353 91 673 7216 (the number on file) to confirm no change was requested, and report the attempt to the fraud team.",
@@ -8896,7 +9456,7 @@
     "trace": [
      {
       "type": "think",
-      "note": "2 findings. Leading with no callback verification (critical)."
+      "note": "3 findings. Leading with no callback verification (critical)."
      },
      {
       "type": "tool",
@@ -8945,7 +9505,8 @@
     "DUP_VENDOR_CHECK": "pass",
     "SANCTIONS_CHECK": "fail",
     "IBAN_CHECK": "pass",
-    "BIC_CHECK": "pass"
+    "BIC_CHECK": "pass",
+    "VOP_CHECK": "skipped"
    },
    "findings": [
     {
@@ -9023,7 +9584,8 @@
     "DUP_VENDOR_CHECK": "skipped",
     "SANCTIONS_CHECK": "skipped",
     "IBAN_CHECK": "fail",
-    "BIC_CHECK": "pass"
+    "BIC_CHECK": "pass",
+    "VOP_CHECK": "skipped"
    },
    "findings": [
     {
@@ -9081,13 +9643,83 @@
    }
   },
   {
+   "item_id": "VC-309",
+   "kind": "vendor_change",
+   "checks": {
+    "MAKER_CHECKER": "skipped",
+    "CHANNEL_CHECK": "pass",
+    "CALLBACK_CHECK": "pass",
+    "DUP_VENDOR_CHECK": "skipped",
+    "SANCTIONS_CHECK": "skipped",
+    "IBAN_CHECK": "pass",
+    "BIC_CHECK": "pass",
+    "VOP_CHECK": "fail"
+   },
+   "findings": [
+    {
+     "code": "VOP_CLOSE",
+     "severity": "medium",
+     "message": "Verification of Payee returned a close match: the account is held by Brennan Safety Distribution Ltd, not Brennan Safety Wear. Confirm the account holder with the supplier on the number on file before approval.",
+     "value": 0.0,
+     "detail": {
+      "result": "Close match",
+      "name_returned": "Brennan Safety Distribution Ltd",
+      "checked_on": "2026-11-26"
+     }
+    }
+   ],
+   "severity": "medium",
+   "impact": 0.0,
+   "agent": {
+    "mode": "offline",
+    "summary": "Verification of Payee on the new account for Brennan Safety Wear returned a close match: the bank holds it as Brennan Safety Distribution Ltd.",
+    "root_cause": "A close match is often a trading name or a related company, but it can also be a payee set up to look like the supplier. The callback confirmed a change was requested, not who holds the account.",
+    "recommendation": "Hold for callback",
+    "route_to": "Vendor master team",
+    "recommended_action": "Hold. Call Brennan Safety Wear on +353 1 366 7065, the number on file, to confirm that Brennan Safety Distribution Ltd is their company and ask for a bank letter on headed paper. Approve only once confirmed.",
+    "confidence": 0.86,
+    "draft": "To: Vendor master team\nSubject: Verification of Payee, VC-309, Brennan Safety Wear\n\nThe payee's bank returned a close match (Brennan Safety Distribution Ltd) for the new account. Please confirm the account holder with Brennan Safety Wear on +353 1 366 7065 before the change is approved.",
+    "trace": [
+     {
+      "type": "think",
+      "note": "1 finding. Leading with payee name is a close match (medium)."
+     },
+     {
+      "type": "tool",
+      "tool": "get_vendor",
+      "input": {
+       "vendor_id": "V-1010"
+      },
+      "note": "Load the supplier master record"
+     },
+     {
+      "type": "tool",
+      "tool": "get_vendor_changes",
+      "input": {
+       "vendor_id": "V-1010"
+      },
+      "note": "Review earlier change requests for this supplier"
+     },
+     {
+      "type": "decide",
+      "note": "Hold for callback, owner Vendor master team"
+     }
+    ],
+    "related": [],
+    "approvals_required": 1,
+    "low_confidence": false,
+    "human_review_required": true
+   }
+  },
+  {
    "item_id": "PRQ-501",
    "kind": "payment_request",
    "checks": {
     "SENDER_CHECK": "pass",
     "BANK_CHECK": "pass",
     "INVOICE_CHECK": "pass",
-    "SCHEDULE_CHECK": "pass"
+    "SCHEDULE_CHECK": "pass",
+    "VOP_CHECK": "pass"
    },
    "findings": [
     {
@@ -9150,7 +9782,8 @@
     "SENDER_CHECK": "fail",
     "BANK_CHECK": "fail",
     "INVOICE_CHECK": "fail",
-    "SCHEDULE_CHECK": "skipped"
+    "SCHEDULE_CHECK": "skipped",
+    "VOP_CHECK": "fail"
    },
    "findings": [
     {
@@ -9171,6 +9804,17 @@
      "detail": {}
     },
     {
+     "code": "VOP_NO_MATCH",
+     "severity": "critical",
+     "message": "Verification of Payee returned no match: the account is not held by Slaney Steel Fabrication (the bank returned Vilkas Trade UAB). Do not pay to this account.",
+     "value": 48650.0,
+     "detail": {
+      "result": "No match",
+      "name_returned": "Vilkas Trade UAB",
+      "checked_on": "2026-11-26"
+     }
+    },
+    {
      "code": "NO_INVOICE",
      "severity": "high",
      "message": "No invoice SSF-2026-118 from Slaney Steel Fabrication is posted.",
@@ -9183,7 +9827,7 @@
    "agent": {
     "mode": "offline",
     "summary": "An urgent request to pay \u20ac48,650.00 to Slaney Steel Fabrication at LT** **** **** 4410 claims to come from Niamh Walsh.",
-    "root_cause": "Red flags: it was sent from harbourlinefood.ie, not harbourlinefoods.ie; the account is not on the supplier master; invoice SSF-2026-118 is not posted; it asks for speed and secrecy. This matches payment fraud by impersonation (business email compromise).",
+    "root_cause": "Red flags: it was sent from harbourlinefood.ie, not harbourlinefoods.ie; the account is not on the supplier master; invoice SSF-2026-118 is not posted; Verification of Payee returned no match (the account is held by Vilkas Trade UAB); it asks for speed and secrecy. This matches payment fraud by impersonation (business email compromise).",
     "recommendation": "Reject request",
     "route_to": "Treasury and fraud team",
     "recommended_action": "Reject the request and do not reply to the email. Confirm with Niamh Walsh on an internal number, call Slaney Steel Fabrication on +353 53 914 6514, the number on file, and report the attempt to the fraud team.",
@@ -9192,7 +9836,7 @@
     "trace": [
      {
       "type": "think",
-      "note": "3 findings. Leading with sender outside the company domain (critical)."
+      "note": "4 findings. Leading with sender outside the company domain (critical)."
      },
      {
       "type": "tool",
@@ -10165,7 +10809,7 @@
      "code": "STATEMENT_GAP",
      "severity": "medium",
      "message": "2 differences between the statement and the ledger: 09-27133 (not on the statement), 09-44871 (not on the statement).",
-     "value": 3979.05,
+     "value": 4022.1,
      "detail": {
       "category": "Statement reconciliation",
       "lines": [
@@ -10218,7 +10862,7 @@
        {
         "invoice_id": "INV-4301",
         "invoice_number": "09-44871",
-        "amount": 2841.3,
+        "amount": 2884.35,
         "currency": "EUR",
         "state": "Not on your statement",
         "text": "on our ledger but not on your statement. Please check your records; its status is: approved and due on 2 Jan 2027. It will be paid in the first payment run on or after that date",
@@ -10230,7 +10874,7 @@
     }
    ],
    "severity": "medium",
-   "impact": 16986.3,
+   "impact": 17029.35,
    "agent": {
     "mode": "offline",
     "summary": "Statement reconciliation query from Atlantic Label Printers about 6 invoices. A reply is drafted from the ledger.",
@@ -10239,7 +10883,7 @@
     "route_to": "AP team",
     "recommended_action": "Review the draft and send it to fiona.burke@atlanticlabel.ie, the address on file. Reply by 27 Nov 2026.",
     "confidence": 0.85,
-    "draft": "To: fiona.burke@atlanticlabel.ie\nSubject: RE: Statement of account, November\n\nDear Fiona,\n\nThank you for your message through our supplier portal of 25 Nov 2026. We have reconciled your statement of account against our ledger:\n\n- Invoice 09-31542, \u20ac1,654.35: paid on 19 Nov 2026 in payment run PR-261119.\n- Invoice 09-98635, \u20ac3,308.70: paid on 19 Nov 2026 in payment run PR-261119.\n- Invoice 09-19567, \u20ac8,425.50: approved and due on 5 Jan 2027. It will be paid in the first payment run on or after that date.\n- Invoice AL-C-0457, -\u20ac381.30: credit note received. It will be offset against your next payment.\n- Invoice 09-27133, \u20ac1,137.75: on our ledger but not on your statement. Please check your records; its status is: on hold because the quantity invoiced is more than we have received so far.\n- Invoice 09-44871, \u20ac2,841.30: on our ledger but not on your statement. Please check your records; its status is: approved and due on 2 Jan 2027. It will be paid in the first payment run on or after that date.\n\nKind regards,\nAccounts payable, Harbourline Foods Ltd",
+    "draft": "To: fiona.burke@atlanticlabel.ie\nSubject: RE: Statement of account, November\n\nDear Fiona,\n\nThank you for your message through our supplier portal of 25 Nov 2026. We have reconciled your statement of account against our ledger:\n\n- Invoice 09-31542, \u20ac1,654.35: paid on 19 Nov 2026 in payment run PR-261119.\n- Invoice 09-98635, \u20ac3,308.70: paid on 19 Nov 2026 in payment run PR-261119.\n- Invoice 09-19567, \u20ac8,425.50: approved and due on 5 Jan 2027. It will be paid in the first payment run on or after that date.\n- Invoice AL-C-0457, -\u20ac381.30: credit note received. It will be offset against your next payment.\n- Invoice 09-27133, \u20ac1,137.75: on our ledger but not on your statement. Please check your records; its status is: on hold because the quantity invoiced is more than we have received so far.\n- Invoice 09-44871, \u20ac2,884.35: on our ledger but not on your statement. Please check your records; its status is: approved and due on 2 Jan 2027. It will be paid in the first payment run on or after that date.\n\nKind regards,\nAccounts payable, Harbourline Foods Ltd",
     "trace": [
      {
       "type": "think",

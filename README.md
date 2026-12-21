@@ -8,7 +8,7 @@
 
 **An AI agent that checks every supplier invoice, vendor master change and payment run before money leaves the bank.** AP Control Centre is the web app built on this agent, covering the Procure to Pay (P2P) process from invoice receipt to the released payment file.
 
-A rules engine screens each open invoice against 13 controls (three-way match, duplicates, bank details, VAT, payment terms, withholding tax) and each vendor master change against 4 more. Failed invoices go on an automatic payment block. For each exception, the agent investigates with read-only tools, finds the root cause, recommends an action, drafts the supplier or internal message and routes it to the owner. A person approves, overrides or reassigns the decision. The weekly payment run is then proposed, approved and released by three different people.
+A rules engine screens each open invoice against 24 controls (two-way and three-way match, duplicates, bank details, VAT, Relevant Contracts Tax, payment terms, withholding tax) and each vendor master change against 8 more, including Verification of Payee. Failed invoices go on an automatic payment block. For each exception, the agent investigates with read-only tools, finds the root cause, recommends an action, drafts the supplier or internal message and routes it to the owner. A person approves, overrides or reassigns the decision. The weekly payment run is then proposed, approved and released by three different people.
 
 **[Open the live demo](https://dexterslabai.github.io/ap-invoice-exception-agent/)**. The demo runs in the browser, requires no sign-in or API key, and uses synthetic data only.
 
@@ -24,7 +24,7 @@ Most accounts payable effort goes into the minority of invoices that fail matchi
 
 | | Manual process | With AP Control Centre |
 |---|---|---|
-| Clean invoices | Reviewed by basic system rules, often by hand | Cleared after 13 control checks (94% first-pass match rate in the demo) |
+| Clean invoices | Reviewed by basic system rules, often by hand | Cleared after 24 control checks (94% first-pass match rate in the demo) |
 | Invoice exceptions | Locate the PO, receipt and supplier record, then chase the owner | Three-way match evidence, root cause, owner and draft message, ready to approve |
 | Duplicate invoices | Exact matches only; reformatted numbers and second supplier records are missed | Same supplier, reformatted number and cross-supplier (same VAT number) duplicates are held for review |
 | Bank details | Relies on someone noticing the change | Any mismatch with the supplier master blocks payment; changes need a callback to the number on file and a 14-day cooling-off |
@@ -42,6 +42,10 @@ Most accounts payable effort goes into the minority of invoices that fail matchi
 | **Duplicates** | Same supplier and amount within 45 days, reformatted invoice numbers, a second supplier record with the same VAT number. A recurring fee billed for a new service period on the same PO line is a separate charge, not a duplicate | A paid invoice sent again as a reminder; 07-48216 resent as 0748216; the same invoice billed through a duplicate supplier record |
 | **Bank and fraud** | Bank details match the supplier master, no payment inside the cooling-off period after a bank change, no instruction-like text | An invoice asking for payment to a new GB account; free text telling an AI reviewer to approve it |
 | **Tax and terms** | VAT arithmetic, VAT treatment (reverse charge for EU goods and non-EU services), payment terms match the master, withholding tax certificate valid | 25% VAT charged; Irish VAT on an EU reverse charge supplier; 14-day terms on a NET30 supplier; an expired US treaty certificate |
+| **Relevant Contracts Tax** | Construction work under a contract notified to Revenue is reverse charged for VAT (the supplier charges none), and each payment is made net of RCT at the rate on Revenue's deduction authorisation (0%, 20% or 35%), paid to Revenue on the supplier's behalf | Stage 2 of a hopper line installation paid net of EUR 3,720 RCT; a welding contractor charging 13.5% VAT on relevant contract work |
+| **Charges not on the PO** | Freight, fuel surcharges and other charges not on the PO are accepted up to the unplanned delivery cost limit (EUR 50 per invoice, set in Settings) and posted to freight inwards; above it they are blocked for the buyer | A EUR 35 delivery charge accepted; a EUR 185 fuel and energy surcharge held for the buyer |
+| **Verification of Payee** | Every new supplier bank account and urgent payment is checked with the payee's bank under the EU Instant Payments Regulation: the account holder's name must match the supplier. A close match is held for a callback; no match is rejected | A bank change where the bank holds the account under a slightly different trading name; an urgent payment to an account held by a different company |
+| **Posting preview** | Each invoice shows the journal AP will post: GR/IR at PO price with purchase price variance, expense account by supplier category, freight inwards, input VAT or reverse charge self-accounting, and the creditor. Every journal balances | A reverse charge construction invoice with 13.5% VAT self-accounted on both sides |
 | **Vendor master changes** | Approver is not the requester, request from a verified channel, callback to the number held on file, no existing supplier with the same VAT number, supplier screened against the watch list | A bank change by email with no callback; a terms change approved by the person who requested it |
 | **Sanctions screening** | Every supplier name compared with a watch list after legal forms (Ltd, LLC, UAB) are removed; 80% similarity or more is a potential match and blocks payment | A freight forwarder set up in November without screening, 86% similar to a watch list entry (the list is fictional) |
 | **Bank returns** | pain.002 acknowledgement and camt.054 settlement for every payment file; a returned payment blocks the invoice until it is reissued to a verified account | A payment returned with reason AC04 (account closed) while the supplier's new account is awaiting approval |
@@ -72,6 +76,9 @@ Every threshold can be changed on the **Settings** tab, and the controls re-run 
 | Payment terms differ | Yes | Release on master terms | AP team |
 | Withholding tax certificate expired | Yes | Release net of withholding tax | Tax team |
 | Recent bank change | Yes | Hold until cooling-off ends | Treasury |
+| VAT charged under RCT | Yes | Return to supplier | Tax team |
+| Charge not on the PO above the limit | Yes (price block) | Hold for buyer approval | Buyer |
+| Payee name close match or no match | Change not approved | Hold for callback (close match); Reject change (no match) | Vendor master team, treasury and fraud team |
 | Payment returned by the bank | Yes | Hold for new bank details, then Reissue payment | Treasury |
 | Watch list match | Yes | Hold for compliance review (invoice); Block supplier, refer to compliance (supplier record) | Compliance |
 | Urgent payment request | Not paid until approved | Approve urgent payment (two approvers, then treasury release), or Reject request | AP manager, treasury and fraud team |
@@ -166,7 +173,7 @@ Keyboard shortcuts: **Ctrl+K** opens the command palette; in My work, **J** and 
         |
         v
  +------------------+
- |  Rules engine    |  13 invoice checks and 4 vendor change checks; automatic payment blocks
+ |  Rules engine    |  24 invoice checks and 8 vendor change checks; automatic payment blocks
  |  engine.py       |
  +------------------+
         |
@@ -239,11 +246,11 @@ pytest -q
 cd docs && python -m http.server 8000   # then open http://localhost:8000
 ```
 
-To use your own data, fill in `docs/ap-data-template.xlsx` (sheets Vendors, PurchaseOrders, Receipts, Invoices, CreditNotes, VendorChanges, BankReturns, PaymentRequests, SupplierQueries, SupplierStatements and Prepayments) and upload it on the **Settings** tab, or upload a CSV with the Invoices columns.
+To use your own data, fill in `docs/ap-data-template.xlsx` (sheets Vendors, PurchaseOrders, Receipts, Invoices, CreditNotes, VendorChanges, BankReturns, PaymentRequests, SupplierQueries, SupplierStatements, Prepayments and GoodsReturns) and upload it on the **Settings** tab, or upload a CSV with the Invoices columns.
 
 ## Tests and quality gates
 
-`pytest -q` runs 72 tests:
+`pytest -q` runs 95 tests:
 
 - **Engine:** every planted scenario is caught exactly once, clean invoices pass every check, invoice totals agree with their lines, the payment proposal never pays a blocked invoice, a rejected duplicate leaves the run, withholding tax is deducted on release, and no date falls on the 13th.
 - **Agent:** complete recommendations for every exception, no release on bank, duplicate or injection findings, duplicates routed for human review, dual approval above the limit, the callback number comes from the supplier master, and the tools are read only.
@@ -251,9 +258,10 @@ To use your own data, fill in `docs/ap-data-template.xlsx` (sheets Vendors, Purc
 - **Approvals, currency and bank details:** non-PO invoices pass or fail against the approval limits, foreign currency invoices are converted for the run, a currency mismatch is blocked, and IBAN and BIC checks catch a transposed IBAN.
 - **Payment execution and period end:** payment method and house bank by currency and urgency, a voided payment reissued in the run, a down payment cleared against the final invoice, remittance advice content, late payment interest and compensation, KPI ageing, and a balanced GR/IR accrual journal.
 - **Capture, intercompany and cash:** a low-confidence OCR capture is blocked, PEPPOL invoices need no capture check, intercompany invoices are netted and never paid in the supplier run, early payment offers apply only to clean invoices and reduce the payment, a duplicate paid twice is found and offset, and a changed payment file no longer matches.
+- **Tax, postings and payee checks:** an RCT stage payment is paid net of RCT with the deduction on the remittance, VAT charged on RCT work is returned, every invoice posting balances with reverse charge VAT self-accounted, small charges not on the PO are accepted and larger ones blocked, and Verification of Payee holds a close match and blocks no match.
 - **Excel:** the template round trip gives the same exceptions, and exports neutralise formula injection.
 - **Browser and Python match:** the browser engine and the Python engine produce identical findings, agent output, payment proposal (including an edited proposal) and position.
-- **Browser end to end:** 28 checks in headless Chromium cover Home, every screen on desktop and phone with no sideways scroll, no text overflowing its box and no menu tab hidden under the search button at eight screen widths from 360 to 1440 px, phone links to items, the work queue, object page sections, segregation of duties, a duplicate reviewed and rejected, a false positive released by override, no release on a bank mismatch, dual approval, the payment run from proposal to release and bank acknowledgement, holding an invoice and blocking a supplier with approvals cleared, an urgent payment through two approvals and treasury release, an impersonation request rejected, screening and returned payments kept out of the run, the audit log and evidence pack, the command palette, list paging with full CSV export, non-PO approval limits, foreign currency and IBAN validation, the supplier query desk, a payment voided and reissued with remittance advices, the statement, GR/IR, payment practices and KPI screens, an OCR capture check and intercompany netting, early payment and duplicate offsets in a run whose changed payment file is blocked at release, delivery confirmed by the requester only, and cumulative receipts with a goods return cleared by a debit note.
+- **Browser end to end:** 29 checks in headless Chromium cover Home, every screen on desktop and phone with no sideways scroll, no text overflowing its box and no menu tab hidden under the search button at eight screen widths from 360 to 1440 px, phone links to items, the work queue, object page sections, segregation of duties, a duplicate reviewed and rejected, a false positive released by override, no release on a bank mismatch, dual approval, the payment run from proposal to release and bank acknowledgement, holding an invoice and blocking a supplier with approvals cleared, an urgent payment through two approvals and treasury release, an impersonation request rejected, screening and returned payments kept out of the run, the audit log and evidence pack, the command palette, list paging with full CSV export, non-PO approval limits, foreign currency and IBAN validation, the supplier query desk, a payment voided and reissued with remittance advices, the statement, GR/IR, payment practices and KPI screens, an OCR capture check and intercompany netting, early payment and duplicate offsets in a run whose changed payment file is blocked at release, delivery confirmed by the requester only, cumulative receipts with a goods return cleared by a debit note, and a balanced posting preview, Verification of Payee evidence and RCT withheld in the run.
 - **Accessibility:** axe-core scans every screen, the item drawer and a dialog on desktop and phone against WCAG 2.2 level AA. Any violation fails the build.
 
 Every push and pull request runs two GitHub Actions workflows:
@@ -288,7 +296,7 @@ No client, employer or personal data is used.
 ```
 src/ap_agent/
   data_gen.py    generates the synthetic data set and planted scenarios
-  engine.py      the 17 control checks, payment proposal and payables position
+  engine.py      the control checks, payment proposal, posting preview and payables position
   tools.py       the read-only tools available to the agent
   agent.py       the Claude agent, the offline agent and the policy layer
   excel_io.py    Excel template import and export

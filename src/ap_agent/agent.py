@@ -139,6 +139,20 @@ class OfflineAgent:
                 action = f"Block {rec['vendor_id']} for posting and payment, move open items to {twin}, and add a VAT number check to new supplier set-up."
                 draft = f"To: Vendor master team\nSubject: Duplicate supplier record {rec['vendor_id']}\n\nSupplier {rec['vendor_id']} has the same VAT number as {twin}. Please block {rec['vendor_id']} and transfer its open items to {twin}."
                 conf = 0.95
+            elif code in ("VOP_CLOSE", "VOP_NO_MATCH"):
+                vop = rec.get("vop") or {}
+                close = code == "VOP_CLOSE"
+                summary = (f"Verification of Payee on the new account for {name} returned a close match: the bank holds it as {vop.get('name_returned')}." if close
+                           else f"Verification of Payee on the new account for {name} returned no match.")
+                root = ("A close match is often a trading name or a related company, but it can also be a payee set up to look like the supplier. "
+                        "The callback confirmed a change was requested, not who holds the account." if close
+                        else "The account is not held by the supplier. Paying it would send the money to a third party.")
+                action = (f"Hold. Call {name} on {phone}, the number on file, to confirm that {vop.get('name_returned')} is their company and ask for a bank letter on headed paper. Approve only once confirmed." if close
+                          else f"Reject the change. Call {name} on {phone}, the number on file, and report the request to the fraud team.")
+                draft = (f"To: Vendor master team\nSubject: Verification of Payee, {rec['change_id']}, {name}\n\nThe payee's bank returned "
+                         + (f"a close match ({vop.get('name_returned')}) for the new account. Please confirm the account holder with {name} on {phone} before the change is approved." if close
+                            else f"no match for the new account. Please keep the change rejected and confirm with {name} on {phone}."))
+                conf = 0.86 if close else 0.95
             else:  # PENDING_APPROVAL
                 summary = f"{rec['field']} change for {name} is ready for approval. Every change control passed."
                 cb = rec.get("callback") or {}
@@ -176,6 +190,9 @@ class OfflineAgent:
                     flags.append("the account is not on the supplier master")
                 if "NO_INVOICE" in codes:
                     flags.append(f"invoice {rec['invoice_number']} is not posted")
+                if "VOP_NO_MATCH" in codes:
+                    vop = rec.get("vop") or {}
+                    flags.append("Verification of Payee returned no match" + (f" (the account is held by {vop['name_returned']})" if vop.get("name_returned") else ""))
                 if re.search(r"confidential|board meeting|cannot take calls|today", rec["reason"], re.IGNORECASE):
                     flags.append("it asks for speed and secrecy")
                 summary = f"An urgent request to pay {eur(rec['gross'])} to {name} at {rec['bank_ref']} claims to come from {requester}."
@@ -292,6 +309,24 @@ class OfflineAgent:
                 draft = (f"To: {buyer}\nSubject: PO set-up, {rec['po_number']}\n\nLine {d['lines'][0]} of {rec['po_number']} is a stock item but is set to two-way match. "
                          f"Please change it to three-way and ask goods-in to post the receipt for invoice {rec['invoice_number']} from {name}.")
                 conf = 0.9
+            elif code == "UNPLANNED_COST":
+                x = d["lines"][0]
+                summary = f"{name} invoice {rec['invoice_number']} adds {x['description'].lower()} of {eur(p['value'])}, which is not on {rec['po_number']}."
+                root = (f"Charges not on the PO are accepted up to {eur(d['limit'])} per invoice as unplanned delivery costs. Above that the buyer must agree the charge, "
+                        "because the PO terms may already include delivery.")
+                action = f"Hold. Buyer {buyer} to confirm whether the charge was agreed. If it was, amend the PO and release; if not, ask {name} for a credit note for {eur(p['value'])}."
+                draft = (f"To: {buyer}\nSubject: Charge not on the PO, {rec['po_number']}\n\nInvoice {rec['invoice_number']} from {name} includes {x['description'].lower()} of {eur(p['value'])}, "
+                         f"which is not on the PO. Please confirm whether it was agreed, or we will ask the supplier to remove it.")
+                conf = 0.86
+            elif code == "RCT_VAT":
+                summary = f"{name} charged {eur(d['charged_vat'])} of VAT on construction work under relevant contract {d['contract']}."
+                root = ("Construction services by an RCT subcontractor fall under the VAT reverse charge: the subcontractor charges no VAT and the principal self-accounts. "
+                        "An invoice with VAT is not a valid VAT invoice for this supply, and paying it would overpay the supplier.")
+                action = (f"Return the invoice to {name} for a credit note and a reissued invoice without VAT, marked as reverse charged. "
+                          f"When paid, deduct RCT at the rate on Revenue's deduction authorisation.")
+                draft = (f"To: {name} accounts\nSubject: Invoice {rec['invoice_number']}, VAT under RCT\n\nThis work is under relevant contract {d['contract']}, so the VAT reverse charge applies. "
+                         f"Please issue a credit note and a new invoice without VAT, stating that VAT on this supply is to be accounted for by the principal contractor.")
+                conf = 0.92
             elif code == "IC_MISMATCH":
                 route = ROUTES[code]
                 summary = f"Intercompany invoice {rec['invoice_number']} from {name} ({d['entity']}) is {eur(rec['gross'])} in our books" + (f" but {eur(d['partner_amount'])} in the partner's." if d.get("partner_amount") is not None else ", and the partner has not booked it.")

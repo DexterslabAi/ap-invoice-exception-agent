@@ -61,7 +61,7 @@ def test_genuine_urgent_request_passes_and_needs_two_approvers(rows, triage):
 
 def test_impersonation_request_is_rejected(rows, triage):
     r = _row(rows, "PRQ-502")
-    assert {f["code"] for f in r["findings"]} == {"SPOOFED_SENDER", "REQUEST_BANK", "NO_INVOICE"}
+    assert {f["code"] for f in r["findings"]} == {"SPOOFED_SENDER", "REQUEST_BANK", "VOP_NO_MATCH", "NO_INVOICE"}
     assert "lookalike" in r["findings"][0]["message"]
     a = triage(r)
     assert a["recommendation"] == "Reject request" and a["confidence"] >= 0.95

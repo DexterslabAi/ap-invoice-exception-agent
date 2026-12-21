@@ -502,11 +502,13 @@ def build_dataset(seed: int = SEED) -> dict:
         {"request_id": "PRQ-501", "vendor_id": "V-1003", "invoice_id": urgent["invoice_id"], "invoice_number": urgent["invoice_number"], "gross": urgent["gross"],
          "bank_ref": V["V-1003"]["bank_ref"], "requested_by": "Grace Doyle", "requester_email": "grace.doyle@harbourlinefoods.ie", "channel": "Service desk ticket SD-22841",
          "requested_on": "2026-11-25", "value_date": "2026-11-27", "status": "Awaiting approval",
-         "reason": "Copperline has put our account on stop and will not deliver the replacement motor contactors for Line 2 until this invoice is paid."},
+         "reason": "Copperline has put our account on stop and will not deliver the replacement motor contactors for Line 2 until this invoice is paid.",
+         "vop": {"result": "Match", "name_returned": None, "checked_on": "2026-11-25"}},
         {"request_id": "PRQ-502", "vendor_id": "V-1005", "invoice_id": None, "invoice_number": "SSF-2026-118", "gross": 48650.00,
          "bank_ref": "LT** **** **** 4410", "requested_by": "Niamh Walsh", "requester_email": "niamh.walsh@harbourlinefood.ie", "channel": "Email",
          "requested_on": "2026-11-26", "value_date": "2026-11-26", "status": "Awaiting approval",
-         "reason": "Final payment for the new hopper line. The supplier will stop work today unless paid. I am in a board meeting all day, so please process it now and keep it confidential."},
+         "reason": "Final payment for the new hopper line. The supplier will stop work today unless paid. I am in a board meeting all day, so please process it now and keep it confidential.",
+         "vop": {"result": "No match", "name_returned": "Vilkas Trade UAB", "checked_on": "2026-11-26"}},
     ]
 
     # ---- goods and services received in November, not yet invoiced at the period end (GR/IR) ----
@@ -541,7 +543,18 @@ def build_dataset(seed: int = SEED) -> dict:
     vendor_changes.append({"change_id": "VC-308", "vendor_id": "V-1009", "field": "Bank details", "old_value": byv["V-1009"]["bank_ref"], "new_value": "IE** **** **** 6612",
                            "source": "Vendor portal, signed letter attached", "requested_by": "Patrick Sheehan", "requested_on": "2026-11-24",
                            "callback": {"done": True, "by": "Ciara Moran", "on": "2026-11-25", "number_called": byv["V-1009"]["contact_phone_on_file"], "confirmed": True},
-                           "approved_by": None, "approved_on": None, "status": "Awaiting approval", "new_iban": bad, "new_bic": "HBRNIE2D"})
+                           "approved_by": None, "approved_on": None, "status": "Awaiting approval", "new_iban": bad, "new_bic": "HBRNIE2D", "vop": None})
+    # Verification of Payee results returned by the payee's bank for each new account (SEPA VoP, in force since October 2025).
+    VOP = {"VC-301": ("Match", None, "2026-11-19"), "VC-305": ("Match", None, "2026-11-24"), "VC-306": ("No match", "CPC Trading Partners Ltd", "2026-11-23")}
+    for vc in vendor_changes:
+        if vc["change_id"] in VOP:
+            r, n, on = VOP[vc["change_id"]]
+            vc["vop"] = {"result": r, "name_returned": n, "checked_on": on}
+    vendor_changes.append({"change_id": "VC-309", "vendor_id": "V-1010", "field": "Bank details", "old_value": byv["V-1010"]["bank_ref"], "new_value": "IE** **** **** 2287",
+                           "source": "Vendor portal, signed letter attached", "requested_by": "Patrick Sheehan", "requested_on": "2026-11-25",
+                           "callback": {"done": True, "by": "David Kearney", "on": "2026-11-26", "number_called": byv["V-1010"]["contact_phone_on_file"], "confirmed": True},
+                           "approved_by": None, "approved_on": None, "status": "Awaiting approval", "new_iban": make_iban("IE", "V-1010", "2287"), "new_bic": make_bic("IE"),
+                           "vop": {"result": "Close match", "name_returned": "Brennan Safety Distribution Ltd", "checked_on": "2026-11-26"}})
 
     # ---- batch 4: a duplicate paid twice, intercompany, capture channel and confidence ----
     nxt_id = [max(int(i["invoice_id"][4:]) for i in invoices) + 1]
@@ -696,9 +709,10 @@ def audit_invoices(V, invoices, payment_runs, credit_notes, make_po, make_receip
             x["qty_received"] = qty[x["line"]]
         return g
 
-    def inv_(vid, po, on, number, received, lines, paid=None, **kw):
-        i = make_invoice(vid, po, on, invoice_number=number, received_date=received,
-                         lines=[{"line": n, "description": next(x["description"] for x in po["lines"] if x["line"] == n), "qty": q, "unit_price": u} for n, q, u in lines])
+    def inv_(vid, po, on, number, received, lines, paid=None, vat_rate=None, **kw):
+        desc = lambda x: x[3] if len(x) > 3 else next(y["description"] for y in po["lines"] if y["line"] == x[0])  # noqa: E731
+        i = make_invoice(vid, po, on, invoice_number=number, received_date=received, **({"vat_rate": vat_rate} if vat_rate is not None else {}),
+                         lines=[{"line": x[0], "description": desc(x), "qty": x[1], "unit_price": x[2]} for x in lines])
         i.update({"invoice_id": new_id(), "due_date": iso(on + timedelta(days=i["payment_terms_days"])), "status": "Open", "fx_rate": 1.0, "gross_eur": i["gross"], **kw})
         if paid:
             run = next(r for r in payment_runs if r["run_date"] == paid)
@@ -718,7 +732,7 @@ def audit_invoices(V, invoices, payment_runs, credit_notes, make_po, make_receip
     lab = po_("V-1009", date(2026, 10, 28), [{"line": 1, "sku": "LB-220", "description": "Front labels, oat bar 500g, roll of 2,000", "qty": 60, "unit_price": 38.50}])
     grn(lab, date(2026, 11, 5), {1: 36})
     grn(lab, date(2026, 11, 16), {1: 24})
-    inv_("V-1009", lab, date(2026, 11, 18), "09-44871", "2026-11-19", [(1, 60, 38.50)])
+    inv_("V-1009", lab, date(2026, 11, 18), "09-44871", "2026-11-19", [(1, 60, 38.50), (9, 1, 35.00, "Delivery charge")])   # small charge not on the PO: accepted
     # Recurring monthly fee: the same amount every month is a separate charge for a new service period, not a duplicate.
     mps = po_("V-1007", date(2026, 9, 22), [{"line": 1, "sku": "SV-MPS1", "description": "Managed print service, monthly fee", "qty": 12, "unit_price": 1150.00,
                                              "item_category": "Service", "match": "2-way", "recurring": "Monthly"}],
@@ -743,6 +757,24 @@ def audit_invoices(V, invoices, payment_runs, credit_notes, make_po, make_receip
     tips = po_("V-1011", date(2026, 10, 26), [{"line": 1, "sku": "LB-412", "description": "Pipette tips 1000ul, box of 960", "qty": 40, "unit_price": 52.00}])
     g2 = grn(tips, date(2026, 11, 10), {1: 40})
     inv_("V-1011", tips, date(2026, 11, 11), "HLC-2026-4519", "2026-11-16", [(1, 40, 52.00)])
+    # Unplanned delivery cost above the limit: a surcharge line that is not on the PO.
+    tray = po_("V-1003", date(2026, 11, 4), [{"line": 1, "sku": "EL-512", "description": "Cable tray, galvanised, 3m", "qty": 40, "unit_price": 22.50}])
+    grn(tray, date(2026, 11, 17), {1: 40})
+    inv_("V-1003", tray, date(2026, 11, 19), "03-62877", "2026-11-20", [(1, 40, 22.50), (9, 1, 185.00, "Fuel and energy surcharge")])
+    # Relevant Contracts Tax: Slaney Steel installs the hopper line on site under a notified relevant contract. Construction services
+    # are reverse charged for VAT and the payment is made net of RCT at the rate on Revenue's deduction authorisation.
+    V["V-1005"]["rct"] = {"contract_id": "RCT-C-2026-0315", "rate": 0.20, "notified_on": "2026-09-14", "description": "Hopper line installation at the Cork plant"}
+    hop = po_("V-1005", date(2026, 9, 14), [{"line": 1, "sku": "CN-HOP1", "description": "Hopper line installation, stage payment", "qty": 4, "unit_price": 18600.00,
+                                             "item_category": "Service", "match": "2-way", "recurring": "Stage payment"}],
+              buyer="Orla Keane", requested_by="Declan Ryan", cost_centre="CC-110 Production", approved_by="Niamh Walsh")
+    conf = lambda on: {"by": "Declan Ryan", "role": "Department head", "on": on}  # noqa: E731
+    inv_("V-1005", hop, date(2026, 9, 30), "SSF-26-1162", "2026-10-01", [(1, 1, 18600.00)], paid="2026-10-29", vat_rate=0.0, relevant_contract="RCT-C-2026-0315",
+         service_period="Stage 1", delivery_confirmation=conf("2026-10-05"))
+    inv_("V-1005", hop, date(2026, 10, 30), "SSF-26-1209", "2026-11-02", [(1, 1, 18600.00)], vat_rate=0.0, relevant_contract="RCT-C-2026-0315",
+         service_period="Stage 2", delivery_confirmation=conf("2026-11-04"))
+    weld = po_("V-1005", date(2026, 11, 3), [{"line": 1, "sku": "CN-WLD2", "description": "Site welding works, mezzanine platform", "qty": 1, "unit_price": 4200.00,
+                                              "item_category": "Service", "match": "2-way"}], buyer="Orla Keane", requested_by="Declan Ryan", cost_centre="CC-110 Production")
+    inv_("V-1005", weld, date(2026, 11, 18), "SSF-26-1251", "2026-11-19", [(1, 1, 4200.00)], vat_rate=0.135, relevant_contract="RCT-C-2026-0315")
     return [
         {"return_id": "RTV-3001", "po_number": oats["po_number"], "grn_number": g1["grn_number"], "vendor_id": "V-1004", "line": 1, "description": "Jumbo rolled oats, 25kg",
          "qty": 20, "returned_on": "2026-10-20", "reason": "Damaged in transit, bags split", "returned_by": "Goods-in, Warehouse A"},

@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from ap_agent.engine import early_offers, grir, ic_position, payment_file, payment_practices, position, proposal, recoveries, remittance, team_kpis
+from ap_agent.engine import early_offers, grir, ic_position, payment_file, payment_practices, position, posting, proposal, recoveries, remittance, team_kpis
 
 ROOT = Path(__file__).resolve().parents[1]
 FIELDS = ["summary", "root_cause", "recommendation", "route_to", "recommended_action", "confidence", "draft",
@@ -83,3 +83,8 @@ def test_batch4_matches(js, data, rows):
     py = {"offers": o, "recoveries": recoveries(data), "ic": ic_position(data), "proposal": p, "file": payment_file(data, p), "tampered": payment_file(data, p, True)}
     assert _norm(js["batch4"]) == _norm(json.loads(json.dumps(py)))
     assert js["batch4"]["file"] != js["batch4"]["tampered"]
+
+
+def test_posting_preview_matches(js, data):
+    assert js["postings"] == [posting(data, i) for i in data["invoices"]]
+    assert all(p["balanced"] for p in js["postings"])

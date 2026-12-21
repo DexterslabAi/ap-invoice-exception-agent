@@ -151,7 +151,13 @@
    "currency": "EUR",
    "email_domain": "slaneysteel.ie",
    "iban": "IE29HBRN10051005104257",
-   "bic": "HBRNIE2D"
+   "bic": "HBRNIE2D",
+   "rct": {
+    "contract_id": "RCT-C-2026-0315",
+    "rate": 0.2,
+    "notified_on": "2026-09-14",
+    "description": "Hopper line installation at the Cork plant"
+   }
   },
   {
    "vendor_id": "V-1006",
@@ -9006,6 +9012,71 @@
      "unit_price": 52.0
     }
    ]
+  },
+  {
+   "po_number": "PO-451299",
+   "vendor_id": "V-1003",
+   "currency": "EUR",
+   "buyer": "Orla Keane",
+   "cost_centre": "CC-110 Production",
+   "created": "2026-11-04",
+   "status": "Open",
+   "approved_by": "Budget holder",
+   "lines": [
+    {
+     "match": "3-way",
+     "line": 1,
+     "sku": "EL-512",
+     "description": "Cable tray, galvanised, 3m",
+     "qty": 40,
+     "unit_price": 22.5
+    }
+   ]
+  },
+  {
+   "po_number": "PO-451300",
+   "vendor_id": "V-1005",
+   "currency": "EUR",
+   "buyer": "Orla Keane",
+   "cost_centre": "CC-110 Production",
+   "created": "2026-09-14",
+   "status": "Open",
+   "approved_by": "Niamh Walsh",
+   "lines": [
+    {
+     "match": "2-way",
+     "line": 1,
+     "sku": "CN-HOP1",
+     "description": "Hopper line installation, stage payment",
+     "qty": 4,
+     "unit_price": 18600.0,
+     "item_category": "Service",
+     "recurring": "Stage payment"
+    }
+   ],
+   "requested_by": "Declan Ryan"
+  },
+  {
+   "po_number": "PO-451301",
+   "vendor_id": "V-1005",
+   "currency": "EUR",
+   "buyer": "Orla Keane",
+   "cost_centre": "CC-110 Production",
+   "created": "2026-11-03",
+   "status": "Open",
+   "approved_by": "Budget holder",
+   "lines": [
+    {
+     "match": "2-way",
+     "line": 1,
+     "sku": "CN-WLD2",
+     "description": "Site welding works, mezzanine platform",
+     "qty": 1,
+     "unit_price": 4200.0,
+     "item_category": "Service"
+    }
+   ],
+   "requested_by": "Declan Ryan"
   }
  ],
  "goods_receipts": [
@@ -13732,6 +13803,19 @@
    "po_number": "PO-451298",
    "received_on": "2026-11-10",
    "received_by": "Goods-in, Warehouse B",
+   "lines": [
+    {
+     "line": 1,
+     "qty_received": 40
+    }
+   ]
+  },
+  {
+   "grn_number": "GRN-7243",
+   "type": "Goods receipt",
+   "po_number": "PO-451299",
+   "received_on": "2026-11-17",
+   "received_by": "Goods-in, Warehouse A",
    "lines": [
     {
      "line": 1,
@@ -26849,19 +26933,25 @@
      "description": "Front labels, oat bar 500g, roll of 2,000",
      "qty": 60,
      "unit_price": 38.5
+    },
+    {
+     "line": 9,
+     "description": "Delivery charge",
+     "qty": 1,
+     "unit_price": 35.0
     }
    ],
    "vat_rate": 0.23,
-   "net": 2310.0,
-   "vat": 531.3,
-   "gross": 2841.3,
+   "net": 2345.0,
+   "vat": 539.35,
+   "gross": 2884.35,
    "processed_by": "Ciara Moran",
    "note_on_invoice": null,
    "invoice_id": "INV-4301",
    "due_date": "2027-01-02",
    "status": "Open",
    "fx_rate": 1.0,
-   "gross_eur": 2841.3,
+   "gross_eur": 2884.35,
    "company_code": "IE01",
    "channel": "Email PDF",
    "capture": {
@@ -27062,6 +27152,182 @@
    "company_code": "IE01",
    "channel": "PEPPOL e-invoice",
    "capture": null
+  },
+  {
+   "invoice_number": "03-62877",
+   "vendor_id": "V-1003",
+   "po_number": "PO-451299",
+   "invoice_date": "2026-11-19",
+   "received_date": "2026-11-20",
+   "currency": "EUR",
+   "bank_ref": "IE** **** **** 7912",
+   "payment_terms_days": 30,
+   "lines": [
+    {
+     "line": 1,
+     "description": "Cable tray, galvanised, 3m",
+     "qty": 40,
+     "unit_price": 22.5
+    },
+    {
+     "line": 9,
+     "description": "Fuel and energy surcharge",
+     "qty": 1,
+     "unit_price": 185.0
+    }
+   ],
+   "vat_rate": 0.23,
+   "net": 1085.0,
+   "vat": 249.55,
+   "gross": 1334.55,
+   "processed_by": "Ciara Moran",
+   "note_on_invoice": null,
+   "invoice_id": "INV-4307",
+   "due_date": "2026-12-19",
+   "status": "Open",
+   "fx_rate": 1.0,
+   "gross_eur": 1334.55,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null
+  },
+  {
+   "invoice_number": "SSF-26-1162",
+   "vendor_id": "V-1005",
+   "po_number": "PO-451300",
+   "invoice_date": "2026-09-30",
+   "received_date": "2026-10-01",
+   "currency": "EUR",
+   "bank_ref": "IE** **** **** 4257",
+   "payment_terms_days": 30,
+   "lines": [
+    {
+     "line": 1,
+     "description": "Hopper line installation, stage payment",
+     "qty": 1,
+     "unit_price": 18600.0
+    }
+   ],
+   "vat_rate": 0.0,
+   "net": 18600.0,
+   "vat": 0.0,
+   "gross": 18600.0,
+   "processed_by": "Ciara Moran",
+   "note_on_invoice": null,
+   "invoice_id": "INV-4308",
+   "due_date": "2026-10-30",
+   "status": "Paid",
+   "fx_rate": 1.0,
+   "gross_eur": 18600.0,
+   "relevant_contract": "RCT-C-2026-0315",
+   "service_period": "Stage 1",
+   "delivery_confirmation": {
+    "by": "Declan Ryan",
+    "role": "Department head",
+    "on": "2026-10-05"
+   },
+   "paid_on": "2026-10-29",
+   "payment_run": "PR-261029",
+   "discount_taken": 0.0,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.92,
+    "invoice_date": 0.95,
+    "po_number": 0.97,
+    "net": 0.92,
+    "vat": 0.93,
+    "gross": 0.96,
+    "bank_ref": 0.95
+   }
+  },
+  {
+   "invoice_number": "SSF-26-1209",
+   "vendor_id": "V-1005",
+   "po_number": "PO-451300",
+   "invoice_date": "2026-10-30",
+   "received_date": "2026-11-02",
+   "currency": "EUR",
+   "bank_ref": "IE** **** **** 4257",
+   "payment_terms_days": 30,
+   "lines": [
+    {
+     "line": 1,
+     "description": "Hopper line installation, stage payment",
+     "qty": 1,
+     "unit_price": 18600.0
+    }
+   ],
+   "vat_rate": 0.0,
+   "net": 18600.0,
+   "vat": 0.0,
+   "gross": 18600.0,
+   "processed_by": "Ciara Moran",
+   "note_on_invoice": null,
+   "invoice_id": "INV-4309",
+   "due_date": "2026-11-29",
+   "status": "Open",
+   "fx_rate": 1.0,
+   "gross_eur": 18600.0,
+   "relevant_contract": "RCT-C-2026-0315",
+   "service_period": "Stage 2",
+   "delivery_confirmation": {
+    "by": "Declan Ryan",
+    "role": "Department head",
+    "on": "2026-11-04"
+   },
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.92,
+    "invoice_date": 0.95,
+    "po_number": 0.98,
+    "net": 0.96,
+    "vat": 0.89,
+    "gross": 0.89,
+    "bank_ref": 0.89
+   }
+  },
+  {
+   "invoice_number": "SSF-26-1251",
+   "vendor_id": "V-1005",
+   "po_number": "PO-451301",
+   "invoice_date": "2026-11-18",
+   "received_date": "2026-11-19",
+   "currency": "EUR",
+   "bank_ref": "IE** **** **** 4257",
+   "payment_terms_days": 30,
+   "lines": [
+    {
+     "line": 1,
+     "description": "Site welding works, mezzanine platform",
+     "qty": 1,
+     "unit_price": 4200.0
+    }
+   ],
+   "vat_rate": 0.135,
+   "net": 4200.0,
+   "vat": 567.0,
+   "gross": 4767.0,
+   "processed_by": "Ciara Moran",
+   "note_on_invoice": null,
+   "invoice_id": "INV-4310",
+   "due_date": "2026-12-18",
+   "status": "Open",
+   "fx_rate": 1.0,
+   "gross_eur": 4767.0,
+   "relevant_contract": "RCT-C-2026-0315",
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.89,
+    "invoice_date": 0.95,
+    "po_number": 0.99,
+    "net": 0.94,
+    "vat": 0.98,
+    "gross": 0.94,
+    "bank_ref": 0.96
+   }
   }
  ],
  "credit_notes": [
@@ -27152,7 +27418,12 @@
    "approved_on": "2026-11-20",
    "status": "Completed",
    "new_iban": "IE53HBRN10021002105120",
-   "new_bic": "HBRNIE2D"
+   "new_bic": "HBRNIE2D",
+   "vop": {
+    "result": "Match",
+    "name_returned": null,
+    "checked_on": "2026-11-19"
+   }
   },
   {
    "change_id": "VC-302",
@@ -27218,7 +27489,12 @@
    "approved_on": null,
    "status": "Awaiting approval",
    "new_iban": "IE75HBRN10071007103374",
-   "new_bic": "HBRNIE2D"
+   "new_bic": "HBRNIE2D",
+   "vop": {
+    "result": "Match",
+    "name_returned": null,
+    "checked_on": "2026-11-24"
+   }
   },
   {
    "change_id": "VC-306",
@@ -27234,7 +27510,12 @@
    "approved_on": null,
    "status": "Awaiting callback",
    "new_iban": "GB62THMS10121012107781",
-   "new_bic": "THMSGB2L"
+   "new_bic": "THMSGB2L",
+   "vop": {
+    "result": "No match",
+    "name_returned": "CPC Trading Partners Ltd",
+    "checked_on": "2026-11-23"
+   }
   },
   {
    "change_id": "VC-307",
@@ -27272,7 +27553,35 @@
    "approved_on": null,
    "status": "Awaiting approval",
    "new_iban": "IE16HBRN10090109106612",
-   "new_bic": "HBRNIE2D"
+   "new_bic": "HBRNIE2D",
+   "vop": null
+  },
+  {
+   "change_id": "VC-309",
+   "vendor_id": "V-1010",
+   "field": "Bank details",
+   "old_value": "IE** **** **** 2584",
+   "new_value": "IE** **** **** 2287",
+   "source": "Vendor portal, signed letter attached",
+   "requested_by": "Patrick Sheehan",
+   "requested_on": "2026-11-25",
+   "callback": {
+    "done": true,
+    "by": "David Kearney",
+    "on": "2026-11-26",
+    "number_called": "+353 1 366 7065",
+    "confirmed": true
+   },
+   "approved_by": null,
+   "approved_on": null,
+   "status": "Awaiting approval",
+   "new_iban": "IE85HBRN10101010102287",
+   "new_bic": "HBRNIE2D",
+   "vop": {
+    "result": "Close match",
+    "name_returned": "Brennan Safety Distribution Ltd",
+    "checked_on": "2026-11-26"
+   }
   }
  ],
  "payment_runs": [
@@ -28024,9 +28333,16 @@
      "gross": 1414.5,
      "discount": 0.0,
      "paid": 1414.5
+    },
+    {
+     "invoice_id": "INV-4308",
+     "vendor_id": "V-1005",
+     "gross": 18600.0,
+     "discount": 0.0,
+     "paid": 18600.0
     }
    ],
-   "total": 142589.2,
+   "total": 161189.2,
    "discounts": 172.32,
    "bank_ack": "Accepted (pain.002)",
    "bank_status": "Settled (camt.054)"
@@ -28661,7 +28977,12 @@
    "requested_on": "2026-11-25",
    "value_date": "2026-11-27",
    "status": "Awaiting approval",
-   "reason": "Copperline has put our account on stop and will not deliver the replacement motor contactors for Line 2 until this invoice is paid."
+   "reason": "Copperline has put our account on stop and will not deliver the replacement motor contactors for Line 2 until this invoice is paid.",
+   "vop": {
+    "result": "Match",
+    "name_returned": null,
+    "checked_on": "2026-11-25"
+   }
   },
   {
    "request_id": "PRQ-502",
@@ -28676,7 +28997,12 @@
    "requested_on": "2026-11-26",
    "value_date": "2026-11-26",
    "status": "Awaiting approval",
-   "reason": "Final payment for the new hopper line. The supplier will stop work today unless paid. I am in a board meeting all day, so please process it now and keep it confidential."
+   "reason": "Final payment for the new hopper line. The supplier will stop work today unless paid. I am in a board meeting all day, so please process it now and keep it confidential.",
+   "vop": {
+    "result": "No match",
+    "name_returned": "Vilkas Trade UAB",
+    "checked_on": "2026-11-26"
+   }
   }
  ],
  "supplier_queries": [

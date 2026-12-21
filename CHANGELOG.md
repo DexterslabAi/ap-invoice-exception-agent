@@ -1,5 +1,17 @@
 # Changelog
 
+## 3.8.0 (21 December 2026)
+
+Must-have controls from the senior AP review.
+- **Relevant Contracts Tax (RCT):** construction suppliers carry the contract notified to Revenue and the deduction rate (0%, 20% or 35%). Invoices under a relevant contract must not charge VAT; VAT charged is blocked and returned to the supplier. The payment run pays net of RCT, shows the RCT withheld, and the remittance advice states the deduction.
+- **Posting preview:** every invoice shows the journal AP will post: GR/IR at PO price with purchase price variance, the expense account for the supplier category, freight inwards for charges not on the PO, input VAT or reverse charge self-accounting, and the creditor. Every journal balances; nothing is posted from the demo.
+- **Unplanned delivery costs:** charges not on the PO (freight, surcharges) are accepted up to EUR 50 per invoice (set in Settings) and posted to freight inwards. Above the limit the invoice is blocked for the buyer.
+- **Verification of Payee:** every bank change and urgent payment records the payee's bank name check. A close match is held for a callback; no match is rejected. A missing check is treated as no match.
+- New synthetic data: hopper line installation under RCT (stage 1 paid, stage 2 in the run), a welding contractor charging VAT on RCT work, a fuel and energy surcharge not on the PO, a delivery charge within the limit, and a bank change with a close match. 31 invoice exceptions.
+- Excel template: Vendors columns rct_contract and rct_rate, Invoices column relevant_contract, VendorChanges and PaymentRequests columns vop_result, vop_name and vop_on.
+- README: control counts corrected (24 invoice checks, 8 vendor change checks).
+- Tests: 95 Python tests and 29 browser end-to-end checks.
+
 ## 3.7.0 (18 December 2026)
 
 Fixes and additions from a senior AP review.
