@@ -12,9 +12,9 @@ A rules engine screens each open invoice against 24 controls (two-way and three-
 
 **[Open the live demo](https://dexterslabai.github.io/ap-invoice-exception-agent/)**. The demo runs in the browser, requires no sign-in or API key, and uses synthetic data only.
 
-[![Demo of AP Control Centre](docs/demo/ap-control-centre-3.6.gif)](https://dexterslabai.github.io/ap-invoice-exception-agent/)
+[![Demo of AP Control Centre](docs/demo/ap-control-centre-3.11.gif)](https://dexterslabai.github.io/ap-invoice-exception-agent/)
 
-*A 111-second walkthrough of version 3.6: Home with the agent investigating every exception live, the agent log, a bank details mismatch, two-way matching for services and non-stock items (delivery not confirmed, billed above the PO quantity, a price outside the two-way tolerance and a stock item set to two-way), the match type filter and settings, a duplicate, a vendor bank change with no callback, an impersonation request, sanctions screening, non-PO approval limits, the supplier query desk, an OCR capture check, invoice intake, intercompany netting, GR/IR accruals, duplicate recovery, early payment offers, payment practices, team KPIs and the payment proposal. [Watch the full-quality video (MP4)](docs/demo/ap-control-centre-3.6.mp4) or [open the live demo](https://dexterslabai.github.io/ap-invoice-exception-agent/).*
+*A 114-second walkthrough of version 3.11: Home with the agent investigating every exception live, the work queue, a three-way match, a price variance outside the capital and construction tolerance group, two-way matching, a duplicate, a vendor bank change with no callback, Verification of Payee, an impersonation request, sanctions screening, the supplier risk rating, the supplier query desk, credit note requests, the RCT and retention posting preview, retentions, purchase order consumption, GR/IR accruals, period-end cut-off, the VAT return, the root-cause Pareto, agent accuracy, team KPIs, holiday cover and the payment proposal. [Watch the full-quality video (MP4)](docs/demo/ap-control-centre-3.11.mp4) or [open the live demo](https://dexterslabai.github.io/ap-invoice-exception-agent/).*
 
 ---
 
