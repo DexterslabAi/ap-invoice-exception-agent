@@ -13,4 +13,6 @@ process.stdout.write(JSON.stringify({ rows: rows.map(strip), proposal: X.proposa
     return { offers: o, recoveries: X.recoveries(data), ic: X.icPosition(data), proposal: p, file: X.paymentFile(data, p), tampered: X.paymentFile(data, p, true) }; })(),
   practices: X.paymentPractices(data), kpis: X.teamKpis(data, rows), grir: X.grir(data), postings: data.invoices.map(i => X.posting(data, i)),
   lifecycle: X.lifecycle(rows, X.proposal(data, rows), { "INV-4226": "Hold for PO amendment" }), pos: X.poConsumption(data), debits: X.debitBalances(data), fx: X.fxRealised(data), accuracy: X.agentAccuracy(data),
+  baselines: Object.fromEntries(X.BASELINES.map(m => { const d = JSON.parse(JSON.stringify(data)); X.Engine(d, { ...X.DEFAULTS, BASELINE_DATE: m });
+    return [m, Object.fromEntries(d.invoices.map(i => [i.invoice_id, i.due_date]))]; })),
   remittances: (() => { const p = X.proposal(data, rows); return [...new Set(p.included.map(x => x.vendor_id))].map(v => X.remittance(data, { run_id: p.run_id, run_date: p.run_date, items: p.included }, v, p.credits, p.prepayments)); })() }));

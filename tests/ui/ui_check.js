@@ -170,8 +170,9 @@ const checks = {
 
   async "a suspected duplicate is held for review, then rejected and leaves the run"(b) {
     const { page, errors } = await open(b, DESK, "inbox/INV-4250");
-    const before = await page.evaluate(() => APApp.proposal().excluded.map(x => x.invoice_id));
-    assert.ok(before.includes("INV-4250"), "duplicate is on payment block in the proposal");
+    const before = await page.evaluate(() => APApp.proposal().included.map(x => x.invoice_id));
+    assert.ok(!before.includes("INV-4250"), "duplicate is not in the proposal");
+    assert.match(await page.locator(".drawer, .view[data-view=inbox]").first().innerText(), /Payment block: suspected duplicate/, "duplicate is on payment block");
     await approveBtn(page).click();
     assert.strictEqual((await wf(page, "INV-4250")).state, "pending2", "over the dual limit, one approval is not enough");
     await as(page, "NW");
@@ -309,7 +310,7 @@ const checks = {
     const { page, errors } = await open(b, DESK, "screening");
     assert.match(await page.locator(".view[data-view=screening] tbody tr").first().innerText(), /Baltikor Freight UAB[\s\S]*86%[\s\S]*Potential match/);
     const ex = await page.evaluate(() => Object.fromEntries(APApp.proposal().excluded.map(x => [x.invoice_id, x.reason])));
-    assert.strictEqual(ex["INV-4279"], "Payment block: sanctions screening");
+    assert.ok(!(await page.evaluate(() => APApp.proposal().included.map(x => x.invoice_id))).includes("INV-4279"), "the screening hit is not paid");
     assert.strictEqual(ex["INV-4171"], "Payment block: returned payment");
     await go(page, "runs");
     assert.match(await page.locator(".view[data-view=runs]").innerText(), /RT-0091[\s\S]*AC04/);
@@ -511,6 +512,21 @@ const checks = {
     assert.match(await page.locator(".view[data-view=fxreal]").innerText(), /790100 Realised exchange gain/);
     await go(page, "accuracy");
     assert.match(await page.locator(".view[data-view=accuracy]").innerText(), /93\.0%[\s\S]*145 of 156 decisions/);
+    assert.deepStrictEqual(errors, []);
+  },
+
+  async "the payment terms baseline date setting moves due dates and the run, and is logged"(b) {
+    const { page, errors } = await open(b, DESK, "settings");
+    const due = () => page.evaluate(() => APApp.state().rows.find(r => r.item_id === "INV-4279").record.due_date);
+    assert.strictEqual(await due(), "2026-12-09", "NET14 from the receipt date, 25 Nov");
+    const n0 = await page.evaluate(() => APApp.proposal().included.length);
+    await page.selectOption("#c-BASELINE_DATE", "Invoice date");
+    await page.locator("#cfg button[type=submit]").click();
+    assert.strictEqual(await due(), "2026-11-24", "NET14 from the invoice date, 10 Nov");
+    assert.ok(await page.evaluate(() => APApp.proposal().included.length) > n0, "back-dated invoices fall into this run");
+    assert.ok(await page.evaluate(() => APApp.state().audit.some(a => a.event === "Settings changed" && /BASELINE_DATE Later of the two to Invoice date/.test(a.detail))));
+    await page.locator("[data-act=reset-cfg]").click();
+    assert.strictEqual(await due(), "2026-12-09");
     assert.deepStrictEqual(errors, []);
   },
 

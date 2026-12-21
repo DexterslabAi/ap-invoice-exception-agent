@@ -96,3 +96,13 @@ def test_lifecycle_po_debits_fx_and_accuracy_match(js, data, rows):
     assert _norm(js["debits"]) == _norm(json.loads(json.dumps(debit_balances(data))))
     assert _norm(js["fx"]) == _norm(json.loads(json.dumps(fx_realised(data))))
     assert _norm(js["accuracy"]) == _norm(json.loads(json.dumps(agent_accuracy(data))))
+
+
+def test_baseline_date_setting_matches(js, data):
+    import copy
+
+    from ap_agent.engine import BASELINES, Engine
+    for mode in BASELINES:
+        d = copy.deepcopy(data)
+        Engine(d, {"BASELINE_DATE": mode})
+        assert js["baselines"][mode] == {i["invoice_id"]: i["due_date"] for i in d["invoices"]}

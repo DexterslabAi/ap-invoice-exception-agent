@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.10.0 (21 December 2026)
+
+Logic fixes from a full audit.
+- **Payment terms baseline date:** a new setting chooses the date terms run from: the invoice date, the date AP received the invoice, or the later of the two (default). Back-dated invoices no longer shorten the terms, in line with the Late Payment Directive. Open invoices show the baseline date next to their terms; paid invoices keep the due date they were paid against. Master terms on a release and discount dates use the same baseline.
+- **Credits never net a supplier below zero:** a credit note larger than the supplier's payment in the run is carried to the next run instead of being netted.
+- **Down payments and duplicate offsets:** deducted in turn from what is left after credits, never below zero. A recovery that cannot be fully offset shows the balance as carried.
+- **Payment files net of deductions:** the payment file now lists each credit note, down payment and duplicate offset, so its control total equals the approved run total. File totals by method and currency are net too.
+- Demo data: two invoices received on their invoice date so the debit note and recurring fee stories stay in the current run.
+- Tests: 112 tests and 32 browser end-to-end checks.
+
 ## 3.9.0 (21 December 2026)
 
 Good-to-have features from the senior AP review.

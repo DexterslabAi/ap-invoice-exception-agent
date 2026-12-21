@@ -363,7 +363,7 @@ def build_dataset(seed: int = SEED) -> dict:
     # Invoice states shorter payment terms than the supplier master.
     scen("payment_terms", "V-1010", date(2026, 11, 19), payment_terms_days=14)
     # Royalty invoice from the US licensor: withholding tax certificate has expired.
-    lic = scen("wht", "V-1014", date(2026, 11, 2), rec=True)
+    lic = scen("wht", "V-1014", date(2026, 11, 2), rec=True, received_date="2026-11-02")
     lic["note_on_invoice"] = "Royalty for Q4 2026 under licence agreement HL-2024-07."
     # First payment to Liffey's new bank account inside the cooling-off period.
     scen("bank_cooling", "V-1002", date(2026, 11, 21))
@@ -474,7 +474,7 @@ def build_dataset(seed: int = SEED) -> dict:
             {"line": 2, "sku": "FL-305", "description": "Caramel flavour concentrate, 20kg", "qty": 6, "unit_price": 412.50}]
     po_fx = make_po("V-1017", date(2026, 10, 20), lines=[dict(x) for x in flav])
     make_receipt(po_fx, date(2026, 10, 30))
-    late.append(make_invoice("V-1017", po_fx, date(2026, 11, 2), invoice_number="PFS-11872", received_date="2026-11-04"))
+    late.append(make_invoice("V-1017", po_fx, date(2026, 11, 2), invoice_number="PFS-11872", received_date="2026-11-02"))
     po_fx2 = make_po("V-1017", date(2026, 11, 3), lines=[{"line": 1, "sku": "FL-210", "description": "Natural vanilla extract, 5kg", "qty": 20, "unit_price": 186.00}])
     make_receipt(po_fx2, date(2026, 11, 12))
     # Billed in euro although the PO and the supplier master are in sterling.
@@ -609,6 +609,11 @@ def build_dataset(seed: int = SEED) -> dict:
     plant = next(i for i in invoices if i["vendor_id"] == "V-1012" and i.get("status") == "Open" and id(i) not in {id(x) for x in S.values()}
                  and i["due_date"] >= NEXT_RUN and i["invoice_id"] not in used and i["invoice_number"] not in used)
     plant["capture"].update({"invoice_number": 0.71, "gross": 0.58})
+    # Open invoices: payment terms run from the later of the invoice date and the date AP received it (the baseline date setting default).
+    for inv in invoices:
+        if inv.get("status") == "Open" and "payment_terms_days" in inv:
+            inv["baseline_date"] = max(inv["invoice_date"], inv["received_date"])
+            inv["due_date"] = iso(d_(inv["baseline_date"]) + timedelta(days=inv["payment_terms_days"]))
 
     return {
         "company": dict(COMPANY), "people": dict(PEOPLE), "vendors": vendors, "purchase_orders": pos, "goods_receipts": receipts, "goods_returns": goods_returns,
@@ -739,7 +744,7 @@ def audit_invoices(V, invoices, payment_runs, credit_notes, make_po, make_receip
                                              "item_category": "Service", "match": "2-way", "recurring": "Monthly"}],
               buyer="Tomasz Nowak", requested_by="Sinead Murphy", cost_centre="CC-510 IT", approved_by="Niamh Walsh")
     inv_("V-1007", mps, date(2026, 10, 1), "KIT-MPS-2610", "2026-10-02", [(1, 1, 1150.00)], paid="2026-10-29", service_period="2026-10")
-    inv_("V-1007", mps, date(2026, 11, 2), "KIT-MPS-2611", "2026-11-03", [(1, 1, 1150.00)], service_period="2026-11")
+    inv_("V-1007", mps, date(2026, 11, 2), "KIT-MPS-2611", "2026-11-02", [(1, 1, 1150.00)], service_period="2026-11")
     # Price variance cleared by a credit note the supplier issued against the invoice line. Paid net of the credit.
     rail = po_("V-1005", date(2026, 10, 12), [{"line": 1, "sku": "ST-220", "description": "Stainless handrail section, 2m", "qty": 20, "unit_price": 186.00}])
     grn(rail, date(2026, 10, 27), {1: 20})
@@ -750,7 +755,7 @@ def audit_invoices(V, invoices, payment_runs, credit_notes, make_po, make_receip
     # Goods returned to the supplier after receipt. AP raised a debit note for the returned bags, so the invoice matches net of it.
     oats = po_("V-1004", date(2026, 9, 30), [{"line": 1, "sku": "RM-640", "description": "Jumbo rolled oats, 25kg", "qty": 200, "unit_price": 24.80}])
     g1 = grn(oats, date(2026, 10, 14), {1: 200})
-    oi = inv_("V-1004", oats, date(2026, 10, 16), "04-73318", "2026-10-19", [(1, 200, 24.80)])
+    oi = inv_("V-1004", oats, date(2026, 10, 16), "04-73318", "2026-10-16", [(1, 200, 24.80)])
     credit_notes.append({"credit_id": "DN-9001", "type": "Debit note", "vendor_id": "V-1004", "credit_number": "DN-9001", "date": "2026-10-21", "reference": oi["invoice_number"],
                          "reason": "Return RTV-3001: 20 bags damaged in transit", "net": -496.00, "vat": 0.0, "gross": -496.00,
                          "invoice_id": oi["invoice_id"], "po_number": oats["po_number"], "line": 1, "qty": 20, "return_id": "RTV-3001", "raised_by": "Ciara Moran"})

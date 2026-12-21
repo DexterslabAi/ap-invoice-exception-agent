@@ -2,7 +2,8 @@
    Same rules, same thresholds, so uploaded data is processed locally and never leaves the browser.
    tests/test_parity.py runs both and compares the results. */
 (function () {
-  const DEFAULTS = { PRICE_TOL_PCT: 0.02, PRICE_TOL_ABS: 250, TWO_WAY_TOL_PCT: 0.01, TWO_WAY_TOL_ABS: 100, CONFIRM_LIMIT: 5000, DUP_WINDOW: 45, DUAL_APPROVAL: 10000, RUN_DUAL_LIMIT: 50000, COOLING_OFF: 14, LOW_CONF: 0.75, SCREEN_THRESHOLD: 0.8, CAPTURE_MIN: 0.85, EARLY_PAY_APR: 0.08, UDC_LIMIT: 50, DORMANT_MONTHS: 18 };
+  const DEFAULTS = { PRICE_TOL_PCT: 0.02, PRICE_TOL_ABS: 250, TWO_WAY_TOL_PCT: 0.01, TWO_WAY_TOL_ABS: 100, CONFIRM_LIMIT: 5000, DUP_WINDOW: 45, DUAL_APPROVAL: 10000, RUN_DUAL_LIMIT: 50000, COOLING_OFF: 14, LOW_CONF: 0.75, SCREEN_THRESHOLD: 0.8, CAPTURE_MIN: 0.85, EARLY_PAY_APR: 0.08, UDC_LIMIT: 50, DORMANT_MONTHS: 18, BASELINE_DATE: "Later of the two" };
+  const BASELINES = ["Invoice date", "Receipt date", "Later of the two"];
   const config = { ...DEFAULTS };
   const IE_VAT = [0, 0.09, 0.135, 0.23];
   const RANK = { critical: 4, high: 3, medium: 2, low: 1 };
@@ -175,6 +176,23 @@
   const D = s => Date.parse(String(s).slice(0, 10) + "T00:00:00Z");
   const days = (a, b) => Math.round((D(b) - D(a)) / 864e5);
   const addDays = (s, n) => new Date(D(s) + n * 864e5).toISOString().slice(0, 10);
+  /* Date the payment terms run from, under the baseline date setting (mirrors engine.baseline). */
+  function baseline(inv, c) {
+    const rec = inv.received_date || inv.invoice_date, mode = c.BASELINE_DATE || DEFAULTS.BASELINE_DATE;
+    if (mode === "Invoice date") return inv.invoice_date;
+    if (mode === "Receipt date") return rec;
+    return inv.invoice_date > rec ? inv.invoice_date : rec;
+  }
+  /* Move the due date of every open invoice with its baseline date. An extract without a baseline date runs from the invoice date; paid invoices keep their due date. */
+  function applyBaseline(data, c) {
+    for (const inv of data.invoices) {
+      if ((inv.status || "Open") !== "Open") continue;
+      const nb = baseline(inv, c), old = inv.baseline_date || inv.invoice_date;
+      if (!inv.due_date) inv.due_date = addDays(nb, inv.payment_terms_days ?? 30);
+      else if (nb !== old) inv.due_date = addDays(inv.due_date, days(old, nb));
+      inv.baseline_date = nb;
+    }
+  }
   const months = (a, b) => { const x = String(a).slice(0, 10).split("-").map(Number), y = String(b).slice(0, 10).split("-").map(Number); return (y[0] - x[0]) * 12 + y[1] - x[1] - (y[2] < x[2] ? 1 : 0); };
   const delegationFor = (data, holder, delegate, on) => (data.delegations || []).find(d => d.from === holder && d.to === delegate && d.start <= on && on <= d.end && d.status !== "Revoked") || null;
   const eur = x => (x < 0 ? "-" : "") + "€" + Math.abs(x).toLocaleString("en-IE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -211,6 +229,7 @@
   const cmp = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 
   function Engine(data, cfg = config) {
+    applyBaseline(data, cfg);
     const c = cfg, vendors = Object.fromEntries(data.vendors.map(v => [v.vendor_id, v]));
     const pos = Object.fromEntries(data.purchase_orders.map(p => [p.po_number, p])), receipts = mergeReceipts(data), adj = adjustments(data);
     const today = data.company.as_of.slice(0, 10), watch = (data.watchlist || {}).entries || [], screened = {};
@@ -385,7 +404,7 @@
         if (inv.payment_terms_days < v.terms_days) {
           checks.TERMS_CHECK = "fail";
           F.push(finding("PAYMENT_TERMS", "low", `The invoice asks for payment in ${inv.payment_terms_days} days; agreed terms are ${v.payment_terms}.`, 0,
-            { invoice_days: inv.payment_terms_days, master_days: v.terms_days, master_due: addDays(inv.invoice_date, v.terms_days) }));
+            { invoice_days: inv.payment_terms_days, master_days: v.terms_days, master_due: addDays(baseline(inv, c), v.terms_days) }));
         } else checks.TERMS_CHECK = "pass";
         const w = v.wht;
         if (w) {
@@ -1138,6 +1157,12 @@
     });
   }
   /* canonical payment file content; its SHA-256 at approval must match at release (mirrors engine.payment_file) */
+  /* Credits, prepayments and duplicate recoveries netted in a run, as [vendor_id, signed amount, document] (mirrors engine.deductions). */
+  function deductions(p) {
+    return [...(p.credits || []).filter(c => c.state === "Applied").map(c => [c.vendor_id, c.gross, c.credit_id]),
+      ...(p.prepayments || []).filter(x => x.applied).map(x => [x.vendor_id, -x.applied, x.prepay_id]),
+      ...(p.recoveries || []).filter(x => x.applied).map(x => [x.vendor_id, -x.applied, x.case_id])];
+  }
   function paymentFile(data, p, tamper = false) {
     const V = Object.fromEntries(data.vendors.map(v => [v.vendor_id, v])), lines = [`PAYMENT FILE ${p.run_id} ${data.company.entity} ${p.run_date}`];
     p.included.forEach((x, n) => {
@@ -1145,7 +1170,9 @@
       if (tamper && n === 0) iban = iban.slice(0, -4) + "9999";
       lines.push(`${x.invoice_id};${x.vendor_id};${iban};${(V[x.vendor_id] || {}).bic || ""};${x.method};${x.value_date};${x.paid.toFixed(2)}`);
     });
-    lines.push(`CONTROL ${p.included.length} ${r2(p.included.reduce((s, x) => s + x.paid, 0)).toFixed(2)}`);
+    const ded = deductions(p);
+    for (const [vid, amt, doc] of ded) lines.push(`${doc};${vid};;;DEDUCTION;${p.run_date};${amt.toFixed(2)}`);
+    lines.push(`CONTROL ${p.included.length + ded.length} ${r2(p.included.reduce((s, x) => s + x.paid, 0) + ded.reduce((s, d) => s + d[1], 0)).toFixed(2)}`);
     return lines.join("\n");
   }
   function proposal(data, rows, decisions = {}, holds = {}, voids = {}, early = [], offsets = [], cfg = config) {
@@ -1166,8 +1193,8 @@
       const inv = r.record, v = V[inv.vendor_id] || {}, dec = decisions[r.item_id], eff = effect(r, dec);
       if (v.intercompany) continue;
       if (eff === "rejected") continue;
-      const due = dec === "Release on master terms" ? addDays(inv.invoice_date, v.terms_days || 30) : inv.due_date;
-      const discDate = v.discount_pct ? addDays(inv.invoice_date, v.discount_days || 0) : null;
+      const due = dec === "Release on master terms" ? addDays(baseline(inv, cfg), v.terms_days || 30) : inv.due_date;
+      const discDate = v.discount_pct ? addDays(baseline(inv, cfg), v.discount_days || 0) : null;
       const discNow = !!(discDate && run <= discDate && discDate < nxt);
       const isEarly = earlySet.has(inv.invoice_id) && eff === "payable" && !discNow && due >= nxt;
       if (!(due < nxt || discNow || dec === "Reissue payment" || isEarly)) continue;
@@ -1185,33 +1212,49 @@
     }
     const vin = new Set(inc.map(x => x.vendor_id));
     const incIds = new Set(inc.map(x => x.invoice_id));
-    const credits = (data.credit_notes || []).map(cn => ({ ...cn, state: cn.invoice_id ? (incIds.has(cn.invoice_id) ? "Applied" : `Held with ${cn.invoice_id} until it is paid`)
-      : cn.reference && vin.has(cn.vendor_id) ? "Applied" : !cn.reference ? "Held: no invoice reference" : "Carried to the next run with this supplier", match: creditMatch(data, cn) }));
+    const credits = [];
+    for (const cn of data.credit_notes || []) {
+      let state = cn.invoice_id ? (incIds.has(cn.invoice_id) ? "Applied" : `Held with ${cn.invoice_id} until it is paid`)
+        : cn.reference && vin.has(cn.vendor_id) ? "Applied" : !cn.reference ? "Held: no invoice reference" : "Carried to the next run with this supplier";
+      if (state === "Applied") {
+        // A credit is netted only while the supplier's payment in this run covers it, so no supplier is paid a negative amount.
+        const room = r2(inc.filter(x => x.vendor_id === cn.vendor_id).reduce((s, x) => s + x.paid, 0) + credits.filter(c => c.vendor_id === cn.vendor_id && c.state === "Applied").reduce((s, c) => s + c.gross, 0));
+        if (r2(room + cn.gross) < 0) state = "Carried to the next run: larger than this run's payment to the supplier";
+      }
+      credits.push({ ...cn, state, match: creditMatch(data, cn) });
+    }
     const sum = (a, k) => r2(a.reduce((s, x) => s + x[k], 0));
     const posIn = {};
     for (const x of inc) (posIn[x.vendor_id] ||= new Set()).add((data.invoices.find(i => i.invoice_id === x.invoice_id) || {}).po_number ?? null);
+    // What is left to pay each supplier after credits; prepayments and recoveries are deducted from it in turn, never below zero.
+    const left = Object.fromEntries([...vin].map(v => [v, r2(inc.filter(x => x.vendor_id === v).reduce((s, x) => s + x.paid, 0) + credits.filter(c => c.vendor_id === v && c.state === "Applied").reduce((s, c) => s + c.gross, 0))]));
     const prepay = (data.prepayments || []).map(pp => {
       if (pp.status !== "Open") return { ...pp, applied: 0, state: "Cleared" };
       if (posIn[pp.vendor_id] && posIn[pp.vendor_id].has(pp.po_number)) {
-        const avail = inc.filter(x => x.vendor_id === pp.vendor_id).reduce((s, x) => s + x.paid, 0);
-        return { ...pp, applied: r2(Math.min(pp.amount, avail)), state: "Cleared against the final invoice" };
+        const amt = r2(Math.min(pp.amount, left[pp.vendor_id]));
+        left[pp.vendor_id] = r2(left[pp.vendor_id] - amt);
+        return { ...pp, applied: amt, state: "Cleared against the final invoice" };
       }
       return { ...pp, applied: 0, state: "Open: no final invoice in this run" };
     });
     const recs = recoveries(data).filter(c => (offsets || []).includes(c.case_id)).map(c => {
-      const amt = r2(Math.min(c.amount, r2(inc.filter(x => x.vendor_id === c.vendor_id).reduce((s, x) => s + x.paid, 0))));
-      return { ...c, applied: amt, state: amt ? "Offset in this run" : "Carried: supplier not in this run" };
+      const amt = r2(Math.min(c.amount, left[c.vendor_id] || 0));
+      if (amt) left[c.vendor_id] = r2(left[c.vendor_id] - amt);
+      const state = amt === c.amount ? "Offset in this run" : amt ? "Partly offset, balance carried" : !vin.has(c.vendor_id) ? "Carried: supplier not in this run" : "Carried: nothing left to offset in this run";
+      return { ...c, applied: amt, state };
     });
     const out = { run_id: `PR-${run.slice(2).replace(/-/g, "")}`, run_date: run, next_run: nxt, included: inc, excluded: exc, credits, gross: sum(inc, "gross"), discounts: sum(inc, "discount"),
       wht: sum(inc, "wht"), rct: r2(inc.reduce((s, x) => s + (x.rct || 0), 0)), credit_total: sum(credits.filter(c => c.state === "Applied"), "gross"), payments: vin.size, prepayments: prepay, prepayment_total: sum(prepay, "applied"),
       recoveries: recs, recovery_total: sum(recs, "applied"), early_total: sum(inc.filter(x => x.early), "discount") };
     out.total = r2(out.gross - out.discounts - out.wht - out.rct + out.credit_total - out.prepayment_total - out.recovery_total);
-    const files = new Map();
+    const files = new Map(), first = {};
     for (const x of inc) {
       const k = x.method + "|" + x.currency;
       if (!files.has(k)) files.set(k, { method: x.method, currency: x.currency, house_bank: x.house_bank, value_date: x.value_date, count: 0, amount: 0 });
       const f = files.get(k); f.count++; f.amount = r2(f.amount + x.paid);
+      first[x.vendor_id] ??= k;
     }
+    for (const [vid, amt] of deductions(out)) { const f = files.get(first[vid]); f.amount = r2(f.amount + amt); }
     out.files = [...files.values()];
     return out;
   }
@@ -1371,6 +1414,6 @@
     return { total: hist.length, agreed, overridden: hist.length - agreed, rate: hist.length ? r4(agreed / hist.length) : 0, by_code: rows, by_month: trend, overrides };
   }
 
-  window.APEngine = Object.freeze({ LIFECYCLE, lifecycle, poConsumption, debitBalances, fxRealised, agentAccuracy, delegationFor, months, GL, Engine, runAll, triage, proposal, position, effect, scanInjection, mergeReceipts, creditMatch, units, posting, config, DEFAULTS, CHECK_LABELS, FINDING_LABELS, BLOCK_REASONS,
+  window.APEngine = Object.freeze({ BASELINES, baseline, LIFECYCLE, lifecycle, poConsumption, debitBalances, fxRealised, agentAccuracy, delegationFor, months, GL, Engine, runAll, triage, proposal, position, effect, scanInjection, mergeReceipts, creditMatch, units, posting, config, DEFAULTS, CHECK_LABELS, FINDING_LABELS, BLOCK_REASONS,
     RECOMMENDATION, RECOMMENDATIONS, RELEASE, REJECT, ROUTES, RANK, AGEING, SUPPLIER_SAFE, eur, money, fd, payMethod, remittance, paymentPractices, teamKpis, grir, earlyOffers, recoveries, icPosition, paymentFile, CAPTURE_FIELDS, addDays, days, similarity, ibanValid, bicValid, ge, twoWay });
 })();

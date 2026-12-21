@@ -106,6 +106,7 @@ const SETTINGS = [
   ["UDC_LIMIT", "Unplanned delivery cost limit (EUR)", "Charges on an invoice that are not on the PO, such as freight or surcharges, are accepted up to this net value per invoice. Above it the buyer must approve them."],
   ["EARLY_PAY_APR", "Early payment offer rate (annual)", "Annual rate offered to suppliers for paying before the due date, applied pro rata to the days paid early. Enter as a decimal: 0.08 means 8%."],
   ["DORMANT_MONTHS", "Dormant supplier period (months)", "A supplier with no invoices or payments for this many months is blocked until its bank details, VAT number and screening are re-verified."],
+  ["BASELINE_DATE", "Payment terms baseline date", "The date payment terms run from on open invoices. The later of the invoice date and the date AP received it stops back-dated invoices shortening the terms, in line with the Late Payment Directive.", X.BASELINES],
   ["SCREEN_THRESHOLD", "Sanctions screening match threshold", "A supplier name at or above this similarity to a watch list entry is a potential match. Enter as a decimal: 0.8 means 80%."],
 ];
 
@@ -219,7 +220,7 @@ function keyFigures(r) {
   if (r.kind === "invoice") {
     const od = X.days(d.due_date, today), v = V(d.vendor_id);
     return kf("Gross", amtOf(d)) + kf("Net and VAT", `${eur(d.net)} <small class="muted">+ ${eur(d.vat)}</small>`) + kf("Due", `${fd(d.due_date)}${od > 0 && !r.history ? ` <span class="chip r">${od} days overdue</span>` : ""}`, 1)
-      + kf("Terms", esc(v.payment_terms), 1) + kf("Payment status", payChip(r), 1);
+      + kf("Terms", `${esc(v.payment_terms)}${d.baseline_date && !r.history ? ` <small class="muted">from ${dm(d.baseline_date)}</small>` : ""}`, 1) + kf("Payment status", payChip(r), 1);
   }
   if (r.kind === "supplier_query") {
     const q = qInfo(r), ok = r.checks.SENDER_CHECK === "pass";
@@ -1354,7 +1355,7 @@ function renderSettings() {
   el.innerHTML = `<div class="page"><div class="phead"><div><h1>Settings</h1><p>Control parameters and data. Saving re-runs the rules and the agent; open decisions are reset and the change is logged.</p></div></div>
     ${locked() ? `<div class="msgstrip warn">${ico("lock")}<span>The AP period is closed. Settings and uploads are read only until it is reopened.</span></div>` : ""}
     <div class="grid2"><div class="card"><header><h3>Control parameters</h3><span class="grow"></span><button class="btn sm" data-act="reset-cfg">Restore defaults</button></header>
-      <form class="form" id="cfg">${SETTINGS.map(([k, l, h]) => `<div class="field"><label for="c-${k}">${l}</label><span class="hint">${h}</span><input class="inp" id="c-${k}" name="${k}" type="number" step="any" min="0" value="${X.config[k]}"></div>`).join("")}
+      <form class="form" id="cfg">${SETTINGS.map(([k, l, h, opts]) => `<div class="field"><label for="c-${k}">${l}</label><span class="hint">${h}</span>${opts ? `<select class="inp" id="c-${k}" name="${k}">${opts.map(o => `<option${o === X.config[k] ? " selected" : ""}>${o}</option>`).join("")}</select>` : `<input class="inp" id="c-${k}" name="${k}" type="number" step="any" min="0" value="${X.config[k]}">`}</div>`).join("")}
       <div style="padding-top:12px"><button class="btn pri" type="submit">Save and re-run</button></div></form></div>
     <div style="display:grid;gap:14px;align-content:start"><div class="card"><header><h3>Load AP data</h3><span class="grow"></span><a class="btn sm" href="ap-data-template.xlsx" download>${ico("download", 13)}Download template</a></header>
       <label class="drop" id="drop" tabindex="0"><span class="gicon">${ico("upload")}</span><h3>Drop a filled template or an invoice CSV here, or select a file</h3><span class="hint">Excel workbook with sheets Vendors, PurchaseOrders, Receipts, Invoices, CreditNotes and VendorChanges, or a CSV with the Invoices columns (matched to the demo suppliers and POs). Processed in your browser.</span><input type="file" id="file" accept=".xlsx,.xls,.csv" hidden></label>
@@ -1779,7 +1780,8 @@ document.addEventListener("submit", e => {
     if (locked()) { toast("Not saved. The AP period is closed."); return; }
     if (!can("settings")) { toast("Not saved. Your role cannot change control settings."); return; }
     const vals = {}, bad = [], changes = [];
-    for (const [k, l] of SETTINGS) { const raw = e.target.elements[k].value.trim(), v = Number(raw);
+    for (const [k, l, , opts] of SETTINGS) { const raw = e.target.elements[k].value.trim(), v = Number(raw);
+      if (opts) { if (opts.includes(raw)) vals[k] = raw; else bad.push(l); continue; }
       const ok = raw !== "" && isFinite(v) && v >= 0 && (!["PRICE_TOL_PCT", "TWO_WAY_TOL_PCT", "LOW_CONF", "SCREEN_THRESHOLD"].includes(k) || v <= 1) && (!["DUP_WINDOW", "COOLING_OFF"].includes(k) || (Number.isInteger(v) && v <= 365));
       if (!ok) bad.push(l); else vals[k] = v; }
     if (bad.length) { toast(`Not saved. Check: ${bad.join("; ")}.`); return; }

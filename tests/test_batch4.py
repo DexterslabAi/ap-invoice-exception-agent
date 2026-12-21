@@ -38,5 +38,6 @@ def test_duplicate_paid_twice_is_found_and_offset(data, rows):
 def test_payment_file_changes_when_a_bank_account_is_altered(data, rows):
     p = proposal(data, rows)
     f = payment_file(data, p)
-    assert f.splitlines()[-1].startswith(f"CONTROL {len(p['included'])} ")
+    ctl = f.splitlines()[-1].split()
+    assert ctl[0] == "CONTROL" and abs(float(ctl[2]) - p["total"]) < 0.05  # the file pays the approved total, net of credits
     assert payment_file(data, p) == f and payment_file(data, p, tamper=True) != f

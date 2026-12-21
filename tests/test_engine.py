@@ -1,7 +1,7 @@
 """Control tests: every planted exception is caught, clean invoices pass, and the payment run respects every block."""
 from collections import Counter
 
-from ap_agent.engine import BLOCK_REASONS, decision_effect, position, proposal, scan_injection
+from ap_agent.engine import BLOCK_REASONS, Engine, decision_effect, position, proposal, scan_injection
 
 EXPECTED = {"BANK_MISMATCH": 1, "BANK_COOLING": 1, "DUPLICATE": 3, "PRICE_VARIANCE": 2, "QTY_VARIANCE": 7, "NO_RECEIPT": 3, "NO_PO": 1,
             "VENDOR_MISMATCH": 2, "VAT_ERROR": 1, "VAT_TREATMENT": 1, "PAYMENT_TERMS": 1, "WHT_CERT": 1, "PROMPT_INJECTION": 1,
@@ -85,11 +85,16 @@ def test_proposal_never_pays_a_blocked_invoice(data, rows):
     assert all(x["due_date"] < p["next_run"] or x["discount"] > 0 for x in p["included"])
 
 
-def test_rejected_duplicate_leaves_the_run(data, rows, flagged):
-    dup = next(r for r in flagged["DUPLICATE"] if r["record"]["invoice_number"] == "03-58114")
-    before = proposal(data, rows)
+def test_rejected_duplicate_leaves_the_run(data):
+    # The copy arrived on 18 Nov; with terms from the invoice date it falls due in this run.
+    import copy
+    d = copy.deepcopy(data)
+    cfg = {"BASELINE_DATE": "Invoice date"}
+    rows = Engine(d, cfg).run()
+    dup = next(r for r in rows if r["record"].get("invoice_number") == "03-58114" and any(f["code"] == "DUPLICATE" for f in r["findings"]))
+    before = proposal(d, rows, config=cfg)
     assert dup["item_id"] in {x["invoice_id"] for x in before["excluded"]}
-    after = proposal(data, rows, {dup["item_id"]: "Reject as duplicate"})
+    after = proposal(d, rows, {dup["item_id"]: "Reject as duplicate"}, config=cfg)
     assert dup["item_id"] not in {x["invoice_id"] for x in after["excluded"] + after["included"]}
 
 

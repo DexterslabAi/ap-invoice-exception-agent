@@ -27,7 +27,34 @@ DEFAULTS = {
     "EARLY_PAY_APR": 0.08,      # annual rate offered to suppliers for paying early (dynamic discounting)
     "UDC_LIMIT": 50.0,          # unplanned delivery costs (lines not on the PO) accepted up to this net value per invoice, EUR
     "DORMANT_MONTHS": 18,       # suppliers with no activity for this many months are blocked until re-verified
+    "BASELINE_DATE": "Later of the two",  # payment terms run from the invoice date, the receipt date, or the later of the two
 }
+BASELINES = ("Invoice date", "Receipt date", "Later of the two")
+
+
+def baseline(inv: dict, c: dict) -> str:
+    """Date the payment terms run from, under the baseline date setting."""
+    rec = inv.get("received_date") or inv["invoice_date"]
+    mode = c.get("BASELINE_DATE", DEFAULTS["BASELINE_DATE"])
+    if mode == "Invoice date":
+        return inv["invoice_date"]
+    if mode == "Receipt date":
+        return rec
+    return max(inv["invoice_date"], rec)
+
+
+def apply_baseline(data: dict, c: dict) -> None:
+    """Move the due date of every open invoice with its baseline date under the baseline date setting.
+    An extract without a baseline date is taken to run from the invoice date. Paid invoices keep the due date they were paid against."""
+    for inv in data["invoices"]:
+        if inv.get("status", "Open") != "Open":
+            continue
+        new, old = baseline(inv, c), inv.get("baseline_date") or inv["invoice_date"]
+        if not inv.get("due_date"):
+            inv["due_date"] = str(d_(new) + timedelta(days=inv.get("payment_terms_days", 30)))
+        elif new != old:
+            inv["due_date"] = str(d_(inv["due_date"]) + timedelta(days=days(old, new)))
+        inv["baseline_date"] = new
 IE_VAT_RATES = (0.0, 0.09, 0.135, 0.23)
 RANK = {"critical": 4, "high": 3, "medium": 2, "low": 1}
 
@@ -366,6 +393,7 @@ class Engine:
     def __init__(self, data: dict, config: dict | None = None):
         self.data = data
         self.c = {**DEFAULTS, **(config or {})}
+        apply_baseline(data, self.c)
         self.vendors = {v["vendor_id"]: v for v in data["vendors"]}
         self.pos = {p["po_number"]: p for p in data["purchase_orders"]}
         self.receipts = merge_receipts(data)
@@ -625,7 +653,7 @@ class Engine:
             if inv["payment_terms_days"] < v["terms_days"]:
                 checks["TERMS_CHECK"] = "fail"
                 F.append(finding("PAYMENT_TERMS", "low", f"The invoice asks for payment in {inv['payment_terms_days']} days; agreed terms are {v['payment_terms']}.", 0.0,
-                                 {"invoice_days": inv["payment_terms_days"], "master_days": v["terms_days"], "master_due": str(d_(inv["invoice_date"]) + timedelta(days=v["terms_days"]))}))
+                                 {"invoice_days": inv["payment_terms_days"], "master_days": v["terms_days"], "master_due": str(d_(baseline(inv, self.c)) + timedelta(days=v["terms_days"]))}))
             else:
                 checks["TERMS_CHECK"] = "pass"
             w = v.get("wht")
@@ -1139,6 +1167,14 @@ def ic_position(data: dict) -> list[dict]:
     return out
 
 
+def deductions(p: dict) -> list[tuple]:
+    """Credits, prepayments and duplicate recoveries netted in a run, as (vendor_id, signed amount, document) in file order."""
+    out = [(c["vendor_id"], c["gross"], c["credit_id"]) for c in p.get("credits", []) if c["state"] == "Applied"]
+    out += [(x["vendor_id"], -x["applied"], x["prepay_id"]) for x in p.get("prepayments", []) if x["applied"]]
+    out += [(x["vendor_id"], -x["applied"], x["case_id"]) for x in p.get("recoveries", []) if x["applied"]]
+    return out
+
+
 def payment_file(data: dict, p: dict, tamper: bool = False) -> str:
     """Canonical content of the payment file for an approved proposal: one line per payment with the beneficiary account
     from the supplier master. Its SHA-256 at approval must match the file at release."""
@@ -1149,7 +1185,10 @@ def payment_file(data: dict, p: dict, tamper: bool = False) -> str:
         if tamper and n == 0:
             iban = iban[:-4] + "9999"
         lines.append(f"{x['invoice_id']};{x['vendor_id']};{iban};{V.get(x['vendor_id'], {}).get('bic') or ''};{x['method']};{x['value_date']};{x['paid']:.2f}")
-    lines.append(f"CONTROL {len(p['included'])} {r2(sum(x['paid'] for x in p['included'])):.2f}")
+    ded = deductions(p)
+    for vid, amt, doc in ded:
+        lines.append(f"{doc};{vid};;;DEDUCTION;{p['run_date']};{amt:.2f}")
+    lines.append(f"CONTROL {len(p['included']) + len(ded)} {r2(sum(x['paid'] for x in p['included']) + sum(a for _, a, _ in ded)):.2f}")
     return "\n".join(lines)
 
 
@@ -1162,7 +1201,8 @@ def proposal(data: dict, rows: list[dict], decisions: dict | None = None, holds:
     Intercompany invoices are settled by netting, not in the supplier run."""
     voids = voids or {}
     early_set = set(early or [])
-    apr = {**DEFAULTS, **(config or {})}["EARLY_PAY_APR"]
+    cfg = {**DEFAULTS, **(config or {})}
+    apr = cfg["EARLY_PAY_APR"]
     decisions = decisions or {}
     hold_inv, hold_ven = (holds or {}).get("invoices", {}), (holds or {}).get("vendors", {})
     V = {v["vendor_id"]: v for v in data["vendors"]}
@@ -1188,8 +1228,8 @@ def proposal(data: dict, rows: list[dict], decisions: dict | None = None, holds:
             continue
         due = inv["due_date"]
         if dec == "Release on master terms":
-            due = str(d_(inv["invoice_date"]) + timedelta(days=v.get("terms_days", 30)))
-        disc_date = str(d_(inv["invoice_date"]) + timedelta(days=v.get("discount_days", 0))) if v.get("discount_pct") else None
+            due = str(d_(baseline(inv, cfg)) + timedelta(days=v.get("terms_days", 30)))
+        disc_date = str(d_(baseline(inv, cfg)) + timedelta(days=v.get("discount_days", 0))) if v.get("discount_pct") else None
         disc_now = bool(disc_date and run <= disc_date < nxt)
         is_early = inv["invoice_id"] in early_set and eff == "payable" and not disc_now and due >= nxt
         if not (due < nxt or disc_now or dec == "Reissue payment" or is_early):
@@ -1218,19 +1258,26 @@ def proposal(data: dict, rows: list[dict], decisions: dict | None = None, holds:
             state = "Applied" if cn["invoice_id"] in inc_ids else f"Held with {cn['invoice_id']} until it is paid"
         else:
             state = "Applied" if cn["reference"] and cn["vendor_id"] in vendors_in else "Held: no invoice reference" if not cn["reference"] else "Carried to the next run with this supplier"
+        if state == "Applied":
+            # A credit is netted only while the supplier's payment in this run covers it, so no supplier is paid a negative amount.
+            room = r2(sum(x["paid"] for x in inc if x["vendor_id"] == cn["vendor_id"]) + sum(c["gross"] for c in credits if c["vendor_id"] == cn["vendor_id"] and c["state"] == "Applied"))
+            if r2(room + cn["gross"]) < 0:
+                state = "Carried to the next run: larger than this run's payment to the supplier"
         credits.append({**cn, "state": state, "match": credit_match(data, cn)})
     applied = r2(sum(c["gross"] for c in credits if c["state"] == "Applied"))
     pos_in = {x["vendor_id"]: set() for x in inc}
     for x in inc:
         pos_in[x["vendor_id"]].add(next((i.get("po_number") for i in data["invoices"] if i["invoice_id"] == x["invoice_id"]), None))
+    # What is left to pay each supplier after credits; prepayments and recoveries are deducted from it in turn, never below zero.
+    left = {v: r2(sum(x["paid"] for x in inc if x["vendor_id"] == v) + sum(c["gross"] for c in credits if c["vendor_id"] == v and c["state"] == "Applied")) for v in vendors_in}
     prepay = []
     for pp in data.get("prepayments", []):
         if pp["status"] != "Open":
             prepay.append({**pp, "applied": 0.0, "state": "Cleared"})
             continue
         if pp["vendor_id"] in pos_in and pp.get("po_number") in pos_in[pp["vendor_id"]]:
-            avail = sum(x["paid"] for x in inc if x["vendor_id"] == pp["vendor_id"])
-            amt = r2(min(pp["amount"], avail))
+            amt = r2(min(pp["amount"], left[pp["vendor_id"]]))
+            left[pp["vendor_id"]] = r2(left[pp["vendor_id"]] - amt)
             prepay.append({**pp, "applied": amt, "state": "Cleared against the final invoice"})
         else:
             prepay.append({**pp, "applied": 0.0, "state": "Open: no final invoice in this run"})
@@ -1238,9 +1285,11 @@ def proposal(data: dict, rows: list[dict], decisions: dict | None = None, holds:
     recs = []
     for c in recoveries(data):
         if c["case_id"] in (offsets or []):
-            avail = r2(sum(x["paid"] for x in inc if x["vendor_id"] == c["vendor_id"]))
-            amt = r2(min(c["amount"], avail))
-            recs.append({**c, "applied": amt, "state": "Offset in this run" if amt else "Carried: supplier not in this run"})
+            amt = r2(min(c["amount"], left.get(c["vendor_id"], 0.0)))
+            if amt:
+                left[c["vendor_id"]] = r2(left[c["vendor_id"]] - amt)
+            state = "Offset in this run" if amt == c["amount"] else "Partly offset, balance carried" if amt else "Carried: supplier not in this run" if c["vendor_id"] not in vendors_in else "Carried: nothing left to offset in this run"
+            recs.append({**c, "applied": amt, "state": state})
     rec_total = r2(sum(x["applied"] for x in recs))
     gross = r2(sum(x["gross"] for x in inc))
     out = {"run_id": f"PR-{run[2:].replace('-', '')}", "run_date": run, "next_run": nxt, "included": inc, "excluded": exc, "credits": credits,
@@ -1249,10 +1298,14 @@ def proposal(data: dict, rows: list[dict], decisions: dict | None = None, holds:
            "recoveries": recs, "recovery_total": rec_total, "early_total": r2(sum(x["discount"] for x in inc if x.get("early")))}
     out["total"] = r2(gross - out["discounts"] - out["wht"] - out["rct"] + applied - pre_total - rec_total)
     files: dict[tuple, dict] = {}
+    first: dict[str, tuple] = {}
     for x in inc:
         f = files.setdefault((x["method"], x["currency"]), {"method": x["method"], "currency": x["currency"], "house_bank": x["house_bank"], "value_date": x["value_date"], "count": 0, "amount": 0.0})
         f["count"] += 1
         f["amount"] = r2(f["amount"] + x["paid"])
+        first.setdefault(x["vendor_id"], (x["method"], x["currency"]))
+    for vid, amt, _ in deductions(out):
+        files[first[vid]]["amount"] = r2(files[first[vid]]["amount"] + amt)
     out["files"] = list(files.values())
     return out
 

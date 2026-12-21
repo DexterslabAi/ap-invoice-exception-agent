@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-21 01:49 UTC",
+ "generated_at": "2026-12-21 02:03 UTC",
  "agent_mode": "offline",
  "company": {
   "name": "Harbourline Foods Ltd",
@@ -78,20 +78,20 @@
  "position": {
   "open_count": 139,
   "open_gross": 787589.07,
-  "overdue_count": 5,
-  "overdue_gross": 37085.69,
-  "due_7": 244511.08,
-  "due_30": 672067.67,
+  "overdue_count": 2,
+  "overdue_gross": 5390.15,
+  "due_7": 128237.47,
+  "due_30": 685667.21,
   "ageing": [
    {
     "bucket": "Not yet due",
-    "count": 134,
-    "gross": 750503.38
+    "count": 137,
+    "gross": 782198.92
    },
    {
     "bucket": "1 to 30 days",
-    "count": 4,
-    "gross": 32897.54
+    "count": 1,
+    "gross": 1202.0
    },
    {
     "bucket": "31 to 60 days",
@@ -307,9 +307,9 @@
   ],
   "duplicates_stopped": 33756.12,
   "overcharges_held": 1448.5,
-  "discounts_captured": 3409.95,
+  "discounts_captured": 3310.57,
   "discounts_lost": 710.64,
-  "discounts_at_risk": 263.09,
+  "discounts_at_risk": 251.71,
   "dual_limit": 50000.0
  },
  "proposal": {
@@ -323,31 +323,11 @@
     "gross": 1928.64,
     "currency": "EUR",
     "doc_gross": 1928.64,
-    "due_date": "2026-11-28",
+    "due_date": "2026-11-29",
     "discount": 0.0,
     "wht": 0.0,
     "rct": 0.0,
     "paid": 1928.64,
-    "late": false,
-    "reissue": false,
-    "void": "",
-    "early": false,
-    "method": "SEPA credit transfer",
-    "house_bank": "Corran Bank, EUR operating account IE** 2207",
-    "value_days": 1,
-    "value_date": "2026-11-27"
-   },
-   {
-    "invoice_id": "INV-4100",
-    "vendor_id": "V-1010",
-    "gross": 4364.04,
-    "currency": "EUR",
-    "doc_gross": 4364.04,
-    "due_date": "2026-12-01",
-    "discount": 0.0,
-    "wht": 0.0,
-    "rct": 0.0,
-    "paid": 4364.04,
     "late": false,
     "reissue": false,
     "void": "",
@@ -363,7 +343,7 @@
     "gross": 645.0,
     "currency": "EUR",
     "doc_gross": 645.0,
-    "due_date": "2026-11-28",
+    "due_date": "2026-11-30",
     "discount": 0.0,
     "wht": 0.0,
     "rct": 0.0,
@@ -383,31 +363,11 @@
     "gross": 2640.0,
     "currency": "EUR",
     "doc_gross": 2640.0,
-    "due_date": "2026-11-30",
+    "due_date": "2026-12-02",
     "discount": 0.0,
     "wht": 0.0,
     "rct": 0.0,
     "paid": 2640.0,
-    "late": false,
-    "reissue": false,
-    "void": "",
-    "early": false,
-    "method": "SEPA credit transfer",
-    "house_bank": "Corran Bank, EUR operating account IE** 2207",
-    "value_days": 1,
-    "value_date": "2026-11-27"
-   },
-   {
-    "invoice_id": "INV-4148",
-    "vendor_id": "V-1011",
-    "gross": 988.0,
-    "currency": "EUR",
-    "doc_gross": 988.0,
-    "due_date": "2026-12-01",
-    "discount": 0.0,
-    "wht": 0.0,
-    "rct": 0.0,
-    "paid": 988.0,
     "late": false,
     "reissue": false,
     "void": "",
@@ -423,7 +383,7 @@
     "gross": 6998.7,
     "currency": "EUR",
     "doc_gross": 6998.7,
-    "due_date": "2026-11-26",
+    "due_date": "2026-11-27",
     "discount": 0.0,
     "wht": 0.0,
     "rct": 0.0,
@@ -443,7 +403,7 @@
     "gross": 1033.2,
     "currency": "EUR",
     "doc_gross": 1033.2,
-    "due_date": "2026-11-26",
+    "due_date": "2026-11-27",
     "discount": 0.0,
     "wht": 0.0,
     "rct": 0.0,
@@ -463,7 +423,7 @@
     "gross": 9685.02,
     "currency": "EUR",
     "doc_gross": 9685.02,
-    "due_date": "2026-11-27",
+    "due_date": "2026-11-30",
     "discount": 0.0,
     "wht": 0.0,
     "rct": 0.0,
@@ -483,7 +443,7 @@
     "gross": 4612.5,
     "currency": "EUR",
     "doc_gross": 4612.5,
-    "due_date": "2026-11-28",
+    "due_date": "2026-11-30",
     "discount": 0.0,
     "wht": 0.0,
     "rct": 0.0,
@@ -503,7 +463,7 @@
     "gross": 4551.0,
     "currency": "EUR",
     "doc_gross": 4551.0,
-    "due_date": "2026-11-28",
+    "due_date": "2026-12-01",
     "discount": 0.0,
     "wht": 0.0,
     "rct": 0.0,
@@ -523,7 +483,7 @@
     "gross": 3145.11,
     "currency": "EUR",
     "doc_gross": 3145.11,
-    "due_date": "2026-11-28",
+    "due_date": "2026-12-01",
     "discount": 0.0,
     "wht": 0.0,
     "rct": 0.0,
@@ -543,7 +503,7 @@
     "gross": 7392.3,
     "currency": "EUR",
     "doc_gross": 7392.3,
-    "due_date": "2026-11-28",
+    "due_date": "2026-12-01",
     "discount": 0.0,
     "wht": 0.0,
     "rct": 0.0,
@@ -563,7 +523,7 @@
     "gross": 15202.8,
     "currency": "EUR",
     "doc_gross": 15202.8,
-    "due_date": "2026-11-29",
+    "due_date": "2026-12-01",
     "discount": 0.0,
     "wht": 0.0,
     "rct": 0.0,
@@ -583,7 +543,7 @@
     "gross": 7650.6,
     "currency": "EUR",
     "doc_gross": 7650.6,
-    "due_date": "2026-11-29",
+    "due_date": "2026-12-01",
     "discount": 0.0,
     "wht": 0.0,
     "rct": 0.0,
@@ -603,7 +563,7 @@
     "gross": 1205.4,
     "currency": "EUR",
     "doc_gross": 1205.4,
-    "due_date": "2026-11-29",
+    "due_date": "2026-12-01",
     "discount": 0.0,
     "wht": 0.0,
     "rct": 0.0,
@@ -623,7 +583,7 @@
     "gross": 2890.5,
     "currency": "EUR",
     "doc_gross": 2890.5,
-    "due_date": "2026-12-01",
+    "due_date": "2026-12-02",
     "discount": 0.0,
     "wht": 0.0,
     "rct": 0.0,
@@ -643,31 +603,11 @@
     "gross": 383.76,
     "currency": "EUR",
     "doc_gross": 383.76,
-    "due_date": "2026-12-17",
+    "due_date": "2026-12-20",
     "discount": 7.68,
     "wht": 0.0,
     "rct": 0.0,
     "paid": 376.08,
-    "late": false,
-    "reissue": false,
-    "void": "",
-    "early": false,
-    "method": "SEPA credit transfer",
-    "house_bank": "Corran Bank, EUR operating account IE** 2207",
-    "value_days": 1,
-    "value_date": "2026-11-27"
-   },
-   {
-    "invoice_id": "INV-4268",
-    "vendor_id": "V-1008",
-    "gross": 4969.2,
-    "currency": "EUR",
-    "doc_gross": 4969.2,
-    "due_date": "2026-12-20",
-    "discount": 99.38,
-    "wht": 0.0,
-    "rct": 0.0,
-    "paid": 4869.82,
     "late": false,
     "reissue": false,
     "void": "",
@@ -698,26 +638,6 @@
     "value_date": "2026-11-30"
    },
    {
-    "invoice_id": "INV-4285",
-    "vendor_id": "V-1018",
-    "gross": 3840.12,
-    "currency": "EUR",
-    "doc_gross": 3840.12,
-    "due_date": "2026-12-01",
-    "discount": 0.0,
-    "wht": 0.0,
-    "rct": 0.0,
-    "paid": 3840.12,
-    "late": false,
-    "reissue": false,
-    "void": "",
-    "early": false,
-    "method": "SEPA credit transfer",
-    "house_bank": "Corran Bank, EUR operating account IE** 2207",
-    "value_days": 1,
-    "value_date": "2026-11-27"
-   },
-   {
     "invoice_id": "INV-4303",
     "vendor_id": "V-1007",
     "gross": 1414.5,
@@ -743,7 +663,7 @@
     "gross": 4870.8,
     "currency": "EUR",
     "doc_gross": 4870.8,
-    "due_date": "2026-11-29",
+    "due_date": "2026-12-02",
     "discount": 0.0,
     "wht": 0.0,
     "rct": 0.0,
@@ -783,7 +703,7 @@
     "gross": 18600.0,
     "currency": "EUR",
     "doc_gross": 18600.0,
-    "due_date": "2026-11-29",
+    "due_date": "2026-12-02",
     "discount": 0.0,
     "wht": 0.0,
     "rct": 3720.0,
@@ -804,7 +724,7 @@
     "vendor_id": "V-1001",
     "gross": 4188.15,
     "currency": "EUR",
-    "due_date": "2026-10-21",
+    "due_date": "2026-10-23",
     "reason": "Payment block: PO mismatch",
     "discount_at_risk": 0.0,
     "held": ""
@@ -814,7 +734,7 @@
     "vendor_id": "V-1011",
     "gross": 1202.0,
     "currency": "EUR",
-    "due_date": "2026-11-16",
+    "due_date": "2026-11-17",
     "reason": "Payment block: awaiting receipt",
     "discount_at_risk": 0.0,
     "held": ""
@@ -824,13 +744,13 @@
     "vendor_id": "V-1007",
     "gross": 1148.82,
     "currency": "EUR",
-    "due_date": "2026-11-24",
+    "due_date": "2026-11-27",
     "reason": "Payment block: returned payment",
     "discount_at_risk": 0.0,
     "held": ""
    },
    {
-    "invoice_id": "INV-4195",
+    "invoice_id": "INV-4194",
     "vendor_id": "V-1014",
     "gross": 18400.0,
     "currency": "EUR",
@@ -840,53 +760,13 @@
     "held": ""
    },
    {
-    "invoice_id": "INV-4250",
-    "vendor_id": "V-1003",
-    "gross": 25416.72,
-    "currency": "EUR",
-    "due_date": "2026-11-08",
-    "reason": "Payment block: suspected duplicate",
-    "discount_at_risk": 0.0,
-    "held": ""
-   },
-   {
-    "invoice_id": "INV-4251",
-    "vendor_id": "V-1009",
-    "gross": 1137.75,
-    "currency": "EUR",
-    "due_date": "2027-01-01",
-    "reason": "Quantity block",
-    "discount_at_risk": 11.38,
-    "held": ""
-   },
-   {
     "invoice_id": "INV-4257",
     "vendor_id": "V-1008",
     "gross": 12585.36,
     "currency": "EUR",
-    "due_date": "2026-12-18",
+    "due_date": "2026-12-19",
     "reason": "Payment block: no PO",
     "discount_at_risk": 251.71,
-    "held": ""
-   },
-   {
-    "invoice_id": "INV-4279",
-    "vendor_id": "V-1016",
-    "gross": 5130.0,
-    "currency": "EUR",
-    "due_date": "2026-11-24",
-    "reason": "Payment block: sanctions screening",
-    "discount_at_risk": 0.0,
-    "held": ""
-   },
-   {
-    "invoice_id": "INV-4286",
-    "vendor_id": "V-1019",
-    "gross": 18450.0,
-    "currency": "EUR",
-    "due_date": "2026-12-02",
-    "reason": "Payment block: approval limit",
-    "discount_at_risk": 0.0,
     "held": ""
    }
   ],
@@ -1010,12 +890,12 @@
     }
    }
   ],
-  "gross": 119393.65,
-  "discounts": 107.06,
+  "gross": 105232.29,
+  "discounts": 7.68,
   "wht": 0.0,
   "rct": 3720.0,
   "credit_total": -2043.36,
-  "payments": 12,
+  "payments": 11,
   "prepayments": [
    {
     "prepay_id": "DP-0410",
@@ -1046,15 +926,15 @@
   "recoveries": [],
   "recovery_total": 0.0,
   "early_total": 0.0,
-  "total": 110617.72,
+  "total": 96555.74,
   "files": [
    {
     "method": "SEPA credit transfer",
     "currency": "EUR",
     "house_bank": "Corran Bank, EUR operating account IE** 2207",
     "value_date": "2026-11-27",
-    "count": 23,
-    "amount": 110144.13
+    "count": 19,
+    "amount": 91133.28
    },
    {
     "method": "Cross-border transfer (SWIFT)",
@@ -2065,7 +1945,7 @@
     "root_cause": "Either the goods have not arrived or goods-in has not posted the receipt.",
     "recommendation": "Await receipt",
     "route_to": "Requester and goods-in",
-    "recommended_action": "Hold. Ask Aoife Byrne and the requester to post the goods receipt if delivered. Due date 16 Nov 2026.",
+    "recommended_action": "Hold. Ask Aoife Byrne and the requester to post the goods receipt if delivered. Due date 17 Nov 2026.",
     "confidence": 0.86,
     "draft": "To: Aoife Byrne\nSubject: Goods receipt needed for PO-451270\n\nWe hold invoice 11-70423 (\u20ac1,202.00) from Hollis Lab Consumables GmbH. Please post the goods receipt if the work or goods were received.",
     "trace": [
@@ -3920,42 +3800,6 @@
     "PO_QTY_CHECK": "skipped",
     "CONFIRM_CHECK": "skipped",
     "TERMS_CHECK": "pass",
-    "WHT_CHECK": "skipped",
-    "RETURN_CHECK": "pass",
-    "SANCTIONS_CHECK": "pass",
-    "CURRENCY_CHECK": "pass",
-    "DOA_CHECK": "skipped",
-    "CAPTURE_CHECK": "pass",
-    "IC_CHECK": "skipped",
-    "UDC_CHECK": "pass",
-    "RCT_CHECK": "skipped",
-    "PO_OPEN_CHECK": "pass",
-    "DORMANT_CHECK": "pass"
-   },
-   "findings": [],
-   "severity": null,
-   "impact": 0.0,
-   "agent": null
-  },
-  {
-   "item_id": "INV-4195",
-   "kind": "invoice",
-   "checks": {
-    "BANK_CHECK": "pass",
-    "COOLING_CHECK": "pass",
-    "INJECTION_CHECK": "pass",
-    "DUPLICATE_CHECK": "pass",
-    "VAT_CHECK": "pass",
-    "VAT_TREATMENT_CHECK": "pass",
-    "PO_FOUND": "pass",
-    "VENDOR_MATCH": "pass",
-    "PRICE_MATCH": "pass",
-    "RECEIPT_FOUND": "pass",
-    "QTY_MATCH": "pass",
-    "MATCH_TYPE_CHECK": "pass",
-    "PO_QTY_CHECK": "skipped",
-    "CONFIRM_CHECK": "skipped",
-    "TERMS_CHECK": "pass",
     "WHT_CHECK": "fail",
     "RETURN_CHECK": "pass",
     "SANCTIONS_CHECK": "pass",
@@ -4032,6 +3876,42 @@
     "low_confidence": false,
     "human_review_required": true
    }
+  },
+  {
+   "item_id": "INV-4195",
+   "kind": "invoice",
+   "checks": {
+    "BANK_CHECK": "pass",
+    "COOLING_CHECK": "pass",
+    "INJECTION_CHECK": "pass",
+    "DUPLICATE_CHECK": "pass",
+    "VAT_CHECK": "pass",
+    "VAT_TREATMENT_CHECK": "pass",
+    "PO_FOUND": "pass",
+    "VENDOR_MATCH": "pass",
+    "PRICE_MATCH": "pass",
+    "RECEIPT_FOUND": "pass",
+    "QTY_MATCH": "pass",
+    "MATCH_TYPE_CHECK": "pass",
+    "PO_QTY_CHECK": "skipped",
+    "CONFIRM_CHECK": "skipped",
+    "TERMS_CHECK": "pass",
+    "WHT_CHECK": "skipped",
+    "RETURN_CHECK": "pass",
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped",
+    "PO_OPEN_CHECK": "pass",
+    "DORMANT_CHECK": "pass"
+   },
+   "findings": [],
+   "severity": null,
+   "impact": 0.0,
+   "agent": null
   },
   {
    "item_id": "INV-4196",
@@ -6969,7 +6849,7 @@
     "root_cause": "The service has not been confirmed by the requester.",
     "recommendation": "Await receipt",
     "route_to": "Requester and goods-in",
-    "recommended_action": "Hold. Ask Grace Doyle and the requester to post the service entry if delivered. Due date 19 Dec 2026.",
+    "recommended_action": "Hold. Ask Grace Doyle and the requester to post the service entry if delivered. Due date 20 Dec 2026.",
     "confidence": 0.86,
     "draft": "To: Grace Doyle\nSubject: Service entry needed for PO-451271\n\nWe hold invoice 06-68459 (\u20ac5,584.20) from Bluebay Cleaning Services. Please post the service entry if the work or goods were received.",
     "trace": [
@@ -7160,7 +7040,7 @@
      "detail": {
       "invoice_days": 14,
       "master_days": 60,
-      "master_due": "2027-01-18"
+      "master_due": "2027-01-21"
      }
     }
    ],
@@ -7172,9 +7052,9 @@
     "root_cause": "Agreed terms on the supplier master take precedence over terms printed on an invoice.",
     "recommendation": "Release on master terms",
     "route_to": "AP team",
-    "recommended_action": "Release on master terms: due 18 Jan 2027, not 3 Dec 2026.",
+    "recommended_action": "Release on master terms: due 21 Jan 2027, not 6 Dec 2026.",
     "confidence": 0.92,
-    "draft": "To: Brennan Safety Wear accounts\nSubject: Payment terms, invoice 10-58967\n\nOur agreed terms are NET60. This invoice will be paid on 18 Jan 2027.",
+    "draft": "To: Brennan Safety Wear accounts\nSubject: Payment terms, invoice 10-58967\n\nOur agreed terms are NET60. This invoice will be paid on 21 Jan 2027.",
     "trace": [
      {
       "type": "think",
@@ -8653,7 +8533,7 @@
     "root_cause": "Two-way lines have no goods receipt or service entry. Above \u20ac5,000.00 the requester must confirm delivery before payment.",
     "recommendation": "Await requester confirmation",
     "route_to": "Requester",
-    "recommended_action": "Hold. Ask Declan Ryan to confirm delivery in the system. Release once the confirmation is recorded by someone other than the AP processor. Due date 18 Dec 2026.",
+    "recommended_action": "Hold. Ask Declan Ryan to confirm delivery in the system. Release once the confirmation is recorded by someone other than the AP processor. Due date 19 Dec 2026.",
     "confidence": 0.9,
     "draft": "To: Declan Ryan\nSubject: Please confirm delivery, PO-451289\n\nWe hold invoice KIT-55821 (\u20ac10,553.40) from Kestrel IT Solutions. Please confirm that the service or items were delivered as ordered so that we can release it for payment.",
     "trace": [
@@ -10481,7 +10361,7 @@
    "impact": 0.0,
    "agent": {
     "mode": "offline",
-    "summary": "Grace Doyle asks for an urgent payment of \u20ac850.18 to Copperline Electrical Supplies for invoice 03-64090 (INV-4203), due 4 Dec 2026.",
+    "summary": "Grace Doyle asks for an urgent payment of \u20ac850.18 to Copperline Electrical Supplies for invoice 03-64090 (INV-4203), due 6 Dec 2026.",
     "root_cause": "Reason given: Copperline has put our account on stop and will not deliver the replacement motor contactors for Line 2 until this invoice is paid. The invoice is matched and clear of blocks, the account matches the supplier master and the request was raised as service desk ticket SD-22841.",
     "recommendation": "Approve urgent payment",
     "route_to": "AP manager",
@@ -10652,7 +10532,7 @@
         "amount": 2066.4,
         "currency": "EUR",
         "state": "Approved",
-        "text": "approved and due on 3 Dec 2026. It will be paid in the first payment run on or after that date"
+        "text": "approved and due on 6 Dec 2026. It will be paid in the first payment run on or after that date"
        },
        {
         "invoice_id": "INV-4228",
@@ -10678,7 +10558,7 @@
     "route_to": "AP team",
     "recommended_action": "Review the draft and send it to accounts@ardmorepackaging.ie, the address on file. Reply by 25 Nov 2026.",
     "confidence": 0.92,
-    "draft": "To: accounts@ardmorepackaging.ie\nSubject: RE: Payment status: three open invoices\n\nDear Maeve,\n\nThank you for your email of 23 Nov 2026. The current position of the invoices you asked about is:\n\n- Invoice 01-90079, \u20ac4,551.00: approved and included in our payment run on 26 Nov 2026.\n- Invoice 01-32955, \u20ac2,066.40: approved and due on 3 Dec 2026. It will be paid in the first payment run on or after that date.\n- Invoice 01-13840, \u20ac3,756.25: not payable as issued because the VAT is incorrect. Please send a credit note and a corrected invoice.\n\nKind regards,\nAccounts payable, Harbourline Foods Ltd",
+    "draft": "To: accounts@ardmorepackaging.ie\nSubject: RE: Payment status: three open invoices\n\nDear Maeve,\n\nThank you for your email of 23 Nov 2026. The current position of the invoices you asked about is:\n\n- Invoice 01-90079, \u20ac4,551.00: approved and included in our payment run on 26 Nov 2026.\n- Invoice 01-32955, \u20ac2,066.40: approved and due on 6 Dec 2026. It will be paid in the first payment run on or after that date.\n- Invoice 01-13840, \u20ac3,756.25: not payable as issued because the VAT is incorrect. Please send a credit note and a corrected invoice.\n\nKind regards,\nAccounts payable, Harbourline Foods Ltd",
     "trace": [
      {
       "type": "think",
@@ -11307,7 +11187,7 @@
       "category": "Payment status",
       "lines": [
        {
-        "invoice_id": "INV-4195",
+        "invoice_id": "INV-4194",
         "invoice_number": "14-54113",
         "amount": 18400.0,
         "currency": "EUR",
@@ -11366,7 +11246,7 @@
      }
     ],
     "related": [
-     "INV-4195"
+     "INV-4194"
     ],
     "approvals_required": 1,
     "low_confidence": false,
@@ -11584,7 +11464,7 @@
         "amount": 8425.5,
         "currency": "EUR",
         "state": "Approved",
-        "text": "approved and due on 5 Jan 2027. It will be paid in the first payment run on or after that date",
+        "text": "approved and due on 6 Jan 2027. It will be paid in the first payment run on or after that date",
         "statement_amount": 8425.5
        },
        {
@@ -11612,7 +11492,7 @@
         "amount": 2884.35,
         "currency": "EUR",
         "state": "Not on your statement",
-        "text": "on our ledger but not on your statement. Please check your records; its status is: approved and due on 2 Jan 2027. It will be paid in the first payment run on or after that date",
+        "text": "on our ledger but not on your statement. Please check your records; its status is: approved and due on 3 Jan 2027. It will be paid in the first payment run on or after that date",
         "statement_amount": 0.0
        }
       ],
@@ -11630,7 +11510,7 @@
     "route_to": "AP team",
     "recommended_action": "Review the draft and send it to fiona.burke@atlanticlabel.ie, the address on file. Reply by 27 Nov 2026.",
     "confidence": 0.85,
-    "draft": "To: fiona.burke@atlanticlabel.ie\nSubject: RE: Statement of account, November\n\nDear Fiona,\n\nThank you for your message through our supplier portal of 25 Nov 2026. We have reconciled your statement of account against our ledger:\n\n- Invoice 09-31542, \u20ac1,654.35: paid on 19 Nov 2026 in payment run PR-261119.\n- Invoice 09-98635, \u20ac3,308.70: paid on 19 Nov 2026 in payment run PR-261119.\n- Invoice 09-19567, \u20ac8,425.50: approved and due on 5 Jan 2027. It will be paid in the first payment run on or after that date.\n- Invoice AL-C-0457, -\u20ac381.30: credit note received. It will be offset against your next payment.\n- Invoice 09-27133, \u20ac1,137.75: on our ledger but not on your statement. Please check your records; its status is: on hold because the quantity invoiced is more than we have received so far.\n- Invoice 09-44871, \u20ac2,884.35: on our ledger but not on your statement. Please check your records; its status is: approved and due on 2 Jan 2027. It will be paid in the first payment run on or after that date.\n\nKind regards,\nAccounts payable, Harbourline Foods Ltd",
+    "draft": "To: fiona.burke@atlanticlabel.ie\nSubject: RE: Statement of account, November\n\nDear Fiona,\n\nThank you for your message through our supplier portal of 25 Nov 2026. We have reconciled your statement of account against our ledger:\n\n- Invoice 09-31542, \u20ac1,654.35: paid on 19 Nov 2026 in payment run PR-261119.\n- Invoice 09-98635, \u20ac3,308.70: paid on 19 Nov 2026 in payment run PR-261119.\n- Invoice 09-19567, \u20ac8,425.50: approved and due on 6 Jan 2027. It will be paid in the first payment run on or after that date.\n- Invoice AL-C-0457, -\u20ac381.30: credit note received. It will be offset against your next payment.\n- Invoice 09-27133, \u20ac1,137.75: on our ledger but not on your statement. Please check your records; its status is: on hold because the quantity invoiced is more than we have received so far.\n- Invoice 09-44871, \u20ac2,884.35: on our ledger but not on your statement. Please check your records; its status is: approved and due on 3 Jan 2027. It will be paid in the first payment run on or after that date.\n\nKind regards,\nAccounts payable, Harbourline Foods Ltd",
     "trace": [
      {
       "type": "think",
