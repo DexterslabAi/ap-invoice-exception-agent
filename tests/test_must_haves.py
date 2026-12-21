@@ -12,9 +12,10 @@ def test_rct_is_deducted_at_the_authorised_rate_and_shown_on_the_remittance(data
     stage2 = _inv(data, "SSF-26-1209")
     p = proposal(data, rows)
     x = next(x for x in p["included"] if x["invoice_id"] == stage2["invoice_id"])
-    assert (x["rct"], x["paid"]) == (3720.0, 14880.0) and p["rct"] == 3720.0
+    # 5% retention is held first; RCT is deducted from the amount paid: 20% of (18,600 - 930)
+    assert (x["retention"], x["rct"], x["paid"]) == (930.0, 3534.0, 14136.0) and p["rct"] == 3534.0
     text = remittance(data, {"run_id": p["run_id"], "run_date": p["run_date"], "items": p["included"]}, "V-1005", p["credits"], p["prepayments"])
-    assert "less Relevant Contracts Tax €3,720.00" in text
+    assert "less retention €930.00" in text and "less Relevant Contracts Tax €3,534.00" in text
 
 
 def test_vat_charged_on_construction_under_rct_is_returned(flagged, triage):

@@ -9126,7 +9126,9 @@
      "item_category": "Service",
      "recurring": "Stage payment",
      "account_assignment": "Asset",
-     "asset": "AUC-26004"
+     "asset": "AUC-26004",
+     "retention_pct": 0.05,
+     "retention_terms": "Half at practical completion, half after the 12-month defects liability period"
     }
    ],
    "requested_by": "Declan Ryan"
@@ -9254,6 +9256,67 @@
     }
    ],
    "requested_by": "Sinead Murphy"
+  },
+  {
+   "po_number": "PO-451306",
+   "vendor_id": "V-1006",
+   "currency": "EUR",
+   "buyer": "Grace Doyle",
+   "cost_centre": "CC-410 Facilities",
+   "created": "2026-08-28",
+   "status": "Open",
+   "approved_by": "Niamh Walsh",
+   "lines": [
+    {
+     "line": 1,
+     "sku": "SV-CLN1",
+     "description": "Contract cleaning, production areas, monthly fee",
+     "qty": 12,
+     "unit_price": 3180.0,
+     "item_category": "Service",
+     "match": "2-way",
+     "recurring": "Monthly"
+    }
+   ],
+   "requested_by": "Declan Ryan"
+  },
+  {
+   "po_number": "PO-451307",
+   "vendor_id": "V-1004",
+   "currency": "EUR",
+   "buyer": "Aoife Byrne",
+   "cost_centre": "CC-510 IT",
+   "created": "2026-11-04",
+   "status": "Open",
+   "approved_by": "Budget holder",
+   "lines": [
+    {
+     "line": 1,
+     "sku": "RM-640",
+     "description": "Jumbo rolled oats, 25kg",
+     "qty": 120,
+     "unit_price": 24.8
+    }
+   ]
+  },
+  {
+   "po_number": "PO-451308",
+   "vendor_id": "V-1005",
+   "currency": "EUR",
+   "buyer": "Orla Keane",
+   "cost_centre": "CC-510 IT",
+   "created": "2026-11-02",
+   "status": "Open",
+   "approved_by": "Budget holder",
+   "lines": [
+    {
+     "line": 1,
+     "sku": "ST-150",
+     "description": "Conveyor guard panel",
+     "qty": 6,
+     "unit_price": 412.0
+    }
+   ]
   }
  ],
  "goods_receipts": [
@@ -14027,6 +14090,32 @@
     {
      "line": 2,
      "qty_received": 4
+    }
+   ]
+  },
+  {
+   "grn_number": "GRN-7246",
+   "type": "Goods receipt",
+   "po_number": "PO-451307",
+   "received_on": "2026-11-16",
+   "received_by": "Goods-in, Warehouse B",
+   "lines": [
+    {
+     "line": 1,
+     "qty_received": 120
+    }
+   ]
+  },
+  {
+   "grn_number": "GRN-7247",
+   "type": "Goods receipt",
+   "po_number": "PO-451308",
+   "received_on": "2026-11-16",
+   "received_by": "Goods-in, Warehouse B",
+   "lines": [
+    {
+     "line": 1,
+     "qty_received": 6
     }
    ]
   }
@@ -28081,6 +28170,218 @@
     "gross": 0.89,
     "bank_ref": 0.98
    }
+  },
+  {
+   "invoice_number": "KIT-MPS-2612",
+   "vendor_id": "V-1007",
+   "po_number": "PO-451295",
+   "invoice_date": "2026-12-01",
+   "received_date": "2026-11-25",
+   "currency": "EUR",
+   "bank_ref": "IE** **** **** 1106",
+   "payment_terms_days": 30,
+   "lines": [
+    {
+     "line": 1,
+     "description": "Managed print service, monthly fee",
+     "qty": 1,
+     "unit_price": 1150.0
+    }
+   ],
+   "vat_rate": 0.23,
+   "net": 1150.0,
+   "vat": 264.5,
+   "gross": 1414.5,
+   "processed_by": "Ciara Moran",
+   "note_on_invoice": null,
+   "invoice_id": "INV-4320",
+   "due_date": "2026-12-31",
+   "status": "Open",
+   "fx_rate": 1.0,
+   "gross_eur": 1414.5,
+   "service_period": "2026-12",
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.98,
+    "invoice_date": 0.97,
+    "po_number": 0.9,
+    "net": 0.97,
+    "vat": 0.94,
+    "gross": 0.94,
+    "bank_ref": 0.98
+   },
+   "baseline_date": "2026-12-01"
+  },
+  {
+   "invoice_number": "BCS-26-0941",
+   "vendor_id": "V-1006",
+   "po_number": "PO-451306",
+   "invoice_date": "2026-10-02",
+   "received_date": "2026-10-05",
+   "currency": "EUR",
+   "bank_ref": "IE** **** **** 4611",
+   "payment_terms_days": 30,
+   "lines": [
+    {
+     "line": 1,
+     "description": "Contract cleaning, production areas, monthly fee",
+     "qty": 1,
+     "unit_price": 3180.0
+    }
+   ],
+   "vat_rate": 0.23,
+   "net": 3180.0,
+   "vat": 731.4,
+   "gross": 3911.4,
+   "processed_by": "Ciara Moran",
+   "note_on_invoice": null,
+   "invoice_id": "INV-4321",
+   "due_date": "2026-11-01",
+   "status": "Paid",
+   "fx_rate": 1.0,
+   "gross_eur": 3911.4,
+   "service_period": "2026-09",
+   "delivery_confirmation": {
+    "by": "Declan Ryan",
+    "role": "Department head",
+    "on": "2026-10-06"
+   },
+   "paid_on": "2026-10-29",
+   "payment_run": "PR-261029",
+   "discount_taken": 0.0,
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.91,
+    "invoice_date": 0.91,
+    "po_number": 0.86,
+    "net": 0.99,
+    "vat": 0.91,
+    "gross": 0.97,
+    "bank_ref": 0.94
+   }
+  },
+  {
+   "invoice_number": "BCS-26-1018",
+   "vendor_id": "V-1006",
+   "po_number": "PO-451306",
+   "invoice_date": "2026-11-03",
+   "received_date": "2026-11-04",
+   "currency": "EUR",
+   "bank_ref": "IE** **** **** 4611",
+   "payment_terms_days": 30,
+   "lines": [
+    {
+     "line": 1,
+     "description": "Contract cleaning, production areas, monthly fee",
+     "qty": 1,
+     "unit_price": 3180.0
+    }
+   ],
+   "vat_rate": 0.23,
+   "net": 3180.0,
+   "vat": 731.4,
+   "gross": 3911.4,
+   "processed_by": "Ciara Moran",
+   "note_on_invoice": null,
+   "invoice_id": "INV-4322",
+   "due_date": "2026-12-04",
+   "status": "Open",
+   "fx_rate": 1.0,
+   "gross_eur": 3911.4,
+   "service_period": "2026-10",
+   "delivery_confirmation": {
+    "by": "Declan Ryan",
+    "role": "Department head",
+    "on": "2026-11-05"
+   },
+   "company_code": "IE01",
+   "channel": "Paper scan",
+   "capture": {
+    "invoice_number": 0.88,
+    "invoice_date": 0.87,
+    "po_number": 0.86,
+    "net": 0.97,
+    "vat": 0.94,
+    "gross": 0.94,
+    "bank_ref": 0.94
+   },
+   "baseline_date": "2026-11-04"
+  },
+  {
+   "invoice_number": "04-74102",
+   "vendor_id": "V-1004",
+   "po_number": "PO-451307",
+   "invoice_date": "2026-11-18",
+   "received_date": "2026-11-19",
+   "currency": "EUR",
+   "bank_ref": "NL** **** **** 4582",
+   "payment_terms_days": 45,
+   "lines": [
+    {
+     "line": 1,
+     "description": "Jumbo rolled oats, 25kg",
+     "qty": 120,
+     "unit_price": 25.45
+    }
+   ],
+   "vat_rate": 0.0,
+   "net": 3054.0,
+   "vat": 0.0,
+   "gross": 3054.0,
+   "processed_by": "Ciara Moran",
+   "note_on_invoice": "Price per oat index, November 2026.",
+   "invoice_id": "INV-4323",
+   "due_date": "2027-01-03",
+   "status": "Open",
+   "fx_rate": 1.0,
+   "gross_eur": 3054.0,
+   "company_code": "IE01",
+   "channel": "PEPPOL e-invoice",
+   "capture": null,
+   "baseline_date": "2026-11-19"
+  },
+  {
+   "invoice_number": "SSF-26-1248",
+   "vendor_id": "V-1005",
+   "po_number": "PO-451308",
+   "invoice_date": "2026-11-18",
+   "received_date": "2026-11-19",
+   "currency": "EUR",
+   "bank_ref": "IE** **** **** 4257",
+   "payment_terms_days": 30,
+   "lines": [
+    {
+     "line": 1,
+     "description": "Conveyor guard panel",
+     "qty": 6,
+     "unit_price": 418.0
+    }
+   ],
+   "vat_rate": 0.23,
+   "net": 2508.0,
+   "vat": 576.84,
+   "gross": 3084.84,
+   "processed_by": "Ciara Moran",
+   "note_on_invoice": null,
+   "invoice_id": "INV-4324",
+   "due_date": "2026-12-19",
+   "status": "Open",
+   "fx_rate": 1.0,
+   "gross_eur": 3084.84,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.89,
+    "invoice_date": 0.92,
+    "po_number": 0.95,
+    "net": 0.92,
+    "vat": 0.95,
+    "gross": 0.91,
+    "bank_ref": 0.97
+   },
+   "baseline_date": "2026-11-19"
   }
  ],
  "credit_notes": [
@@ -29190,7 +29491,9 @@
      "vendor_id": "V-1005",
      "gross": 18600.0,
      "discount": 0.0,
-     "paid": 18600.0
+     "paid": 14136.0,
+     "retention": 930.0,
+     "rct": 3534.0
     },
     {
      "invoice_id": "INV-4317",
@@ -29198,9 +29501,16 @@
      "gross": 3483.11,
      "discount": 0.0,
      "paid": 3483.11
+    },
+    {
+     "invoice_id": "INV-4321",
+     "vendor_id": "V-1006",
+     "gross": 3911.4,
+     "discount": 0.0,
+     "paid": 3911.4
     }
    ],
-   "total": 164672.31,
+   "total": 164119.71,
    "discounts": 172.32,
    "bank_ack": "Accepted (pain.002)",
    "bank_status": "Settled (camt.054)"
@@ -31767,6 +32077,57 @@
    "decided_by": "Niamh Walsh",
    "decided_on": "2026-11-25",
    "reason": ""
+  }
+ ],
+ "tolerance_groups": [
+  {
+   "group_id": "TG-01",
+   "name": "Commodity ingredients",
+   "categories": [
+    "Raw materials"
+   ],
+   "pct": 0.03,
+   "abs": 400.0,
+   "reason": "Oat and dairy prices are index-linked; buyers agreed a wider band with procurement."
+  },
+  {
+   "group_id": "TG-02",
+   "name": "Capital and construction",
+   "categories": [
+    "Capex parts"
+   ],
+   "pct": 0.0,
+   "abs": 0.0,
+   "reason": "Capital items are quoted at a fixed price; any difference needs a PO amendment."
+  }
+ ],
+ "credit_requests": [
+  {
+   "request_id": "CR-401",
+   "invoice_id": "INV-4304",
+   "vendor_id": "V-1005",
+   "amount": 295.2,
+   "requested_on": "2026-11-04",
+   "requested_by": "Ciara Moran",
+   "reason": "Handrail sections billed above the PO price"
+  },
+  {
+   "request_id": "CR-402",
+   "invoice_id": "INV-4143",
+   "vendor_id": "V-1009",
+   "amount": 75.6,
+   "requested_on": "2026-11-04",
+   "requested_by": "Rahul Dilip Kumar",
+   "reason": "Line 1 billed above the PO price"
+  },
+  {
+   "request_id": "CR-403",
+   "invoice_id": "INV-4084",
+   "vendor_id": "V-1011",
+   "amount": 50.88,
+   "requested_on": "2026-11-25",
+   "requested_by": "Niamh Walsh",
+   "reason": "Line 1 billed above the PO price"
   }
  ],
  "schedule": {

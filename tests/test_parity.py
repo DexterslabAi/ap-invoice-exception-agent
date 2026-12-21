@@ -106,3 +106,11 @@ def test_baseline_date_setting_matches(js, data):
         d = copy.deepcopy(data)
         Engine(d, {"BASELINE_DATE": mode})
         assert js["baselines"][mode] == {i["invoice_id"]: i["due_date"] for i in d["invoices"]}
+
+
+def test_cutoff_vat_retention_chase_pareto_and_risk_match(js, data, rows):
+    from ap_agent.engine import credit_chase, cutoff, exception_pareto, retentions, supplier_risk, vat_report
+    py = {"cutoff": cutoff(data), "vat": vat_report(data, rows), "retentions": retentions(data, proposal(data, rows)), "chase": credit_chase(data),
+          "pareto": exception_pareto(data, rows), "risk": supplier_risk(data, rows)}
+    for k, v in py.items():
+        assert _norm(js["audit311"][k]) == _norm(json.loads(json.dumps(v))), k

@@ -1,5 +1,19 @@
 # Changelog
 
+## 3.11.0 (21 December 2026)
+
+Remaining items from the second senior AP audit.
+- **Period-end cut-off:** invoices for services in a later period are deferred, and monthly recurring services received but not invoiced are accrued to 220100 Accruals with an automatic reversal on 1 December. The posting preview shows the posting period.
+- **VAT return:** an input VAT report for the VAT3 return, by rate, with reverse charge on EU purchases and RCT, and a list of items held back because of open VAT findings.
+- **Retentions:** construction contracts can hold a retention percentage. The run deducts it, posts it to 220500 Retentions payable and shows it on the remittance. A Retentions screen lists held amounts by contract.
+- **Credit note chase:** approving "Request credit note" opens a credit request. Requests not answered within the chase period (14 days, set in Settings) are flagged with a chase draft ready to copy.
+- **Root causes:** a Pareto of exceptions by cause and by supplier, with the upstream team that owns each cause, so AP can fix problems at source.
+- **Supplier risk rating:** a points-based rating (High, Medium, Low) from screening, bank changes, payee checks, onboarding gaps and open findings, shown on the Suppliers list and its own screen.
+- **Tolerance groups:** price tolerances can be set per material category or supplier, for example 3% on commodity ingredients and zero on capital and construction.
+- **Fix:** a reminder copy of an invoice now keeps the original invoice's baseline and due date.
+- README: screenshot gallery refreshed for all screens.
+- Tests: 121 tests and 33 browser end-to-end checks.
+
 ## 3.10.0 (21 December 2026)
 
 Logic fixes from a full audit.

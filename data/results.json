@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-21 02:03 UTC",
+ "generated_at": "2026-12-21 08:41 UTC",
  "agent_mode": "offline",
  "company": {
   "name": "Harbourline Foods Ltd",
@@ -76,22 +76,22 @@
   }
  },
  "position": {
-  "open_count": 139,
-  "open_gross": 787589.07,
-  "overdue_count": 2,
-  "overdue_gross": 5390.15,
+  "open_count": 143,
+  "open_gross": 799053.81,
+  "overdue_count": 3,
+  "overdue_gross": 30806.87,
   "due_7": 128237.47,
-  "due_30": 685667.21,
+  "due_30": 667246.73,
   "ageing": [
    {
     "bucket": "Not yet due",
-    "count": 137,
-    "gross": 782198.92
+    "count": 140,
+    "gross": 768246.94
    },
    {
     "bucket": "1 to 30 days",
-    "count": 1,
-    "gross": 1202.0
+    "count": 2,
+    "gross": 26618.72
    },
    {
     "bucket": "31 to 60 days",
@@ -109,11 +109,11 @@
     "gross": 0.0
    }
   ],
-  "dpo": 40.1,
+  "dpo": 40.3,
   "days_to_pay": 27.9,
   "on_time": 0.972,
-  "first_pass": 0.893,
-  "flagged": 34,
+  "first_pass": 0.892,
+  "flagged": 35,
   "by_code": [
    {
     "code": "BANK_MISMATCH",
@@ -230,8 +230,8 @@
    {
     "code": "PRICE_VARIANCE",
     "label": "Price variance",
-    "count": 2,
-    "value": 1954.0,
+    "count": 3,
+    "value": 1990.0,
     "severity": "medium"
    },
    {
@@ -306,7 +306,7 @@
    }
   ],
   "duplicates_stopped": 33756.12,
-  "overcharges_held": 1448.5,
+  "overcharges_held": 1484.5,
   "discounts_captured": 3310.57,
   "discounts_lost": 710.64,
   "discounts_at_risk": 251.71,
@@ -327,6 +327,7 @@
     "discount": 0.0,
     "wht": 0.0,
     "rct": 0.0,
+    "retention": 0.0,
     "paid": 1928.64,
     "late": false,
     "reissue": false,
@@ -347,6 +348,7 @@
     "discount": 0.0,
     "wht": 0.0,
     "rct": 0.0,
+    "retention": 0.0,
     "paid": 645.0,
     "late": false,
     "reissue": false,
@@ -367,6 +369,7 @@
     "discount": 0.0,
     "wht": 0.0,
     "rct": 0.0,
+    "retention": 0.0,
     "paid": 2640.0,
     "late": false,
     "reissue": false,
@@ -387,6 +390,7 @@
     "discount": 0.0,
     "wht": 0.0,
     "rct": 0.0,
+    "retention": 0.0,
     "paid": 6998.7,
     "late": false,
     "reissue": false,
@@ -407,6 +411,7 @@
     "discount": 0.0,
     "wht": 0.0,
     "rct": 0.0,
+    "retention": 0.0,
     "paid": 1033.2,
     "late": false,
     "reissue": false,
@@ -427,6 +432,7 @@
     "discount": 0.0,
     "wht": 0.0,
     "rct": 0.0,
+    "retention": 0.0,
     "paid": 9685.02,
     "late": false,
     "reissue": false,
@@ -447,6 +453,7 @@
     "discount": 0.0,
     "wht": 0.0,
     "rct": 0.0,
+    "retention": 0.0,
     "paid": 4612.5,
     "late": false,
     "reissue": false,
@@ -467,6 +474,7 @@
     "discount": 0.0,
     "wht": 0.0,
     "rct": 0.0,
+    "retention": 0.0,
     "paid": 4551.0,
     "late": false,
     "reissue": false,
@@ -487,6 +495,7 @@
     "discount": 0.0,
     "wht": 0.0,
     "rct": 0.0,
+    "retention": 0.0,
     "paid": 3145.11,
     "late": false,
     "reissue": false,
@@ -507,6 +516,7 @@
     "discount": 0.0,
     "wht": 0.0,
     "rct": 0.0,
+    "retention": 0.0,
     "paid": 7392.3,
     "late": false,
     "reissue": false,
@@ -527,6 +537,7 @@
     "discount": 0.0,
     "wht": 0.0,
     "rct": 0.0,
+    "retention": 0.0,
     "paid": 15202.8,
     "late": false,
     "reissue": false,
@@ -547,6 +558,7 @@
     "discount": 0.0,
     "wht": 0.0,
     "rct": 0.0,
+    "retention": 0.0,
     "paid": 7650.6,
     "late": false,
     "reissue": false,
@@ -567,6 +579,7 @@
     "discount": 0.0,
     "wht": 0.0,
     "rct": 0.0,
+    "retention": 0.0,
     "paid": 1205.4,
     "late": false,
     "reissue": false,
@@ -587,6 +600,7 @@
     "discount": 0.0,
     "wht": 0.0,
     "rct": 0.0,
+    "retention": 0.0,
     "paid": 2890.5,
     "late": false,
     "reissue": false,
@@ -607,6 +621,7 @@
     "discount": 7.68,
     "wht": 0.0,
     "rct": 0.0,
+    "retention": 0.0,
     "paid": 376.08,
     "late": false,
     "reissue": false,
@@ -627,6 +642,7 @@
     "discount": 0.0,
     "wht": 0.0,
     "rct": 0.0,
+    "retention": 0.0,
     "paid": 5422.46,
     "late": false,
     "reissue": false,
@@ -647,6 +663,7 @@
     "discount": 0.0,
     "wht": 0.0,
     "rct": 0.0,
+    "retention": 0.0,
     "paid": 1414.5,
     "late": false,
     "reissue": false,
@@ -667,6 +684,7 @@
     "discount": 0.0,
     "wht": 0.0,
     "rct": 0.0,
+    "retention": 0.0,
     "paid": 4870.8,
     "late": false,
     "reissue": false,
@@ -687,6 +705,7 @@
     "discount": 0.0,
     "wht": 0.0,
     "rct": 0.0,
+    "retention": 0.0,
     "paid": 4960.0,
     "late": false,
     "reissue": false,
@@ -706,8 +725,9 @@
     "due_date": "2026-12-02",
     "discount": 0.0,
     "wht": 0.0,
-    "rct": 3720.0,
-    "paid": 14880.0,
+    "rct": 3534.0,
+    "retention": 930.0,
+    "paid": 14136.0,
     "late": false,
     "reissue": false,
     "void": "",
@@ -756,6 +776,16 @@
     "currency": "EUR",
     "due_date": "2026-12-02",
     "reason": "Payment block: withholding tax",
+    "discount_at_risk": 0.0,
+    "held": ""
+   },
+   {
+    "invoice_id": "INV-4250",
+    "vendor_id": "V-1003",
+    "gross": 25416.72,
+    "currency": "EUR",
+    "due_date": "2026-11-08",
+    "reason": "Payment block: suspected duplicate",
     "discount_at_risk": 0.0,
     "held": ""
    },
@@ -893,7 +923,8 @@
   "gross": 105232.29,
   "discounts": 7.68,
   "wht": 0.0,
-  "rct": 3720.0,
+  "rct": 3534.0,
+  "retention": 930.0,
   "credit_total": -2043.36,
   "payments": 11,
   "prepayments": [
@@ -926,7 +957,7 @@
   "recoveries": [],
   "recovery_total": 0.0,
   "early_total": 0.0,
-  "total": 96555.74,
+  "total": 95811.74,
   "files": [
    {
     "method": "SEPA credit transfer",
@@ -934,7 +965,7 @@
     "house_bank": "Corran Bank, EUR operating account IE** 2207",
     "value_date": "2026-11-27",
     "count": 19,
-    "amount": 91133.28
+    "amount": 90389.28
    },
    {
     "method": "Cross-border transfer (SWIFT)",
@@ -4919,7 +4950,7 @@
     {
      "code": "PRICE_VARIANCE",
      "severity": "medium",
-     "message": "Line 1 is billed 9% above the PO price.",
+     "message": "Line 1 is billed 9% above the PO price. The capital and construction tolerance group allows 0% or \u20ac0.00 per line.",
      "value": 370.0,
      "detail": {
       "lines": [
@@ -4931,7 +4962,8 @@
         "overcharge": 370.0,
         "credited": 0.0
        }
-      ]
+      ],
+      "group": "TG-02"
      }
     },
     {
@@ -5142,7 +5174,7 @@
     {
      "code": "PRICE_VARIANCE",
      "severity": "high",
-     "message": "Line 1 is billed 8.9% above the PO price.",
+     "message": "Line 1 is billed 8.9% above the PO price. The commodity ingredients tolerance group allows 3% or \u20ac400.00 per line.",
      "value": 1056.0,
      "detail": {
       "lines": [
@@ -5154,7 +5186,8 @@
         "overcharge": 1056.0,
         "credited": 0.0
        }
-      ]
+      ],
+      "group": "TG-01"
      }
     }
    ],
@@ -9688,6 +9721,218 @@
    "severity": null,
    "impact": 0.0,
    "agent": null
+  },
+  {
+   "item_id": "INV-4320",
+   "kind": "invoice",
+   "checks": {
+    "BANK_CHECK": "pass",
+    "COOLING_CHECK": "pass",
+    "INJECTION_CHECK": "pass",
+    "DUPLICATE_CHECK": "pass",
+    "VAT_CHECK": "pass",
+    "VAT_TREATMENT_CHECK": "pass",
+    "PO_FOUND": "pass",
+    "VENDOR_MATCH": "pass",
+    "PRICE_MATCH": "pass",
+    "RECEIPT_FOUND": "skipped",
+    "QTY_MATCH": "skipped",
+    "MATCH_TYPE_CHECK": "pass",
+    "PO_QTY_CHECK": "pass",
+    "CONFIRM_CHECK": "pass",
+    "TERMS_CHECK": "pass",
+    "WHT_CHECK": "skipped",
+    "RETURN_CHECK": "pass",
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped",
+    "PO_OPEN_CHECK": "pass",
+    "DORMANT_CHECK": "pass"
+   },
+   "findings": [],
+   "severity": null,
+   "impact": 0.0,
+   "agent": null
+  },
+  {
+   "item_id": "INV-4321",
+   "kind": "invoice",
+   "checks": {},
+   "findings": [],
+   "severity": null,
+   "impact": 0.0,
+   "agent": null
+  },
+  {
+   "item_id": "INV-4322",
+   "kind": "invoice",
+   "checks": {
+    "BANK_CHECK": "pass",
+    "COOLING_CHECK": "pass",
+    "INJECTION_CHECK": "pass",
+    "DUPLICATE_CHECK": "pass",
+    "VAT_CHECK": "pass",
+    "VAT_TREATMENT_CHECK": "pass",
+    "PO_FOUND": "pass",
+    "VENDOR_MATCH": "pass",
+    "PRICE_MATCH": "pass",
+    "RECEIPT_FOUND": "skipped",
+    "QTY_MATCH": "skipped",
+    "MATCH_TYPE_CHECK": "pass",
+    "PO_QTY_CHECK": "pass",
+    "CONFIRM_CHECK": "pass",
+    "TERMS_CHECK": "pass",
+    "WHT_CHECK": "skipped",
+    "RETURN_CHECK": "pass",
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped",
+    "PO_OPEN_CHECK": "pass",
+    "DORMANT_CHECK": "pass"
+   },
+   "findings": [],
+   "severity": null,
+   "impact": 0.0,
+   "agent": null
+  },
+  {
+   "item_id": "INV-4323",
+   "kind": "invoice",
+   "checks": {
+    "BANK_CHECK": "pass",
+    "COOLING_CHECK": "pass",
+    "INJECTION_CHECK": "pass",
+    "DUPLICATE_CHECK": "pass",
+    "VAT_CHECK": "pass",
+    "VAT_TREATMENT_CHECK": "pass",
+    "PO_FOUND": "pass",
+    "VENDOR_MATCH": "pass",
+    "PRICE_MATCH": "pass",
+    "RECEIPT_FOUND": "pass",
+    "QTY_MATCH": "pass",
+    "MATCH_TYPE_CHECK": "pass",
+    "PO_QTY_CHECK": "skipped",
+    "CONFIRM_CHECK": "skipped",
+    "TERMS_CHECK": "pass",
+    "WHT_CHECK": "skipped",
+    "RETURN_CHECK": "pass",
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped",
+    "PO_OPEN_CHECK": "pass",
+    "DORMANT_CHECK": "pass"
+   },
+   "findings": [],
+   "severity": null,
+   "impact": 0.0,
+   "agent": null
+  },
+  {
+   "item_id": "INV-4324",
+   "kind": "invoice",
+   "checks": {
+    "BANK_CHECK": "pass",
+    "COOLING_CHECK": "pass",
+    "INJECTION_CHECK": "pass",
+    "DUPLICATE_CHECK": "pass",
+    "VAT_CHECK": "pass",
+    "VAT_TREATMENT_CHECK": "pass",
+    "PO_FOUND": "pass",
+    "VENDOR_MATCH": "pass",
+    "PRICE_MATCH": "fail",
+    "RECEIPT_FOUND": "pass",
+    "QTY_MATCH": "pass",
+    "MATCH_TYPE_CHECK": "pass",
+    "PO_QTY_CHECK": "skipped",
+    "CONFIRM_CHECK": "skipped",
+    "TERMS_CHECK": "pass",
+    "WHT_CHECK": "skipped",
+    "RETURN_CHECK": "pass",
+    "SANCTIONS_CHECK": "pass",
+    "CURRENCY_CHECK": "pass",
+    "DOA_CHECK": "skipped",
+    "CAPTURE_CHECK": "pass",
+    "IC_CHECK": "skipped",
+    "UDC_CHECK": "pass",
+    "RCT_CHECK": "skipped",
+    "PO_OPEN_CHECK": "pass",
+    "DORMANT_CHECK": "pass"
+   },
+   "findings": [
+    {
+     "code": "PRICE_VARIANCE",
+     "severity": "medium",
+     "message": "Line 1 is billed 1.5% above the PO price. The capital and construction tolerance group allows 0% or \u20ac0.00 per line.",
+     "value": 36.0,
+     "detail": {
+      "lines": [
+       {
+        "line": 1,
+        "po_price": 412.0,
+        "invoice_price": 418.0,
+        "pct": 1.5,
+        "overcharge": 36.0,
+        "credited": 0.0
+       }
+      ],
+      "group": "TG-02"
+     }
+    }
+   ],
+   "severity": "medium",
+   "impact": 36.0,
+   "agent": {
+    "mode": "offline",
+    "summary": "Slaney Steel Fabrication billed line 1 at \u20ac418.00 against the agreed \u20ac412.00 (+1.5%).",
+    "root_cause": "No approved price change is on the PO. The overcharge across the invoice is \u20ac36.00.",
+    "recommendation": "Request credit note",
+    "route_to": "Buyer",
+    "recommended_action": "Keep the price block and request a credit note for \u20ac36.00. If buyer Orla Keane confirms an agreed increase, release instead.",
+    "confidence": 0.9,
+    "draft": "To: Slaney Steel Fabrication accounts\nSubject: Price query, invoice SSF-26-1248\n\nLine 1 is billed at \u20ac418.00 per unit; PO PO-451308 agrees \u20ac412.00. Please send a credit note for \u20ac36.00.",
+    "trace": [
+     {
+      "type": "think",
+      "note": "1 finding. Leading with price variance (medium)."
+     },
+     {
+      "type": "tool",
+      "tool": "get_vendor",
+      "input": {
+       "vendor_id": "V-1005"
+      },
+      "note": "Load the supplier master record"
+     },
+     {
+      "type": "tool",
+      "tool": "get_purchase_order",
+      "input": {
+       "po_number": "PO-451308"
+      },
+      "note": "Load the PO and agreed prices"
+     },
+     {
+      "type": "decide",
+      "note": "Request credit note, owner Buyer"
+     }
+    ],
+    "related": [],
+    "approvals_required": 1,
+    "low_confidence": false,
+    "human_review_required": true
+   }
   },
   {
    "item_id": "VC-301",

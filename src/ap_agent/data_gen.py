@@ -587,6 +587,7 @@ def build_dataset(seed: int = SEED) -> dict:
     two_way_invoices(vendors, V, pos, invoices, payment_runs, make_po, make_invoice, new_id)
     goods_returns = audit_invoices(V, invoices, payment_runs, credit_notes, make_po, make_receipt, make_invoice, new_id)
     extra = good_to_have(vendors, V, invoices, payment_runs, credit_notes, vendor_changes, make_po, make_receipt, make_invoice, new_id, seed)
+    extra.update(final_audit(V, pos, invoices, payment_runs, credit_notes, make_po, make_receipt, make_invoice, new_id, extra["decision_history"]))
     intercompany = {
         "netting_date": "2026-11-30", "netting_centre": "Group treasury, monthly netting",
         "partner_records": [{"entity": "NL01", "document": "HFBV-26-0418", "amount": 18200.00}, {"entity": "NL01", "document": "HFBV-26-0447", "amount": 9540.00}],
@@ -995,3 +996,66 @@ def write_dataset(out_dir: Path, seed: int = SEED) -> dict:
 if __name__ == "__main__":
     d = write_dataset(Path(__file__).resolve().parents[2] / "data")
     print(f"Wrote {len(d['invoices'])} invoices, {len(d['purchase_orders'])} POs, {len(d['goods_receipts'])} receipts, {len(d['payment_runs'])} payment runs")
+
+
+def final_audit(V, pos, invoices, payment_runs, credit_notes, make_po, make_receipt, make_invoice, new_id, history) -> dict:
+    """3.11 cases: an invoice in hand for December, a monthly service not yet invoiced at the cut-off, retention on the hopper line,
+    price tolerance groups, and credit notes requested from suppliers."""
+    def add(vid, po, on, number, received, lines, paid=None, **kw):
+        i = make_invoice(vid, po, on, invoice_number=number, received_date=received,
+                         lines=[{"line": n, "description": next(y["description"] for y in po["lines"] if y["line"] == n), "qty": q, "unit_price": u} for n, q, u in lines])
+        i.update({"invoice_id": new_id(), "due_date": iso(on + timedelta(days=i["payment_terms_days"])), "status": "Open", "fx_rate": 1.0, "gross_eur": i["gross"], **kw})
+        if paid:
+            run = next(r for r in payment_runs if r["run_date"] == paid)
+            run["items"].append({"invoice_id": i["invoice_id"], "vendor_id": vid, "gross": i["gross"], "discount": 0.0, "paid": i["gross"]})
+            run["total"] = round(sum(x["paid"] for x in run["items"]), 2)
+            i.update({"status": "Paid", "paid_on": paid, "payment_run": run["run_id"], "discount_taken": 0.0})
+        return i
+
+    def po_(vid, on, lines, **kw):
+        po = make_po(vid, on, lines=lines)
+        po.update(kw)
+        return po
+    # Cut-off: the managed print fee for December arrived early, dated 1 December. It posts to December, not November.
+    mps = next(p for p in pos if any(ln.get("sku") == "SV-MPS1" for ln in p["lines"]))
+    add("V-1007", mps, date(2026, 12, 1), "KIT-MPS-2612", "2026-11-25", [(1, 1, 1150.00)], service_period="2026-12")
+    # Cut-off: contract cleaning is billed monthly in arrears; the November invoice has not arrived, so November is accrued.
+    cln = po_("V-1006", date(2026, 8, 28), [{"line": 1, "sku": "SV-CLN1", "description": "Contract cleaning, production areas, monthly fee", "qty": 12, "unit_price": 3180.00,
+                                            "item_category": "Service", "match": "2-way", "recurring": "Monthly"}],
+              buyer="Grace Doyle", requested_by="Declan Ryan", cost_centre="CC-410 Facilities", approved_by="Niamh Walsh")
+    add("V-1006", cln, date(2026, 10, 2), "BCS-26-0941", "2026-10-05", [(1, 1, 3180.00)], paid="2026-10-29", service_period="2026-09",
+        delivery_confirmation={"by": "Declan Ryan", "role": "Department head", "on": "2026-10-06"})
+    add("V-1006", cln, date(2026, 11, 3), "BCS-26-1018", "2026-11-04", [(1, 1, 3180.00)], service_period="2026-10",
+        delivery_confirmation={"by": "Declan Ryan", "role": "Department head", "on": "2026-11-05"})
+    # Retention: 5% of each hopper line stage payment is held until practical completion. Stage 1 was paid net of retention and RCT.
+    hop = next(p for p in pos if any(ln.get("sku") == "CN-HOP1" for ln in p["lines"]))
+    hop["lines"][0].update({"retention_pct": 0.05, "retention_terms": "Half at practical completion, half after the 12-month defects liability period"})
+    s1 = next(i for i in invoices if i["invoice_number"] == "SSF-26-1162")
+    for run in payment_runs:
+        for it in run["items"]:
+            if it["invoice_id"] == s1["invoice_id"]:
+                ret = round(s1["net"] * 0.05, 2)
+                it.update({"retention": ret, "rct": round((s1["gross"] - ret) * 0.20, 2)})
+                it["paid"] = round(s1["gross"] - ret - it["rct"], 2)
+                run["total"] = round(sum(x["paid"] for x in run["items"]), 2)
+    # Tolerance groups: commodity ingredients move with index prices; capital and construction items must match the PO exactly.
+    groups = [{"group_id": "TG-01", "name": "Commodity ingredients", "categories": ["Raw materials"], "pct": 0.03, "abs": 400.0,
+               "reason": "Oat and dairy prices are index-linked; buyers agreed a wider band with procurement."},
+              {"group_id": "TG-02", "name": "Capital and construction", "categories": ["Capex parts"], "pct": 0.0, "abs": 0.0,
+               "reason": "Capital items are quoted at a fixed price; any difference needs a PO amendment."}]
+    oats = po_("V-1004", date(2026, 11, 4), [{"line": 1, "sku": "RM-640", "description": "Jumbo rolled oats, 25kg", "qty": 120, "unit_price": 24.80}], buyer="Aoife Byrne")
+    make_receipt(oats, date(2026, 11, 16))
+    add("V-1004", oats, date(2026, 11, 18), "04-74102", "2026-11-19", [(1, 120, 25.45)], note_on_invoice="Price per oat index, November 2026.")
+    guard = po_("V-1005", date(2026, 11, 2), [{"line": 1, "sku": "ST-150", "description": "Conveyor guard panel", "qty": 6, "unit_price": 412.00}], buyer="Orla Keane")
+    make_receipt(guard, date(2026, 11, 16))
+    add("V-1005", guard, date(2026, 11, 18), "SSF-26-1248", "2026-11-19", [(1, 6, 418.00)])
+    # Credit notes requested from suppliers after price variances: one received, one overdue for a chase, one recent.
+    pv = next(i for i in invoices if i["invoice_number"] == "SSF-26-1187")
+    inv = {i["invoice_id"]: i for i in invoices}
+    reqs = [{"request_id": "CR-401", "invoice_id": pv["invoice_id"], "vendor_id": pv["vendor_id"], "amount": 295.20, "requested_on": "2026-11-04",
+             "requested_by": "Ciara Moran", "reason": "Handrail sections billed above the PO price"}]
+    for rid, h in (("CR-402", next(h for h in history if h["decision_id"] == "DH-0119")), ("CR-403", next(h for h in history if h["decision_id"] == "DH-0156"))):
+        i = inv[h["item_id"]]
+        reqs.append({"request_id": rid, "invoice_id": i["invoice_id"], "vendor_id": i["vendor_id"], "amount": round(i["net"] * 0.03, 2), "requested_on": h["decided_on"],
+                     "requested_by": h["decided_by"], "reason": "Line 1 billed above the PO price"})
+    return {"tolerance_groups": groups, "credit_requests": reqs}

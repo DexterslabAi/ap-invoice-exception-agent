@@ -2,7 +2,7 @@
    Same rules, same thresholds, so uploaded data is processed locally and never leaves the browser.
    tests/test_parity.py runs both and compares the results. */
 (function () {
-  const DEFAULTS = { PRICE_TOL_PCT: 0.02, PRICE_TOL_ABS: 250, TWO_WAY_TOL_PCT: 0.01, TWO_WAY_TOL_ABS: 100, CONFIRM_LIMIT: 5000, DUP_WINDOW: 45, DUAL_APPROVAL: 10000, RUN_DUAL_LIMIT: 50000, COOLING_OFF: 14, LOW_CONF: 0.75, SCREEN_THRESHOLD: 0.8, CAPTURE_MIN: 0.85, EARLY_PAY_APR: 0.08, UDC_LIMIT: 50, DORMANT_MONTHS: 18, BASELINE_DATE: "Later of the two" };
+  const DEFAULTS = { PRICE_TOL_PCT: 0.02, PRICE_TOL_ABS: 250, TWO_WAY_TOL_PCT: 0.01, TWO_WAY_TOL_ABS: 100, CONFIRM_LIMIT: 5000, DUP_WINDOW: 45, DUAL_APPROVAL: 10000, RUN_DUAL_LIMIT: 50000, COOLING_OFF: 14, LOW_CONF: 0.75, SCREEN_THRESHOLD: 0.8, CAPTURE_MIN: 0.85, EARLY_PAY_APR: 0.08, UDC_LIMIT: 50, DORMANT_MONTHS: 18, BASELINE_DATE: "Later of the two", CREDIT_CHASE_DAYS: 14 };
   const BASELINES = ["Invoice date", "Receipt date", "Later of the two"];
   const config = { ...DEFAULTS };
   const IE_VAT = [0, 0.09, 0.135, 0.23];
@@ -185,8 +185,18 @@
   }
   /* Move the due date of every open invoice with its baseline date. An extract without a baseline date runs from the invoice date; paid invoices keep their due date. */
   function applyBaseline(data, c) {
+    // A copy of an earlier invoice (same supplier and invoice number) keeps the original's dates: a reminder does not restart the terms.
+    const first = {}, key = i => i.vendor_id + "|" + normNo(i.invoice_number);
+    for (const inv of [...data.invoices].sort((a, b) => { const x = a.received_date || a.invoice_date, y = b.received_date || b.invoice_date; return x < y ? -1 : x > y ? 1 : (a.invoice_id || "") < (b.invoice_id || "") ? -1 : (a.invoice_id || "") > (b.invoice_id || "") ? 1 : 0; }))
+      first[key(inv)] ??= inv;
     for (const inv of data.invoices) {
       if ((inv.status || "Open") !== "Open") continue;
+      const orig = first[key(inv)];
+      if (orig !== inv) {
+        if ((orig.status || "Open") === "Open") applyBaseline({ invoices: [orig] }, c);
+        inv.baseline_date = orig.baseline_date || orig.invoice_date; inv.due_date = orig.due_date;
+        continue;
+      }
       const nb = baseline(inv, c), old = inv.baseline_date || inv.invoice_date;
       if (!inv.due_date) inv.due_date = addDays(nb, inv.payment_terms_days ?? 30);
       else if (nb !== old) inv.due_date = addDays(inv.due_date, days(old, nb));
@@ -342,12 +352,14 @@
           F.push(finding("MATCH_SETUP", "high", `Line ${x.line} of ${po.po_number} (${x.description.toLowerCase()}) is a stock item set to two-way match. Stock must be received, so the line is matched three-way and needs a goods receipt.`,
             inv.gross, { lines: setup.map(y => y.line), item_category: x.item_category }));
         }
+        const grp = toleranceGroup(data, v);
         for (const l of inv.lines) {
           const p = pl[l.line]; if (!p) continue;
           let diff = (l.unit_price - p.unit_price) * l.qty, pct = (l.unit_price - p.unit_price) / p.unit_price;
           const is2 = two.has(l.line), cr = adj[inv.invoice_id]?.[l.line]?.price || 0;
           if (cr) { diff -= cr; pct = diff / (p.unit_price * l.qty); }
-          if (pct > (is2 ? c.TWO_WAY_TOL_PCT : c.PRICE_TOL_PCT) || diff > (is2 ? c.TWO_WAY_TOL_ABS : c.PRICE_TOL_ABS)) {
+          const [tp, ta] = is2 ? [c.TWO_WAY_TOL_PCT, c.TWO_WAY_TOL_ABS] : grp ? [grp.pct, grp.abs] : [c.PRICE_TOL_PCT, c.PRICE_TOL_ABS];
+          if (pct > tp || diff > ta) {
             const item = { line: l.line, po_price: p.unit_price, invoice_price: l.unit_price, pct: Math.round(pct * 1000) / 10, overcharge: r2(diff), credited: cr };
             if (is2) { issues2.push(item); val2 += diff; } else { issues.push(item); val += diff; }
           }
@@ -355,7 +367,8 @@
         checks.PRICE_MATCH = issues.length || issues2.length ? "fail" : "pass";
         if (issues.length) {
           const w = issues.reduce((a, b) => b.pct > a.pct ? b : a);
-          F.push(finding("PRICE_VARIANCE", val > 1000 ? "high" : "medium", `Line ${w.line} is billed ${w.pct}% above the PO price.`, val, { lines: issues }));
+          const tail = grp ? ` The ${grp.name.toLowerCase()} tolerance group allows ${g(grp.pct)}% or ${eur(grp.abs)} per line.` : "";
+          F.push(finding("PRICE_VARIANCE", val > 1000 ? "high" : "medium", `Line ${w.line} is billed ${w.pct}% above the PO price.${tail}`, val, { lines: issues, ...(grp ? { group: grp.group_id } : {}) }));
         }
         if (issues2.length) {
           const w = issues2.reduce((a, b) => b.pct > a.pct ? b : a);
@@ -1092,7 +1105,8 @@
     }
     add(GL.creditors, 0, inv.gross, `${v.name || inv.vendor_id}, invoice ${inv.invoice_number}`);
     const dr = r2(out.reduce((s, x) => s + x.debit, 0)), cr = r2(out.reduce((s, x) => s + x.credit, 0));
-    return { invoice_id: inv.invoice_id, currency: inv.currency || "EUR", lines: out, debit: dr, credit: cr, balanced: Math.abs(dr - cr) < 0.01 };
+    const per = postingPeriod(data, inv);
+    return { invoice_id: inv.invoice_id, currency: inv.currency || "EUR", lines: out, debit: dr, credit: cr, balanced: Math.abs(dr - cr) < 0.01, period: per, period_label: monthLabel(per) };
   }
 
   /* ---------- payment proposal and AP position (mirrors engine.py) ---------- */
@@ -1206,9 +1220,10 @@
         continue;
       }
       const disc = discDate && discDate >= run ? r2(ge(inv) * v.discount_pct) : isEarly ? earlyDiscount(data, inv, run, apr)[1] : 0, wht = v.wht && dec === "Release net of withholding tax" ? r2(ge(inv) * v.wht.rate) : 0;
-      const rct = inv.relevant_contract && v.rct ? r2(ge(inv) * v.rct.rate) : 0;   // RCT deducted at the rate on Revenue's deduction authorisation
+      const ret = r2(inv.net * (inv.fx_rate ?? 1) * retentionPct(data, inv));   // retention held on construction stage payments until completion
+      const rct = inv.relevant_contract && v.rct ? r2((ge(inv) - ret) * v.rct.rate) : 0;   // RCT on the amount paid, at the rate on Revenue's deduction authorisation
       const pm = payMethod(data, v, inv.currency || "EUR", ge(inv));
-      inc.push({ invoice_id: inv.invoice_id, vendor_id: inv.vendor_id, gross: ge(inv), currency: inv.currency || "EUR", doc_gross: inv.gross, due_date: due, discount: disc, wht, rct, paid: r2(ge(inv) - disc - wht - rct), late: due < run, reissue: dec === "Reissue payment", void: "", early: isEarly, ...pm, value_date: workday(run, pm.value_days) });
+      inc.push({ invoice_id: inv.invoice_id, vendor_id: inv.vendor_id, gross: ge(inv), currency: inv.currency || "EUR", doc_gross: inv.gross, due_date: due, discount: disc, wht, rct, retention: ret, paid: r2(ge(inv) - disc - wht - rct - ret), late: due < run, reissue: dec === "Reissue payment", void: "", early: isEarly, ...pm, value_date: workday(run, pm.value_days) });
     }
     const vin = new Set(inc.map(x => x.vendor_id));
     const incIds = new Set(inc.map(x => x.invoice_id));
@@ -1244,9 +1259,9 @@
       return { ...c, applied: amt, state };
     });
     const out = { run_id: `PR-${run.slice(2).replace(/-/g, "")}`, run_date: run, next_run: nxt, included: inc, excluded: exc, credits, gross: sum(inc, "gross"), discounts: sum(inc, "discount"),
-      wht: sum(inc, "wht"), rct: r2(inc.reduce((s, x) => s + (x.rct || 0), 0)), credit_total: sum(credits.filter(c => c.state === "Applied"), "gross"), payments: vin.size, prepayments: prepay, prepayment_total: sum(prepay, "applied"),
+      wht: sum(inc, "wht"), rct: r2(inc.reduce((s, x) => s + (x.rct || 0), 0)), retention: r2(inc.reduce((s, x) => s + (x.retention || 0), 0)), credit_total: sum(credits.filter(c => c.state === "Applied"), "gross"), payments: vin.size, prepayments: prepay, prepayment_total: sum(prepay, "applied"),
       recoveries: recs, recovery_total: sum(recs, "applied"), early_total: sum(inc.filter(x => x.early), "discount") };
-    out.total = r2(out.gross - out.discounts - out.wht - out.rct + out.credit_total - out.prepayment_total - out.recovery_total);
+    out.total = r2(out.gross - out.discounts - out.wht - out.rct - out.retention + out.credit_total - out.prepayment_total - out.recovery_total);
     const files = new Map(), first = {};
     for (const x of inc) {
       const k = x.method + "|" + x.currency;
@@ -1265,7 +1280,7 @@
     const items = run.items.filter(x => x.vendor_id === vendorId && !x.returned), cn = credits.filter(c => c.vendor_id === vendorId && c.state === "Applied"), pp = prepayments.filter(p => p.vendor_id === vendorId && p.applied);
     const total = r2(items.reduce((s, x) => s + x.paid, 0) + cn.reduce((s, c) => s + c.gross, 0) - pp.reduce((s, p) => s + p.applied, 0));
     const method = items.length ? items[0].method || "SEPA credit transfer" : "SEPA credit transfer", vd = items.length ? items[0].value_date || workday(run.run_date, 1) : run.run_date;
-    const lines = items.map(x => `- Invoice ${inv[x.invoice_id].invoice_number} of ${fd(inv[x.invoice_id].invoice_date)}: ${eur(x.gross)}${x.discount ? `, less early payment discount ${eur(x.discount)}` : ""}${x.wht ? `, less withholding tax ${eur(x.wht)}` : ""}${x.rct ? `, less Relevant Contracts Tax ${eur(x.rct)} (paid to Revenue for you)` : ""}. Paid ${eur(x.paid)}.`)
+    const lines = items.map(x => `- Invoice ${inv[x.invoice_id].invoice_number} of ${fd(inv[x.invoice_id].invoice_date)}: ${eur(x.gross)}${x.discount ? `, less early payment discount ${eur(x.discount)}` : ""}${x.wht ? `, less withholding tax ${eur(x.wht)}` : ""}${x.retention ? `, less retention ${eur(x.retention)} (held until completion)` : ""}${x.rct ? `, less Relevant Contracts Tax ${eur(x.rct)} (paid to Revenue for you)` : ""}. Paid ${eur(x.paid)}.`)
       .concat(cn.map(c => `- ${c.type || "Credit note"} ${c.credit_number}: ${eur(c.gross)}.`), pp.map(p => `- Down payment ${p.prepay_id} cleared: ${eur(-p.applied)}.`));
     const acct = (v.iban || v.bank_ref || "").slice(-4), co = data.company.name;
     return `To: accounts@${v.email_domain || ""}\nSubject: Remittance advice, payment run ${run.run_id}, ${co}\n\nDear ${v.name || vendorId},\n\nWe have paid ${eur(total)} to your account ending ${acct} by ${method.toLowerCase().replace("sepa", "SEPA").replace("swift", "SWIFT")}, value date ${fd(vd)}. The payment covers:\n\n${lines.join("\n")}\n\nTotal paid: ${eur(total)}.\n\nKind regards,\nAccounts payable, ${co}`;
@@ -1414,6 +1429,146 @@
     return { total: hist.length, agreed, overridden: hist.length - agreed, rate: hist.length ? r4(agreed / hist.length) : 0, by_code: rows, by_month: trend, overrides };
   }
 
-  window.APEngine = Object.freeze({ BASELINES, baseline, LIFECYCLE, lifecycle, poConsumption, debitBalances, fxRealised, agentAccuracy, delegationFor, months, GL, Engine, runAll, triage, proposal, position, effect, scanInjection, mergeReceipts, creditMatch, units, posting, config, DEFAULTS, CHECK_LABELS, FINDING_LABELS, BLOCK_REASONS,
+
+  /* ---------- period-end cut-off, VAT, retention, credit chase, root causes, supplier risk and tolerance groups (mirrors engine.py, 3.11) ---------- */
+  const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const GL_ACCRUALS = "220100 Accruals, services received not invoiced", GL_RETENTION = "220500 Retentions payable";
+  const monthLabel = m => `${MONTHS[+m.slice(5, 7) - 1]} ${m.slice(0, 4)}`;
+  const nextMonth = m => { const y = +m.slice(0, 4), mo = +m.slice(5, 7); return `${y + Math.floor(mo / 12)}-${String(mo % 12 + 1).padStart(2, "0")}`; };
+  function prevWorkday(s) { let d = D(s) - 864e5; while ([0, 6].includes(new Date(d).getUTCDay())) d -= 864e5; return new Date(d).toISOString().slice(0, 10); }
+  function toleranceGroup(data, v) {
+    if (!v) return null;
+    const gs = data.tolerance_groups || [];
+    return gs.find(g => (g.vendors || []).includes(v.vendor_id)) || gs.find(g => (g.categories || []).includes(v.category)) || null;
+  }
+  function postingPeriod(data, inv) {
+    const c = data.company;
+    if ((inv.status || "Open") !== "Open") return (inv.received_date || inv.invoice_date).slice(0, 7);
+    const sp = inv.service_period || "";
+    return inv.invoice_date > c.period_end || (/^\d{4}-\d{2}$/.test(sp) && sp > c.period) ? nextMonth(c.period) : c.period;
+  }
+  function cutoff(data) {
+    const c = data.company, per = c.period, end = c.period_end, V = Object.fromEntries(data.vendors.map(v => [v.vendor_id, v]));
+    const deferred = data.invoices.filter(i => (i.status || "Open") === "Open" && postingPeriod(data, i) !== per).map(i => ({ invoice_id: i.invoice_id, vendor_id: i.vendor_id, invoice_number: i.invoice_number,
+      invoice_date: i.invoice_date, received_date: i.received_date, net: i.net, period: nextMonth(per), reason: (i.service_period || "") > per ? `billed for ${monthLabel(i.service_period)}` : `dated ${fd(i.invoice_date)}, after the period end` }));
+    const accruals = [];
+    for (const po of data.purchase_orders) {
+      if (po.status === "Closed") continue;
+      for (const ln of po.lines) {
+        if (ln.recurring !== "Monthly") continue;
+        const billed = data.invoices.filter(i => i.po_number === po.po_number && i.status !== "Rejected" && i.lines.some(x => x.line === ln.line));
+        if (billed.some(i => i.service_period === per) || billed.reduce((s, i) => s + i.lines.filter(x => x.line === ln.line).reduce((t, x) => t + x.qty, 0), 0) >= ln.qty) continue;
+        const v = V[po.vendor_id] || {};
+        accruals.push({ po_number: po.po_number, vendor_id: po.vendor_id, line: ln.line, description: ln.description, amount: r2(ln.unit_price), account: GL_EXPENSE[v.category || ""] || "549000 Other operating costs",
+          cost_centre: po.cost_centre || "", last_billed: billed.map(i => i.service_period || "").reduce((a, b) => b > a ? b : a, "") });
+      }
+    }
+    const total = r2(accruals.reduce((s, a) => s + a.amount, 0));
+    const journal = accruals.map(a => ({ account: a.account, cost_centre: a.cost_centre, debit: a.amount, credit: 0, text: `${a.description}, ${monthLabel(per)}, ${a.po_number}` }));
+    if (accruals.length) journal.push({ account: GL_ACCRUALS, cost_centre: "", debit: 0, credit: total, text: `Service accruals, ${monthLabel(per)}` });
+    return { period: per, period_label: monthLabel(per), next_period: nextMonth(per), next_label: monthLabel(nextMonth(per)), cutoff_date: prevWorkday(end), period_end: end, reverse_on: addDays(end, 1),
+      deferred, accruals, accrual_total: total, journal };
+  }
+  function vatReport(data, rows) {
+    const per = data.company.period, V = Object.fromEntries(data.vendors.map(v => [v.vendor_id, v])), heldCodes = new Set(["VAT_ERROR", "VAT_TREATMENT", "RCT_VAT"]);
+    const held = [], byRate = {}, rc = { eu: 0, rct: 0 };
+    let e2 = 0, es2 = 0, count = 0;
+    for (const r of rows) {
+      const inv = r.record;
+      if (r.kind !== "invoice" || inv.status === "Rejected" || (inv.received_date || "").slice(0, 7) !== per || postingPeriod(data, inv) !== per) continue;
+      const hf = r.findings.find(f => heldCodes.has(f.code));
+      if (hf) { held.push({ invoice_id: inv.invoice_id, vendor_id: inv.vendor_id, vat: r2(inv.vat * (inv.fx_rate ?? 1)), reason: FINDING_LABELS[hf.code] }); continue; }
+      count++;
+      const fx = inv.fx_rate ?? 1, net = r2(inv.net * fx), treat = (V[inv.vendor_id] || {}).vat_treatment || "";
+      if (inv.vat) {
+        const b = byRate[inv.vat_rate] ||= { rate: inv.vat_rate, net: 0, vat: 0, count: 0 };
+        b.net = r2(b.net + net); b.vat = r2(b.vat + r2(inv.vat * fx)); b.count++;
+      } else {
+        const kind = inv.relevant_contract ? "rct" : treat.startsWith("Reverse charge") ? "eu" : null;
+        if (kind) rc[kind] = r2(rc[kind] + Math.floor((Math.round(inv.net * 100) * Math.round(RC_RATE[kind] * 1000) + 500) / 1000) / 100 * fx);
+        if (treat.startsWith("Reverse charge (EU goods")) e2 = r2(e2 + net);
+        else if (treat.startsWith("Reverse charge")) es2 = r2(es2 + net);
+      }
+    }
+    const rates = Object.values(byRate).sort((a, b) => b.rate - a.rate), input = r2(rates.reduce((s, b) => s + b.vat, 0)), rcTotal = r2(rc.eu + rc.rct);
+    return { period: per, period_label: monthLabel(per), vat_period: `${monthLabel(per).slice(0, -5)} and ${monthLabel(nextMonth(per))} (bi-monthly), ${monthLabel(per)} to date`,
+      by_rate: rates, input_vat: input, reverse_charge: { eu: rc.eu, rct: rc.rct, total: rcTotal }, t1: rcTotal, t2: r2(input + rcTotal), e2, es2, invoices: count, held, held_vat: r2(held.reduce((s, h) => s + h.vat, 0)) };
+  }
+  function retentionPct(data, inv) {
+    const po = data.purchase_orders.find(p => p.po_number === inv.po_number), lines = new Set(inv.lines.map(x => x.line));
+    return ((po || {}).lines || []).filter(ln => lines.has(ln.line)).reduce((m, ln) => Math.max(m, ln.retention_pct || 0), 0);
+  }
+  function retentions(data, p = null) {
+    const out = [], run = Object.fromEntries(((p || {}).included || []).map(x => [x.invoice_id, x]));
+    for (const po of data.purchase_orders) for (const ln of po.lines) {
+      const pct = ln.retention_pct; if (!pct) continue;
+      const invs = data.invoices.filter(i => i.po_number === po.po_number && i.status !== "Rejected" && i.lines.some(x => x.line === ln.line)), paid = invs.filter(i => i.status === "Paid");
+      const held = r2(paid.reduce((s, i) => s + r2(i.net * (i.fx_rate ?? 1) * pct), 0)), now = r2(invs.filter(i => run[i.invoice_id]).reduce((s, i) => s + (run[i.invoice_id].retention || 0), 0));
+      const contract = r2(ln.qty * ln.unit_price);
+      out.push({ po_number: po.po_number, vendor_id: po.vendor_id, line: ln.line, description: ln.description, pct, contract, invoiced: r2(invs.reduce((s, i) => s + i.net, 0)),
+        stages: invs.map(i => ({ invoice_id: i.invoice_id, invoice_number: i.invoice_number, period: i.service_period || "", net: i.net, retention: r2(i.net * pct), status: i.status === "Paid" ? "Paid" : run[i.invoice_id] ? "In this run" : "Open" })),
+        held, this_run: now, total_held: r2(held + now), full: r2(contract * pct), release_completion: r2(contract * pct / 2),
+        release_terms: ln.retention_terms || "Half at practical completion, half after the defects liability period", account: GL_RETENTION });
+    }
+    return out;
+  }
+  function creditChase(data, cfg = config) {
+    const today = data.company.as_of.slice(0, 10), V = Object.fromEntries(data.vendors.map(v => [v.vendor_id, v])), inv = Object.fromEntries(data.invoices.map(i => [i.invoice_id, i]));
+    const order = { "Chase due": 0, "Awaiting credit note": 1, Received: 2 };
+    return (data.credit_requests || []).map(q => {
+      const i = inv[q.invoice_id] || {};
+      const cn = (data.credit_notes || []).find(n => n.vendor_id === q.vendor_id && n.date >= q.requested_on && (n.invoice_id === q.invoice_id || (n.reference && n.reference === i.invoice_number)));
+      const age = days(q.requested_on, today), state = cn ? "Received" : age >= cfg.CREDIT_CHASE_DAYS ? "Chase due" : "Awaiting credit note", v = V[q.vendor_id] || {};
+      const draft = cn ? "" : `Subject: Credit note outstanding for invoice ${i.invoice_number || q.invoice_id}\n\nDear ${v.name || ""} accounts team,\n\nOn ${fd(q.requested_on)} we asked for a credit note of ${eur(q.amount)} against invoice ${i.invoice_number || ""} (${q.reason.toLowerCase()}). We have not received it yet. Please issue the credit note quoting the invoice number, or tell us if you disagree.\n\nKind regards,\nAccounts Payable, ${data.company.name}`;
+      return { ...q, state, age, chase_on: addDays(q.requested_on, +cfg.CREDIT_CHASE_DAYS), credit_id: cn ? cn.credit_id : "", credit_date: cn ? cn.date : "", draft };
+    }).sort((a, b) => order[a.state] - order[b.state] || (a.requested_on < b.requested_on ? -1 : a.requested_on > b.requested_on ? 1 : 0));
+  }
+  const UPSTREAM = {
+    QTY_VARIANCE: "Goods receipts posted late. Agree with the warehouse that receipts are posted within one working day of delivery.",
+    NO_RECEIPT: "Goods receipts or service entries missing. Remind requesters to confirm services when the work is done.",
+    PRICE_VARIANCE: "PO prices out of date. Buyers to update PO prices when contract prices change.",
+    DUPLICATE: "Suppliers send copies and reminders. Ask suppliers to send invoices once, through PEPPOL or the AP mailbox only.",
+    NO_PO: "Purchases made without a PO. Enforce the no PO, no pay policy with budget holders.",
+    VENDOR_MISMATCH: "Invoices quote the wrong PO. Ask suppliers to quote the PO number from the order.",
+    PAYMENT_TERMS: "Supplier invoice templates show old terms. Ask suppliers to correct their templates." };
+  function exceptionPareto(data, rows) {
+    const vend = Object.fromEntries(data.invoices.map(i => [i.invoice_id, i.vendor_id]));
+    for (const x of data.vendor_changes || []) vend[x.change_id] = x.vendor_id;
+    const items = (data.decision_history || []).map(h => [h.code, vend[h.item_id], h.decided_on.slice(0, 7)]).concat(rows.filter(r => r.findings.length).map(r => [r.findings[0].code, r.record.vendor_id, "open"]));
+    const total = items.length;
+    const rank = (key, label) => {
+      const cnt = {};
+      for (const it of items) { const k = key(it); if (k) cnt[k] = (cnt[k] || 0) + 1; }
+      let cum = 0;
+      return Object.entries(cnt).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map(([k, n]) => { cum += n; return { key: k, label: label(k), count: n, share: Math.round(n / total * 1e4) / 1e4, cumulative: Math.round(cum / total * 1e4) / 1e4 }; });
+    };
+    const V = Object.fromEntries(data.vendors.map(v => [v.vendor_id, v.name]));
+    const causes = rank(it => it[0], k => FINDING_LABELS[k] || k);
+    for (const x of causes) x.upstream = UPSTREAM[x.key] || "";
+    let top = causes.filter(x => x.cumulative <= 0.8); if (!top.length) top = causes.slice(0, 1);
+    return { total, by_cause: causes, by_supplier: rank(it => it[1], k => V[k] || k).slice(0, 10), vital_few: top.length, vital_share: top.length ? top[top.length - 1].cumulative : 0 };
+  }
+  function supplierRisk(data, rows, cfg = config) {
+    const today = data.company.as_of.slice(0, 10), watch = (data.watchlist || {}).entries || [], byV = {};
+    for (const r of rows) { const vid = r.record.vendor_id; if (vid) (byV[vid] ||= []).push(...r.findings); }
+    const RULES = [["VOP_NO_MATCH", 20, "Verification of Payee: no match"], ["VOP_CLOSE", 10, "Verification of Payee: close match"], ["BANK_MISMATCH", 25, "Invoice quoted a bank account not on file"],
+      ["VIES_INVALID", 15, "VAT number not valid on VIES"], ["NO_BANK_LETTER", 10, "No bank letter on file"], ["DORMANT_SUPPLIER", 20, `Dormant for ${+cfg.DORMANT_MONTHS} months or more`],
+      ["DUPLICATE_VENDOR", 15, "Second supplier record with the same VAT number"], ["QUERY_SENDER", 20, "Query from an address not on file"], ["SPOOFED_SENDER", 25, "Payment request impersonating the supplier"],
+      ["QUERY_BANK_CHANGE", 20, "Bank change requested by email"], ["DUPLICATE", 5, "Duplicate invoice submitted"]];
+    return data.vendors.map(v => {
+      let pts = 0; const why = [], add = (n, t) => { pts += n; why.push({ points: n, reason: t }); };
+      const sc = watch.reduce((m, e) => Math.max(m, similarity(v.name, e.name)), 0);
+      if (sc >= cfg.SCREEN_THRESHOLD) add(40, `Watch list name match of ${g(sc)}%`);
+      if (v.bank_last_changed && days(v.bank_last_changed, today) >= 0 && days(v.bank_last_changed, today) <= 90) add(15, `Bank details changed on ${fd(v.bank_last_changed)}`);
+      const fs = byV[v.vendor_id] || [], codes = new Set(fs.map(f => f.code));
+      for (const [code, n, t] of RULES) if (codes.has(code)) add(n, t);
+      const crit = fs.filter(f => f.severity === "critical").length;
+      if (crit) add(Math.min(10 * crit, 20), `${crit} critical ${crit === 1 ? "finding" : "findings"} open`);
+      const score = Math.min(pts, 100);
+      return { vendor_id: v.vendor_id, name: v.name, score, band: score >= 50 ? "High" : score >= 20 ? "Medium" : "Low", factors: why, open_findings: fs.length };
+    }).sort((a, b) => b.score - a.score || (a.vendor_id < b.vendor_id ? -1 : 1));
+  }
+
+  window.APEngine = Object.freeze({ cutoff, vatReport, retentions, creditChase, exceptionPareto, supplierRisk, postingPeriod, monthLabel, toleranceGroup, GL_ACCRUALS, GL_RETENTION, BASELINES, baseline, LIFECYCLE, lifecycle, poConsumption, debitBalances, fxRealised, agentAccuracy, delegationFor, months, GL, Engine, runAll, triage, proposal, position, effect, scanInjection, mergeReceipts, creditMatch, units, posting, config, DEFAULTS, CHECK_LABELS, FINDING_LABELS, BLOCK_REASONS,
     RECOMMENDATION, RECOMMENDATIONS, RELEASE, REJECT, ROUTES, RANK, AGEING, SUPPLIER_SAFE, eur, money, fd, payMethod, remittance, paymentPractices, teamKpis, grir, earlyOffers, recoveries, icPosition, paymentFile, CAPTURE_FIELDS, addDays, days, similarity, ibanValid, bicValid, ge, twoWay });
 })();

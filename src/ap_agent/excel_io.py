@@ -1,7 +1,7 @@
 """Excel import and export in the layout the web app accepts.
 
 Sheets: Vendors, PurchaseOrders, Receipts, GoodsReturns, Invoices, CreditNotes, VendorChanges, BankReturns, PaymentRequests,
-SupplierQueries, SupplierStatements, Prepayments and Delegations.
+SupplierQueries, SupplierStatements, Prepayments, Delegations, ToleranceGroups and CreditRequests.
 Order, receipt and invoice lines are one row per line, with header fields
 repeated on each row. The web app also accepts the Invoices sheet on its own as
 a CSV file, matched against the demo master data.
@@ -15,7 +15,8 @@ from openpyxl.styles import Font, PatternFill
 
 VENDOR_COLS = ["vendor_id", "name", "country", "category", "vat_number", "vat_treatment", "bank_ref", "bank_last_changed", "payment_terms",
                "receipt_type", "contact_phone_on_file", "wht_rate", "wht_certificate_expiry", "currency", "iban", "bic", "email_domain", "intercompany", "rct_contract", "rct_rate", "last_activity"]
-PO_COLS = ["po_number", "vendor_id", "buyer", "cost_centre", "created", "currency", "line", "sku", "description", "qty", "unit_price", "item_category", "match", "requested_by", "recurring", "account_assignment", "asset"]
+PO_COLS = ["po_number", "vendor_id", "buyer", "cost_centre", "created", "currency", "line", "sku", "description", "qty", "unit_price", "item_category", "match", "requested_by", "recurring", "account_assignment", "asset",
+           "retention_pct", "retention_terms"]
 REC_COLS = ["grn_number", "type", "po_number", "received_on", "received_by", "line", "qty_received"]
 RTV_COLS = ["return_id", "vendor_id", "po_number", "grn_number", "line", "description", "qty", "returned_on", "reason", "returned_by"]
 INV_COLS = ["invoice_id", "invoice_number", "vendor_id", "po_number", "invoice_date", "received_date", "payment_terms_days", "bank_ref", "vat_rate", "vat",
@@ -30,6 +31,8 @@ PRQ_COLS = ["request_id", "vendor_id", "invoice_id", "invoice_number", "gross", 
             "value_date", "status", "reason", "vop_result", "vop_name", "vop_on"]
 SQ_COLS = ["query_id", "vendor_id", "from_name", "from_email", "channel", "received_on", "subject", "body", "status"]
 SST_COLS = ["query_id", "invoice_number", "invoice_date", "amount"]
+TG_COLS = ["group_id", "name", "categories", "vendors", "pct", "abs", "reason"]
+CR_COLS = ["request_id", "invoice_id", "vendor_id", "amount", "requested_on", "requested_by", "reason"]
 DEL_COLS = ["delegation_id", "from", "from_role", "to", "start", "end", "reason", "created_by", "created_on", "status"]
 PP_COLS = ["prepay_id", "vendor_id", "po_number", "amount", "paid_on", "run_id", "status", "reason"]
 
@@ -74,7 +77,7 @@ def export_template(data: dict, path: Path) -> None:
     sheets = [
         ("Vendors", VENDOR_COLS, [_vendor_row(v) for v in data["vendors"]]),
         ("PurchaseOrders", PO_COLS, [[p.get(c, "EUR") for c in PO_COLS[:6]] + [x.get(c) for c in PO_COLS[6:13]]
-                                     + [p.get("requested_by"), x.get("recurring"), x.get("account_assignment"), x.get("asset")] for p in data["purchase_orders"] for x in p["lines"]]),
+                                     + [p.get("requested_by"), x.get("recurring"), x.get("account_assignment"), x.get("asset"), x.get("retention_pct"), x.get("retention_terms")] for p in data["purchase_orders"] for x in p["lines"]]),
         ("Receipts", REC_COLS, [[g[c] for c in REC_COLS[:5]] + [x["line"], x["qty_received"]] for g in data["goods_receipts"] for x in g["lines"]]),
         ("GoodsReturns", RTV_COLS, [[r.get(k) for k in RTV_COLS] for r in data.get("goods_returns", [])]),
         ("Invoices", INV_COLS, [_inv_head(i) + [x["line"], x["description"], x["qty"], x["unit_price"]]
@@ -89,6 +92,8 @@ def export_template(data: dict, path: Path) -> None:
         ("SupplierStatements", SST_COLS, [[q["query_id"]] + [s.get(k) for k in SST_COLS[1:]] for q in data.get("supplier_queries", []) for s in q.get("statement") or []]),
         ("Prepayments", PP_COLS, [[x.get(k) for k in PP_COLS] for x in data.get("prepayments", [])]),
         ("Delegations", DEL_COLS, [[x.get(k) for k in DEL_COLS] for x in data.get("delegations", [])]),
+        ("ToleranceGroups", TG_COLS, [[";".join(x.get(k) or []) if k in ("categories", "vendors") else x.get(k) for k in TG_COLS] for x in data.get("tolerance_groups", [])]),
+        ("CreditRequests", CR_COLS, [[x.get(k) for k in CR_COLS] for x in data.get("credit_requests", [])]),
     ]
     wb.remove(wb.active)
     for name, cols, rows in sheets:
@@ -141,7 +146,8 @@ def load_workbook_data(path: Path, base: dict) -> dict:
         p["lines"].append({k: r[k] for k in PO_COLS[6:11]} | {"item_category": s(r.get("item_category")) or "Non-stock material",
                                                               "match": "2-way" if s(r.get("match")).replace(" ", "").lower() in ("2-way", "2way", "two-way") else "3-way",
                                                               **({"recurring": s(r["recurring"])} if r.get("recurring") else {}),
-                                                              **({"account_assignment": s(r["account_assignment"]), "asset": s(r.get("asset"))} if r.get("account_assignment") else {})})
+                                                              **({"account_assignment": s(r["account_assignment"]), "asset": s(r.get("asset"))} if r.get("account_assignment") else {}),
+                                                              **({"retention_pct": float(r["retention_pct"]), "retention_terms": s(r.get("retention_terms"))} if r.get("retention_pct") else {})})
     for r in rows("Receipts"):
         g = recs.setdefault(r["grn_number"], {k: r[k] for k in REC_COLS[:5]} | {"lines": []})
         g["lines"].append({"line": r["line"], "qty_received": r["qty_received"]})
@@ -197,6 +203,9 @@ def load_workbook_data(path: Path, base: dict) -> dict:
             "intercompany": base.get("intercompany"), "company_codes": base.get("company_codes"), "decision_history": base.get("decision_history", []),
             "delegations": [{**{k: s(r.get(k)) for k in DEL_COLS}, "start": s(r.get("start"))[:10], "end": s(r.get("end"))[:10], "created_on": s(r.get("created_on"))[:10]}
                             for r in rows("Delegations")],
+            "tolerance_groups": [{**{k: s(r.get(k)) for k in TG_COLS}, "categories": [x for x in s(r.get("categories")).split(";") if x], "vendors": [x for x in s(r.get("vendors")).split(";") if x],
+                                  "pct": float(r.get("pct") or 0), "abs": float(r.get("abs") or 0)} for r in rows("ToleranceGroups")],
+            "credit_requests": [{**{k: s(r.get(k)) for k in CR_COLS}, "amount": float(r.get("amount") or 0), "requested_on": s(r.get("requested_on"))[:10]} for r in rows("CreditRequests")],
             "payment_requests": reqs, "vendors": vendors, "purchase_orders": list(pos.values()),
             "goods_receipts": list(recs.values()), "invoices": list(invs.values()), "credit_notes": [{k: r.get(k) for k in CN_COLS if k in CN_COLS[:9] or r.get(k) not in (None, "")} for r in rows("CreditNotes")],
             "goods_returns": [{k: (s(r.get(k))[:10] if k == "returned_on" else r.get(k)) for k in RTV_COLS} for r in rows("GoodsReturns")],

@@ -690,3 +690,10 @@ tr.more td { text-align: center; padding: 10px }
 @media (max-width: 1366px) { .ctx .src { display: none } }
 @media (max-width: 1280px) { .steps.lc { grid-template-columns: repeat(4, minmax(0, 1fr)) } }
 @media (max-width: 600px) { .steps.lc { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+
+.pbar { display: grid; grid-template-columns: minmax(0, 14em) minmax(40px, 1fr) 3em 3.5em; gap: 10px; align-items: center; padding: 4px 0; font-size: 13px }
+.pbar .pl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.pbar .pt { height: 10px; background: var(--line-2); border-radius: 5px; overflow: hidden }
+.pbar .pf { display: block; height: 100%; background: #3A63C9; border-radius: 5px }
+.pbar .pn, .pbar .pc { text-align: right }
+@media (max-width: 600px) { .pbar { grid-template-columns: minmax(0, 1fr) 3em 3.5em } .pbar .pt { grid-column: 1 / -1; grid-row: 2 } }

@@ -3,7 +3,7 @@ from collections import Counter
 
 from ap_agent.engine import BLOCK_REASONS, Engine, decision_effect, position, proposal, scan_injection
 
-EXPECTED = {"BANK_MISMATCH": 1, "BANK_COOLING": 1, "DUPLICATE": 3, "PRICE_VARIANCE": 2, "QTY_VARIANCE": 7, "NO_RECEIPT": 3, "NO_PO": 1,
+EXPECTED = {"BANK_MISMATCH": 1, "BANK_COOLING": 1, "DUPLICATE": 3, "PRICE_VARIANCE": 3, "QTY_VARIANCE": 7, "NO_RECEIPT": 3, "NO_PO": 1,
             "VENDOR_MISMATCH": 2, "VAT_ERROR": 1, "VAT_TREATMENT": 1, "PAYMENT_TERMS": 1, "WHT_CERT": 1, "PROMPT_INJECTION": 1,
             "SELF_APPROVED": 1, "DUPLICATE_VENDOR": 1, "PENDING_APPROVAL": 1, "CALLBACK_MISSING": 1, "UNVERIFIED_SOURCE": 1,
             "PAYMENT_RETURNED": 1, "SANCTIONS_HIT": 1, "SANCTIONS_MATCH": 1, "SPOOFED_SENDER": 1, "REQUEST_BANK": 1, "NO_INVOICE": 1, "URGENT_READY": 1,
@@ -20,7 +20,7 @@ def test_every_planted_scenario_is_caught_exactly(flagged):
 def test_clean_invoices_pass_every_check(rows):
     open_inv = [r for r in rows if r["kind"] == "invoice" and not r.get("history")]
     clean = [r for r in open_inv if not r["findings"]]
-    assert len(open_inv) - len(clean) == 34
+    assert len(open_inv) - len(clean) == 35
     assert len(clean) > 80
     assert all(all(v in ("pass", "skipped") for v in r["checks"].values()) for r in clean)
 
@@ -52,7 +52,8 @@ def test_duplicate_original_stays_payable(rows, flagged):
 
 def test_price_within_tolerance_is_not_flagged(flagged):
     for r in flagged["PRICE_VARIANCE"]:
-        assert r["impact"] > 250 or r["impact"] / r["record"]["net"] > 0.02
+        f = next(f for f in r["findings"] if f["code"] == "PRICE_VARIANCE")
+        assert f["detail"].get("group") == "TG-02" or r["impact"] > 250 or r["impact"] / r["record"]["net"] > 0.02
 
 
 def test_injection_scanner():
@@ -81,7 +82,7 @@ def test_proposal_never_pays_a_blocked_invoice(data, rows):
     assert not blocked & {x["invoice_id"] for x in p["included"]}
     assert all(x["reason"] in BLOCK_REASONS.values() for x in p["excluded"])
     assert p["run_date"] == "2026-11-26" and p["next_run"] == "2026-12-03"
-    assert abs(p["total"] - (p["gross"] - p["discounts"] - p["wht"] - p["rct"] + p["credit_total"] - p["prepayment_total"])) < 0.01
+    assert abs(p["total"] - (p["gross"] - p["discounts"] - p["wht"] - p["rct"] - p["retention"] + p["credit_total"] - p["prepayment_total"])) < 0.01
     assert all(x["due_date"] < p["next_run"] or x["discount"] > 0 for x in p["included"])
 
 
@@ -107,7 +108,7 @@ def test_withholding_tax_is_deducted_on_release(data, rows, flagged):
 
 def test_position_figures_are_consistent(data, rows):
     P = position(data, rows)
-    assert P["flagged"] == 34
+    assert P["flagged"] == 35
     assert abs(sum(b["gross"] for b in P["ageing"]) - P["open_gross"]) < 0.05
     assert 20 < P["dpo"] < 60 and 0 < P["first_pass"] <= 1
     assert P["duplicates_stopped"] > 0

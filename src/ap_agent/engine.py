@@ -28,6 +28,7 @@ DEFAULTS = {
     "UDC_LIMIT": 50.0,          # unplanned delivery costs (lines not on the PO) accepted up to this net value per invoice, EUR
     "DORMANT_MONTHS": 18,       # suppliers with no activity for this many months are blocked until re-verified
     "BASELINE_DATE": "Later of the two",  # payment terms run from the invoice date, the receipt date, or the later of the two
+    "CREDIT_CHASE_DAYS": 14,    # a requested credit note not received after this many days is chased
 }
 BASELINES = ("Invoice date", "Receipt date", "Later of the two")
 
@@ -43,11 +44,29 @@ def baseline(inv: dict, c: dict) -> str:
     return max(inv["invoice_date"], rec)
 
 
+def tolerance_group(data: dict, v: dict | None) -> dict | None:
+    """Price tolerance group for a supplier: by supplier first, then by supplier category. None means the global settings apply."""
+    if not v:
+        return None
+    groups = data.get("tolerance_groups") or []
+    return next((g for g in groups if v["vendor_id"] in (g.get("vendors") or [])), None) or next((g for g in groups if v.get("category") in (g.get("categories") or [])), None)
+
+
 def apply_baseline(data: dict, c: dict) -> None:
     """Move the due date of every open invoice with its baseline date under the baseline date setting.
-    An extract without a baseline date is taken to run from the invoice date. Paid invoices keep the due date they were paid against."""
+    An extract without a baseline date is taken to run from the invoice date. Paid invoices keep the due date they were paid against.
+    A copy of an earlier invoice (same supplier and invoice number) keeps the original's dates: a reminder does not restart the terms."""
+    first: dict[tuple, dict] = {}
+    for inv in sorted(data["invoices"], key=lambda i: (i.get("received_date") or i["invoice_date"], i.get("invoice_id", ""))):
+        first.setdefault((inv["vendor_id"], norm_no(inv["invoice_number"])), inv)
     for inv in data["invoices"]:
         if inv.get("status", "Open") != "Open":
+            continue
+        orig = first[(inv["vendor_id"], norm_no(inv["invoice_number"]))]
+        if orig is not inv:
+            if orig.get("status", "Open") == "Open":
+                apply_baseline({"invoices": [orig]}, c)
+            inv["baseline_date"], inv["due_date"] = orig.get("baseline_date") or orig["invoice_date"], orig["due_date"]
             continue
         new, old = baseline(inv, c), inv.get("baseline_date") or inv["invoice_date"]
         if not inv.get("due_date"):
@@ -566,6 +585,7 @@ class Engine:
                                  "Stock must be received, so the line is matched three-way and needs a goods receipt.", inv["gross"],
                                  {"lines": [y["line"] for y in setup], "item_category": x["item_category"]}))
             issues, val, issues2, val2 = [], 0.0, [], 0.0
+            grp = tolerance_group(self.data, v)
             for ln in inv["lines"]:
                 p = pl.get(ln["line"])
                 if not p:
@@ -577,7 +597,8 @@ class Engine:
                     diff -= cr
                     pct = diff / (p["unit_price"] * ln["qty"])
                 is2 = ln["line"] in two
-                if pct > c["TWO_WAY_TOL_PCT" if is2 else "PRICE_TOL_PCT"] or diff > c["TWO_WAY_TOL_ABS" if is2 else "PRICE_TOL_ABS"]:
+                tp, ta = (c["TWO_WAY_TOL_PCT"], c["TWO_WAY_TOL_ABS"]) if is2 else (grp["pct"], grp["abs"]) if grp else (c["PRICE_TOL_PCT"], c["PRICE_TOL_ABS"])
+                if pct > tp or diff > ta:
                     item = {"line": ln["line"], "po_price": p["unit_price"], "invoice_price": ln["unit_price"], "pct": round(pct * 100, 1), "overcharge": r2(diff), "credited": cr}
                     if is2:
                         issues2.append(item)
@@ -588,7 +609,9 @@ class Engine:
             checks["PRICE_MATCH"] = "fail" if issues or issues2 else "pass"
             if issues:
                 w = max(issues, key=lambda x: x["pct"])
-                F.append(finding("PRICE_VARIANCE", "high" if val > 1000 else "medium", f"Line {w['line']} is billed {w['pct']:g}% above the PO price.", val, {"lines": issues}))
+                tail = f" The {grp['name'].lower()} tolerance group allows {grp['pct'] * 100:g}% or {eur(grp['abs'])} per line." if grp else ""
+                F.append(finding("PRICE_VARIANCE", "high" if val > 1000 else "medium", f"Line {w['line']} is billed {w['pct']:g}% above the PO price.{tail}", val,
+                                 {"lines": issues, **({"group": grp["group_id"]} if grp else {})}))
             if issues2:
                 w = max(issues2, key=lambda x: x["pct"])
                 F.append(finding("TWO_WAY_PRICE", "high" if val2 > 1000 else "medium",
@@ -1060,7 +1083,9 @@ def posting(data: dict, inv: dict) -> dict:
             add(GL["vat_rc"], 0, rc, f"Self-accounted VAT, {label}, {RC_RATE[kind] * 100:g}%")
     add(GL["creditors"], 0, inv["gross"], f"{v.get('name', inv['vendor_id'])}, invoice {inv['invoice_number']}")
     dr, cr = r2(sum(x["debit"] for x in out)), r2(sum(x["credit"] for x in out))
-    return {"invoice_id": inv["invoice_id"], "currency": inv.get("currency", "EUR"), "lines": out, "debit": dr, "credit": cr, "balanced": abs(dr - cr) < 0.01}
+    per = posting_period(data, inv)
+    return {"invoice_id": inv["invoice_id"], "currency": inv.get("currency", "EUR"), "lines": out, "debit": dr, "credit": cr, "balanced": abs(dr - cr) < 0.01,
+            "period": per, "period_label": month_label(per)}
 
 
 def decision_effect(row: dict, decision: str | None) -> str:
@@ -1246,10 +1271,11 @@ def proposal(data: dict, rows: list[dict], decisions: dict | None = None, holds:
             continue
         disc = r2(geur(inv) * v["discount_pct"]) if disc_date and disc_date >= run else early_discount(data, inv, run, apr)[1] if is_early else 0.0
         wht = r2(geur(inv) * v["wht"]["rate"]) if v.get("wht") and dec == "Release net of withholding tax" else 0.0
-        rct = r2(geur(inv) * v["rct"]["rate"]) if inv.get("relevant_contract") and v.get("rct") else 0.0   # RCT deducted at the rate on Revenue's deduction authorisation
+        ret = r2(inv["net"] * inv.get("fx_rate", 1.0) * retention_pct(data, inv))   # retention held on construction stage payments until completion
+        rct = r2((geur(inv) - ret) * v["rct"]["rate"]) if inv.get("relevant_contract") and v.get("rct") else 0.0   # RCT on the amount paid, at the rate on Revenue's deduction authorisation
         pm = pay_method(data, v, inv.get("currency", "EUR"), geur(inv))
         inc.append({"invoice_id": inv["invoice_id"], "vendor_id": inv["vendor_id"], "gross": geur(inv), "currency": inv.get("currency", "EUR"), "doc_gross": inv["gross"], "due_date": due, "discount": disc, "wht": wht, "rct": rct,
-                    "paid": r2(geur(inv) - disc - wht - rct), "late": due < run, "reissue": dec == "Reissue payment", "void": "", "early": is_early, **pm, "value_date": workday(run, pm["value_days"])})
+                    "retention": ret, "paid": r2(geur(inv) - disc - wht - rct - ret), "late": due < run, "reissue": dec == "Reissue payment", "void": "", "early": is_early, **pm, "value_date": workday(run, pm["value_days"])})
     vendors_in = {x["vendor_id"] for x in inc}
     credits = []
     inc_ids = {x["invoice_id"] for x in inc}
@@ -1293,10 +1319,11 @@ def proposal(data: dict, rows: list[dict], decisions: dict | None = None, holds:
     rec_total = r2(sum(x["applied"] for x in recs))
     gross = r2(sum(x["gross"] for x in inc))
     out = {"run_id": f"PR-{run[2:].replace('-', '')}", "run_date": run, "next_run": nxt, "included": inc, "excluded": exc, "credits": credits,
-           "gross": gross, "discounts": r2(sum(x["discount"] for x in inc)), "wht": r2(sum(x["wht"] for x in inc)), "rct": r2(sum(x.get("rct", 0.0) for x in inc)), "credit_total": applied,
+           "gross": gross, "discounts": r2(sum(x["discount"] for x in inc)), "wht": r2(sum(x["wht"] for x in inc)), "rct": r2(sum(x.get("rct", 0.0) for x in inc)),
+           "retention": r2(sum(x.get("retention", 0.0) for x in inc)), "credit_total": applied,
            "payments": len(vendors_in), "prepayments": prepay, "prepayment_total": pre_total,
            "recoveries": recs, "recovery_total": rec_total, "early_total": r2(sum(x["discount"] for x in inc if x.get("early")))}
-    out["total"] = r2(gross - out["discounts"] - out["wht"] - out["rct"] + applied - pre_total - rec_total)
+    out["total"] = r2(gross - out["discounts"] - out["wht"] - out["rct"] - out["retention"] + applied - pre_total - rec_total)
     files: dict[tuple, dict] = {}
     first: dict[str, tuple] = {}
     for x in inc:
@@ -1325,6 +1352,7 @@ def remittance(data: dict, run: dict, vendor_id: str, credits: list | None = Non
     lines = [f"- Invoice {inv[x['invoice_id']]['invoice_number']} of {fd(inv[x['invoice_id']]['invoice_date'])}: {eur(x['gross'])}"
              + (f", less early payment discount {eur(x['discount'])}" if x.get("discount") else "")
              + (f", less withholding tax {eur(x['wht'])}" if x.get("wht") else "")
+             + (f", less retention {eur(x['retention'])} (held until completion)" if x.get("retention") else "")
              + (f", less Relevant Contracts Tax {eur(x['rct'])} (paid to Revenue for you)" if x.get("rct") else "") + f". Paid {eur(x['paid'])}." for x in items]
     lines += [f"- {c.get('type') or 'Credit note'} {c['credit_number']}: {eur(c['gross'])}." for c in cn]
     lines += [f"- Down payment {p['prepay_id']} cleared: {eur(-p['applied'])}." for p in pp]
@@ -1603,3 +1631,243 @@ def agent_accuracy(data: dict) -> dict:
     overrides = sorted([h for h in hist if h["decision"] != h["agent_recommendation"]], key=lambda h: (h["decided_on"], h["decision_id"]), reverse=True)
     return {"total": len(hist), "agreed": agreed, "overridden": len(hist) - agreed, "rate": round(agreed / len(hist), 4) if hist else 0.0,
             "by_code": rows, "by_month": trend, "overrides": overrides}
+
+
+# ---------- period-end cut-off, VAT, retention, credit chase, root causes, supplier risk and tolerance groups (3.11) ----------
+MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+GL_ACCRUALS, GL_RETENTION = "220100 Accruals, services received not invoiced", "220500 Retentions payable"
+
+
+def month_label(m: str) -> str:
+    return f"{MONTHS[int(m[5:7]) - 1]} {m[:4]}"
+
+
+def next_month(m: str) -> str:
+    y, mo = int(m[:4]), int(m[5:7])
+    return f"{y + mo // 12}-{mo % 12 + 1:02d}"
+
+
+def prev_workday(s: str) -> str:
+    d = d_(s) - timedelta(days=1)
+    while d.weekday() > 4:
+        d -= timedelta(days=1)
+    return str(d)
+
+
+def posting_period(data: dict, inv: dict) -> str:
+    """Period an invoice posts to. Paid invoices posted in the month AP received them. An open invoice dated after the period end,
+    or billing a later service month, posts to the next period; everything else posts to the open period."""
+    c = data["company"]
+    if inv.get("status", "Open") != "Open":
+        return (inv.get("received_date") or inv["invoice_date"])[:7]
+    sp = inv.get("service_period") or ""
+    later = inv["invoice_date"] > c["period_end"] or (re.fullmatch(r"\d{4}-\d{2}", sp) is not None and sp > c["period"])
+    return next_month(c["period"]) if later else c["period"]
+
+
+def cutoff(data: dict) -> dict:
+    """Period-end cut-off: invoices in hand that belong to the next period, and accruals for monthly services received in the period
+    that have not been invoiced. Goods received not invoiced are already accrued through GR/IR."""
+    c = data["company"]
+    per, end = c["period"], c["period_end"]
+    V = {v["vendor_id"]: v for v in data["vendors"]}
+    deferred = []
+    for i in data["invoices"]:
+        if i.get("status", "Open") == "Open" and posting_period(data, i) != per:
+            why = f"billed for {month_label(i['service_period'])}" if (i.get("service_period") or "") > per else f"dated {fd(i['invoice_date'])}, after the period end"
+            deferred.append({"invoice_id": i["invoice_id"], "vendor_id": i["vendor_id"], "invoice_number": i["invoice_number"], "invoice_date": i["invoice_date"],
+                             "received_date": i["received_date"], "net": i["net"], "period": next_month(per), "reason": why})
+    accruals = []
+    for po in data["purchase_orders"]:
+        if po.get("status") == "Closed":
+            continue
+        for ln in po["lines"]:
+            if ln.get("recurring") != "Monthly":
+                continue
+            billed = [i for i in data["invoices"] if i.get("po_number") == po["po_number"] and i["status"] != "Rejected" and any(x["line"] == ln["line"] for x in i["lines"])]
+            if any(i.get("service_period") == per for i in billed) or sum(x["qty"] for i in billed for x in i["lines"] if x["line"] == ln["line"]) >= ln["qty"]:
+                continue
+            v = V.get(po["vendor_id"], {})
+            accruals.append({"po_number": po["po_number"], "vendor_id": po["vendor_id"], "line": ln["line"], "description": ln["description"], "amount": r2(ln["unit_price"]),
+                             "account": GL_EXPENSE.get(v.get("category", ""), "549000 Other operating costs"), "cost_centre": po.get("cost_centre") or "",
+                             "last_billed": max((i.get("service_period") or "" for i in billed), default="")})
+    total = r2(sum(a["amount"] for a in accruals))
+    journal = [{"account": a["account"], "cost_centre": a["cost_centre"], "debit": a["amount"], "credit": 0.0, "text": f"{a['description']}, {month_label(per)}, {a['po_number']}"} for a in accruals]
+    if accruals:
+        journal.append({"account": GL_ACCRUALS, "cost_centre": "", "debit": 0.0, "credit": total, "text": f"Service accruals, {month_label(per)}"})
+    return {"period": per, "period_label": month_label(per), "next_period": next_month(per), "next_label": month_label(next_month(per)),
+            "cutoff_date": prev_workday(end), "period_end": end, "reverse_on": str(d_(end) + timedelta(days=1)),
+            "deferred": deferred, "accruals": accruals, "accrual_total": total, "journal": journal}
+
+
+def vat_report(data: dict, rows: list[dict]) -> dict:
+    """Input VAT for the VAT3 return from AP postings in the open period, in EUR: deductible VAT by rate, reverse charge self-accounted
+    on both sides (T1 and T2), EU goods (E2) and services (ES2) received. Invoices with an open VAT finding are held from the return."""
+    per = data["company"]["period"]
+    V = {v["vendor_id"]: v for v in data["vendors"]}
+    held_codes = {"VAT_ERROR", "VAT_TREATMENT", "RCT_VAT"}
+    held, by_rate, rc = [], {}, {"eu": 0.0, "rct": 0.0}
+    e2 = es2 = 0.0
+    count = 0
+    for r in rows:
+        inv = r["record"]
+        if r["kind"] != "invoice" or inv["status"] == "Rejected" or (inv.get("received_date") or "")[:7] != per or posting_period(data, inv) != per:
+            continue
+        if any(f["code"] in held_codes for f in r["findings"]):
+            held.append({"invoice_id": inv["invoice_id"], "vendor_id": inv["vendor_id"], "vat": r2(inv["vat"] * inv.get("fx_rate", 1.0)),
+                         "reason": next(FINDING_LABELS[f["code"]] for f in r["findings"] if f["code"] in held_codes)})
+            continue
+        count += 1
+        fx = inv.get("fx_rate", 1.0)
+        net = r2(inv["net"] * fx)
+        v = V.get(inv["vendor_id"], {})
+        treat = v.get("vat_treatment", "")
+        if inv["vat"]:
+            b = by_rate.setdefault(inv["vat_rate"], {"rate": inv["vat_rate"], "net": 0.0, "vat": 0.0, "count": 0})
+            b["net"], b["vat"], b["count"] = r2(b["net"] + net), r2(b["vat"] + r2(inv["vat"] * fx)), b["count"] + 1
+        else:
+            kind = "rct" if inv.get("relevant_contract") else "eu" if treat.startswith("Reverse charge") else None
+            if kind:
+                rc[kind] = r2(rc[kind] + ((round(inv["net"] * 100) * round(RC_RATE[kind] * 1000) + 500) // 1000) / 100 * fx)
+            if treat.startswith("Reverse charge (EU goods"):
+                e2 = r2(e2 + net)
+            elif treat.startswith("Reverse charge"):
+                es2 = r2(es2 + net)
+    rates = sorted(by_rate.values(), key=lambda b: -b["rate"])
+    input_vat = r2(sum(b["vat"] for b in rates))
+    rc_total = r2(rc["eu"] + rc["rct"])
+    return {"period": per, "period_label": month_label(per), "vat_period": f"{month_label(per)[:-5]} and {month_label(next_month(per))} (bi-monthly), {month_label(per)} to date",
+            "by_rate": rates, "input_vat": input_vat, "reverse_charge": {"eu": rc["eu"], "rct": rc["rct"], "total": rc_total},
+            "t1": rc_total, "t2": r2(input_vat + rc_total), "e2": e2, "es2": es2, "invoices": count, "held": held, "held_vat": r2(sum(h["vat"] for h in held))}
+
+
+def retention_pct(data: dict, inv: dict) -> float:
+    po = next((p for p in data["purchase_orders"] if p["po_number"] == inv.get("po_number")), None)
+    lines = {x["line"] for x in inv["lines"]}
+    return max((ln.get("retention_pct", 0.0) for ln in (po or {}).get("lines", []) if ln["line"] in lines), default=0.0)
+
+
+def retentions(data: dict, p: dict | None = None) -> list[dict]:
+    """Retention ledger for construction contracts: retention held on stage payments already made, the amount held in this run,
+    and the release terms (half at practical completion, half after the defects liability period)."""
+    out = []
+    run = {x["invoice_id"]: x for x in (p or {}).get("included", [])}
+    for po in data["purchase_orders"]:
+        for ln in po["lines"]:
+            pct = ln.get("retention_pct")
+            if not pct:
+                continue
+            invs = [i for i in data["invoices"] if i.get("po_number") == po["po_number"] and i["status"] != "Rejected" and any(x["line"] == ln["line"] for x in i["lines"])]
+            paid = [i for i in invs if i["status"] == "Paid"]
+            held = r2(sum(r2(i["net"] * i.get("fx_rate", 1.0) * pct) for i in paid))
+            this = r2(sum(run[i["invoice_id"]].get("retention", 0.0) for i in invs if i["invoice_id"] in run))
+            contract = r2(ln["qty"] * ln["unit_price"])
+            out.append({"po_number": po["po_number"], "vendor_id": po["vendor_id"], "line": ln["line"], "description": ln["description"], "pct": pct, "contract": contract,
+                        "invoiced": r2(sum(i["net"] for i in invs)),
+                        "stages": [{"invoice_id": i["invoice_id"], "invoice_number": i["invoice_number"], "period": i.get("service_period") or "",
+                                    "net": i["net"], "retention": r2(i["net"] * pct), "status": "Paid" if i["status"] == "Paid" else "In this run" if i["invoice_id"] in run else "Open"} for i in invs],
+                        "held": held, "this_run": this, "total_held": r2(held + this), "full": r2(contract * pct), "release_completion": r2(contract * pct / 2),
+                        "release_terms": ln.get("retention_terms") or "Half at practical completion, half after the defects liability period", "account": GL_RETENTION})
+    return out
+
+
+def credit_chase(data: dict, config: dict | None = None) -> list[dict]:
+    """Credit notes requested from suppliers: received (matched to a credit note), awaiting, or due for a chase after the chase period."""
+    c = {**DEFAULTS, **(config or {})}
+    today = data["company"]["as_of"][:10]
+    V = {v["vendor_id"]: v for v in data["vendors"]}
+    inv = {i["invoice_id"]: i for i in data["invoices"]}
+    out = []
+    for q in data.get("credit_requests", []):
+        i = inv.get(q["invoice_id"], {})
+        cn = next((n for n in data.get("credit_notes", []) if n["vendor_id"] == q["vendor_id"] and n["date"] >= q["requested_on"]
+                   and (n.get("invoice_id") == q["invoice_id"] or (n.get("reference") and n["reference"] == i.get("invoice_number")))), None)
+        age = days(q["requested_on"], today)
+        due = str(d_(q["requested_on"]) + timedelta(days=int(c["CREDIT_CHASE_DAYS"])))
+        state = "Received" if cn else "Chase due" if age >= c["CREDIT_CHASE_DAYS"] else "Awaiting credit note"
+        v = V.get(q["vendor_id"], {})
+        draft = "" if cn else (f"Subject: Credit note outstanding for invoice {i.get('invoice_number', q['invoice_id'])}\n\nDear {v.get('name', '')} accounts team,\n\n"
+                               f"On {fd(q['requested_on'])} we asked for a credit note of {eur(q['amount'])} against invoice {i.get('invoice_number', '')} ({q['reason'].lower()}). "
+                               f"We have not received it yet. Please issue the credit note quoting the invoice number, or tell us if you disagree.\n\n"
+                               f"Kind regards,\nAccounts Payable, {data['company']['name']}")
+        out.append({**q, "state": state, "age": age, "chase_on": due, "credit_id": cn["credit_id"] if cn else "", "credit_date": cn["date"] if cn else "", "draft": draft})
+    return sorted(out, key=lambda x: ({"Chase due": 0, "Awaiting credit note": 1, "Received": 2}[x["state"]], x["requested_on"]))
+
+
+UPSTREAM = {
+    "QTY_VARIANCE": "Goods receipts posted late. Agree with the warehouse that receipts are posted within one working day of delivery.",
+    "NO_RECEIPT": "Goods receipts or service entries missing. Remind requesters to confirm services when the work is done.",
+    "PRICE_VARIANCE": "PO prices out of date. Buyers to update PO prices when contract prices change.",
+    "DUPLICATE": "Suppliers send copies and reminders. Ask suppliers to send invoices once, through PEPPOL or the AP mailbox only.",
+    "NO_PO": "Purchases made without a PO. Enforce the no PO, no pay policy with budget holders.",
+    "VENDOR_MISMATCH": "Invoices quote the wrong PO. Ask suppliers to quote the PO number from the order.",
+    "PAYMENT_TERMS": "Supplier invoice templates show old terms. Ask suppliers to correct their templates.",
+}
+
+
+def exception_pareto(data: dict, rows: list[dict]) -> dict:
+    """Exceptions by cause and by supplier, closed (decision history) and open, with the cumulative share and the upstream fix."""
+    vend = {i["invoice_id"]: i["vendor_id"] for i in data["invoices"]}
+    vend.update({x["change_id"]: x["vendor_id"] for x in data.get("vendor_changes", [])})
+    items = [(h["code"], vend.get(h["item_id"]), h["decided_on"][:7]) for h in data.get("decision_history", [])]
+    items += [(f["code"], r["record"].get("vendor_id"), "open") for r in rows if r["findings"] for f in r["findings"][:1]]
+    total = len(items)
+
+    def rank(key, label):
+        cnt: dict = {}
+        for it in items:
+            k = key(it)
+            if k:
+                cnt[k] = cnt.get(k, 0) + 1
+        out, cum = [], 0
+        for k, n in sorted(cnt.items(), key=lambda kv: (-kv[1], kv[0])):
+            cum += n
+            out.append({"key": k, "label": label(k), "count": n, "share": round(n / total, 4), "cumulative": round(cum / total, 4)})
+        return out
+    V = {v["vendor_id"]: v["name"] for v in data["vendors"]}
+    causes = rank(lambda it: it[0], lambda k: FINDING_LABELS.get(k, k))
+    for x in causes:
+        x["upstream"] = UPSTREAM.get(x["key"], "")
+    top = [x for x in causes if x["cumulative"] <= 0.8] or causes[:1]
+    return {"total": total, "by_cause": causes, "by_supplier": rank(lambda it: it[1], lambda k: V.get(k, k))[:10],
+            "vital_few": len(top), "vital_share": top[-1]["cumulative"] if top else 0.0}
+
+
+def supplier_risk(data: dict, rows: list[dict], config: dict | None = None) -> list[dict]:
+    """One risk score per supplier from screening, bank changes, Verification of Payee, onboarding checks, dormancy and open findings.
+    High (50 or more) and medium (20 or more) suppliers are reviewed before the next run."""
+    c = {**DEFAULTS, **(config or {})}
+    today = data["company"]["as_of"][:10]
+    watch = (data.get("watchlist") or {}).get("entries", [])
+    by_v: dict = {}
+    for r in rows:
+        vid = r["record"].get("vendor_id")
+        if vid:
+            by_v.setdefault(vid, []).extend(r["findings"])
+    out = []
+    for v in data["vendors"]:
+        why: list[dict] = []
+
+        def add(n, text, why=why):
+            why.append({"points": n, "reason": text})
+        sc = max((similarity(v["name"], e["name"]) for e in watch), default=0.0)
+        if sc >= c["SCREEN_THRESHOLD"]:
+            add(40, f"Watch list name match of {sc * 100:g}%")
+        if v.get("bank_last_changed") and 0 <= days(v["bank_last_changed"], today) <= 90:
+            add(15, f"Bank details changed on {fd(v['bank_last_changed'])}")
+        codes = [f["code"] for f in by_v.get(v["vendor_id"], [])]
+        for code, n, text in (("VOP_NO_MATCH", 20, "Verification of Payee: no match"), ("VOP_CLOSE", 10, "Verification of Payee: close match"),
+                              ("BANK_MISMATCH", 25, "Invoice quoted a bank account not on file"), ("VIES_INVALID", 15, "VAT number not valid on VIES"),
+                              ("NO_BANK_LETTER", 10, "No bank letter on file"), ("DORMANT_SUPPLIER", 20, f"Dormant for {c['DORMANT_MONTHS']:g} months or more"),
+                              ("DUPLICATE_VENDOR", 15, "Second supplier record with the same VAT number"), ("QUERY_SENDER", 20, "Query from an address not on file"),
+                              ("SPOOFED_SENDER", 25, "Payment request impersonating the supplier"), ("QUERY_BANK_CHANGE", 20, "Bank change requested by email"),
+                              ("DUPLICATE", 5, "Duplicate invoice submitted")):
+            if code in codes:
+                add(n, text)
+        crit = sum(1 for f in by_v.get(v["vendor_id"], []) if f["severity"] == "critical")
+        if crit:
+            add(min(10 * crit, 20), f"{crit} critical {'finding' if crit == 1 else 'findings'} open")
+        score = min(sum(w["points"] for w in why), 100)
+        out.append({"vendor_id": v["vendor_id"], "name": v["name"], "score": score, "band": "High" if score >= 50 else "Medium" if score >= 20 else "Low",
+                    "factors": why, "open_findings": len(codes)})
+    return sorted(out, key=lambda x: (-x["score"], x["vendor_id"]))

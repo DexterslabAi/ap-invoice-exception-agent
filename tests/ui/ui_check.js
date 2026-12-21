@@ -33,7 +33,7 @@ const checks = {
     assert.match(await page.locator(".view[data-view=home] h1").innerText(), /Good morning, Rahul/);
     assert.match(await page.locator("#role").innerText(), /AP manager/);
     assert.strictEqual(await page.locator(".home-k .kpi").count(), 6);
-    assert.match(await page.locator(".home-k .kpi").first().innerText(), /€787\.6k/);
+    assert.match(await page.locator(".home-k .kpi").first().innerText(), /€799\.1k/);
     assert.match(await page.locator("#ctx").innerText(), /PR-261126|Payment run/);
     assert.match(await page.locator(".view[data-view=home]").innerText(), /Exceptions by type/);
     assert.deepStrictEqual(errors, []);
@@ -93,7 +93,7 @@ const checks = {
 
   async "My work lists every exception, most severe first"(b) {
     const { page, errors } = await open(b, DESK, "inbox");
-    assert.strictEqual(await page.locator(".wi").count(), 55);
+    assert.strictEqual(await page.locator(".wi").count(), 56);
     assert.match(await page.locator(".wi").first().innerText(), /PRQ-502[\s\S]*Critical/);
     assert.match(await page.locator(".wi").nth(1).innerText(), /Bank details mismatch[\s\S]*INV-4269/);
     assert.ok(!(await page.locator(".view[data-view=inbox]").innerText()).includes("Bank details changed"));
@@ -121,7 +121,7 @@ const checks = {
     assert.ok(await page.locator(".mflow .mnode.bad").count() >= 1);
     await go(page, "invoices");
     await page.selectOption(".view[data-view=invoices] select[data-f=im]", "2-way");
-    assert.strictEqual(await page.locator(".view[data-view=invoices] tbody tr:not(.more)").count(), 17);
+    assert.strictEqual(await page.locator(".view[data-view=invoices] tbody tr:not(.more)").count(), 20);
     assert.deepStrictEqual(errors, []);
   },
 
@@ -475,7 +475,7 @@ const checks = {
     await page.locator(".op-sec button:visible", { hasText: "Change evidence" }).click();
     assert.match(await page.locator(".op-body").innerText(), /Verification of Payee[\s\S]*Close match/);
     await go(page, "proposal");
-    assert.match(await page.locator(".view[data-view=proposal] .kpis").innerText(), /Relevant Contracts Tax[\s\S]*€3,720\.00/);
+    assert.match(await page.locator(".view[data-view=proposal] .kpis").innerText(), /Relevant Contracts Tax[\s\S]*€3,534\.00[\s\S]*Retention held[\s\S]*€930\.00/);
     assert.deepStrictEqual(errors, []);
   },
 
@@ -530,6 +530,29 @@ const checks = {
     assert.deepStrictEqual(errors, []);
   },
 
+  async "cut-off, VAT return, retentions, credit requests, root causes, supplier risk and tolerance groups"(b) {
+    const { page, errors } = await open(b, DESK, "period");
+    assert.match(await page.locator(".view[data-view=period]").innerText(), /Invoices for December 2026[\s\S]*KIT-MPS-2612[\s\S]*220100 Accruals[\s\S]*€3,180\.00/);
+    await go(page, "vat");
+    assert.match(await page.locator(".view[data-view=vat]").innerText(), /T2, VAT on purchases[\s\S]*Held from the return[\s\S]*VAT calculation error/);
+    await go(page, "retention");
+    assert.match(await page.locator(".view[data-view=retention]").innerText(), /Total held[\s\S]*€1,860\.00[\s\S]*In this run/);
+    await go(page, "pareto");
+    assert.match(await page.locator(".view[data-view=pareto]").innerText(), /Price variance[\s\S]*Upstream fix/);
+    await go(page, "risk");
+    assert.match(await page.locator(".view[data-view=risk] tbody tr").first().innerText(), /Corrib Pallet Company[\s\S]*High 100/);
+    await go(page, "settings");
+    assert.match(await page.locator(".view[data-view=settings]").innerText(), /Price tolerance groups[\s\S]*Capital and construction/);
+    await go(page, "creditreq");
+    assert.match(await page.locator(".view[data-view=creditreq]").innerText(), /CR-402[\s\S]*Chase due[\s\S]*draft for review/);
+    await reopen(page, "INV-4222");
+    assert.strictEqual(await page.evaluate(() => APApp.state().byId["INV-4222"].agent.recommendation), "Request credit note");
+    await approveBtn(page).click();
+    await go(page, "creditreq");
+    assert.match(await page.locator(".view[data-view=creditreq]").innerText(), /CR-404[\s\S]*INV-4222[\s\S]*Awaiting credit note/);
+    assert.deepStrictEqual(errors, []);
+  },
+
   async "the command palette finds an invoice"(b) {
     const { page } = await open(b, DESK);
     await page.keyboard.press("Control+k");
@@ -547,7 +570,7 @@ const checks = {
     assert.strictEqual(await page.locator(".view[data-view=invoices] tbody tr:not(.more)").count(), 100);
     const [dl] = await Promise.all([page.waitForEvent("download"), page.locator(".view[data-view=invoices] [data-act=export-csv]").click()]);
     const text = require("fs").readFileSync(await dl.path(), "utf8");
-    assert.strictEqual(text.trim().split("\n").length, 320);
+    assert.strictEqual(text.trim().split("\n").length, 325);
   },
 };
 
