@@ -525,6 +525,79 @@
    "email_domain": "tolkafacilities.ie",
    "iban": "IE43HBRN10211021104826",
    "bic": "HBRNIE2D"
+  },
+  {
+   "vendor_id": "V-1022",
+   "name": "Kilbeggan Stainless Ltd",
+   "country": "IE",
+   "category": "MRO",
+   "vat_number": "IE4418207H",
+   "vat_treatment": "Domestic",
+   "bank_ref": "IE** **** **** 3391",
+   "bank_last_changed": "2018-06-11",
+   "bank_verified_by_callback": true,
+   "payment_terms": "NET30",
+   "terms_days": 30,
+   "discount_pct": 0.0,
+   "discount_days": 0,
+   "receipt_type": "Goods receipt",
+   "contact_phone_on_file": "+353 57 555 0163",
+   "status": "Active",
+   "created_on": "2018-06-11",
+   "wht": null,
+   "currency": "EUR",
+   "email_domain": "kilbegganstainless.ie",
+   "iban": "IE70HBRN10221022103391",
+   "bic": "HBRNIE2D",
+   "last_activity": "2025-04-22"
+  },
+  {
+   "vendor_id": "V-1023",
+   "name": "Vellmar Process Equipment GmbH",
+   "country": "DE",
+   "category": "MRO",
+   "vat_number": "DE318274506",
+   "vat_treatment": "Reverse charge (EU goods)",
+   "bank_ref": "DE** **** **** 6614",
+   "bank_last_changed": "2026-11-24",
+   "bank_verified_by_callback": true,
+   "payment_terms": "NET30",
+   "terms_days": 30,
+   "discount_pct": 0.0,
+   "discount_days": 0,
+   "receipt_type": "Goods receipt",
+   "contact_phone_on_file": "+49 40 555 0182",
+   "status": "Pending approval",
+   "created_on": "2026-11-24",
+   "wht": null,
+   "currency": "EUR",
+   "email_domain": "vellmarprocess.de",
+   "iban": "DE22102310231023106614",
+   "bic": "NORDDEFF"
+  },
+  {
+   "vendor_id": "V-1024",
+   "name": "Cascade Analytical Instruments Inc",
+   "country": "US",
+   "category": "Lab supplies",
+   "vat_number": "US-EIN 84-2917360",
+   "vat_treatment": "Reverse charge (non-EU services)",
+   "bank_ref": "US** **** **** 7702",
+   "bank_last_changed": "2024-03-18",
+   "bank_verified_by_callback": true,
+   "payment_terms": "NET30",
+   "terms_days": 30,
+   "discount_pct": 0.0,
+   "discount_days": 0,
+   "receipt_type": "Service entry",
+   "contact_phone_on_file": "+1 503 555 0147",
+   "status": "Active",
+   "created_on": "2024-03-18",
+   "wht": null,
+   "currency": "USD",
+   "email_domain": "cascadeanalytical.com",
+   "iban": null,
+   "bic": "FICTUS33"
   }
  ],
  "purchase_orders": [
@@ -9051,7 +9124,9 @@
      "qty": 4,
      "unit_price": 18600.0,
      "item_category": "Service",
-     "recurring": "Stage payment"
+     "recurring": "Stage payment",
+     "account_assignment": "Asset",
+     "asset": "AUC-26004"
     }
    ],
    "requested_by": "Declan Ryan"
@@ -9077,6 +9152,108 @@
     }
    ],
    "requested_by": "Declan Ryan"
+  },
+  {
+   "po_number": "PO-451302",
+   "vendor_id": "V-1021",
+   "currency": "EUR",
+   "buyer": "Grace Doyle",
+   "cost_centre": "CC-210 Warehouse",
+   "created": "2026-09-01",
+   "status": "Open",
+   "approved_by": "Budget holder",
+   "lines": [
+    {
+     "line": 1,
+     "sku": "SV-RCK4",
+     "description": "Cold room racking inspection, per visit",
+     "qty": 4,
+     "unit_price": 950.0,
+     "item_category": "Service",
+     "match": "2-way"
+    }
+   ],
+   "requested_by": "Declan Ryan"
+  },
+  {
+   "po_number": "PO-451303",
+   "vendor_id": "V-1022",
+   "currency": "EUR",
+   "buyer": "Ciaran Walsh",
+   "cost_centre": "CC-110 Production",
+   "created": "2026-11-09",
+   "status": "Open",
+   "approved_by": "Budget holder",
+   "lines": [
+    {
+     "line": 1,
+     "sku": "MR-880",
+     "description": "Replacement valve seat, DN80",
+     "qty": 8,
+     "unit_price": 296.0,
+     "match": "3-way"
+    }
+   ]
+  },
+  {
+   "po_number": "PO-451304",
+   "vendor_id": "V-1017",
+   "currency": "GBP",
+   "buyer": "Orla Keane",
+   "cost_centre": "CC-210 Warehouse",
+   "created": "2026-08-24",
+   "status": "Open",
+   "approved_by": "Budget holder",
+   "lines": [
+    {
+     "line": 1,
+     "sku": "FL-210",
+     "description": "Natural vanilla extract, 5kg",
+     "qty": 26,
+     "unit_price": 186.0,
+     "match": "3-way"
+    },
+    {
+     "line": 2,
+     "sku": "FL-305",
+     "description": "Caramel flavour concentrate, 20kg",
+     "qty": 4,
+     "unit_price": 412.5,
+     "match": "3-way"
+    }
+   ]
+  },
+  {
+   "po_number": "PO-451305",
+   "vendor_id": "V-1024",
+   "currency": "USD",
+   "buyer": "Tomasz Nowak",
+   "cost_centre": "CC-310 Quality",
+   "created": "2026-08-20",
+   "status": "Open",
+   "approved_by": "Budget holder",
+   "lines": [
+    {
+     "line": 1,
+     "sku": "SV-CDS4",
+     "description": "Chromatography data system support, quarterly",
+     "qty": 4,
+     "unit_price": 4200.0,
+     "item_category": "Service",
+     "match": "2-way",
+     "recurring": "Quarterly"
+    },
+    {
+     "line": 2,
+     "sku": "SV-CAL1",
+     "description": "Instrument calibration visit",
+     "qty": 1,
+     "unit_price": 2950.0,
+     "item_category": "Service",
+     "match": "2-way"
+    }
+   ],
+   "requested_by": "Sinead Murphy"
   }
  ],
  "goods_receipts": [
@@ -13820,6 +13997,36 @@
     {
      "line": 1,
      "qty_received": 40
+    }
+   ]
+  },
+  {
+   "grn_number": "GRN-7244",
+   "type": "Goods receipt",
+   "po_number": "PO-451303",
+   "received_on": "2026-11-18",
+   "received_by": "Goods-in, Warehouse B",
+   "lines": [
+    {
+     "line": 1,
+     "qty_received": 8
+    }
+   ]
+  },
+  {
+   "grn_number": "GRN-7245",
+   "type": "Goods receipt",
+   "po_number": "PO-451304",
+   "received_on": "2026-09-03",
+   "received_by": "Goods-in, Warehouse A",
+   "lines": [
+    {
+     "line": 1,
+     "qty_received": 26
+    },
+    {
+     "line": 2,
+     "qty_received": 4
     }
    ]
   }
@@ -27328,6 +27535,413 @@
     "gross": 0.94,
     "bank_ref": 0.96
    }
+  },
+  {
+   "invoice_number": "TFM-2026-1041",
+   "vendor_id": "V-1021",
+   "po_number": "PO-451302",
+   "invoice_date": "2026-10-06",
+   "received_date": "2026-10-07",
+   "currency": "EUR",
+   "bank_ref": "IE** **** **** 4826",
+   "payment_terms_days": 30,
+   "lines": [
+    {
+     "line": 1,
+     "description": "Cold room racking inspection, per visit",
+     "qty": 3,
+     "unit_price": 950.0
+    }
+   ],
+   "vat_rate": 0.23,
+   "net": 2850.0,
+   "vat": 655.5,
+   "gross": 3505.5,
+   "processed_by": "Ciara Moran",
+   "note_on_invoice": "Final invoice. Inspection contract ended after the third visit.",
+   "invoice_id": "INV-4311",
+   "due_date": "2026-11-05",
+   "status": "Paid",
+   "fx_rate": 1.0,
+   "gross_eur": 3505.5,
+   "final_invoice": true,
+   "paid_on": "2026-11-05",
+   "payment_run": "PR-261105",
+   "discount_taken": 0.0,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.89,
+    "invoice_date": 0.89,
+    "po_number": 0.95,
+    "net": 0.97,
+    "vat": 0.99,
+    "gross": 0.97,
+    "bank_ref": 0.91
+   }
+  },
+  {
+   "invoice_number": "TFM-2026-1187",
+   "vendor_id": "V-1021",
+   "po_number": "PO-451302",
+   "invoice_date": "2026-11-17",
+   "received_date": "2026-11-18",
+   "currency": "EUR",
+   "bank_ref": "IE** **** **** 4826",
+   "payment_terms_days": 30,
+   "lines": [
+    {
+     "line": 1,
+     "description": "Cold room racking inspection, per visit",
+     "qty": 1,
+     "unit_price": 950.0
+    }
+   ],
+   "vat_rate": 0.23,
+   "net": 950.0,
+   "vat": 218.5,
+   "gross": 1168.5,
+   "processed_by": "Ciara Moran",
+   "note_on_invoice": null,
+   "invoice_id": "INV-4312",
+   "due_date": "2026-12-17",
+   "status": "Open",
+   "fx_rate": 1.0,
+   "gross_eur": 1168.5,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.93,
+    "invoice_date": 0.92,
+    "po_number": 0.88,
+    "net": 0.99,
+    "vat": 0.89,
+    "gross": 0.93,
+    "bank_ref": 0.91
+   }
+  },
+  {
+   "invoice_number": "KSL-5520",
+   "vendor_id": "V-1022",
+   "po_number": "PO-451303",
+   "invoice_date": "2026-11-19",
+   "received_date": "2026-11-20",
+   "currency": "EUR",
+   "bank_ref": "IE** **** **** 3391",
+   "payment_terms_days": 30,
+   "lines": [
+    {
+     "line": 1,
+     "description": "Replacement valve seat, DN80",
+     "qty": 8,
+     "unit_price": 296.0
+    }
+   ],
+   "vat_rate": 0.23,
+   "net": 2368.0,
+   "vat": 544.64,
+   "gross": 2912.64,
+   "processed_by": "Ciara Moran",
+   "note_on_invoice": null,
+   "invoice_id": "INV-4313",
+   "due_date": "2026-12-19",
+   "status": "Open",
+   "fx_rate": 1.0,
+   "gross_eur": 2912.64,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.9,
+    "invoice_date": 0.92,
+    "po_number": 0.99,
+    "net": 0.93,
+    "vat": 0.97,
+    "gross": 0.97,
+    "bank_ref": 0.91
+   }
+  },
+  {
+   "invoice_number": "WQ-2026-0348",
+   "vendor_id": "V-1019",
+   "po_number": null,
+   "invoice_date": "2026-11-03",
+   "received_date": "2026-11-05",
+   "currency": "EUR",
+   "bank_ref": "IE** **** **** 0942",
+   "payment_terms_days": 30,
+   "lines": [
+    {
+     "line": 1,
+     "description": "Supplier dispute, advice and correspondence, October 2026",
+     "qty": 1,
+     "unit_price": 34800.0
+    }
+   ],
+   "vat_rate": 0.23,
+   "net": 34800.0,
+   "vat": 8004.0,
+   "gross": 42804.0,
+   "processed_by": "Ciara Moran",
+   "note_on_invoice": null,
+   "invoice_id": "INV-4314",
+   "due_date": "2026-12-03",
+   "status": "Open",
+   "fx_rate": 1.0,
+   "gross_eur": 42804.0,
+   "non_po_category": "Legal fees",
+   "cost_centre": "CC-610 Finance",
+   "nonpo_approvals": [
+    {
+     "by": "Rahul Dilip Kumar",
+     "role": "Financial controller",
+     "on_behalf_of": "Niamh Walsh",
+     "on": "2026-11-24"
+    }
+   ],
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.98,
+    "invoice_date": 0.99,
+    "po_number": 0.97,
+    "net": 0.95,
+    "vat": 0.97,
+    "gross": 0.89,
+    "bank_ref": 0.93
+   }
+  },
+  {
+   "invoice_number": "WQ-2026-0352",
+   "vendor_id": "V-1019",
+   "po_number": null,
+   "invoice_date": "2026-11-10",
+   "received_date": "2026-11-12",
+   "currency": "EUR",
+   "bank_ref": "IE** **** **** 0942",
+   "payment_terms_days": 30,
+   "lines": [
+    {
+     "line": 1,
+     "description": "Employment law advice, October 2026",
+     "qty": 1,
+     "unit_price": 22500.0
+    }
+   ],
+   "vat_rate": 0.23,
+   "net": 22500.0,
+   "vat": 5175.0,
+   "gross": 27675.0,
+   "processed_by": "Ciara Moran",
+   "note_on_invoice": null,
+   "invoice_id": "INV-4315",
+   "due_date": "2026-12-10",
+   "status": "Open",
+   "fx_rate": 1.0,
+   "gross_eur": 27675.0,
+   "non_po_category": "Legal fees",
+   "cost_centre": "CC-610 Finance",
+   "nonpo_approvals": [
+    {
+     "by": "Rahul Dilip Kumar",
+     "role": "Financial controller",
+     "on_behalf_of": "Niamh Walsh",
+     "on": "2026-11-18"
+    }
+   ],
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.95,
+    "invoice_date": 0.91,
+    "po_number": 0.96,
+    "net": 0.88,
+    "vat": 0.94,
+    "gross": 0.92,
+    "bank_ref": 0.92
+   }
+  },
+  {
+   "invoice_number": "PFS-11604",
+   "vendor_id": "V-1017",
+   "po_number": "PO-451304",
+   "invoice_date": "2026-09-07",
+   "received_date": "2026-09-08",
+   "currency": "GBP",
+   "bank_ref": "GB** **** **** 3058",
+   "payment_terms_days": 30,
+   "lines": [
+    {
+     "line": 1,
+     "description": "Natural vanilla extract, 5kg",
+     "qty": 10,
+     "unit_price": 186.0
+    },
+    {
+     "line": 2,
+     "description": "Caramel flavour concentrate, 20kg",
+     "qty": 4,
+     "unit_price": 412.5
+    }
+   ],
+   "vat_rate": 0.0,
+   "net": 3510.0,
+   "vat": 0.0,
+   "gross": 3510.0,
+   "processed_by": "Ciara Moran",
+   "note_on_invoice": null,
+   "invoice_id": "INV-4316",
+   "due_date": "2026-10-07",
+   "status": "Paid",
+   "fx_rate": 1.1785,
+   "gross_eur": 4136.54,
+   "paid_fx_rate": 1.1652,
+   "paid_on": "2026-10-01",
+   "payment_run": "PR-261001",
+   "discount_taken": 0.0,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.93,
+    "invoice_date": 0.9,
+    "po_number": 0.92,
+    "net": 0.93,
+    "vat": 0.89,
+    "gross": 0.89,
+    "bank_ref": 0.94
+   }
+  },
+  {
+   "invoice_number": "PFS-11733",
+   "vendor_id": "V-1017",
+   "po_number": "PO-451304",
+   "invoice_date": "2026-10-05",
+   "received_date": "2026-10-06",
+   "currency": "GBP",
+   "bank_ref": "GB** **** **** 3058",
+   "payment_terms_days": 30,
+   "lines": [
+    {
+     "line": 1,
+     "description": "Natural vanilla extract, 5kg",
+     "qty": 16,
+     "unit_price": 186.0
+    }
+   ],
+   "vat_rate": 0.0,
+   "net": 2976.0,
+   "vat": 0.0,
+   "gross": 2976.0,
+   "processed_by": "Ciara Moran",
+   "note_on_invoice": null,
+   "invoice_id": "INV-4317",
+   "due_date": "2026-11-04",
+   "status": "Paid",
+   "fx_rate": 1.161,
+   "gross_eur": 3455.14,
+   "paid_fx_rate": 1.1704,
+   "paid_on": "2026-10-29",
+   "payment_run": "PR-261029",
+   "discount_taken": 0.0,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.95,
+    "invoice_date": 0.95,
+    "po_number": 0.9,
+    "net": 0.92,
+    "vat": 0.94,
+    "gross": 0.93,
+    "bank_ref": 0.91
+   }
+  },
+  {
+   "invoice_number": "CAI-30871",
+   "vendor_id": "V-1024",
+   "po_number": "PO-451305",
+   "invoice_date": "2026-09-01",
+   "received_date": "2026-09-02",
+   "currency": "USD",
+   "bank_ref": "US** **** **** 7702",
+   "payment_terms_days": 30,
+   "lines": [
+    {
+     "line": 1,
+     "description": "Chromatography data system support, quarterly",
+     "qty": 1,
+     "unit_price": 4200.0
+    }
+   ],
+   "vat_rate": 0.0,
+   "net": 4200.0,
+   "vat": 0.0,
+   "gross": 4200.0,
+   "processed_by": "Ciara Moran",
+   "note_on_invoice": null,
+   "invoice_id": "INV-4318",
+   "due_date": "2026-10-01",
+   "status": "Paid",
+   "fx_rate": 0.9104,
+   "gross_eur": 3823.68,
+   "paid_fx_rate": 0.9187,
+   "service_period": "2026-Q3",
+   "paid_on": "2026-10-01",
+   "payment_run": "PR-261001",
+   "discount_taken": 0.0,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.88,
+    "invoice_date": 0.89,
+    "po_number": 0.9,
+    "net": 0.91,
+    "vat": 0.94,
+    "gross": 0.91,
+    "bank_ref": 0.95
+   }
+  },
+  {
+   "invoice_number": "CAI-31502",
+   "vendor_id": "V-1024",
+   "po_number": "PO-451305",
+   "invoice_date": "2026-09-28",
+   "received_date": "2026-09-29",
+   "currency": "USD",
+   "bank_ref": "US** **** **** 7702",
+   "payment_terms_days": 30,
+   "lines": [
+    {
+     "line": 2,
+     "description": "Instrument calibration visit",
+     "qty": 1,
+     "unit_price": 2950.0
+    }
+   ],
+   "vat_rate": 0.0,
+   "net": 2950.0,
+   "vat": 0.0,
+   "gross": 2950.0,
+   "processed_by": "Ciara Moran",
+   "note_on_invoice": null,
+   "invoice_id": "INV-4319",
+   "due_date": "2026-10-28",
+   "status": "Paid",
+   "fx_rate": 0.9233,
+   "gross_eur": 2723.74,
+   "paid_fx_rate": 0.9158,
+   "paid_on": "2026-10-22",
+   "payment_run": "PR-261022",
+   "discount_taken": 0.0,
+   "company_code": "IE01",
+   "channel": "Email PDF",
+   "capture": {
+    "invoice_number": 0.95,
+    "invoice_date": 0.98,
+    "po_number": 0.93,
+    "net": 0.92,
+    "vat": 0.89,
+    "gross": 0.89,
+    "bank_ref": 0.98
+   }
   }
  ],
  "credit_notes": [
@@ -27395,6 +28009,17 @@
    "qty": 20,
    "return_id": "RTV-3001",
    "raised_by": "Ciara Moran"
+  },
+  {
+   "credit_id": "CN-7005",
+   "vendor_id": "V-1018",
+   "credit_number": "SEC-CR-1187",
+   "date": "2026-11-20",
+   "reference": "",
+   "reason": "Estimated meter readings July to September 2026 reversed after actual reads",
+   "net": -3752.34,
+   "vat": -863.04,
+   "gross": -4615.38
   }
  ],
  "vendor_changes": [
@@ -27423,6 +28048,11 @@
     "result": "Match",
     "name_returned": null,
     "checked_on": "2026-11-19"
+   },
+   "bank_letter": {
+    "on_file": true,
+    "document": "Bank letter on supplier headed paper",
+    "received_on": "2026-11-17"
    }
   },
   {
@@ -27467,7 +28097,17 @@
    "approved_on": "2026-11-06",
    "status": "Completed",
    "new_iban": "IE98HBRN10151015106038",
-   "new_bic": "HBRNIE2D"
+   "new_bic": "HBRNIE2D",
+   "bank_letter": {
+    "on_file": true,
+    "document": "Bank letter on supplier headed paper",
+    "received_on": "2026-11-05"
+   },
+   "vies": {
+    "result": "Valid",
+    "checked_on": "2026-11-05",
+    "name_returned": "ARDMORE PACKAGING LIMITED"
+   }
   },
   {
    "change_id": "VC-305",
@@ -27494,6 +28134,11 @@
     "result": "Match",
     "name_returned": null,
     "checked_on": "2026-11-24"
+   },
+   "bank_letter": {
+    "on_file": true,
+    "document": "Bank letter on supplier headed paper",
+    "received_on": "2026-11-23"
    }
   },
   {
@@ -27531,7 +28176,17 @@
    "approved_on": "2026-11-04",
    "status": "Completed",
    "new_iban": "LT081016101610164471",
-   "new_bic": "BALTLT2X"
+   "new_bic": "BALTLT2X",
+   "bank_letter": {
+    "on_file": true,
+    "document": "Bank letter on supplier headed paper",
+    "received_on": "2026-11-03"
+   },
+   "vies": {
+    "result": "Valid",
+    "checked_on": "2026-11-03",
+    "name_returned": "BALTIKOR FREIGHT UAB"
+   }
   },
   {
    "change_id": "VC-308",
@@ -27554,7 +28209,12 @@
    "status": "Awaiting approval",
    "new_iban": "IE16HBRN10090109106612",
    "new_bic": "HBRNIE2D",
-   "vop": null
+   "vop": null,
+   "bank_letter": {
+    "on_file": true,
+    "document": "Bank letter on supplier headed paper",
+    "received_on": "2026-11-24"
+   }
   },
   {
    "change_id": "VC-309",
@@ -27581,6 +28241,37 @@
     "result": "Close match",
     "name_returned": "Brennan Safety Distribution Ltd",
     "checked_on": "2026-11-26"
+   },
+   "bank_letter": {
+    "on_file": true,
+    "document": "Bank letter on supplier headed paper",
+    "received_on": "2026-11-25"
+   }
+  },
+  {
+   "change_id": "VC-310",
+   "vendor_id": "V-1023",
+   "field": "New supplier",
+   "old_value": "",
+   "new_value": "Vellmar Process Equipment GmbH, Hamburg",
+   "source": "New supplier form from procurement",
+   "requested_by": "Patrick Sheehan",
+   "requested_on": "2026-11-24",
+   "callback": null,
+   "approved_by": null,
+   "approved_on": null,
+   "status": "Awaiting approval",
+   "new_iban": "DE22102310231023106614",
+   "new_bic": "NORDDEFF",
+   "bank_letter": {
+    "on_file": true,
+    "document": "Bank letter on supplier headed paper",
+    "received_on": "2026-11-24"
+   },
+   "vies": {
+    "result": "Invalid",
+    "checked_on": "2026-11-25",
+    "name_returned": null
    }
   }
  ],
@@ -27722,9 +28413,23 @@
      "gross": 14819.04,
      "discount": 296.38,
      "paid": 14522.66
+    },
+    {
+     "invoice_id": "INV-4316",
+     "vendor_id": "V-1017",
+     "gross": 4089.85,
+     "discount": 0.0,
+     "paid": 4089.85
+    },
+    {
+     "invoice_id": "INV-4318",
+     "vendor_id": "V-1024",
+     "gross": 3858.54,
+     "discount": 0.0,
+     "paid": 3858.54
     }
    ],
-   "total": 124857.4,
+   "total": 132805.79,
    "discounts": 799.4,
    "bank_ack": "Accepted (pain.002)",
    "bank_status": "Settled (camt.054)"
@@ -28126,9 +28831,16 @@
      "gross": 12457.44,
      "discount": 249.15,
      "paid": 12208.29
+    },
+    {
+     "invoice_id": "INV-4319",
+     "vendor_id": "V-1024",
+     "gross": 2701.61,
+     "discount": 0.0,
+     "paid": 2701.61
     }
    ],
-   "total": 98682.57,
+   "total": 101384.18,
    "discounts": 523.55,
    "bank_ack": "Accepted (pain.002)",
    "bank_status": "Settled (camt.054)"
@@ -28340,9 +29052,16 @@
      "gross": 18600.0,
      "discount": 0.0,
      "paid": 18600.0
+    },
+    {
+     "invoice_id": "INV-4317",
+     "vendor_id": "V-1017",
+     "gross": 3483.11,
+     "discount": 0.0,
+     "paid": 3483.11
     }
    ],
-   "total": 161189.2,
+   "total": 164672.31,
    "discounts": 172.32,
    "bank_ack": "Accepted (pain.002)",
    "bank_status": "Settled (camt.054)"
@@ -28526,9 +29245,16 @@
      "gross": 6150.0,
      "discount": 61.5,
      "paid": 6088.5
+    },
+    {
+     "invoice_id": "INV-4311",
+     "vendor_id": "V-1021",
+     "gross": 3505.5,
+     "discount": 0.0,
+     "paid": 3505.5
     }
    ],
-   "total": 147100.45,
+   "total": 150605.95,
    "discounts": 179.89,
    "bank_ack": "Accepted (pain.002)",
    "bank_status": "Settled (camt.054)"
@@ -29316,6 +30042,1594 @@
    "USD": 0.918
   }
  },
+ "delegations": [
+  {
+   "delegation_id": "DEL-0007",
+   "from": "Declan Ryan",
+   "from_role": "Department head",
+   "to": "Sinead Murphy",
+   "start": "2026-10-19",
+   "end": "2026-10-23",
+   "reason": "Business travel",
+   "created_by": "Declan Ryan",
+   "created_on": "2026-10-16",
+   "status": "Expired"
+  },
+  {
+   "delegation_id": "DEL-0011",
+   "from": "Niamh Walsh",
+   "from_role": "Financial controller",
+   "to": "Rahul Dilip Kumar",
+   "start": "2026-11-23",
+   "end": "2026-11-27",
+   "reason": "Annual leave",
+   "created_by": "Niamh Walsh",
+   "created_on": "2026-11-20",
+   "status": "Active"
+  }
+ ],
+ "decision_history": [
+  {
+   "decision_id": "DH-0001",
+   "item_id": "INV-4071",
+   "code": "QTY_VARIANCE",
+   "agent_recommendation": "Await receipt",
+   "decision": "Await receipt",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-09-03",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0002",
+   "item_id": "INV-4027",
+   "code": "NO_RECEIPT",
+   "agent_recommendation": "Await receipt",
+   "decision": "Await receipt",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-09-03",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0003",
+   "item_id": "INV-4056",
+   "code": "PRICE_VARIANCE",
+   "agent_recommendation": "Request credit note",
+   "decision": "Request credit note",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-09-03",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0004",
+   "item_id": "INV-4302",
+   "code": "LOW_CAPTURE",
+   "agent_recommendation": "Release after checking the image",
+   "decision": "Return to supplier",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-09-03",
+   "reason": "Scanned image unreadable; supplier asked to resend by PEPPOL"
+  },
+  {
+   "decision_id": "DH-0005",
+   "item_id": "INV-4125",
+   "code": "PRICE_VARIANCE",
+   "agent_recommendation": "Request credit note",
+   "decision": "Request credit note",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-09-03",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0006",
+   "item_id": "INV-4008",
+   "code": "QTY_VARIANCE",
+   "agent_recommendation": "Await receipt",
+   "decision": "Await receipt",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-09-04",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0007",
+   "item_id": "INV-4162",
+   "code": "NO_RECEIPT",
+   "agent_recommendation": "Await receipt",
+   "decision": "Await receipt",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-09-07",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0008",
+   "item_id": "INV-4317",
+   "code": "BANK_MISMATCH",
+   "agent_recommendation": "Keep blocked, verify by callback",
+   "decision": "Keep blocked, verify by callback",
+   "decided_by": "David Kearney",
+   "decided_on": "2026-09-07",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0009",
+   "item_id": "INV-4045",
+   "code": "QTY_VARIANCE",
+   "agent_recommendation": "Await receipt",
+   "decision": "Await receipt",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-09-07",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0010",
+   "item_id": "INV-4073",
+   "code": "NO_PO",
+   "agent_recommendation": "Hold for PO confirmation",
+   "decision": "Hold for PO confirmation",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-09-07",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0011",
+   "item_id": "INV-4234",
+   "code": "PRICE_VARIANCE",
+   "agent_recommendation": "Request credit note",
+   "decision": "Request credit note",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-09-08",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0012",
+   "item_id": "INV-4006",
+   "code": "DUPLICATE",
+   "agent_recommendation": "Reject as duplicate",
+   "decision": "Reject as duplicate",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-09-08",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0013",
+   "item_id": "INV-4113",
+   "code": "QTY_VARIANCE",
+   "agent_recommendation": "Await receipt",
+   "decision": "Await receipt",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-09-09",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0014",
+   "item_id": "INV-4161",
+   "code": "VAT_ERROR",
+   "agent_recommendation": "Return to supplier",
+   "decision": "Return to supplier",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-09-09",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0015",
+   "item_id": "INV-4167",
+   "code": "NO_RECEIPT",
+   "agent_recommendation": "Await receipt",
+   "decision": "Await receipt",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-09-09",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0016",
+   "item_id": "INV-4065",
+   "code": "PAYMENT_TERMS",
+   "agent_recommendation": "Release on master terms",
+   "decision": "Return to supplier",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-09-09",
+   "reason": "Supplier asked to reissue the invoice on the agreed terms"
+  },
+  {
+   "decision_id": "DH-0017",
+   "item_id": "INV-4190",
+   "code": "NO_RECEIPT",
+   "agent_recommendation": "Await receipt",
+   "decision": "Await receipt",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-09-09",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0018",
+   "item_id": "INV-4072",
+   "code": "QTY_VARIANCE",
+   "agent_recommendation": "Await receipt",
+   "decision": "Await receipt",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-09-10",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0019",
+   "item_id": "INV-4043",
+   "code": "DOA_LIMIT",
+   "agent_recommendation": "Route for higher approval",
+   "decision": "Route for higher approval",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-09-10",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0020",
+   "item_id": "INV-4120",
+   "code": "PAYMENT_TERMS",
+   "agent_recommendation": "Release on master terms",
+   "decision": "Release on master terms",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-09-10",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0021",
+   "item_id": "INV-4041",
+   "code": "PAYMENT_TERMS",
+   "agent_recommendation": "Release on master terms",
+   "decision": "Release on master terms",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-09-11",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0022",
+   "item_id": "INV-4150",
+   "code": "PRICE_VARIANCE",
+   "agent_recommendation": "Request credit note",
+   "decision": "Request credit note",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-09-11",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0023",
+   "item_id": "INV-4010",
+   "code": "NO_RECEIPT",
+   "agent_recommendation": "Await receipt",
+   "decision": "Await receipt",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-09-11",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0024",
+   "item_id": "INV-4139",
+   "code": "QTY_VARIANCE",
+   "agent_recommendation": "Await receipt",
+   "decision": "Await receipt",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-09-14",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0025",
+   "item_id": "INV-4042",
+   "code": "DOA_LIMIT",
+   "agent_recommendation": "Route for higher approval",
+   "decision": "Route for higher approval",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-09-14",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0026",
+   "item_id": "INV-4106",
+   "code": "DUPLICATE",
+   "agent_recommendation": "Reject as duplicate",
+   "decision": "Reject as duplicate",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-09-15",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0027",
+   "item_id": "INV-4107",
+   "code": "PRICE_VARIANCE",
+   "agent_recommendation": "Request credit note",
+   "decision": "Request credit note",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-09-16",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0028",
+   "item_id": "INV-4047",
+   "code": "VAT_ERROR",
+   "agent_recommendation": "Return to supplier",
+   "decision": "Return to supplier",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-09-17",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0029",
+   "item_id": "INV-4040",
+   "code": "LOW_CAPTURE",
+   "agent_recommendation": "Release after checking the image",
+   "decision": "Release after checking the image",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-09-17",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0030",
+   "item_id": "INV-4151",
+   "code": "PRICE_VARIANCE",
+   "agent_recommendation": "Request credit note",
+   "decision": "Request credit note",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-09-17",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0031",
+   "item_id": "INV-4159",
+   "code": "PRICE_VARIANCE",
+   "agent_recommendation": "Request credit note",
+   "decision": "Request credit note",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-09-17",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0032",
+   "item_id": "INV-4070",
+   "code": "DUPLICATE",
+   "agent_recommendation": "Reject as duplicate",
+   "decision": "Reject as duplicate",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-09-17",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0033",
+   "item_id": "INV-4011",
+   "code": "BANK_MISMATCH",
+   "agent_recommendation": "Keep blocked, verify by callback",
+   "decision": "Keep blocked, verify by callback",
+   "decided_by": "David Kearney",
+   "decided_on": "2026-09-18",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0034",
+   "item_id": "INV-4145",
+   "code": "DOA_LIMIT",
+   "agent_recommendation": "Route for higher approval",
+   "decision": "Route for higher approval",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-09-18",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0035",
+   "item_id": "INV-4140",
+   "code": "PRICE_VARIANCE",
+   "agent_recommendation": "Request credit note",
+   "decision": "Release for payment",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-09-18",
+   "reason": "Price increase agreed by the buyer; PO amended after the invoice arrived"
+  },
+  {
+   "decision_id": "DH-0036",
+   "item_id": "INV-4052",
+   "code": "NO_RECEIPT",
+   "agent_recommendation": "Await receipt",
+   "decision": "Await receipt",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-09-21",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0037",
+   "item_id": "INV-4024",
+   "code": "NO_PO",
+   "agent_recommendation": "Hold for PO confirmation",
+   "decision": "Hold for PO confirmation",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-09-21",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0038",
+   "item_id": "INV-4319",
+   "code": "PRICE_VARIANCE",
+   "agent_recommendation": "Request credit note",
+   "decision": "Request credit note",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-09-21",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0039",
+   "item_id": "INV-4053",
+   "code": "NO_PO",
+   "agent_recommendation": "Hold for PO confirmation",
+   "decision": "Hold for PO confirmation",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-09-21",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0040",
+   "item_id": "INV-4028",
+   "code": "PRICE_VARIANCE",
+   "agent_recommendation": "Request credit note",
+   "decision": "Request credit note",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-09-21",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0041",
+   "item_id": "INV-4016",
+   "code": "PRICE_VARIANCE",
+   "agent_recommendation": "Request credit note",
+   "decision": "Request credit note",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-09-22",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0042",
+   "item_id": "INV-4147",
+   "code": "QTY_VARIANCE",
+   "agent_recommendation": "Await receipt",
+   "decision": "Await receipt",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-09-22",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0043",
+   "item_id": "INV-4091",
+   "code": "NO_RECEIPT",
+   "agent_recommendation": "Await receipt",
+   "decision": "Await receipt",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-09-22",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0044",
+   "item_id": "INV-4090",
+   "code": "PRICE_VARIANCE",
+   "agent_recommendation": "Request credit note",
+   "decision": "Request credit note",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-09-22",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0045",
+   "item_id": "INV-4081",
+   "code": "BANK_MISMATCH",
+   "agent_recommendation": "Keep blocked, verify by callback",
+   "decision": "Keep blocked, verify by callback",
+   "decided_by": "David Kearney",
+   "decided_on": "2026-09-23",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0046",
+   "item_id": "INV-4110",
+   "code": "VAT_ERROR",
+   "agent_recommendation": "Return to supplier",
+   "decision": "Return to supplier",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-09-23",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0047",
+   "item_id": "INV-4123",
+   "code": "PRICE_VARIANCE",
+   "agent_recommendation": "Request credit note",
+   "decision": "Request credit note",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-09-24",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0048",
+   "item_id": "INV-4119",
+   "code": "PRICE_VARIANCE",
+   "agent_recommendation": "Request credit note",
+   "decision": "Request credit note",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-09-25",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0049",
+   "item_id": "INV-4318",
+   "code": "DUPLICATE",
+   "agent_recommendation": "Reject as duplicate",
+   "decision": "Reject as duplicate",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-09-25",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0050",
+   "item_id": "INV-4075",
+   "code": "DUPLICATE",
+   "agent_recommendation": "Reject as duplicate",
+   "decision": "Release for payment",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-09-28",
+   "reason": "Separate delivery on the same day, confirmed with goods-in; not a duplicate"
+  },
+  {
+   "decision_id": "DH-0051",
+   "item_id": "INV-4103",
+   "code": "BANK_COOLING",
+   "agent_recommendation": "Hold until cooling-off ends",
+   "decision": "Hold until cooling-off ends",
+   "decided_by": "David Kearney",
+   "decided_on": "2026-09-28",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0052",
+   "item_id": "INV-4135",
+   "code": "QTY_VARIANCE",
+   "agent_recommendation": "Await receipt",
+   "decision": "Await receipt",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-09-28",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0053",
+   "item_id": "INV-4004",
+   "code": "PAYMENT_TERMS",
+   "agent_recommendation": "Release on master terms",
+   "decision": "Return to supplier",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-09-30",
+   "reason": "Supplier asked to reissue the invoice on the agreed terms"
+  },
+  {
+   "decision_id": "DH-0054",
+   "item_id": "INV-4032",
+   "code": "VAT_TREATMENT",
+   "agent_recommendation": "Return to supplier",
+   "decision": "Return to supplier",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-10-01",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0055",
+   "item_id": "INV-4128",
+   "code": "LOW_CAPTURE",
+   "agent_recommendation": "Release after checking the image",
+   "decision": "Release after checking the image",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-10-01",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0056",
+   "item_id": "INV-4088",
+   "code": "VAT_TREATMENT",
+   "agent_recommendation": "Return to supplier",
+   "decision": "Return to supplier",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-10-01",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0057",
+   "item_id": "INV-4114",
+   "code": "VAT_ERROR",
+   "agent_recommendation": "Return to supplier",
+   "decision": "Return to supplier",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-10-02",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0058",
+   "item_id": "INV-4068",
+   "code": "NO_RECEIPT",
+   "agent_recommendation": "Await receipt",
+   "decision": "Release for payment",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-10-02",
+   "reason": "Service entry posted by the requester after review"
+  },
+  {
+   "decision_id": "DH-0059",
+   "item_id": "INV-4048",
+   "code": "NO_PO",
+   "agent_recommendation": "Hold for PO confirmation",
+   "decision": "Hold for PO confirmation",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-10-05",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0060",
+   "item_id": "INV-4029",
+   "code": "NO_RECEIPT",
+   "agent_recommendation": "Await receipt",
+   "decision": "Await receipt",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-10-05",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0061",
+   "item_id": "INV-4112",
+   "code": "VAT_TREATMENT",
+   "agent_recommendation": "Return to supplier",
+   "decision": "Return to supplier",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-10-05",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0062",
+   "item_id": "INV-4154",
+   "code": "BANK_COOLING",
+   "agent_recommendation": "Hold until cooling-off ends",
+   "decision": "Hold until cooling-off ends",
+   "decided_by": "David Kearney",
+   "decided_on": "2026-10-05",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0063",
+   "item_id": "INV-4079",
+   "code": "QTY_VARIANCE",
+   "agent_recommendation": "Await receipt",
+   "decision": "Await receipt",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-10-05",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0064",
+   "item_id": "INV-4098",
+   "code": "PAYMENT_TERMS",
+   "agent_recommendation": "Release on master terms",
+   "decision": "Release on master terms",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-10-05",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0065",
+   "item_id": "INV-4170",
+   "code": "NO_RECEIPT",
+   "agent_recommendation": "Await receipt",
+   "decision": "Await receipt",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-10-05",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0066",
+   "item_id": "INV-4166",
+   "code": "BANK_COOLING",
+   "agent_recommendation": "Hold until cooling-off ends",
+   "decision": "Hold until cooling-off ends",
+   "decided_by": "David Kearney",
+   "decided_on": "2026-10-06",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0067",
+   "item_id": "INV-4243",
+   "code": "QTY_VARIANCE",
+   "agent_recommendation": "Await receipt",
+   "decision": "Await receipt",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-10-06",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0068",
+   "item_id": "INV-4050",
+   "code": "VAT_ERROR",
+   "agent_recommendation": "Return to supplier",
+   "decision": "Return to supplier",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-10-06",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0069",
+   "item_id": "INV-4015",
+   "code": "DUPLICATE",
+   "agent_recommendation": "Reject as duplicate",
+   "decision": "Release for payment",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-10-07",
+   "reason": "Separate delivery on the same day, confirmed with goods-in; not a duplicate"
+  },
+  {
+   "decision_id": "DH-0070",
+   "item_id": "INV-4076",
+   "code": "NO_RECEIPT",
+   "agent_recommendation": "Await receipt",
+   "decision": "Await receipt",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-10-08",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0071",
+   "item_id": "INV-4157",
+   "code": "LOW_CAPTURE",
+   "agent_recommendation": "Release after checking the image",
+   "decision": "Release after checking the image",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-10-09",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0072",
+   "item_id": "INV-4003",
+   "code": "NO_RECEIPT",
+   "agent_recommendation": "Await receipt",
+   "decision": "Await receipt",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-10-09",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0073",
+   "item_id": "INV-4095",
+   "code": "PAYMENT_TERMS",
+   "agent_recommendation": "Release on master terms",
+   "decision": "Release on master terms",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-10-09",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0074",
+   "item_id": "INV-4291",
+   "code": "NO_PO",
+   "agent_recommendation": "Hold for PO confirmation",
+   "decision": "Hold for PO confirmation",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-10-09",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0075",
+   "item_id": "INV-4062",
+   "code": "VAT_ERROR",
+   "agent_recommendation": "Return to supplier",
+   "decision": "Return to supplier",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-10-12",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0076",
+   "item_id": "INV-4168",
+   "code": "NO_RECEIPT",
+   "agent_recommendation": "Await receipt",
+   "decision": "Await receipt",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-10-12",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0077",
+   "item_id": "INV-4087",
+   "code": "DOA_LIMIT",
+   "agent_recommendation": "Route for higher approval",
+   "decision": "Route for higher approval",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-10-12",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0078",
+   "item_id": "INV-4012",
+   "code": "PRICE_VARIANCE",
+   "agent_recommendation": "Request credit note",
+   "decision": "Release for payment",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-10-14",
+   "reason": "Price increase agreed by the buyer; PO amended after the invoice arrived"
+  },
+  {
+   "decision_id": "DH-0079",
+   "item_id": "INV-4033",
+   "code": "NO_RECEIPT",
+   "agent_recommendation": "Await receipt",
+   "decision": "Await receipt",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-10-14",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0080",
+   "item_id": "INV-4060",
+   "code": "DOA_LIMIT",
+   "agent_recommendation": "Route for higher approval",
+   "decision": "Route for higher approval",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-10-14",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0081",
+   "item_id": "INV-4044",
+   "code": "VAT_TREATMENT",
+   "agent_recommendation": "Return to supplier",
+   "decision": "Return to supplier",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-10-15",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0082",
+   "item_id": "INV-4102",
+   "code": "NO_PO",
+   "agent_recommendation": "Hold for PO confirmation",
+   "decision": "Return to supplier",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-10-15",
+   "reason": "Supplier could not quote a PO; returned under the no PO, no pay policy"
+  },
+  {
+   "decision_id": "DH-0083",
+   "item_id": "INV-4001",
+   "code": "NO_RECEIPT",
+   "agent_recommendation": "Await receipt",
+   "decision": "Await receipt",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-10-15",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0084",
+   "item_id": "INV-4019",
+   "code": "PRICE_VARIANCE",
+   "agent_recommendation": "Request credit note",
+   "decision": "Release for payment",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-10-15",
+   "reason": "Price increase agreed by the buyer; PO amended after the invoice arrived"
+  },
+  {
+   "decision_id": "DH-0085",
+   "item_id": "INV-4175",
+   "code": "QTY_VARIANCE",
+   "agent_recommendation": "Await receipt",
+   "decision": "Release for payment",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-10-15",
+   "reason": "Balance delivered; the goods receipt was posted late"
+  },
+  {
+   "decision_id": "DH-0086",
+   "item_id": "INV-4061",
+   "code": "PRICE_VARIANCE",
+   "agent_recommendation": "Request credit note",
+   "decision": "Request credit note",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-10-16",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0087",
+   "item_id": "INV-4108",
+   "code": "NO_RECEIPT",
+   "agent_recommendation": "Await receipt",
+   "decision": "Await receipt",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-10-16",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0088",
+   "item_id": "INV-4133",
+   "code": "PRICE_VARIANCE",
+   "agent_recommendation": "Request credit note",
+   "decision": "Request credit note",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-10-16",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0089",
+   "item_id": "INV-4034",
+   "code": "PRICE_VARIANCE",
+   "agent_recommendation": "Request credit note",
+   "decision": "Request credit note",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-10-19",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0090",
+   "item_id": "INV-4177",
+   "code": "QTY_VARIANCE",
+   "agent_recommendation": "Await receipt",
+   "decision": "Await receipt",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-10-20",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0091",
+   "item_id": "INV-4031",
+   "code": "PAYMENT_TERMS",
+   "agent_recommendation": "Release on master terms",
+   "decision": "Release on master terms",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-10-20",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0092",
+   "item_id": "INV-4141",
+   "code": "BANK_MISMATCH",
+   "agent_recommendation": "Keep blocked, verify by callback",
+   "decision": "Keep blocked, verify by callback",
+   "decided_by": "David Kearney",
+   "decided_on": "2026-10-21",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0093",
+   "item_id": "INV-4023",
+   "code": "DUPLICATE",
+   "agent_recommendation": "Reject as duplicate",
+   "decision": "Reject as duplicate",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-10-21",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0094",
+   "item_id": "INV-4104",
+   "code": "PRICE_VARIANCE",
+   "agent_recommendation": "Request credit note",
+   "decision": "Request credit note",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-10-22",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0095",
+   "item_id": "INV-4030",
+   "code": "DUPLICATE",
+   "agent_recommendation": "Reject as duplicate",
+   "decision": "Reject as duplicate",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-10-23",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0096",
+   "item_id": "INV-4149",
+   "code": "NO_PO",
+   "agent_recommendation": "Hold for PO confirmation",
+   "decision": "Hold for PO confirmation",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-10-23",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0097",
+   "item_id": "INV-4197",
+   "code": "VAT_TREATMENT",
+   "agent_recommendation": "Return to supplier",
+   "decision": "Return to supplier",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-10-23",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0098",
+   "item_id": "INV-4111",
+   "code": "NO_PO",
+   "agent_recommendation": "Hold for PO confirmation",
+   "decision": "Hold for PO confirmation",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-10-23",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0099",
+   "item_id": "INV-4118",
+   "code": "PRICE_VARIANCE",
+   "agent_recommendation": "Request credit note",
+   "decision": "Request credit note",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-10-26",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0100",
+   "item_id": "INV-4245",
+   "code": "PRICE_VARIANCE",
+   "agent_recommendation": "Request credit note",
+   "decision": "Request credit note",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-10-26",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0101",
+   "item_id": "INV-4158",
+   "code": "VAT_ERROR",
+   "agent_recommendation": "Return to supplier",
+   "decision": "Return to supplier",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-10-26",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0102",
+   "item_id": "INV-4290",
+   "code": "NO_RECEIPT",
+   "agent_recommendation": "Await receipt",
+   "decision": "Await receipt",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-10-26",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0103",
+   "item_id": "INV-4080",
+   "code": "PRICE_VARIANCE",
+   "agent_recommendation": "Request credit note",
+   "decision": "Request credit note",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-10-27",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0104",
+   "item_id": "INV-4109",
+   "code": "DUPLICATE",
+   "agent_recommendation": "Reject as duplicate",
+   "decision": "Reject as duplicate",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-10-27",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0105",
+   "item_id": "INV-4137",
+   "code": "QTY_VARIANCE",
+   "agent_recommendation": "Await receipt",
+   "decision": "Await receipt",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-10-28",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0106",
+   "item_id": "INV-4101",
+   "code": "PAYMENT_TERMS",
+   "agent_recommendation": "Release on master terms",
+   "decision": "Release on master terms",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-10-28",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0107",
+   "item_id": "INV-4022",
+   "code": "DUPLICATE",
+   "agent_recommendation": "Reject as duplicate",
+   "decision": "Reject as duplicate",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-10-28",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0108",
+   "item_id": "INV-4126",
+   "code": "PRICE_VARIANCE",
+   "agent_recommendation": "Request credit note",
+   "decision": "Request credit note",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-10-28",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0109",
+   "item_id": "INV-4180",
+   "code": "NO_PO",
+   "agent_recommendation": "Hold for PO confirmation",
+   "decision": "Hold for PO confirmation",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-10-29",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0110",
+   "item_id": "INV-4124",
+   "code": "LOW_CAPTURE",
+   "agent_recommendation": "Release after checking the image",
+   "decision": "Release after checking the image",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-10-29",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0111",
+   "item_id": "INV-4009",
+   "code": "PAYMENT_TERMS",
+   "agent_recommendation": "Release on master terms",
+   "decision": "Release on master terms",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-10-29",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0112",
+   "item_id": "INV-4121",
+   "code": "PRICE_VARIANCE",
+   "agent_recommendation": "Request credit note",
+   "decision": "Request credit note",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-10-30",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0113",
+   "item_id": "INV-4138",
+   "code": "QTY_VARIANCE",
+   "agent_recommendation": "Await receipt",
+   "decision": "Await receipt",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-10-30",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0114",
+   "item_id": "INV-4083",
+   "code": "QTY_VARIANCE",
+   "agent_recommendation": "Await receipt",
+   "decision": "Await receipt",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-10-30",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0115",
+   "item_id": "INV-4293",
+   "code": "PRICE_VARIANCE",
+   "agent_recommendation": "Request credit note",
+   "decision": "Request credit note",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-11-02",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0116",
+   "item_id": "INV-4069",
+   "code": "PRICE_VARIANCE",
+   "agent_recommendation": "Request credit note",
+   "decision": "Request credit note",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-11-03",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0117",
+   "item_id": "INV-4063",
+   "code": "PRICE_VARIANCE",
+   "agent_recommendation": "Request credit note",
+   "decision": "Request credit note",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-11-03",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0118",
+   "item_id": "INV-4036",
+   "code": "VAT_ERROR",
+   "agent_recommendation": "Return to supplier",
+   "decision": "Return to supplier",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-11-03",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0119",
+   "item_id": "INV-4143",
+   "code": "PRICE_VARIANCE",
+   "agent_recommendation": "Request credit note",
+   "decision": "Request credit note",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-11-04",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0120",
+   "item_id": "INV-4287",
+   "code": "VAT_ERROR",
+   "agent_recommendation": "Return to supplier",
+   "decision": "Return to supplier",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-11-04",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0121",
+   "item_id": "INV-4089",
+   "code": "QTY_VARIANCE",
+   "agent_recommendation": "Await receipt",
+   "decision": "Await receipt",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-11-04",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0122",
+   "item_id": "INV-4221",
+   "code": "NO_PO",
+   "agent_recommendation": "Hold for PO confirmation",
+   "decision": "Hold for PO confirmation",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-11-04",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0123",
+   "item_id": "INV-4216",
+   "code": "VAT_ERROR",
+   "agent_recommendation": "Return to supplier",
+   "decision": "Return to supplier",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-11-04",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0124",
+   "item_id": "INV-4017",
+   "code": "DOA_LIMIT",
+   "agent_recommendation": "Route for higher approval",
+   "decision": "Route for higher approval",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-11-06",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0125",
+   "item_id": "INV-4163",
+   "code": "DOA_LIMIT",
+   "agent_recommendation": "Route for higher approval",
+   "decision": "Route for higher approval",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-11-06",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0126",
+   "item_id": "INV-4014",
+   "code": "QTY_VARIANCE",
+   "agent_recommendation": "Await receipt",
+   "decision": "Await receipt",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-11-09",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0127",
+   "item_id": "INV-4130",
+   "code": "NO_PO",
+   "agent_recommendation": "Hold for PO confirmation",
+   "decision": "Hold for PO confirmation",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-11-09",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0128",
+   "item_id": "INV-4085",
+   "code": "DUPLICATE",
+   "agent_recommendation": "Reject as duplicate",
+   "decision": "Reject as duplicate",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-11-10",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0129",
+   "item_id": "INV-4046",
+   "code": "DUPLICATE",
+   "agent_recommendation": "Reject as duplicate",
+   "decision": "Reject as duplicate",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-11-10",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0130",
+   "item_id": "INV-4132",
+   "code": "QTY_VARIANCE",
+   "agent_recommendation": "Await receipt",
+   "decision": "Await receipt",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-11-10",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0131",
+   "item_id": "INV-4146",
+   "code": "QTY_VARIANCE",
+   "agent_recommendation": "Await receipt",
+   "decision": "Await receipt",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-11-10",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0132",
+   "item_id": "INV-4092",
+   "code": "PAYMENT_TERMS",
+   "agent_recommendation": "Release on master terms",
+   "decision": "Release on master terms",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-11-11",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0133",
+   "item_id": "INV-4054",
+   "code": "LOW_CAPTURE",
+   "agent_recommendation": "Release after checking the image",
+   "decision": "Release after checking the image",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-11-12",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0134",
+   "item_id": "INV-4020",
+   "code": "DOA_LIMIT",
+   "agent_recommendation": "Route for higher approval",
+   "decision": "Route for higher approval",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-11-12",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0135",
+   "item_id": "INV-4055",
+   "code": "LOW_CAPTURE",
+   "agent_recommendation": "Release after checking the image",
+   "decision": "Release after checking the image",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-11-16",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0136",
+   "item_id": "INV-4002",
+   "code": "BANK_COOLING",
+   "agent_recommendation": "Hold until cooling-off ends",
+   "decision": "Hold until cooling-off ends",
+   "decided_by": "David Kearney",
+   "decided_on": "2026-11-16",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0137",
+   "item_id": "INV-4096",
+   "code": "LOW_CAPTURE",
+   "agent_recommendation": "Release after checking the image",
+   "decision": "Release after checking the image",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-11-16",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0138",
+   "item_id": "INV-4210",
+   "code": "NO_RECEIPT",
+   "agent_recommendation": "Await receipt",
+   "decision": "Await receipt",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-11-16",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0139",
+   "item_id": "INV-4122",
+   "code": "BANK_MISMATCH",
+   "agent_recommendation": "Keep blocked, verify by callback",
+   "decision": "Keep blocked, verify by callback",
+   "decided_by": "David Kearney",
+   "decided_on": "2026-11-17",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0140",
+   "item_id": "INV-4021",
+   "code": "DUPLICATE",
+   "agent_recommendation": "Reject as duplicate",
+   "decision": "Reject as duplicate",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-11-17",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0141",
+   "item_id": "INV-4058",
+   "code": "PAYMENT_TERMS",
+   "agent_recommendation": "Release on master terms",
+   "decision": "Release on master terms",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-11-17",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0142",
+   "item_id": "INV-4160",
+   "code": "VAT_TREATMENT",
+   "agent_recommendation": "Return to supplier",
+   "decision": "Return to supplier",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-11-17",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0143",
+   "item_id": "INV-4066",
+   "code": "BANK_COOLING",
+   "agent_recommendation": "Hold until cooling-off ends",
+   "decision": "Hold until cooling-off ends",
+   "decided_by": "David Kearney",
+   "decided_on": "2026-11-17",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0144",
+   "item_id": "INV-4057",
+   "code": "DUPLICATE",
+   "agent_recommendation": "Reject as duplicate",
+   "decision": "Reject as duplicate",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-11-17",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0145",
+   "item_id": "INV-4316",
+   "code": "LOW_CAPTURE",
+   "agent_recommendation": "Release after checking the image",
+   "decision": "Release after checking the image",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-11-17",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0146",
+   "item_id": "INV-4097",
+   "code": "QTY_VARIANCE",
+   "agent_recommendation": "Await receipt",
+   "decision": "Await receipt",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-11-18",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0147",
+   "item_id": "INV-4093",
+   "code": "PAYMENT_TERMS",
+   "agent_recommendation": "Release on master terms",
+   "decision": "Release on master terms",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-11-19",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0148",
+   "item_id": "INV-4155",
+   "code": "BANK_MISMATCH",
+   "agent_recommendation": "Keep blocked, verify by callback",
+   "decision": "Keep blocked, verify by callback",
+   "decided_by": "David Kearney",
+   "decided_on": "2026-11-19",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0149",
+   "item_id": "INV-4018",
+   "code": "NO_RECEIPT",
+   "agent_recommendation": "Await receipt",
+   "decision": "Await receipt",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-11-19",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0150",
+   "item_id": "INV-4082",
+   "code": "LOW_CAPTURE",
+   "agent_recommendation": "Release after checking the image",
+   "decision": "Release after checking the image",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-11-19",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0151",
+   "item_id": "INV-4067",
+   "code": "QTY_VARIANCE",
+   "agent_recommendation": "Await receipt",
+   "decision": "Await receipt",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-11-20",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0152",
+   "item_id": "INV-4078",
+   "code": "QTY_VARIANCE",
+   "agent_recommendation": "Await receipt",
+   "decision": "Await receipt",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-11-20",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0153",
+   "item_id": "INV-4099",
+   "code": "NO_PO",
+   "agent_recommendation": "Hold for PO confirmation",
+   "decision": "Hold for PO confirmation",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-11-23",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0154",
+   "item_id": "INV-4025",
+   "code": "NO_RECEIPT",
+   "agent_recommendation": "Await receipt",
+   "decision": "Await receipt",
+   "decided_by": "Rahul Dilip Kumar",
+   "decided_on": "2026-11-23",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0155",
+   "item_id": "INV-4184",
+   "code": "BANK_COOLING",
+   "agent_recommendation": "Hold until cooling-off ends",
+   "decision": "Hold until cooling-off ends",
+   "decided_by": "David Kearney",
+   "decided_on": "2026-11-24",
+   "reason": ""
+  },
+  {
+   "decision_id": "DH-0156",
+   "item_id": "INV-4084",
+   "code": "PRICE_VARIANCE",
+   "agent_recommendation": "Request credit note",
+   "decision": "Request credit note",
+   "decided_by": "Niamh Walsh",
+   "decided_on": "2026-11-25",
+   "reason": ""
+  }
+ ],
  "schedule": {
   "current_run": "2026-11-26",
   "next_run": "2026-12-03"

@@ -48,9 +48,9 @@ const ico = (n, s = 16) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" 
 const NAV = [
   { id: "home", label: "Home", views: [["home", "Home"]] },
   { id: "work", label: "My work", views: [["inbox", "My work"], ["queries", "Supplier queries"]] },
-  { id: "payables", label: "Payables", views: [["invoices", "Invoices"], ["suppliers", "Suppliers"], ["changes", "Vendor master changes"], ["screening", "Sanctions screening"], ["credits", "Credit notes"], ["returns", "Returns and debit notes"], ["statements", "Statement reconciliation"], ["grir", "GR/IR and accruals"], ["intake", "Invoice intake"], ["ic", "Intercompany"], ["recovery", "Duplicate recovery"]] },
+  { id: "payables", label: "Payables", views: [["invoices", "Invoices"], ["pos", "Purchase orders"], ["suppliers", "Suppliers"], ["changes", "Vendor master changes"], ["screening", "Sanctions screening"], ["credits", "Credit notes"], ["debits", "Debit balances"], ["returns", "Returns and debit notes"], ["statements", "Statement reconciliation"], ["grir", "GR/IR and accruals"], ["intake", "Invoice intake"], ["ic", "Intercompany"], ["recovery", "Duplicate recovery"]] },
   { id: "payments", label: "Payments", views: [["proposal", "Payment proposal"], ["urgent", "Urgent payments"], ["early", "Early payment offers"], ["runs", "Payment runs and bank status"], ["paycal", "Payment calendar"]] },
-  { id: "reports", label: "Reports", views: [["report", "AP report"], ["practices", "Payment practices"], ["kpis", "Team KPIs"], ["evidence", "Audit evidence pack"], ["agent", "Agent activity"], ["audit", "Audit log"]] },
+  { id: "reports", label: "Reports", views: [["report", "AP report"], ["practices", "Payment practices"], ["fxreal", "Realised FX"], ["kpis", "Team KPIs"], ["evidence", "Audit evidence pack"], ["agent", "Agent activity"], ["accuracy", "Agent accuracy"], ["audit", "Audit log"]] },
   { id: "admin", label: "Admin", views: [["period", "Period close"], ["roles", "Users and roles"], ["integrations", "Integrations"], ["controls", "Controls"], ["doa", "Delegation of authority"], ["settings", "Settings"]] },
 ];
 const TABS = NAV.flatMap(g => g.views.map(([id, label]) => ({ id, label, group: g.id })));
@@ -74,8 +74,15 @@ const SOD_RULES = [["Request vendor master changes", "Approve vendor master chan
   ["Process an invoice", "Approve its exception decision", "The processor of an invoice cannot approve its decision"], ["Propose a payment run", "Approve the same run", "The proposer cannot approve the run"],
   ["Approve a payment run", "Be the only approver above the dual limit", "Runs above the limit need two approvers"], ["Approve a payment run", "Release the payment file", "Treasury releases only runs it did not propose or approve"],
   ["Edit a payment proposal", "Approve the same run", "Whoever holds or re-includes an invoice cannot approve that run"], ["Request an urgent payment", "Approve or release it", "Urgent payments need two approvers other than the requester, then treasury release"],
-  ["Process an invoice", "Confirm delivery for it", "Only the requester on the PO confirms delivery of two-way services and items, never the AP team"]];
-const can = p => ROLES[USERS[S.user].role].includes(p);
+  ["Process an invoice", "Confirm delivery for it", "Only the requester on the PO confirms delivery of two-way services and items, never the AP team"],
+  ["Approve on behalf of a colleague", "Give a second approval on the same item", "A delegate counts as one approver, under the delegator's limits; cover cannot go to someone whose duties conflict"]];
+/* holiday cover: an active delegation lets the delegate approve with the delegator's limits, logged as on behalf of the delegator */
+const DELEGABLE = ["approve_invoice", "approve_vendor", "approve_run", "override"];
+const todayD = () => S.data.company.as_of.slice(0, 10);
+const dlState = d => d.status === "Revoked" ? "Revoked" : d.end < todayD() ? "Expired" : d.start > todayD() ? "Scheduled" : "Active";
+const ownCan = p => ROLES[USERS[S.user].role].includes(p);
+const coverFor = p => ownCan(p) ? null : (S.data.delegations || []).find(d => d.to === me() && dlState(d) === "Active" && DELEGABLE.includes(p) && (ROLES[d.from_role] || []).includes(p)) || null;
+const can = p => ownCan(p) || !!coverFor(p);
 const KIND = { invoice: "Invoice", vendor_change: "Vendor change", payment_request: "Urgent payment", supplier_query: "Supplier query" };
 const KIND_VIEW = { invoice: "invoices", vendor_change: "changes", payment_request: "urgent", supplier_query: "queries" };
 const RANK = X.RANK;
@@ -98,6 +105,7 @@ const SETTINGS = [
   ["CAPTURE_MIN", "Capture confidence threshold", "An OCR-captured field below this confidence blocks the invoice until a person checks the image. Enter as a decimal: 0.85 means 85%."],
   ["UDC_LIMIT", "Unplanned delivery cost limit (EUR)", "Charges on an invoice that are not on the PO, such as freight or surcharges, are accepted up to this net value per invoice. Above it the buyer must approve them."],
   ["EARLY_PAY_APR", "Early payment offer rate (annual)", "Annual rate offered to suppliers for paying before the due date, applied pro rata to the days paid early. Enter as a decimal: 0.08 means 8%."],
+  ["DORMANT_MONTHS", "Dormant supplier period (months)", "A supplier with no invoices or payments for this many months is blocked until its bank details, VAT number and screening are re-verified."],
   ["SCREEN_THRESHOLD", "Sanctions screening match threshold", "A supplier name at or above this similarity to a watch list entry is a potential match. Enter as a decimal: 0.8 means 80%."],
 ];
 
@@ -311,7 +319,7 @@ function opPage(r, inDrawer) {
     const okF = c => c === "PENDING_APPROVAL" || c === "URGENT_READY" || c === "QUERY_READY";
     const finds = r.findings.map(f => `<div class="check ${okF(f.code) ? "pass" : "fail"}">${ico(okF(f.code) ? "info" : "x", 14)}<span><b>${esc(X.FINDING_LABELS[f.code])}.</b> <span style="font-weight:400">${esc(f.message)}</span></span></div>`).join("");
     const nPass = Object.values(r.checks).filter(v => v === "pass").length, nRun = Object.values(r.checks).filter(v => v !== "skipped").length;
-    body = dec + (r.history ? "" : `<div class="grid2"><div class="card"><header><h3>Control results</h3><span class="grow"></span><span class="hint">${nPass} of ${nRun} passed</span></header><div class="checks">${finds}${checks}</div></div>
+    body = (r.kind === "invoice" ? lifecycleCard(r) : "") + dec + (r.history ? "" : `<div class="grid2"><div class="card"><header><h3>Control results</h3><span class="grow"></span><span class="hint">${nPass} of ${nRun} passed</span></header><div class="checks">${finds}${checks}</div></div>
       <div class="card"><header><h3>Controls applied</h3></header><div class="guards">${guardsFor(r).map(([i, t]) => `<div class="guard">${ico(i)}<span>${esc(t)}</span></div>`).join("")}</div></div></div>`);
   } else if (sec === "evidence") body = { invoice: invoiceEvidence, vendor_change: changeEvidence, payment_request: requestEvidence, supplier_query: queryEvidence }[r.kind](r) + (r.kind === "invoice" && r.record.channel ? captureCard(r) : "");
   else if (sec === "posting") body = postingCard(r);
@@ -424,7 +432,7 @@ function postingCard(r) {
     <div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Account</th><th>Cost centre</th><th>Text</th><th class="r">Debit</th><th class="r">Credit</th></tr></thead><tbody>
     ${j.lines.map(l => `<tr><td data-l="Account" class="mono">${esc(l.account)}</td><td data-l="Cost centre">${esc(l.cost_centre)}</td><td data-l="Text">${esc(l.text)}</td><td data-l="Debit" class="r amt">${m(l.debit)}</td><td data-l="Credit" class="r amt">${m(l.credit)}</td></tr>`).join("")}</tbody>
     <tfoot><tr><td colspan="3">Totals ${j.balanced ? '<span class="chip g">Balanced</span>' : '<span class="chip r">Out of balance</span>'}</td><td class="r amt">${money(j.debit, j.currency)}</td><td class="r amt">${money(j.credit, j.currency)}</td></tr></tfoot></table></div>
-    <p class="hint" style="margin:8px 14px 12px">Receipted lines clear GR/IR at the PO price, with any difference to purchase price variance. Two-way and non-PO lines go to the expense account for the supplier category. Charges not on the PO go to freight inwards. EU and RCT supplies with no VAT charged are self-accounted under the reverse charge.${i.relevant_contract ? ` At payment, Relevant Contracts Tax${pay.rct ? ` of ${eur(pay.rct)}` : ""} is withheld and paid to Revenue.` : ""}</p></div>`;
+    <p class="hint" style="margin:8px 14px 12px">Receipted lines clear GR/IR at the PO price, with any difference to purchase price variance. Two-way and non-PO lines go to the expense account for the supplier category. Charges not on the PO go to freight inwards. Capital lines go to assets under construction against the asset number on the PO. EU and RCT supplies with no VAT charged are self-accounted under the reverse charge.${i.relevant_contract ? ` At payment, Relevant Contracts Tax${pay.rct ? ` of ${eur(pay.rct)}` : ""} is withheld and paid to Revenue.` : ""}</p></div>`;
 }
 const vopRow = x => !x ? '<span class="chip r">Not run</span>' : `<span class="chip ${x.result === "Match" ? "g" : x.result === "Close match" ? "a" : "r"}">${esc(x.result)}</span>${x.name_returned ? ` bank holds the account as <b>${esc(x.name_returned)}</b>` : ""}<span class="muted">, checked ${dm(x.checked_on)}</span>`;
 function changeEvidence(r) {
@@ -432,7 +440,9 @@ function changeEvidence(r) {
   return `<div class="card"><header><h3>Requested change</h3></header><div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Field</th><th>Current value</th><th>Requested value</th></tr></thead><tbody><tr><td data-l="Field">${esc(c.field)}</td><td data-l="Current" class="mono">${esc(c.old_value || "None")}</td><td data-l="Requested" class="mono"><b>${esc(c.new_value)}</b></td></tr>${c.new_iban ? `<tr><td data-l="Field">IBAN</td><td data-l="Current" class="mono">${esc(c.field === "New supplier" ? "None" : ib4(v.iban))}</td><td data-l="Requested"><b class="mono">${esc(ib4(c.new_iban))}</b>${ibanTag(c.new_iban)}</td></tr><tr><td data-l="Field">BIC</td><td data-l="Current" class="mono">${esc(c.field === "New supplier" ? "None" : v.bic)}</td><td data-l="Requested"><b class="mono">${esc(c.new_bic || "")}</b>${bicTag(c.new_bic, String(c.new_iban).slice(0, 2))}</td></tr>` : ""}</tbody></table></div></div>
     <div class="grid2"><div class="card"><header><h3>Callback verification</h3></header><div class="body">${cb ? `<dl class="kv" style="margin:0"><dt>Made by</dt><dd>${esc(cb.by)}</dd><dt>Date</dt><dd>${fd(cb.on)}</dd><dt>Number called</dt><dd class="mono">${esc(cb.number_called)}</dd><dt>Number on file</dt><dd class="mono">${esc(v.contact_phone_on_file)}</dd><dt>Supplier confirmed</dt><dd>${cb.confirmed ? "Yes" : "No"}</dd></dl>`
       : `<div class="msgstrip ${c.field === "Bank details" ? "err" : "info"}">${ico(c.field === "Bank details" ? "warn" : "info")}<span>${c.field === "Bank details" ? `No callback made. Call ${esc(v.contact_phone_on_file)}, the number on file, not any number in the request.` : "No callback is required for this type of change."}</span></div>`}</div></div>
-      <div class="card"><header><h3>Approval trail</h3></header><div class="body"><dl class="kv" style="margin:0"><dt>Requested by</dt><dd>${esc(c.requested_by)}, ${fd(c.requested_on)}</dd><dt>Channel</dt><dd>${esc(c.source)}</dd><dt>Approved by</dt><dd>${c.approved_by ? `${esc(c.approved_by)}, ${fd(c.approved_on)}${c.approved_by === c.requested_by ? ' <span class="chip r">Same person</span>' : ""}` : "Not yet approved"}</dd><dt>Status</dt><dd>${esc(c.status)}</dd>${c.field === "Bank details" ? `<dt>Verification of Payee</dt><dd>${vopRow(c.vop)}</dd>` : ""}</dl></div></div></div>`;
+      <div class="card"><header><h3>Approval trail</h3></header><div class="body"><dl class="kv" style="margin:0"><dt>Requested by</dt><dd>${esc(c.requested_by)}, ${fd(c.requested_on)}</dd><dt>Channel</dt><dd>${esc(c.source)}</dd><dt>Approved by</dt><dd>${c.approved_by ? `${esc(c.approved_by)}, ${fd(c.approved_on)}${c.approved_by === c.requested_by ? ' <span class="chip r">Same person</span>' : ""}` : "Not yet approved"}</dd><dt>Status</dt><dd>${esc(c.status)}</dd>${c.field === "Bank details" ? `<dt>Verification of Payee</dt><dd>${vopRow(c.vop)}</dd>` : ""}
+      ${["Bank details", "New supplier"].includes(c.field) ? `<dt>Bank letter</dt><dd>${c.bank_letter?.on_file ? `<span class="chip g">On file</span><span class="muted">, received ${dm(c.bank_letter.received_on)}</span>` : '<span class="chip r">Not on file</span>'}</dd>` : ""}
+      ${c.field === "New supplier" && v.vat_number ? `<dt>VIES VAT check</dt><dd><span class="mono">${esc(v.vat_number)}</span> ${c.vies ? `<span class="chip ${c.vies.result === "Valid" ? "g" : "r"}">${esc(c.vies.result)}</span><span class="muted">, checked ${dm(c.vies.checked_on)}</span>` : '<span class="chip r">Not run</span>'}</dd>` : ""}</dl></div></div></div>`;
 }
 
 function requestEvidence(r) {
@@ -524,6 +534,21 @@ const supplierOpts = () => [["", "All suppliers"], ...S.data.vendors.map(v => [v
 /* match type of an invoice: two-way when every PO line it bills is set to two-way and allowed to be */
 const matchOf = i => { const po = i.po_number && S.data.purchase_orders.find(p => p.po_number === i.po_number); if (!po) return "none";
   const pl = Object.fromEntries(po.lines.map(l => [l.line, l])), ls = i.lines.filter(l => pl[l.line]); return ls.length && ls.every(l => X.twoWay(pl[l.line])) ? "2-way" : "3-way"; };
+/* invoice lifecycle: received, parked, posted, blocked, approved, in run, paid (rejected leaves the path) */
+const stages = () => X.lifecycle(S.rows, prop(), decisions());
+const STAGE_TONE = { Received: "n", Parked: "a", Posted: "b", Blocked: "r", Approved: "g", "In run": "b", Paid: "g", Rejected: "n" };
+const stageChip = st => `<span class="chip ${STAGE_TONE[st] || "n"}">${esc(st || "")}</span>`;
+const STAGE_TEXT = { Received: "Captured, awaiting a check of the scanned values before posting", Parked: "Parked until a PO is quoted or the spend is approved within delegated authority",
+  Posted: "Posted and clear of every control; paid in the run on or before its due date", Blocked: "Posted with a payment block until a person decides", Approved: "A person approved the decision; the invoice is payable",
+  "In run": "Included in the current payment proposal", Paid: "Paid by bank transfer", Rejected: "Rejected and returned; it leaves open payables" };
+/* stages an invoice actually went through: parked only without a PO, blocked only with a finding, approved only by a person's decision */
+const passed = (r, t) => t === "Parked" ? !r.record.po_number : t === "Blocked" ? r.findings.length > 0 : t === "Approved" ? r.wf.state === "done" : true;
+function lifecycleCard(r) {
+  const st = stages()[r.item_id], k = X.LIFECYCLE.indexOf(st);
+  return `<div class="card"><header><h3>Invoice lifecycle</h3><span class="grow"></span><span class="hint">${esc(STAGE_TEXT[st] || "")}</span></header>
+    ${st === "Rejected" ? `<div class="body"><div class="msgstrip warn">${ico("warn")}<span>Rejected. The invoice was returned to the supplier and is no longer payable.</span></div></div>`
+      : `<ol class="steps lc">${X.LIFECYCLE.map((t, n) => { const done = n < k && passed(r, t); return `<li class="${done ? "done" : n === k ? "cur" : n < k ? "skip" : ""}"><span class="sd">${done ? ico("check", 12) : n === k ? ico("arrow", 12) : ""}</span><b>${t}</b>${n < k && !done ? '<span class="sr"> (not needed)</span>' : ""}</li>`; }).join("")}</ol>`}</div>`;
+}
 function renderInvoices() {
   const el = $('[data-view="invoices"]'), today = S.data.company.as_of.slice(0, 10);
   let rows = S.rows.filter(r => r.kind === "invoice");
@@ -533,16 +558,25 @@ function renderInvoices() {
   if (S.f.ist === "open") rows = rows.filter(r => !r.history); else if (S.f.ist === "paid") rows = rows.filter(r => r.history); else if (S.f.ist === "overdue") rows = rows.filter(r => !r.history && r.record.due_date < today);
   else if (S.f.ist === "run") rows = rows.filter(r => payStatus(r)[1].startsWith("In run"));
   if (S.f.im) rows = rows.filter(r => matchOf(r.record) === S.f.im);
+  const LC = stages();
+  if (S.f.ilc) rows = rows.filter(r => LC[r.item_id] === S.f.ilc);
   if (S.f.iex === "ex") rows = rows.filter(r => r.agent && r.wf.state !== "done"); else if (S.f.iex === "blocked") rows = rows.filter(r => payStatus(r)[0] === "r"); else if (S.f.iex === "clear") rows = rows.filter(r => !r.agent);
   rows = rows.slice().sort((a, b) => b.record.received_date.localeCompare(a.record.received_date) || b.item_id.localeCompare(a.item_id));
   const tot = rows.reduce((s, r) => s + X.ge(r.record), 0);
   el.innerHTML = lr("Invoices", `${S.data.invoices.length} invoices received since 1 September. Every open invoice is screened against ${Object.keys(X.CHECK_LABELS.invoice).length} controls before it can be paid.`,
     fq("iq", "Search", "Invoice, supplier, PO") + fsel("iv", "Supplier", supplierOpts()) + fsel("ist", "Payment", [["", "All"], ["open", "Open"], ["overdue", "Overdue"], ["run", "In current run"], ["paid", "Paid"]]) + fsel("iex", "Controls", [["", "All"], ["ex", "Exceptions"], ["blocked", "Blocked"], ["clear", "Clear"]])
-      + fsel("im", "Match", [["", "All"], ["3-way", "Three-way"], ["2-way", "Two-way"], ["none", "Non-PO"]]),
-    `<th>Invoice</th><th>Supplier</th><th>Invoice no.</th><th>PO</th><th>Received</th><th>Due</th><th class="r">Gross</th><th>Payment status</th><th>Controls</th>`,
+      + fsel("im", "Match", [["", "All"], ["3-way", "Three-way"], ["2-way", "Two-way"], ["none", "Non-PO"]]) + fsel("ilc", "Stage", [["", "All"], ...[...X.LIFECYCLE, "Rejected"].map(x => [x, x])]),
+    `<th>Invoice</th><th>Supplier</th><th>Invoice no.</th><th>PO</th><th>Received</th><th>Due</th><th class="r">Gross</th><th>Stage</th><th>Payment status</th><th>Controls</th>`,
     rows.slice(0, S.f.ilim || 50).map(r => { const i = r.record, od = !r.history && i.due_date < today;
-      return `<tr class="click" data-act="open" data-id="${r.item_id}"><td data-l="Invoice" class="id"><button type="button" class="lnk" data-act="open" data-id="${r.item_id}">${r.item_id}</button></td><td data-l="Supplier">${esc(V(i.vendor_id).name)}<span class="sub">${esc(i.vendor_id)}</span></td><td data-l="Invoice no." class="mono">${esc(i.invoice_number)}</td><td data-l="PO" class="mono">${esc(i.po_number || "None")}${matchOf(i) === "2-way" ? '<span class="sub">Two-way</span>' : ""}</td><td data-l="Received" class="mono nw">${dm(i.received_date)}</td><td data-l="Due" class="mono nw ${od ? "neg" : ""}">${dm(i.due_date)}</td><td data-l="Gross" class="r amt">${amtOf(i)}</td><td data-l="Payment status">${payChip(r)}</td><td data-l="Controls">${r.history ? '<span class="chip g">Cleared</span>' : controlCell(r)}</td></tr>`; }).join("") + (rows.length > (S.f.ilim || 50) ? `<tr class="more"><td colspan="9"><button type="button" class="btn sm" data-act="more" data-k="ilim">Show ${Math.min(50, rows.length - (S.f.ilim || 50))} more of ${rows.length - (S.f.ilim || 50)} remaining</button></td></tr>` : ""),
-    `<td colspan="6">Total</td><td class="r amt">${eur(tot)}</td><td colspan="2"></td>`, rows.length > (S.f.ilim || 50) ? `${Math.min(rows.length, S.f.ilim || 50)} of ${plural(rows.length, "invoice")} shown; total covers all ${rows.length}` : `${plural(rows.length, "invoice")} shown`);
+      return `<tr class="click" data-act="open" data-id="${r.item_id}"><td data-l="Invoice" class="id"><button type="button" class="lnk" data-act="open" data-id="${r.item_id}">${r.item_id}</button></td><td data-l="Supplier">${esc(V(i.vendor_id).name)}<span class="sub">${esc(i.vendor_id)}</span></td><td data-l="Invoice no." class="mono">${esc(i.invoice_number)}</td><td data-l="PO" class="mono">${esc(i.po_number || "None")}${matchOf(i) === "2-way" ? '<span class="sub">Two-way</span>' : ""}</td><td data-l="Received" class="mono nw">${dm(i.received_date)}</td><td data-l="Due" class="mono nw ${od ? "neg" : ""}">${dm(i.due_date)}</td><td data-l="Gross" class="r amt">${amtOf(i)}</td><td data-l="Stage">${stageChip(LC[r.item_id])}</td><td data-l="Payment status">${payChip(r)}</td><td data-l="Controls">${r.history ? '<span class="chip g">Cleared</span>' : controlCell(r)}</td></tr>`; }).join("") + (rows.length > (S.f.ilim || 50) ? `<tr class="more"><td colspan="10"><button type="button" class="btn sm" data-act="more" data-k="ilim">Show ${Math.min(50, rows.length - (S.f.ilim || 50))} more of ${rows.length - (S.f.ilim || 50)} remaining</button></td></tr>` : ""),
+    `<td colspan="6">Total</td><td class="r amt">${eur(tot)}</td><td colspan="3"></td>`, rows.length > (S.f.ilim || 50) ? `${Math.min(rows.length, S.f.ilim || 50)} of ${plural(rows.length, "invoice")} shown; total covers all ${rows.length}` : `${plural(rows.length, "invoice")} shown`);
+}
+/* last activity: the master date for a supplier dormant before this extract, otherwise its latest invoice or payment */
+function lastAct(v) {
+  const dates = S.data.invoices.filter(i => i.vendor_id === v.vendor_id && !(v.last_activity && i.received_date > v.last_activity)).map(i => i.paid_on || i.invoice_date);
+  const last = v.last_activity || dates.sort().at(-1) || v.created_on;
+  const dormant = v.last_activity && X.months(v.last_activity, todayD()) >= X.config.DORMANT_MONTHS;
+  return last ? `${fd(last)}${dormant ? ' <span class="chip r">Dormant</span>' : ""}` : "None";
 }
 function renderSuppliers() {
   const el = $('[data-view="suppliers"]');
@@ -553,8 +587,8 @@ function renderSuppliers() {
   const bal = id => S.rows.filter(r => r.kind === "invoice" && !r.history && r.record.vendor_id === id && payStatus(r)[0] !== "n" || (r.kind === "invoice" && !r.history && r.record.vendor_id === id && payStatus(r)[1].startsWith("Scheduled"))).reduce((s, r) => s + X.ge(r.record), 0);
   el.innerHTML = lr("Suppliers", `${S.data.vendors.length} suppliers on the vendor master. Bank details, terms and callback numbers are read only here; changes go through a change request.`,
     fq("sq", "Search", "Supplier, category, country") + fsel("sr", "Risk", [["", "All"], ["risk", "With open items"]]),
-    `<th>Supplier</th><th>Name</th><th>Country</th><th>Terms</th><th>VAT treatment</th><th>Bank account</th><th>Bank changed</th><th class="r">Open balance</th><th>Risk</th>`,
-    vs.map(v => `<tr class="click" data-act="vendor" data-id="${v.vendor_id}"><td data-l="Supplier" class="id"><button type="button" class="lnk" data-act="vendor" data-id="${v.vendor_id}">${v.vendor_id}</button></td><td data-l="Name">${esc(v.name)}<span class="sub">${esc(v.category)}</span></td><td data-l="Country">${esc(v.country)}</td><td data-l="Terms" class="mono">${esc(v.payment_terms)}</td><td data-l="VAT treatment">${esc(v.vat_treatment)}</td><td data-l="Bank" class="mono">${esc(v.bank_ref)}<span class="sub">${esc(v.bic || "")}, ${esc(v.currency || "EUR")}</span></td><td data-l="Bank changed" class="mono nw">${fd(v.bank_last_changed)}</td><td data-l="Open balance" class="r amt">${eur(bal(v.vendor_id))}</td><td data-l="Risk">${riskChips(v.vendor_id) || '<span class="chip g">None open</span>'}</td></tr>`).join(""),
+    `<th>Supplier</th><th>Name</th><th>Country</th><th>Terms</th><th>VAT treatment</th><th>Bank account</th><th>Bank changed</th><th>Last activity</th><th class="r">Open balance</th><th>Risk</th>`,
+    vs.map(v => `<tr class="click" data-act="vendor" data-id="${v.vendor_id}"><td data-l="Supplier" class="id"><button type="button" class="lnk" data-act="vendor" data-id="${v.vendor_id}">${v.vendor_id}</button></td><td data-l="Name">${esc(v.name)}<span class="sub">${esc(v.category)}</span></td><td data-l="Country">${esc(v.country)}</td><td data-l="Terms" class="mono">${esc(v.payment_terms)}</td><td data-l="VAT treatment">${esc(v.vat_treatment)}</td><td data-l="Bank" class="mono">${esc(v.bank_ref)}<span class="sub">${esc(v.bic || "")}, ${esc(v.currency || "EUR")}</span></td><td data-l="Bank changed" class="mono nw">${fd(v.bank_last_changed)}</td><td data-l="Last activity" class="mono nw">${lastAct(v)}</td><td data-l="Open balance" class="r amt">${eur(bal(v.vendor_id))}</td><td data-l="Risk">${riskChips(v.vendor_id) || '<span class="chip g">None open</span>'}</td></tr>`).join(""),
     "", `${plural(vs.length, "supplier")} shown`);
 }
 function renderChanges() {
@@ -1079,6 +1113,110 @@ function renderIntegrations() {
 }
 
 /* ---------- controls ---------- */
+/* ---------- 3.9: purchase orders, debit balances, realised FX, agent accuracy and holiday cover ---------- */
+const PO_TONE = { Closed: "n", "Fully invoiced": "g", "Partly invoiced": "b", "Not invoiced": "a" };
+function renderPos() {
+  const el = $('[data-view="pos"]'), all = X.poConsumption(S.data);
+  let rows = all;
+  const q = (S.f.pq2 || "").toLowerCase();
+  if (q) rows = rows.filter(p => `${p.po_number} ${V(p.vendor_id).name} ${p.buyer} ${p.assets.join(" ")}`.toLowerCase().includes(q));
+  if (S.f.pst) rows = rows.filter(p => p.status === S.f.pst);
+  if (S.f.pcap === "asset") rows = rows.filter(p => p.assets.length);
+  rows = rows.slice().sort((a, b) => b.created.localeCompare(a.created) || b.po_number.localeCompare(a.po_number));
+  const openTot = rows.reduce((t, p) => t + p.open * (p.currency === "EUR" ? 1 : (S.data.fx_rates?.rates || {})[p.currency] || 1), 0);
+  const closed = all.filter(p => p.status === "Closed"), after = closed.flatMap(p => p.after_close);
+  el.innerHTML = lr("Purchase orders", "How much of each order is invoiced and what is still open. A final invoice closes the PO and releases the rest of the commitment; any later invoice against it is blocked. Capital orders carry an asset under construction.",
+    fq("pq2", "Search", "PO, supplier, buyer, asset") + fsel("pst", "Status", [["", "All"], ...["Not invoiced", "Partly invoiced", "Fully invoiced", "Closed"].map(x => [x, x])]) + fsel("pcap", "Type", [["", "All"], ["asset", "Capital (asset)"]]),
+    `<th>PO</th><th>Supplier</th><th>Created</th><th>Buyer</th><th class="r">Ordered</th><th class="r">Invoiced (net)</th><th class="r">Open</th><th>Status</th><th>Invoices</th>`,
+    rows.slice(0, S.f.plim || 50).map(p => { const v = V(p.vendor_id), m = x => money(x, p.currency);
+      return `<tr><td data-l="PO" class="id mono">${esc(p.po_number)}${p.assets.length ? `<span class="sub">Asset ${esc(p.assets.join(", "))}</span>` : ""}</td><td data-l="Supplier">${esc(v.name)}<span class="sub">${esc(p.vendor_id)}</span></td><td data-l="Created" class="mono nw">${dm(p.created)}</td><td data-l="Buyer">${esc(p.buyer)}</td>
+        <td data-l="Ordered" class="r amt">${m(p.ordered)}</td><td data-l="Invoiced" class="r amt">${m(p.invoiced)}</td><td data-l="Open" class="r amt">${m(p.open)}${p.released ? `<span class="sub">${m(p.released)} released</span>` : ""}</td>
+        <td data-l="Status"><span class="chip ${PO_TONE[p.status]}">${esc(p.status)}</span>${p.final_invoice ? `<span class="sub">Final invoice ${esc(p.final_invoice)}</span>` : ""}</td>
+        <td data-l="Invoices">${p.invoices.map(x => `<button type="button" class="lnk mono" data-act="open" data-id="${esc(x)}">${esc(x)}</button>${p.after_close.includes(x) ? ' <span class="chip r">After close</span>' : ""}`).join(" ") || '<span class="muted">None</span>'}</td></tr>`; }).join("")
+      + (rows.length > (S.f.plim || 50) ? `<tr class="more"><td colspan="9"><button type="button" class="btn sm" data-act="more" data-k="plim">Show ${Math.min(50, rows.length - (S.f.plim || 50))} more of ${rows.length - (S.f.plim || 50)} remaining</button></td></tr>` : ""),
+    `<td colspan="6">Open commitment, EUR</td><td class="r amt">${eur(openTot)}</td><td colspan="2"></td>`,
+    `${rows.length > (S.f.plim || 50) ? `${Math.min(rows.length, S.f.plim || 50)} of ` : ""}${plural(rows.length, "purchase order")} shown. ${plural(closed.length, "PO")} closed by a final invoice, ${plural(after.length, "invoice")} received after close`);
+}
+function renderDebits() {
+  const el = $('[data-view="debits"]'), list = X.debitBalances(S.data);
+  el.innerHTML = `<div class="page"><div class="phead"><div><h1>Debit balances</h1><p>Suppliers whose open credit notes are larger than their open invoices: they owe us money. AP offsets the credit against open invoices and asks for a refund of the rest. Each request is drafted for review; nothing is sent from the demo.</p></div></div>
+    <div class="kpis">${ktile("Suppliers in debit", String(list.length), "credits above open invoices")}${ktile("Owed to us", eur(-list.reduce((t, x) => t + x.balance, 0)), "to recover by refund or offset", 1)}${ktile("Credit notes involved", String(list.reduce((t, x) => t + x.credit_notes.length, 0)), "not yet used")}</div>
+    ${list.map(x => `<div class="card"><header><h3>${esc(x.name)} <span class="faint mono">${esc(x.vendor_id)}</span></h3><span class="grow"></span><span class="chip r">Debit balance ${eur(-x.balance)}</span></header>
+      <div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Document</th><th>Type</th><th>Date</th><th>Reason</th><th class="r">Amount</th></tr></thead><tbody>
+      ${x.credit_notes.map(id => { const c = S.data.credit_notes.find(k => k.credit_id === id); return `<tr><td data-l="Document" class="mono">${esc(c.credit_number)}<span class="sub">${esc(c.credit_id)}</span></td><td data-l="Type">${esc(c.type || "Credit note")}</td><td data-l="Date" class="mono nw">${dm(c.date)}</td><td data-l="Reason">${esc(c.reason)}</td><td data-l="Amount" class="r amt">${eur(c.gross)}</td></tr>`; }).join("")}
+      ${x.invoices.map(id => { const i = S.data.invoices.find(k => k.invoice_id === id); return `<tr class="click" data-act="open" data-id="${esc(id)}"><td data-l="Document" class="mono"><button type="button" class="lnk" data-act="open" data-id="${esc(id)}">${esc(i.invoice_number)}</button><span class="sub">${esc(id)}</span></td><td data-l="Type">Open invoice</td><td data-l="Date" class="mono nw">${dm(i.invoice_date)}</td><td data-l="Reason">${esc(i.lines[0].description)}</td><td data-l="Amount" class="r amt">${eur(X.ge(i))}</td></tr>`; }).join("")}</tbody>
+      <tfoot><tr><td colspan="4">Balance (negative means the supplier owes us)</td><td class="r amt neg">${eur(x.balance)}</td></tr></tfoot></table></div>
+      <div class="body"><h3 style="margin:0 0 6px;font-size:13px">Refund request, draft for review</h3><pre class="draft">${esc(x.draft)}</pre><button type="button" class="btn sm" data-act="copy-text" data-t="${esc(x.draft)}">${ico("copy", 13)}Copy</button></div></div>`).join("")
+      || `<div class="card"><div class="empty">${ico("check", 24)}<p>No supplier is in debit.</p></div></div>`}</div>`;
+}
+function renderFxreal() {
+  const el = $('[data-view="fxreal"]'), f = X.fxRealised(S.data);
+  el.innerHTML = `<div class="page"><div class="phead"><div><h1>Realised FX</h1><p>Exchange gains and losses on paid foreign currency invoices. The liability is posted in EUR at the rate on the invoice date and settled at the rate on the payment date; the difference is the realised gain or loss. Open invoices are revalued at the period-end reference rate.</p></div></div>
+    <div class="kpis">${ktile("Realised gains", eur(f.gain), "rate fell between posting and payment")}${ktile("Realised losses", eur(-f.loss), "rate rose between posting and payment", f.loss ? 1 : "")}${ktile("Net", eur(f.net), f.net >= 0 ? "net gain to the P&L" : "net loss to the P&L", f.net < 0 ? 1 : "")}
+      ${f.by_currency.map(c => ktile(c.currency, money(c.amount, c.currency), `${plural(c.count, "payment")}, net ${eur(c.difference)}`)).join("")}</div>
+    <div class="card"><header><h3>Paid foreign currency invoices</h3></header><div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Invoice</th><th>Supplier</th><th class="r">Amount</th><th class="r">Rate at posting</th><th class="r">EUR posted</th><th>Paid</th><th class="r">Rate at payment</th><th class="r">EUR paid</th><th class="r">Gain or loss</th></tr></thead><tbody>
+      ${f.items.map(x => `<tr class="click" data-act="open" data-id="${esc(x.invoice_id)}"><td data-l="Invoice" class="id"><button type="button" class="lnk" data-act="open" data-id="${esc(x.invoice_id)}">${esc(x.invoice_id)}</button><span class="sub">${esc(x.invoice_number)}</span></td><td data-l="Supplier">${esc(x.name)}</td><td data-l="Amount" class="r amt">${money(x.amount, x.currency)}</td><td data-l="Rate at posting" class="r mono">${x.posting_rate.toFixed(4)}</td><td data-l="EUR posted" class="r amt">${eur(x.posted_eur)}</td><td data-l="Paid" class="mono nw">${dm(x.paid_on)}</td><td data-l="Rate at payment" class="r mono">${x.payment_rate.toFixed(4)}</td><td data-l="EUR paid" class="r amt">${eur(x.paid_eur)}</td><td data-l="Gain or loss" class="r amt ${x.difference < 0 ? "neg" : ""}">${eur(x.difference)}</td></tr>`).join("") || '<tr><td colspan="9"><div class="empty">No paid foreign currency invoices.</div></td></tr>'}</tbody></table></div></div>
+    <div class="card"><header><h3>Journal</h3><span class="grow"></span><span class="hint">Settlement of the foreign currency invoices above, in EUR</span></header><div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Account</th><th class="r">Debit</th><th class="r">Credit</th></tr></thead><tbody>
+      ${f.journal.map(j => `<tr><td data-l="Account" class="mono">${esc(j.account)}</td><td data-l="Debit" class="r amt">${j.debit ? eur(j.debit) : ""}</td><td data-l="Credit" class="r amt">${j.credit ? eur(j.credit) : ""}</td></tr>`).join("")}</tbody>
+      <tfoot><tr><td>Totals</td><td class="r amt">${eur(f.journal.reduce((t, j) => t + j.debit, 0))}</td><td class="r amt">${eur(f.journal.reduce((t, j) => t + j.credit, 0))}</td></tr></tfoot></table></div></div></div>`;
+}
+function renderAccuracy() {
+  const el = $('[data-view="accuracy"]'), a = X.agentAccuracy(S.data);
+  const live = S.rows.filter(r => r.agent && r.wf.state === "done"), agreedLive = live.filter(r => decisionOf(r) === r.agent.recommendation).length;
+  el.innerHTML = `<div class="page"><div class="phead"><div><h1>Agent accuracy</h1><p>How often the person who decided agreed with the agent's recommendation, on exceptions closed since September. Overrides need a written reason; they are reviewed monthly to tune the rules and the agent's instructions. The agent never decides on its own.</p></div></div>
+    <div class="kpis">${ktile("Agreement rate", pc(a.rate, 1), `${a.agreed} of ${plural(a.total, "decision")}`)}${ktile("Overrides", String(a.overridden), "decided differently, with a reason", a.overridden ? 1 : "")}
+      ${ktile("False positives released", String(a.overrides.filter(o => o.decision.startsWith("Release")).length), "held by a rule, then released by a person")}${ktile("This session", live.length ? pc(agreedLive / live.length) : "0", live.length ? `${agreedLive} of ${plural(live.length, "decision")} agreed` : "decisions made in this session appear here")}</div>
+    <div class="grid2"><div class="card"><header><h3>By exception type</h3></header><div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Exception</th><th class="r">Decisions</th><th class="r">Agreed</th><th class="r">Overridden</th><th class="r">Agreement</th></tr></thead><tbody>
+      ${a.by_code.map(b => `<tr><td data-l="Exception">${esc(b.label)}</td><td data-l="Decisions" class="r mono">${b.total}</td><td data-l="Agreed" class="r mono">${b.agreed}</td><td data-l="Overridden" class="r mono ${b.overridden ? "neg" : ""}">${b.overridden}</td><td data-l="Agreement" class="r"><span class="conf"><i style="width:${b.rate * 100}%"></i></span><span class="mono">${pc(b.rate)}</span></td></tr>`).join("")}</tbody></table></div></div>
+      <div class="card"><header><h3>By month</h3></header><div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Month</th><th class="r">Decisions</th><th class="r">Agreed</th><th class="r">Agreement</th></tr></thead><tbody>
+      ${a.by_month.map(m => `<tr><td data-l="Month">${esc(new Date(m.month + "-01T12:00:00Z").toLocaleDateString("en-IE", { month: "long", year: "numeric" }))}</td><td data-l="Decisions" class="r mono">${m.total}</td><td data-l="Agreed" class="r mono">${m.agreed}</td><td data-l="Agreement" class="r"><span class="conf"><i style="width:${m.rate * 100}%"></i></span><span class="mono">${pc(m.rate, 1)}</span></td></tr>`).join("")}</tbody></table></div></div></div>
+    <div class="card"><header><h3>Overrides</h3><span class="grow"></span><span class="hint">Most recent first</span></header><div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Decision</th><th>Exception</th><th>Agent recommended</th><th>Decided</th><th>Reason given</th><th>By</th></tr></thead><tbody>
+      ${a.overrides.map(o => `<tr><td data-l="Decision" class="mono">${esc(o.decision_id)}<span class="sub">${esc(o.item_id)}, ${dm(o.decided_on)}</span></td><td data-l="Exception">${esc(X.FINDING_LABELS[o.code])}</td><td data-l="Agent recommended">${esc(o.agent_recommendation)}</td><td data-l="Decided"><b>${esc(o.decision)}</b></td><td data-l="Reason">${esc(o.reason)}</td><td data-l="By">${esc(o.decided_by)}</td></tr>`).join("")}</tbody></table></div></div></div>`;
+}
+/* holiday cover: who can delegate to whom without creating a segregation of duties conflict */
+function dlConflict(fromRole, toUser) {
+  const R = ROLES[fromRole] || [], T = ROLES[USERS[toUser]?.role] || [];
+  if (R.includes("approve_run") && T.includes("release_run")) return "The delegate releases payment files, so they could approve and release the same run.";
+  if (R.includes("approve_vendor") && T.includes("maintain_vendor")) return "The delegate requests vendor master changes, so they could approve their own requests.";
+  if (R.includes("approve_invoice") && T.includes("process")) return "The delegate processes invoices, so they could approve invoices they keyed.";
+  if (!R.some(p => DELEGABLE.includes(p))) return "Your role has no approval authority to delegate.";
+  return "";
+}
+function delegationModal() {
+  const opts = Object.entries(USERS).filter(([k]) => k !== S.user), t = todayD();
+  modal(`<h2 id="modal-title">Add holiday cover</h2>
+    <p class="hint" style="margin:0">Delegate your approval authority (${esc(lcRole(USERS[S.user].role))}) to a colleague for a fixed period, up to 30 days. They approve with your limits, and every approval is logged as on your behalf. You cannot delegate to someone whose own duties would conflict.</p>
+    <label>Delegate to<select class="inp" id="dl-to">${opts.map(([k, u]) => `<option value="${k}">${esc(u.name)}, ${esc(u.role.toLowerCase())}</option>`).join("")}</select></label>
+    <div class="grid2" style="gap:10px"><label>From<input class="inp" type="date" id="dl-start" value="${t}" min="${t}"></label><label>To<input class="inp" type="date" id="dl-end" value="${X.addDays(t, 4)}" min="${t}"></label></div>
+    <label>Reason<input class="inp" id="dl-reason" value="Annual leave"></label>
+    <div id="dl-msg" class="msgstrip warn" hidden></div>
+    <div class="acts"><button class="btn" data-act="modal-close">Cancel</button><button class="btn pri" data-act="dl-save">Add holiday cover</button></div>`);
+}
+function saveDelegation() {
+  const to = $("#dl-to").value, start = $("#dl-start").value, end = $("#dl-end").value, reason = $("#dl-reason").value.trim(), role = USERS[S.user].role;
+  const err = dlConflict(role, to) || (!start || !end || end < start ? "The end date must be on or after the start date." : X.days(start, end) > 30 ? "Holiday cover can last at most 30 days." : start < todayD() ? "Cover cannot start in the past." : !reason ? "Give a reason." : "");
+  if (err) { const m = $("#dl-msg"); m.hidden = false; m.textContent = err; S.blocked++; log("Guardrail", "", "Delegation blocked", `${me()} to ${USERS[to].name}: ${err}`); return; }
+  const n = (S.data.delegations ||= []).map(d => Number(d.delegation_id.slice(4))), id = `DEL-${String((n.length ? Math.max(...n) : 0) + 1).padStart(4, "0")}`;
+  S.data.delegations.push({ delegation_id: id, from: me(), from_role: role, to: USERS[to].name, start, end, reason, created_by: me(), created_on: todayD(), status: "Active" });
+  log(me(), id, "Delegation created", `${me()} (${lcRole(role)}) to ${USERS[to].name}, ${fd(start)} to ${fd(end)}: ${reason}. Same limits as the ${lcRole(role)}`);
+  closeModal(); compute(false); toast(`${id}: ${USERS[to].name} covers your approvals from ${dm(start)} to ${dm(end)}.`); renderAll();
+}
+function revokeDelegation(id) {
+  const d = (S.data.delegations || []).find(x => x.delegation_id === id);
+  if (!d || !(d.from === me() || ownCan("settings"))) { toast("Only the delegator or the AP manager can revoke holiday cover."); return; }
+  d.status = "Revoked"; log(me(), id, "Delegation revoked", `${d.from} to ${d.to} ended early`);
+  compute(false); toast(`${id} revoked. Controls re-run.`); renderAll();
+}
+function coverCard() {
+  const list = (S.data.delegations || []).slice().sort((a, b) => b.start.localeCompare(a.start));
+  const tone = { Active: "g", Scheduled: "b", Expired: "n", Revoked: "r" };
+  return `<div class="card"><header><h3>Holiday cover</h3><span class="grow"></span><button type="button" class="btn sm pri" data-act="add-delegation" ${dlConflict(USERS[S.user].role, Object.keys(USERS).find(k => k !== S.user)) === "Your role has no approval authority to delegate." || locked() ? "disabled" : ""}>${ico("users", 13)}Add holiday cover</button></header>
+    <div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Delegation</th><th>From</th><th>To</th><th>Period</th><th>Reason</th><th>Status</th><th></th></tr></thead><tbody>
+    ${list.map(d => { const st = dlState(d); return `<tr><td data-l="Delegation" class="mono">${esc(d.delegation_id)}<span class="sub">Set up ${dm(d.created_on)} by ${esc(d.created_by)}</span></td><td data-l="From">${esc(d.from)}<span class="sub">${esc(d.from_role)}</span></td><td data-l="To">${esc(d.to)}</td><td data-l="Period" class="mono nw">${dm(d.start)} to ${dm(d.end)}</td><td data-l="Reason">${esc(d.reason)}</td><td data-l="Status"><span class="chip ${tone[st]}">${st}</span></td>
+      <td data-l="">${["Active", "Scheduled"].includes(st) && (d.from === me() || ownCan("settings")) && !locked() ? `<button type="button" class="btn sm" data-act="dl-revoke" data-id="${esc(d.delegation_id)}">Revoke</button>` : ""}</td></tr>`; }).join("") || '<tr><td colspan="7"><div class="empty">No holiday cover on file.</div></td></tr>'}</tbody></table></div>
+    <p class="hint" style="margin:8px 14px 12px">The delegate approves with the delegator's limits, only between the dates set, and each approval is logged as on behalf of the delegator. A delegate counts as one approver: they cannot also give the second approval in their own name.</p></div>`;
+}
+
 function renderDoa() {
   const el = $('[data-view="doa"]'), lv = (S.data.doa || {}).levels || [], fxr = S.data.fx_rates || { rates: {} };
   const holders = role => Object.entries(S.data.people || {}).filter(([, r]) => r === role).map(([n]) => n);
@@ -1087,8 +1225,9 @@ function renderDoa() {
   el.innerHTML = `<div class="page"><div class="phead"><div><h1>Delegation of authority</h1><p>Approval limits for invoices without a purchase order, and the exchange rates used to convert foreign currency invoices to EUR. Limits are read only here; a change needs financial controller sign-off.</p></div></div>
     <div class="card"><header><h3>Approval limits</h3><span class="grow"></span><span class="hint">Gross amount in EUR, per invoice</span></header><div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Level</th><th>Role</th><th class="r">Approves up to</th><th>Holders</th></tr></thead><tbody>
       ${lv.map((l, k) => `<tr><td data-l="Level" class="mono">${k + 1}</td><td data-l="Role">${esc(l.role)}</td><td data-l="Approves up to" class="r amt">${l.limit === null ? "No limit" : eur(l.limit, 0)}</td><td data-l="Holders">${esc(holders(l.role).join(", ") || "Not assigned in this data set")}</td></tr>`).join("")}</tbody></table></div></div>
+    ${coverCard()}
     <div class="card"><header><h3>Invoices without a PO</h3><span class="grow"></span><span class="hint">${plural(np.length, "invoice")}</span></header><div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Invoice</th><th>Supplier</th><th>Category</th><th>Cost centre</th><th class="r">Gross</th><th>Approved by</th><th>Result</th></tr></thead><tbody>
-      ${np.map(r => { const i = r.record, f = r.findings.find(x => x.code === "DOA_LIMIT"), a = (i.nonpo_approvals || []).map(x => `${esc(x.by)} (${esc(x.role.toLowerCase())})`).join(", ");
+      ${np.map(r => { const i = r.record, f = r.findings.find(x => x.code === "DOA_LIMIT"), a = (i.nonpo_approvals || []).map(x => `${esc(x.by)} (${esc(x.role.toLowerCase())}${x.on_behalf_of ? `, on behalf of ${esc(x.on_behalf_of)}` : ""})`).join(", ");
         return `<tr class="click" data-act="open" data-id="${r.item_id}"><td data-l="Invoice" class="id"><button type="button" class="lnk" data-act="open" data-id="${r.item_id}">${r.item_id}</button></td><td data-l="Supplier">${esc(V(i.vendor_id).name)}</td><td data-l="Category">${esc(i.non_po_category)}</td><td data-l="Cost centre" class="mono">${esc(i.cost_centre || "")}</td><td data-l="Gross" class="r amt">${amtOf(i)}</td><td data-l="Approved by">${a || "None"}</td><td data-l="Result">${f ? `<span class="chip r">Needs ${esc(f.detail.required.toLowerCase())}</span>` : '<span class="chip g">Within limit</span>'}</td></tr>`; }).join("")}</tbody></table></div></div>
     <div class="grid2"><div class="card"><header><h3>Exchange rates</h3><span class="grow"></span><span class="hint">${esc(fxr.source || "")}, ${fd(fxr.as_of)}</span></header><div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Currency</th><th class="r">EUR per unit</th></tr></thead><tbody>
       ${Object.entries(fxr.rates || {}).map(([c, v]) => `<tr><td data-l="Currency" class="mono">${esc(c)}</td><td data-l="EUR per unit" class="r mono">${v.toFixed(4)}</td></tr>`).join("")}</tbody></table></div></div>
@@ -1107,6 +1246,10 @@ function renderControls() {
     ["doc", "Two-way and three-way match", `Stock and goods lines match PO, receipt and invoice within ${pc(X.config.PRICE_TOL_PCT)}. Services and non-stock items set to two-way by the buyer match PO and invoice within ${pc(X.config.TWO_WAY_TOL_PCT)}, never above the PO quantity, and need requester confirmation above ${eur(X.config.CONFIRM_LIMIT, 0)}. Stock is never two-way.`, "Invoices", "invoices"],
     ["doc", "Charges not on the PO", `Freight and surcharge lines that are not on the PO are accepted up to ${eur(X.config.UDC_LIMIT, 0)} per invoice and posted to freight inwards; above that the buyer must approve them.`, "Invoices", "invoices"],
     ["bank", "Verification of Payee", "Every new supplier account and urgent payment is checked with the payee's bank: the account holder's name must match the supplier. A close match is held for a callback; no match is rejected.", "Vendor master changes", "changes"],
+    ["doc", "Final invoice and closed POs", `A final invoice closes the PO and releases the rest of the commitment. ${S.rows.filter(r => isOpen(r) && r.findings.some(f => f.code === "PO_CLOSED")).length} open invoice bills a closed PO and is blocked for the buyer.`, "Purchase orders", "pos"],
+    ["users", "Supplier onboarding", `New suppliers need a valid EU VAT number on VIES and a bank letter on headed paper; suppliers dormant for ${X.config.DORMANT_MONTHS} months are blocked until re-verified.`, "Vendor master changes", "changes"],
+    ["clock", "Holiday cover", `Approval authority is delegated only for a fixed period, with the delegator's limits, and never to someone whose duties conflict. ${(S.data.delegations || []).filter(d => dlState(d) === "Active").length} active now.`, "Delegation of authority", "doa"],
+    ["bot", "Agent accuracy", `The agent's recommendation is compared with the final decision on every closed exception. ${pc(X.agentAccuracy(S.data).rate, 1)} agreement since September; every override has a written reason.`, "Agent accuracy", "accuracy"],
     ["euro", "Relevant Contracts Tax", "Construction work under a notified relevant contract is reverse charged for VAT, and each payment is made net of RCT at the rate on Revenue's deduction authorisation.", "Payment proposal", "proposal"],
     ["swap", "Duplicate detection", `Same number, reformatted number, same amount within ${X.config.DUP_WINDOW} days, and duplicate supplier records with the same VAT number. ${eurK(P.duplicates_stopped)} stopped.`, "Duplicates", "inbox", "code:DUPLICATE"],
     ["shield", "Sanctions screening", `Every supplier is screened against the watch list on each load. ${S.rows.filter(r => isOpen(r) && r.findings.some(f => f.code.startsWith("SANCTIONS"))).length} open potential matches block payment until compliance clears them.`, "Sanctions screening", "screening"],
@@ -1229,11 +1372,12 @@ function parseRows(S0, base) {
   const dt = v => typeof v === "number" && window.XLSX ? (() => { const d = XLSX.SSF.parse_date_code(v); return `${d.y}-${String(d.m).padStart(2, "0")}-${String(d.d).padStart(2, "0")}`; })() : s(v).slice(0, 10);
   const vendors = S0.Vendors ? S0.Vendors.map(r => ({ vendor_id: s(r.vendor_id), name: s(r.name), country: s(r.country), category: s(r.category), vat_number: s(r.vat_number), vat_treatment: s(r.vat_treatment) || "Domestic",
     bank_ref: s(r.bank_ref), bank_last_changed: dt(r.bank_last_changed) || "2024-01-01", bank_verified_by_callback: true, payment_terms: s(r.payment_terms) || "NET30", ...termsOf(r.payment_terms), receipt_type: s(r.receipt_type) || "Goods receipt",
-    contact_phone_on_file: s(r.contact_phone_on_file), status: "Active", created_on: "", currency: s(r.currency).toUpperCase() || "EUR", iban: s(r.iban).replace(/\s/g, "").toUpperCase() || null, bic: s(r.bic).toUpperCase() || null, email_domain: s(r.email_domain).toLowerCase() || null, ...(s(r.intercompany) ? { intercompany: s(r.intercompany) } : {}), ...(s(r.rct_contract) ? { rct: { contract_id: s(r.rct_contract), rate: n(r.rct_rate) || 0.35, notified_on: "", description: "" } } : {}), wht: r.wht_rate ? { type: "Royalties", rate: n(r.wht_rate), treaty_rate: 0, certificate: "Certificate of residence", certificate_expiry: dt(r.wht_certificate_expiry) } : null })) : base.vendors;
+    contact_phone_on_file: s(r.contact_phone_on_file), status: "Active", created_on: "", currency: s(r.currency).toUpperCase() || "EUR", iban: s(r.iban).replace(/\s/g, "").toUpperCase() || null, bic: s(r.bic).toUpperCase() || null, email_domain: s(r.email_domain).toLowerCase() || null, ...(s(r.intercompany) ? { intercompany: s(r.intercompany) } : {}), ...(s(r.rct_contract) ? { rct: { contract_id: s(r.rct_contract), rate: n(r.rct_rate) || 0.35, notified_on: "", description: "" } } : {}), ...(s(r.last_activity) ? { last_activity: dt(r.last_activity) } : {}), wht: r.wht_rate ? { type: "Royalties", rate: n(r.wht_rate), treaty_rate: 0, certificate: "Certificate of residence", certificate_expiry: dt(r.wht_certificate_expiry) } : null })) : base.vendors;
   const vids = new Set(vendors.map(v => v.vendor_id)), pm = {}, gm = {}, im = {};
   if (S0.PurchaseOrders) S0.PurchaseOrders.forEach(r => { const p = pm[s(r.po_number)] ||= { po_number: s(r.po_number), vendor_id: s(r.vendor_id), buyer: s(r.buyer), cost_centre: s(r.cost_centre), created: dt(r.created), currency: s(r.currency).toUpperCase() || "EUR", status: "Open", approved_by: "", lines: [], ...(s(r.requested_by) ? { requested_by: s(r.requested_by) } : {}) };
     p.lines.push({ line: n(r.line), sku: s(r.sku), description: s(r.description), qty: n(r.qty), unit_price: n(r.unit_price), item_category: s(r.item_category) || "Non-stock material",
-      match: ["2-way", "2way", "two-way"].includes(s(r.match).replace(/ /g, "").toLowerCase()) ? "2-way" : "3-way", ...(s(r.recurring) ? { recurring: s(r.recurring) } : {}) }); });
+      match: ["2-way", "2way", "two-way"].includes(s(r.match).replace(/ /g, "").toLowerCase()) ? "2-way" : "3-way", ...(s(r.recurring) ? { recurring: s(r.recurring) } : {}),
+      ...(s(r.account_assignment) ? { account_assignment: s(r.account_assignment), asset: s(r.asset) } : {}) }); });
   if (S0.Receipts) S0.Receipts.forEach(r => { const g = gm[s(r.grn_number)] ||= { grn_number: s(r.grn_number), type: s(r.type) || "Goods receipt", po_number: s(r.po_number), received_on: dt(r.received_on), received_by: s(r.received_by), lines: [] }; g.lines.push({ line: n(r.line), qty_received: n(r.qty_received) }); });
   const pos = S0.PurchaseOrders ? Object.values(pm) : base.purchase_orders, recs = S0.Receipts ? Object.values(gm) : base.goods_receipts;
   S0.Invoices.forEach((r, i) => { const id = s(r.invoice_id);
@@ -1247,14 +1391,17 @@ function parseRows(S0, base) {
       company_code: s(r.company_code) || base.company.entity, channel: s(r.channel) || null,
       capture: (() => { const c = Object.fromEntries(s(r.capture_confidence).split(";").filter(x => x.includes("=")).map(x => { const [k, v] = x.split("="); return [k.trim(), Number(v)]; })); return Object.keys(c).length ? c : null; })() };
     if (s(r.non_po_category) && !inv.non_po_category) Object.assign(inv, { non_po_category: s(r.non_po_category), cost_centre: s(r.cost_centre) || null,
-      nonpo_approvals: s(r.nonpo_approved_by) ? [{ by: s(r.nonpo_approved_by), role: s(r.nonpo_approver_role), on: dt(r.nonpo_approved_on) }] : [] });
+      nonpo_approvals: s(r.nonpo_approved_by) ? [{ by: s(r.nonpo_approved_by), role: s(r.nonpo_approver_role), on: dt(r.nonpo_approved_on), ...(s(r.nonpo_on_behalf_of) ? { on_behalf_of: s(r.nonpo_on_behalf_of) } : {}) }] : [] });
     inv.lines.push({ line: n(r.line), description: s(r.description), qty: n(r.qty), unit_price: n(r.unit_price) });
     if (s(r.service_period)) inv.service_period = s(r.service_period);
     if (s(r.relevant_contract)) inv.relevant_contract = s(r.relevant_contract);
+    if (["Y", "YES", "TRUE", "1"].includes(s(r.final_invoice).toUpperCase())) inv.final_invoice = true;
+    if (s(r.fx_rate)) inv.fx_doc = n(r.fx_rate);
+    if (s(r.paid_fx_rate)) inv.paid_fx_rate = n(r.paid_fx_rate);
     if (s(r.confirmed_by)) inv.delivery_confirmation = { by: s(r.confirmed_by), role: (base.people || {})[s(r.confirmed_by)] || "", on: dt(r.confirmed_on) }; });
   const rates = (base.fx_rates || {}).rates || {};
   for (const i of Object.values(im)) if (i.currency !== "EUR" && !(i.currency in rates)) err(`Invoice ${i.invoice_id}: no exchange rate for ${i.currency}.`);
-  const invoices = Object.values(im).map(i => { const net = Math.round(i.lines.reduce((t, l) => t + l.qty * l.unit_price, 0) * 100) / 100; const gross = Math.round((net + i.vat) * 100) / 100, fx_rate = i.currency === "EUR" ? 1 : rates[i.currency] || 1;
+  const invoices = Object.values(im).map(({ fx_doc, ...i }) => { const net = Math.round(i.lines.reduce((t, l) => t + l.qty * l.unit_price, 0) * 100) / 100; const gross = Math.round((net + i.vat) * 100) / 100, fx_rate = i.currency === "EUR" ? 1 : fx_doc || rates[i.currency] || 1;
     return { ...i, net, gross, fx_rate, gross_eur: Math.round(gross * fx_rate * 100) / 100, due_date: X.addDays(i.invoice_date, i.payment_terms_days) }; });
   if (!invoices.length) err("No invoices found.");
   if (/\d{4}-\d{2}-13\b/.test(JSON.stringify(invoices))) warn("Some dates fall on the 13th; they are processed as entered.");
@@ -1276,13 +1423,17 @@ function parseRows(S0, base) {
     goods_returns: S0.GoodsReturns ? S0.GoodsReturns.map(r => ({ return_id: s(r.return_id), vendor_id: s(r.vendor_id), po_number: s(r.po_number), grn_number: s(r.grn_number), line: n(r.line), description: s(r.description), qty: n(r.qty), returned_on: dt(r.returned_on), reason: s(r.reason), returned_by: s(r.returned_by) })) : S0.Vendors ? [] : structuredClone(base.goods_returns || []),
     vendor_changes: S0.VendorChanges ? S0.VendorChanges.map(r => ({ change_id: s(r.change_id), vendor_id: s(r.vendor_id), field: s(r.field), old_value: s(r.old_value), new_value: s(r.new_value), source: s(r.source), requested_by: s(r.requested_by), requested_on: dt(r.requested_on),
       callback: s(r.callback_by) ? { done: true, by: s(r.callback_by), on: dt(r.callback_on), number_called: s(r.number_called), confirmed: ["Y", "YES", "TRUE", "1"].includes(s(r.callback_confirmed).toUpperCase()) } : null, approved_by: s(r.approved_by) || null, approved_on: dt(r.approved_on) || null, status: s(r.status) || "Awaiting approval",
-      ...(s(r.new_iban) ? { new_iban: s(r.new_iban).replace(/\s/g, "").toUpperCase(), new_bic: s(r.new_bic).toUpperCase() || null } : {}), vop: vopOf(r) })) : S0.Vendors ? [] : base.vendor_changes } };
+      ...(s(r.new_iban) ? { new_iban: s(r.new_iban).replace(/\s/g, "").toUpperCase(), new_bic: s(r.new_bic).toUpperCase() || null } : {}), vop: vopOf(r),
+      ...(s(r.vies_result) ? { vies: { result: s(r.vies_result), checked_on: dt(r.vies_on), name_returned: null } } : {}),
+      ...(s(r.bank_letter_on) ? { bank_letter: { on_file: true, document: "Bank letter on supplier headed paper", received_on: dt(r.bank_letter_on) } } : {}) })) : S0.Vendors ? [] : base.vendor_changes,
+    delegations: S0.Delegations ? S0.Delegations.map(r => ({ delegation_id: s(r.delegation_id), from: s(r.from), from_role: s(r.from_role), to: s(r.to), start: dt(r.start), end: dt(r.end), reason: s(r.reason),
+      created_by: s(r.created_by), created_on: dt(r.created_on), status: s(r.status) || "Active" })) : S0.Vendors ? [] : structuredClone(base.delegations || []), decision_history: base.decision_history || [] } };
 }
 function parseWorkbook(wb) {
   const sheet = n => wb.Sheets[n] ? XLSX.utils.sheet_to_json(wb.Sheets[n], { defval: "", raw: true }) : null;
   if (!wb.Sheets.Invoices) return { msgs: [["err", "This file is not a filled AP Control Centre template: the Invoices sheet is missing. Download the template above, fill it in and upload it again."]] };
   const S0 = {}, msgs = [];
-  for (const name of ["Vendors", "PurchaseOrders", "Receipts", "Invoices", "CreditNotes", "VendorChanges", "BankReturns", "PaymentRequests", "SupplierQueries", "SupplierStatements", "Prepayments"]) { const rows = sheet(name); if (!rows) continue; const miss = (REQ[name] || []).filter(c => rows.length && !(c in rows[0])); if (miss.length) msgs.push(["err", `Sheet "${name}" is missing columns: ${miss.join(", ")}.`]); S0[name] = rows; }
+  for (const name of ["Vendors", "PurchaseOrders", "Receipts", "Invoices", "CreditNotes", "VendorChanges", "BankReturns", "PaymentRequests", "SupplierQueries", "SupplierStatements", "Prepayments", "Delegations"]) { const rows = sheet(name); if (!rows) continue; const miss = (REQ[name] || []).filter(c => rows.length && !(c in rows[0])); if (miss.length) msgs.push(["err", `Sheet "${name}" is missing columns: ${miss.join(", ")}.`]); S0[name] = rows; }
   if (msgs.length) return { msgs };
   if (S0.Vendors && (!S0.PurchaseOrders || !S0.Receipts)) return { msgs: [["err", "A workbook with its own Vendors sheet must also include PurchaseOrders and Receipts."]] };
   return parseRows(S0, window.AP_SAMPLE);
@@ -1315,6 +1466,8 @@ function approve(id, quiet) {
   const r = S.byId[id], g = gate(r);
   if (!g.ok) { if (g.sod) { S.blocked++; log("Guardrail", id, "Approval blocked", `${me()} ${r.kind === "invoice" ? "processed this invoice" : "requested this change"}; segregation of duties`); } if (!quiet) toast(g.msg?.[1] || "This item cannot be approved."); renderAll(); return false; }
   r.wf.approvals.push(me());
+  const cov = coverFor({ invoice: "approve_invoice", vendor_change: "approve_vendor", payment_request: "approve_run", supplier_query: "reply" }[r.kind]);
+  if (cov) log(me(), id, "Approved on behalf", `${me()} approved on behalf of ${cov.from} (${cov.from_role.toLowerCase()}) under holiday cover ${cov.delegation_id}, ${fd(cov.start)} to ${fd(cov.end)}`);
   if (r.wf.approvals.length >= needOf(r)) {
     r.wf.state = "done"; r.wf.decision = r.wf.override?.to || r.agent.recommendation;
     const eff = r.kind === "invoice" ? X.effect(r, r.wf.decision) : "";
@@ -1442,7 +1595,8 @@ function renderDrawer() {
 }
 function closeDrawer() { S.drawer = null; renderDrawer(); }
 const VIEW = { home: renderHome, inbox: renderInbox, invoices: renderInvoices, suppliers: renderSuppliers, changes: renderChanges, credits: renderCredits, returns: renderReturns, proposal: renderProposal, urgent: renderUrgent, queries: renderQueries, statements: renderStatements, grir: renderGrir, practices: renderPractices, intake: renderIntake, ic: renderIc, early: renderEarly, recovery: renderRecovery, kpis: renderKpis, screening: renderScreening, runs: renderRuns, paycal: renderPaycal,
-  report: renderReport, evidence: renderEvidence, agent: renderAgent, audit: renderAudit, period: renderPeriod, roles: renderRoles, integrations: renderIntegrations, controls: renderControls, doa: renderDoa, settings: renderSettings };
+  report: renderReport, evidence: renderEvidence, agent: renderAgent, audit: renderAudit, period: renderPeriod, roles: renderRoles, integrations: renderIntegrations, controls: renderControls, doa: renderDoa, settings: renderSettings,
+  pos: renderPos, debits: renderDebits, fxreal: renderFxreal, accuracy: renderAccuracy };
 /* scroll areas with nothing focusable inside get a tab stop so keyboard users can scroll them (WCAG 2.1.1) */
 function scrollStops() {
   $$(".view:not([hidden]), .op-body, #term, .tbl-wrap, .wl-items").forEach(el => {
@@ -1562,6 +1716,10 @@ document.addEventListener("click", e => {
   else if (act === "dn-save") saveDebit(id);
   else if (act === "bank-ack") bankAck();
   else if (act === "run-sel") { S.runSel = S.runSel === id ? null : id || null; if (S.view !== "runs") go("runs"); else renderRuns(); }
+  else if (act === "add-delegation") delegationModal();
+  else if (act === "dl-save") saveDelegation();
+  else if (act === "dl-revoke") revokeDelegation(id);
+  else if (act === "copy-text") { navigator.clipboard?.writeText(el.dataset.t).catch(() => {}); toast("Copied"); }
   else if (act === "more") { S.f[el.dataset.k] = (S.f[el.dataset.k] || 50) + 50; VIEW[S.view](); }
   else if (act === "cal-month") { const n = +el.dataset.n, b = S.data.company.period; S.calMonth = n ? ymAdd(S.calMonth || b, n) : b; renderPaycal(); $(`.mswitch [data-n='${n || 0}']`)?.focus(); }
   else if (act === "lock") { if (can("lock") && !locked()) lockModal(); }

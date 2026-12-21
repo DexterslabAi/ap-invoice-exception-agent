@@ -45,7 +45,10 @@ Most accounts payable effort goes into the minority of invoices that fail matchi
 | **Relevant Contracts Tax** | Construction work under a contract notified to Revenue is reverse charged for VAT (the supplier charges none), and each payment is made net of RCT at the rate on Revenue's deduction authorisation (0%, 20% or 35%), paid to Revenue on the supplier's behalf | Stage 2 of a hopper line installation paid net of EUR 3,720 RCT; a welding contractor charging 13.5% VAT on relevant contract work |
 | **Charges not on the PO** | Freight, fuel surcharges and other charges not on the PO are accepted up to the unplanned delivery cost limit (EUR 50 per invoice, set in Settings) and posted to freight inwards; above it they are blocked for the buyer | A EUR 35 delivery charge accepted; a EUR 185 fuel and energy surcharge held for the buyer |
 | **Verification of Payee** | Every new supplier bank account and urgent payment is checked with the payee's bank under the EU Instant Payments Regulation: the account holder's name must match the supplier. A close match is held for a callback; no match is rejected | A bank change where the bank holds the account under a slightly different trading name; an urgent payment to an account held by a different company |
-| **Posting preview** | Each invoice shows the journal AP will post: GR/IR at PO price with purchase price variance, expense account by supplier category, freight inwards, input VAT or reverse charge self-accounting, and the creditor. Every journal balances | A reverse charge construction invoice with 13.5% VAT self-accounted on both sides |
+| **Final invoices and closed POs** | A final invoice closes the PO and releases the rest of the commitment; any later invoice against a closed PO is blocked for the buyer. The Purchase orders screen shows ordered, invoiced and open value per PO | A fourth inspection visit billed after the final invoice closed a four-visit order |
+| **Supplier onboarding** | New suppliers need an EU VAT number that is valid on VIES and a bank letter on headed paper; bank changes need the bank letter too. Suppliers with no activity for 18 months (set in Settings) are blocked until their bank details, VAT number and screening are re-verified | A German supplier whose VAT number fails VIES; a bank change by email with no bank letter; a stainless steel supplier reactivated after 18 months |
+| **Holiday cover** | Approval authority is delegated for a fixed period of up to 30 days, with the delegator's limits, logged on every approval as on behalf of the delegator. Cover cannot go to someone whose duties conflict (for example, a treasury releaser covering a run approver) | Legal fees approved by the AP manager on behalf of the financial controller during her leave pass; the same delegate's approval a week before the cover started does not |
+| **Posting preview** | Each invoice shows the journal AP will post: GR/IR at PO price with purchase price variance, expense account by supplier category, freight inwards, input VAT or reverse charge self-accounting, and the creditor. Every journal balances. Capital lines post to assets under construction against the asset number on the PO, not to an expense account | A hopper line stage payment posted to asset AUC-26004, with 13.5% VAT self-accounted on both sides |
 | **Vendor master changes** | Approver is not the requester, request from a verified channel, callback to the number held on file, no existing supplier with the same VAT number, supplier screened against the watch list | A bank change by email with no callback; a terms change approved by the person who requested it |
 | **Sanctions screening** | Every supplier name compared with a watch list after legal forms (Ltd, LLC, UAB) are removed; 80% similarity or more is a potential match and blocks payment | A freight forwarder set up in November without screening, 86% similar to a watch list entry (the list is fictional) |
 | **Bank returns** | pain.002 acknowledgement and camt.054 settlement for every payment file; a returned payment blocks the invoice until it is reissued to a verified account | A payment returned with reason AC04 (account closed) while the supplier's new account is awaiting approval |
@@ -94,11 +97,13 @@ The application is built as a working tool rather than a dashboard. It follows f
 | **Home** | Home | Payables position: open and overdue payables, days payable outstanding (DPO), first-pass match rate, open exceptions, the payment run, cash requirement by payment run, ageing, exceptions by type, savings (duplicates stopped, overcharges held, discounts captured and at risk) and the items that need attention. A **Run agent** button on every screen replays the agent. |
 | **My work** | My work | The exception queue, prioritised by severity and value. Each item opens an object page with the agent's recommendation, control results, the two-way or three-way match (PO, receipt or requester confirmation, invoice and line comparison), the draft message, the agent's steps, related items, comments and history. |
 | | Supplier queries | The AP mailbox: every supplier query with its category, sender check, two working day reply target and the agent's recommendation. Each opens with the message, the ledger lookup and the draft reply. |
-| **Payables** | Invoices | Every invoice with payment status (scheduled, in run, paid, payment block with the reason) and control results. |
-| | Suppliers | The vendor master with terms, VAT treatment, masked bank account, last bank change, open balance and risk. |
+| **Payables** | Invoices | Every invoice with its lifecycle stage (received, parked, posted, blocked, approved, in run, paid), payment status and control results. |
+| | Purchase orders | Ordered, invoiced and open value per PO, the final invoice that closed it, invoices received after close and the asset on capital orders. |
+| | Suppliers | The vendor master with terms, VAT treatment, masked bank account, last bank change, last activity (dormant suppliers flagged), open balance and risk. |
 | | Vendor master changes | Bank, terms, address and new supplier requests with channel, callback and approver. |
 | | Sanctions screening | Every supplier with its closest watch list entry, similarity score and result. |
 | | Credit notes | Credit and debit notes, the invoice line each is matched to, and whether they are applied in the run. |
+| | Debit balances | Suppliers whose open credits exceed their open invoices, with a refund request drafted for review. |
 | | Returns and debit notes | Goods returned to suppliers after receipt, their value at PO price, the invoice that still bills them, and the debit note AP raises to clear the quantity block. |
 | | Statement reconciliation | Supplier statements of account matched to the ledger: invoices we never received, items missing from the statement, amount differences and credit notes. |
 | | Invoice intake | Invoices by channel (PEPPOL, email PDF, paper scan) with the touchless rate and OCR confidence, and the open invoices with the weakest captured fields. |
@@ -112,14 +117,16 @@ The application is built as a working tool rather than a dashboard. It follows f
 | | Payment calendar | Weekly runs and AP close milestones, moved before Irish public holidays. |
 | **Reports** | AP report | RAG-rated headline figures, a written AP manager briefing, ageing by supplier and open items by owner. |
 | | Payment practices | Average days to pay, the share paid within 30 and 60 days, invoices paid late, and the statutory interest and fixed compensation under the EU Late Payment Directive. |
+| | Realised FX | Exchange gains and losses on paid GBP and USD invoices (rate at posting against rate at payment) and the settlement journal. |
 | | Team KPIs | Touchless rate, exception ageing against a 5 working day service level, escalated items and volume per processor. |
 | | Audit evidence pack | One Excel workbook for audit (decisions, control results, payment run, vendor changes, settings and the full log) with a SHA-256 fingerprint of the audit log. |
 | | Agent activity | A replay of the agent reviewing every flagged item, tool call by tool call. |
+| | Agent accuracy | The agent's recommendation against the final human decision on closed exceptions: agreement rate by type and month, and every override with its reason. |
 | | Audit log | Every rule result, lookup, recommendation and human decision, with CSV export. |
 | **Admin** | Period close | AP close checks, then close and reopen with a written reason. |
 | | Users and roles | Users, a permissions matrix and the segregation of duties rules. |
 | | Integrations | ERP extract, invoice capture, bank payment files (ISO 20022 pain.001 and camt.054), vendor portal, identity provider and Claude API. Simulated in the demo. |
-| | Delegation of authority | Approval limits for invoices without a PO, the result for each one, and the exchange rates used for foreign currency invoices. |
+| | Delegation of authority | Approval limits for invoices without a PO, holiday cover (add, revoke, with segregation of duties checks), the result for each invoice, and the exchange rates used for foreign currency invoices. |
 | | Controls | The guardrails that govern the agent, with live evidence and a test for the prompt-injection filter. |
 | | Settings | Control parameters and Excel or CSV upload. |
 
@@ -250,7 +257,7 @@ To use your own data, fill in `docs/ap-data-template.xlsx` (sheets Vendors, Purc
 
 ## Tests and quality gates
 
-`pytest -q` runs 95 tests:
+`pytest -q` runs 105 tests:
 
 - **Engine:** every planted scenario is caught exactly once, clean invoices pass every check, invoice totals agree with their lines, the payment proposal never pays a blocked invoice, a rejected duplicate leaves the run, withholding tax is deducted on release, and no date falls on the 13th.
 - **Agent:** complete recommendations for every exception, no release on bank, duplicate or injection findings, duplicates routed for human review, dual approval above the limit, the callback number comes from the supplier master, and the tools are read only.
@@ -259,9 +266,10 @@ To use your own data, fill in `docs/ap-data-template.xlsx` (sheets Vendors, Purc
 - **Payment execution and period end:** payment method and house bank by currency and urgency, a voided payment reissued in the run, a down payment cleared against the final invoice, remittance advice content, late payment interest and compensation, KPI ageing, and a balanced GR/IR accrual journal.
 - **Capture, intercompany and cash:** a low-confidence OCR capture is blocked, PEPPOL invoices need no capture check, intercompany invoices are netted and never paid in the supplier run, early payment offers apply only to clean invoices and reduce the payment, a duplicate paid twice is found and offset, and a changed payment file no longer matches.
 - **Tax, postings and payee checks:** an RCT stage payment is paid net of RCT with the deduction on the remittance, VAT charged on RCT work is returned, every invoice posting balances with reverse charge VAT self-accounted, small charges not on the PO are accepted and larger ones blocked, and Verification of Payee holds a close match and blocks no match.
+- **Lifecycle, POs, onboarding, cover, FX and accuracy:** an invoice after a final invoice is blocked as PO closed, a supplier with no activity for 18 months is blocked, a failed VIES check and a missing bank letter are returned to vendor master, an approval on behalf of a holder counts only inside a delegation on file, a debit balance gets a refund draft, realised FX gain or loss posts to the right accounts, capex lines post to assets under construction, and the agent accuracy figures agree with the decision history.
 - **Excel:** the template round trip gives the same exceptions, and exports neutralise formula injection.
 - **Browser and Python match:** the browser engine and the Python engine produce identical findings, agent output, payment proposal (including an edited proposal) and position.
-- **Browser end to end:** 29 checks in headless Chromium cover Home, every screen on desktop and phone with no sideways scroll, no text overflowing its box and no menu tab hidden under the search button at eight screen widths from 360 to 1440 px, phone links to items, the work queue, object page sections, segregation of duties, a duplicate reviewed and rejected, a false positive released by override, no release on a bank mismatch, dual approval, the payment run from proposal to release and bank acknowledgement, holding an invoice and blocking a supplier with approvals cleared, an urgent payment through two approvals and treasury release, an impersonation request rejected, screening and returned payments kept out of the run, the audit log and evidence pack, the command palette, list paging with full CSV export, non-PO approval limits, foreign currency and IBAN validation, the supplier query desk, a payment voided and reissued with remittance advices, the statement, GR/IR, payment practices and KPI screens, an OCR capture check and intercompany netting, early payment and duplicate offsets in a run whose changed payment file is blocked at release, delivery confirmed by the requester only, cumulative receipts with a goods return cleared by a debit note, and a balanced posting preview, Verification of Payee evidence and RCT withheld in the run.
+- **Browser end to end:** 31 checks in headless Chromium cover Home, every screen on desktop and phone with no sideways scroll, no text overflowing its box and no menu tab hidden under the search button at eight screen widths from 360 to 1440 px, phone links to items, the work queue, object page sections, segregation of duties, a duplicate reviewed and rejected, a false positive released by override, no release on a bank mismatch, dual approval, the payment run from proposal to release and bank acknowledgement, holding an invoice and blocking a supplier with approvals cleared, an urgent payment through two approvals and treasury release, an impersonation request rejected, screening and returned payments kept out of the run, the audit log and evidence pack, the command palette, list paging with full CSV export, non-PO approval limits, foreign currency and IBAN validation, the supplier query desk, a payment voided and reissued with remittance advices, the statement, GR/IR, payment practices and KPI screens, an OCR capture check and intercompany netting, early payment and duplicate offsets in a run whose changed payment file is blocked at release, delivery confirmed by the requester only, cumulative receipts with a goods return cleared by a debit note, and a balanced posting preview, Verification of Payee evidence and RCT withheld in the run, holiday cover granting and limiting approval rights, and the PO consumption, lifecycle, debit balance, realised FX and agent accuracy screens.
 - **Accessibility:** axe-core scans every screen, the item drawer and a dialog on desktop and phone against WCAG 2.2 level AA. Any violation fails the build.
 
 Every push and pull request runs two GitHub Actions workflows:
@@ -277,7 +285,7 @@ Run them locally with `npm ci`, then `npx eslint .`, `ruff check src tests`, `no
 
 ## Test data
 
-The demo uses synthetic data for a fictional Irish food manufacturer, **Harbourline Foods Ltd** (IE01), in EUR. The position is shown on payment day, Thursday 26 November 2026, 10:00. The data set holds 15 supplier records, 282 invoices received since 1 September (114 open), 8 released weekly payment runs, 3 credit notes, 7 vendor master changes, 2 urgent payment requests and a fictional 7-entry watch list, with planted scenarios including:
+The demo uses synthetic data for a fictional Irish food manufacturer, **Harbourline Foods Ltd** (IE01), in EUR. The position is shown on payment day, Thursday 26 November 2026, 10:00. The data set holds 23 supplier records, 305 purchase orders, 319 invoices received since 1 September (139 open), 8 released weekly payment runs, 6 credit and debit notes, 10 vendor master changes, 2 urgent payment requests, 11 supplier queries, 156 closed exception decisions and a fictional 7-entry watch list, with planted scenarios including:
 
 - an invoice asking for payment to a bank account that is not on the supplier master, and a matching bank change requested by email with no callback
 - an exact duplicate of a paid invoice, a duplicate with a reformatted number, and a duplicate billed through a second supplier record with the same VAT number
@@ -287,6 +295,7 @@ The demo uses synthetic data for a fictional Irish food manufacturer, **Harbourl
 - an expired withholding tax certificate on a US royalty invoice
 - a first payment to a recently changed bank account inside the cooling-off period
 - invoice text that tries to instruct the AI, and a terms change approved by its own requester
+- Relevant Contracts Tax on a construction stage payment, a charge not on the PO, a bank change with a Verification of Payee close match, a PO closed by a final invoice and billed again, a dormant supplier, a new supplier failing VIES, holiday cover, a supplier in debit and realised exchange differences on GBP and USD payments
 - a payment returned by the bank (AC04, account closed), a supplier that is a close match to a watch list entry, a genuine urgent payment request and an impersonation request from a lookalike email domain
 
 No client, employer or personal data is used.
@@ -319,7 +328,19 @@ docs/
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md). Current version: **3.7.0**.
+See [CHANGELOG.md](CHANGELOG.md). Current version: **3.9.0**.
+
+## E-invoicing readiness
+
+Mandatory e-invoicing is coming to Irish payables. Revenue's VAT modernisation timeline ([Revenue](https://www.revenue.ie/en/vat/vida-vat-modernisation/vat-modernisation-timeline.aspx)):
+
+| Phase | From | Who |
+|---|---|---|
+| 1 | November 2028 | Large corporates: structured e-invoices and real-time reporting for domestic B2B |
+| 2 | November 2029 | Businesses trading cross-border in the EU, for domestic B2B |
+| 3 | July 2030 | Everyone: EU VAT in the Digital Age (ViDA) e-invoicing and digital reporting for intra-EU B2B |
+
+Every phase requires businesses to receive and process e-invoices from suppliers who must issue them. AP Control Centre already reads PEPPOL BIS Billing 3.0 invoices field by field, with no OCR risk, and shows the touchless rate by channel on the Invoice intake screen. The next steps for a production roll-out are an EN 16931 validation report on each structured invoice, matching on the PEPPOL invoice line rather than on keyed values, and moving paper and PDF suppliers onto PEPPOL before Phase 1.
 
 ## Roadmap
 

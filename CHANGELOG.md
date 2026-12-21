@@ -1,5 +1,19 @@
 # Changelog
 
+## 3.9.0 (21 December 2026)
+
+Good-to-have features from the senior AP review.
+- **Invoice lifecycle:** every invoice shows its stage (Received, Parked, Blocked, Approved, Posted, In run, Paid, Rejected) as a column and filter on the Invoices list and as a step tracker on the object page.
+- **PO consumption and final invoice:** a Purchase orders screen shows ordered, received and invoiced value per PO. An invoice flagged as final closes the PO; a later invoice is blocked as PO closed for the buyer.
+- **Supplier onboarding:** new EU suppliers need a valid VAT number on VIES, and new or changed bank details need a bank letter on supplier headed paper. A supplier with no activity for 18 months (set in Settings) is blocked as dormant until re-verified.
+- **Holiday cover:** approvers can delegate approval rights for a date range. Approvals on behalf of a holder count only inside a delegation on file; the delegate cannot approve their own work, and conflicting delegations are blocked.
+- **Debit balances:** suppliers in debit are listed with a refund request draft ready to copy.
+- **Realised FX:** GBP and USD invoices paid at a different rate from posting show the realised gain or loss and its journal.
+- **Capex:** PO lines with asset account assignment post to assets under construction with the asset number.
+- **Agent accuracy:** agreement between the agent's recommendation and the final human decision, by exception type and by month, with every override listed.
+- README: e-invoicing readiness note (Irish VAT modernisation phases from November 2028).
+- Tests: 105 Python tests and 31 browser end-to-end checks.
+
 ## 3.8.0 (21 December 2026)
 
 Must-have controls from the senior AP review.

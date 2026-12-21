@@ -33,7 +33,7 @@ const checks = {
     assert.match(await page.locator(".view[data-view=home] h1").innerText(), /Good morning, Rahul/);
     assert.match(await page.locator("#role").innerText(), /AP manager/);
     assert.strictEqual(await page.locator(".home-k .kpi").count(), 6);
-    assert.match(await page.locator(".home-k .kpi").first().innerText(), /€713\.0k/);
+    assert.match(await page.locator(".home-k .kpi").first().innerText(), /€787\.6k/);
     assert.match(await page.locator("#ctx").innerText(), /PR-261126|Payment run/);
     assert.match(await page.locator(".view[data-view=home]").innerText(), /Exceptions by type/);
     assert.deepStrictEqual(errors, []);
@@ -93,7 +93,7 @@ const checks = {
 
   async "My work lists every exception, most severe first"(b) {
     const { page, errors } = await open(b, DESK, "inbox");
-    assert.strictEqual(await page.locator(".wi").count(), 51);
+    assert.strictEqual(await page.locator(".wi").count(), 55);
     assert.match(await page.locator(".wi").first().innerText(), /PRQ-502[\s\S]*Critical/);
     assert.match(await page.locator(".wi").nth(1).innerText(), /Bank details mismatch[\s\S]*INV-4269/);
     assert.ok(!(await page.locator(".view[data-view=inbox]").innerText()).includes("Bank details changed"));
@@ -121,7 +121,7 @@ const checks = {
     assert.ok(await page.locator(".mflow .mnode.bad").count() >= 1);
     await go(page, "invoices");
     await page.selectOption(".view[data-view=invoices] select[data-f=im]", "2-way");
-    assert.strictEqual(await page.locator(".view[data-view=invoices] tbody tr:not(.more)").count(), 13);
+    assert.strictEqual(await page.locator(".view[data-view=invoices] tbody tr:not(.more)").count(), 17);
     assert.deepStrictEqual(errors, []);
   },
 
@@ -478,6 +478,42 @@ const checks = {
     assert.deepStrictEqual(errors, []);
   },
 
+  async "holiday cover: conflicts are blocked, a delegate approves on behalf, and revoking it re-runs the controls"(b) {
+    const { page, errors } = await open(b, DESK, "doa", "NW");
+    await page.locator("[data-act=add-delegation]").click();
+    await page.selectOption("#dl-to", "DK");
+    await page.locator("[data-act=dl-save]").click();
+    assert.match(await page.locator("#dl-msg").innerText(), /approve and release/);
+    await page.selectOption("#dl-to", "DR");
+    await page.locator("[data-act=dl-save]").click();
+    await page.waitForTimeout(200);
+    assert.match(await page.locator(".view[data-view=doa]").innerText(), /Niamh Walsh[\s\S]*Declan Ryan[\s\S]*Active/);
+    await as(page, "DR");
+    await reopen(page, "INV-4307");
+    await page.locator(".view[data-view=inbox] .op-head button[data-act=approve]").click();
+    assert.ok(await page.evaluate(() => APApp.state().audit.some(a => a.event === "Approved on behalf" && a.actor === "Declan Ryan")), "the approval is logged on behalf of the delegator");
+    await as(page, "RK");
+    await go(page, "doa");
+    await page.locator("[data-act=dl-revoke][data-id=DEL-0011]").click();
+    await page.waitForTimeout(200);
+    assert.ok(await page.evaluate(() => APApp.state().byId["INV-4314"].findings.some(f => f.code === "DOA_LIMIT")), "revoking the cover removes the delegated approval");
+    assert.deepStrictEqual(errors, []);
+  },
+
+  async "PO consumption, lifecycle, debit balances, realised FX and agent accuracy render with figures"(b) {
+    const { page, errors } = await open(b, DESK, "inbox/INV-4312");
+    assert.match(await page.locator(".op-body").innerText(), /Invoice lifecycle[\s\S]*Blocked/);
+    await go(page, "pos");
+    assert.match(await page.locator(".view[data-view=pos]").innerText(), /closed by a final invoice/);
+    await go(page, "debits");
+    assert.match(await page.locator(".view[data-view=debits]").innerText(), /Shannon Energy Supply[\s\S]*€775\.26/);
+    await go(page, "fxreal");
+    assert.match(await page.locator(".view[data-view=fxreal]").innerText(), /790100 Realised exchange gain/);
+    await go(page, "accuracy");
+    assert.match(await page.locator(".view[data-view=accuracy]").innerText(), /93\.0%[\s\S]*145 of 156 decisions/);
+    assert.deepStrictEqual(errors, []);
+  },
+
   async "the command palette finds an invoice"(b) {
     const { page } = await open(b, DESK);
     await page.keyboard.press("Control+k");
@@ -495,7 +531,7 @@ const checks = {
     assert.strictEqual(await page.locator(".view[data-view=invoices] tbody tr:not(.more)").count(), 100);
     const [dl] = await Promise.all([page.waitForEvent("download"), page.locator(".view[data-view=invoices] [data-act=export-csv]").click()]);
     const text = require("fs").readFileSync(await dl.path(), "utf8");
-    assert.strictEqual(text.trim().split("\n").length, 311);
+    assert.strictEqual(text.trim().split("\n").length, 320);
   },
 };
 

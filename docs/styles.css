@@ -580,6 +580,12 @@ div.act.g { border-left-color: var(--green); background: #FAFDFB }
 .steps .sd { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; background: var(--panel); color: #fff }
 .steps li.done { border-color: var(--green); background: var(--green-soft) }
 .steps li.done .sd { background: var(--green); border-color: var(--green) }
+.steps li.cur { border-color: var(--blue); background: var(--blue-soft, #eaf1fb) }
+.steps li.cur .sd { background: var(--blue); border-color: var(--blue) }
+.steps.lc { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; padding: 12px 14px }
+.steps.lc li { padding: 6px 8px; font-size: 12.5px; grid-template-columns: 20px minmax(0, 1fr) }
+.steps.lc .sd { width: 18px; height: 18px }
+.steps li.skip { opacity: .55; border-style: dashed }
 .steps.sm { padding: 10px 14px; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px }
 .steps.sm li { padding: 6px 8px; font-size: 12.5px }
 .runsum { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 12px 14px 0 }
@@ -622,6 +628,7 @@ button.cev:hover { outline: 1px solid var(--blue) }
   .mlink::before { left: 50%; right: auto; top: 2px; bottom: 2px; border-top: 0; border-left: 2px solid var(--green) }
   .mlink.bad::before { border-top: 0; border-left: 2px dashed var(--red) }
   .steps { grid-template-columns: minmax(0, 1fr) }
+  .steps.lc { grid-template-columns: repeat(2, minmax(0, 1fr)) }
   .steps.sm { grid-template-columns: repeat(3, minmax(0, 1fr)) }
   .quick.in, .savs { grid-template-columns: minmax(0, 1fr) }
   .mcal { display: none }
@@ -680,3 +687,5 @@ tr.more td { text-align: center; padding: 10px }
 }
 @media (min-width: 761px) and (max-width: 1180px) { .cmdk { flex: none; width: 36px; margin-left: auto } .who select { max-width: none } }
 @media (max-width: 1366px) { .ctx .src { display: none } }
+@media (max-width: 1280px) { .steps.lc { grid-template-columns: repeat(4, minmax(0, 1fr)) } }
+@media (max-width: 600px) { .steps.lc { grid-template-columns: repeat(2, minmax(0, 1fr)) } }

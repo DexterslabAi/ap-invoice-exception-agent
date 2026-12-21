@@ -26,6 +26,7 @@ DEFAULTS = {
     "CAPTURE_MIN": 0.85,        # OCR field confidence below this needs a person to check the invoice image
     "EARLY_PAY_APR": 0.08,      # annual rate offered to suppliers for paying early (dynamic discounting)
     "UDC_LIMIT": 50.0,          # unplanned delivery costs (lines not on the PO) accepted up to this net value per invoice, EUR
+    "DORMANT_MONTHS": 18,       # suppliers with no activity for this many months are blocked until re-verified
 }
 IE_VAT_RATES = (0.0, 0.09, 0.135, 0.23)
 RANK = {"critical": 4, "high": 3, "medium": 2, "low": 1}
@@ -43,12 +44,14 @@ CHECK_LABELS = {
         "CURRENCY_CHECK": "Currency matches the PO and supplier master", "DOA_CHECK": "Non-PO spend approved within delegated authority",
         "CAPTURE_CHECK": "Captured fields above the confidence threshold", "IC_CHECK": "Intercompany invoice agrees with the partner's receivable",
         "UDC_CHECK": "Charges not on the PO within the unplanned delivery cost limit", "RCT_CHECK": "Relevant Contracts Tax treatment correct",
+        "PO_OPEN_CHECK": "PO open for invoicing (no final invoice received)", "DORMANT_CHECK": "Supplier active within the dormancy period",
     },
     "vendor_change": {
         "MAKER_CHECKER": "Approver is not the requester", "CHANNEL_CHECK": "Request from a verified channel",
         "CALLBACK_CHECK": "Callback on the number held on file", "DUP_VENDOR_CHECK": "No existing supplier with the same VAT number",
         "SANCTIONS_CHECK": "Supplier screened against the watch list", "IBAN_CHECK": "IBAN format and check digits valid",
         "BIC_CHECK": "BIC valid for the IBAN country", "VOP_CHECK": "Verification of Payee: account name matches the supplier",
+        "VIES_CHECK": "EU VAT number valid on VIES", "BANK_LETTER_CHECK": "Bank letter on supplier headed paper on file",
     },
     "payment_request": {
         "SENDER_CHECK": "Request from the company email domain", "BANK_CHECK": "Bank details match the supplier master",
@@ -75,6 +78,7 @@ FINDING_LABELS = {
     "TWO_WAY_PRICE": "Two-way price variance", "PO_QTY_EXCEEDED": "Billed above PO quantity", "NO_CONFIRMATION": "Delivery not confirmed",
     "MATCH_SETUP": "Stock item set to two-way", "UNPLANNED_COST": "Charge not on the PO", "RCT_VAT": "VAT charged under RCT",
     "VOP_NO_MATCH": "Payee name does not match", "VOP_CLOSE": "Payee name is a close match",
+    "PO_CLOSED": "PO closed by final invoice", "DORMANT_SUPPLIER": "Dormant supplier", "VIES_INVALID": "VAT number not valid on VIES", "NO_BANK_LETTER": "No bank letter on file",
     "SELF_APPROVED": "Self-approved change", "UNVERIFIED_SOURCE": "Unverified request channel", "CALLBACK_MISSING": "No callback verification",
     "DUPLICATE_VENDOR": "Duplicate supplier record", "PENDING_APPROVAL": "Change awaiting approval",
 }
@@ -89,6 +93,7 @@ BLOCK_REASONS = {
     "LOW_CAPTURE": "Payment block: capture check", "IC_MISMATCH": "Payment block: intercompany difference",
     "TWO_WAY_PRICE": "Price block", "PO_QTY_EXCEEDED": "Quantity block", "NO_CONFIRMATION": "Payment block: awaiting confirmation",
     "MATCH_SETUP": "Payment block: PO set-up", "UNPLANNED_COST": "Price block", "RCT_VAT": "Payment block: VAT",
+    "PO_CLOSED": "Payment block: PO closed", "DORMANT_SUPPLIER": "Payment block: dormant supplier",
 }
 RECOMMENDATION = {
     "BANK_MISMATCH": "Keep blocked, verify by callback", "BANK_COOLING": "Hold until cooling-off ends", "PROMPT_INJECTION": "Hold for security review",
@@ -105,10 +110,11 @@ RECOMMENDATION = {
     "TWO_WAY_PRICE": "Request credit note", "PO_QTY_EXCEEDED": "Hold for PO amendment", "NO_CONFIRMATION": "Await requester confirmation",
     "MATCH_SETUP": "Hold for PO amendment", "UNPLANNED_COST": "Hold for buyer approval", "RCT_VAT": "Return to supplier",
     "VOP_NO_MATCH": "Reject change", "VOP_CLOSE": "Hold for callback",
+    "PO_CLOSED": "Hold for PO amendment", "DORMANT_SUPPLIER": "Hold for supplier re-verification", "VIES_INVALID": "Return for correction", "NO_BANK_LETTER": "Return for correction",
 }
 RECOMMENDATIONS = {
     "invoice": ["Keep blocked, verify by callback", "Hold until cooling-off ends", "Hold for security review", "Hold for PO confirmation", "Await receipt",
-                "Await requester confirmation", "Hold for PO amendment", "Hold for buyer approval",
+                "Await requester confirmation", "Hold for PO amendment", "Hold for buyer approval", "Hold for supplier re-verification",
                 "Request credit note", "Route for higher approval", "Hold for new bank details", "Hold for compliance review", "Release for payment", "Release on master terms",
                 "Release net of withholding tax", "Reissue payment", "Release after checking the image", "Agree with partner before netting",
                 "Reject as duplicate", "Return to supplier"],
@@ -130,6 +136,7 @@ ROUTES = {
     "LOW_CAPTURE": "AP team", "IC_MISMATCH": "Group reporting team",
     "TWO_WAY_PRICE": "Buyer", "PO_QTY_EXCEEDED": "Buyer", "NO_CONFIRMATION": "Requester", "MATCH_SETUP": "Buyer",
     "UNPLANNED_COST": "Buyer", "RCT_VAT": "Tax team", "VOP_NO_MATCH": "Treasury and fraud team", "VOP_CLOSE": "Vendor master team",
+    "PO_CLOSED": "Buyer", "DORMANT_SUPPLIER": "Vendor master team", "VIES_INVALID": "Vendor master team", "NO_BANK_LETTER": "Vendor master team",
 }
 # What a supplier may be told about an invoice on hold. Fraud, duplicate and screening reasons are never disclosed.
 SUPPLIER_SAFE = {
@@ -150,10 +157,13 @@ SUPPLIER_SAFE = {
     "MATCH_SETUP": "on hold while we correct our purchase order",
     "UNPLANNED_COST": "on hold because it includes charges that are not on our purchase order. Our buyer will contact you",
     "RCT_VAT": "not payable as issued because VAT must not be charged on construction services under Relevant Contracts Tax. Please send a credit note and a corrected invoice",
+    "PO_CLOSED": "on hold because the purchase order it quotes is closed. Our buyer will contact you",
+    "DORMANT_SUPPLIER": "on hold while we update your supplier record. Our vendor team will contact you to confirm your details",
 }
 CAPTURE_FIELDS = {"invoice_number": "invoice number", "invoice_date": "invoice date", "po_number": "PO number", "net": "net amount", "vat": "VAT amount",
                   "gross": "gross amount", "bank_ref": "bank account"}
 SAFE_DEFAULT = "under review. We will contact you if we need anything further"
+EU_VAT = {"AT", "BE", "BG", "CY", "CZ", "DE", "DK", "EE", "ES", "FI", "FR", "GR", "HR", "HU", "IE", "IT", "LT", "LU", "LV", "MT", "NL", "PL", "PT", "RO", "SE", "SI", "SK"}
 SEPA_EUR = {"IE", "NL", "DE", "FR", "ES", "IT", "BE", "LT", "AT", "PT", "FI", "LU"}
 INSTANT_LIMIT = 100000.0
 LATE_COMP = [(1000.0, 40.0), (10000.0, 70.0), (None, 100.0)]   # fixed compensation per late invoice, EU Late Payment Directive
@@ -327,6 +337,12 @@ def days(a: str, b: str) -> int:
     return (d_(b) - d_(a)).days
 
 
+def months(a: str, b: str) -> int:
+    """Whole calendar months from date a to date b."""
+    x, y = d_(a), d_(b)
+    return (y.year - x.year) * 12 + y.month - x.month - (1 if y.day < x.day else 0)
+
+
 def finding(code: str, severity: str, message: str, value: float, detail: dict | None = None) -> dict:
     return {"code": code, "severity": severity, "message": message, "value": r2(value), "detail": detail or {}}
 
@@ -338,6 +354,12 @@ def eur(x: float) -> str:
 def fd(s: str | None) -> str:
     """Display date, for example 31 Oct 2026 (matches the browser engine)."""
     return f"{d_(s).day} {d_(s).strftime('%b %Y')}" if s else ""
+
+
+def delegation_for(data: dict, holder: str, delegate: str, on: str) -> dict | None:
+    """The holiday cover delegation that lets delegate act for holder on a date, if one is on file and not revoked."""
+    return next((d for d in data.get("delegations") or [] if d["from"] == holder and d["to"] == delegate and d["start"] <= on <= d["end"]
+                 and d.get("status") != "Revoked"), None)
 
 
 class Engine:
@@ -441,6 +463,13 @@ class Engine:
                                  inv["gross"], {"changed_on": v["bank_last_changed"], "ends": ends}))
             else:
                 checks["COOLING_CHECK"] = "pass"
+        if v:
+            last = v.get("last_activity")
+            gap = months(last, inv["received_date"]) if last else 0
+            checks["DORMANT_CHECK"] = "fail" if gap >= c["DORMANT_MONTHS"] else "pass"
+            if gap >= c["DORMANT_MONTHS"]:
+                F.append(finding("DORMANT_SUPPLIER", "high", f"{v['name']} had no invoices or payments for {gap} months, since {fd(last)}. Suppliers dormant for {c['DORMANT_MONTHS']:g} months "
+                                 "or more are blocked until the bank details, VAT number and screening are re-verified.", inv["gross"], {"last_activity": last, "months": gap}))
 
         hits = scan_injection(inv.get("note_on_invoice"))
         checks["INJECTION_CHECK"] = "fail" if hits else "pass"
@@ -491,6 +520,14 @@ class Engine:
                 F.append(finding("VENDOR_MISMATCH", "high", f"PO {po['po_number']} was raised with {pv}, not with this supplier.", inv["gross"], {"po_vendor": po["vendor_id"]}))
             else:
                 checks["VENDOR_MATCH"] = "pass"
+            final = next((o for o in self._before(inv, po["po_number"]) if o.get("final_invoice")), None)
+            closed = final is not None or po.get("status") == "Closed"
+            checks["PO_OPEN_CHECK"] = "fail" if closed else "pass"
+            if closed:
+                why = (f"{po['po_number']} was closed by final invoice {final['invoice_number']} ({final['invoice_id']}) of {fd(final['invoice_date'])}" if final
+                       else f"{po['po_number']} is closed for invoicing")
+                F.append(finding("PO_CLOSED", "high", f"{why}. No further invoices can be paid against it unless the buyer reopens the PO.", inv["gross"],
+                                 {"final_invoice": final["invoice_id"] if final else None}))
             pl = {x["line"]: x for x in po["lines"]}
             two = {ln["line"] for ln in inv["lines"] if ln["line"] in pl and two_way(pl[ln["line"]])}
             setup = [x for x in po["lines"] if x.get("match") == "2-way" and not two_way(x) and any(ln["line"] == x["line"] for ln in inv["lines"])]
@@ -671,16 +708,30 @@ class Engine:
         amt = geur(inv)
         need = next(i for i, lv in enumerate(levels) if lv["limit"] is None or amt <= lv["limit"])
         rank = {lv["role"]: i for i, lv in enumerate(levels)}
-        apps = [a for a in inv.get("nonpo_approvals") or [] if a["by"] != inv.get("processed_by")]
+        apps, bad = [], []
+        for a in inv.get("nonpo_approvals") or []:
+            if a["by"] == inv.get("processed_by"):
+                continue
+            if a.get("on_behalf_of"):
+                d = delegation_for(self.data, a["on_behalf_of"], a["by"], a["on"])
+                if not d:
+                    bad.append(a)
+                    continue
+                a = {**a, "role": d["from_role"], "delegation": d["delegation_id"]}
+            apps.append(a)
         best = max(apps, key=lambda a: rank.get(a["role"], -1), default=None)
         have = rank.get(best["role"], -1) if best else -1
         if have >= need:
             checks["DOA_CHECK"] = "pass"
             return
         checks["DOA_CHECK"] = "fail"
-        who = f"the highest approval is by {best['by']} ({best['role'].lower()}, limit {eur(levels[have]['limit'])})" if best else "no approval is recorded"
+        who = (f"the highest approval is by {best['by']} ({best['role'].lower()}, limit {eur(levels[have]['limit'])})" if best
+               else "no valid approval is recorded" if bad else "no approval is recorded")
+        if bad:
+            who += f"; the approval by {bad[0]['by']} on behalf of {bad[0]['on_behalf_of']} on {fd(bad[0]['on'])} is not covered by a delegation on file"
         F.append(finding("DOA_LIMIT", "high", f"{eur(amt)} of {inv['non_po_category'].lower()} needs approval by a {levels[need]['role'].lower()} or above; {who}.", amt,
-                         {"required": levels[need]["role"], "approved_by": best["by"] if best else None, "approved_role": best["role"] if best else None, "category": inv["non_po_category"]}))
+                         {"required": levels[need]["role"], "approved_by": best["by"] if best else None, "approved_role": best["role"] if best else None, "category": inv["non_po_category"],
+                          "outside_delegation": bad[0]["by"] if bad else None}))
 
     # ---------- vendor master change controls ----------
     def evaluate_change(self, vc: dict) -> dict:
@@ -699,6 +750,7 @@ class Engine:
                 F.append(finding("UNVERIFIED_SOURCE", "high", f"Requested by email ({vc['source'].replace('Email from ', '')}). Bank changes are accepted only on headed paper or through the vendor portal.", 0.0))
             else:
                 checks["CHANNEL_CHECK"] = "pass"
+            self._bank_letter(vc, checks, F, "new account")
             cb = vc.get("callback")
             if not cb or not cb.get("done") or cb.get("number_called") != v.get("contact_phone_on_file") or not cb.get("confirmed"):
                 checks["CALLBACK_CHECK"] = "fail"
@@ -721,6 +773,14 @@ class Engine:
         if vc["field"] == "Bank details" and checks["IBAN_CHECK"] != "fail":
             self._vop(vc.get("vop"), v, checks, F, 0.0)
         if vc["field"] == "New supplier":
+            self._bank_letter(vc, checks, F, "bank account of the new supplier")
+            if v.get("vat_number") and v.get("country") in EU_VAT:
+                res = vc.get("vies") or {}
+                checks["VIES_CHECK"] = "pass" if res.get("result") == "Valid" else "fail"
+                if res.get("result") != "Valid":
+                    F.append(finding("VIES_INVALID", "high", (f"VAT number {v['vat_number']} is not valid on VIES (checked on {fd(res['checked_on'])}). " if res.get("result")
+                                     else f"No VIES check is recorded for VAT number {v['vat_number']}. ") + "Confirm the VAT number with the supplier before the record is used.", 0.0,
+                                     {"vat_number": v["vat_number"], **res}))
             twins = [o for o in self.data["vendors"] if o["vendor_id"] != vc["vendor_id"] and o.get("vat_number") and o["vat_number"] == v.get("vat_number")]
             checks["DUP_VENDOR_CHECK"] = "fail" if twins else "pass"
             if twins:
@@ -732,6 +792,13 @@ class Engine:
             F.append(finding("PENDING_APPROVAL", "low", f"{vc['field']} change for {v.get('name', vc['vendor_id'])} is ready for approval. All change controls passed.", 0.0))
         F.sort(key=lambda f: -RANK[f["severity"]])
         return {"checks": checks, "findings": F, "severity": F[0]["severity"] if F else None, "impact": 0.0}
+
+    def _bank_letter(self, vc: dict, checks: dict, F: list, what: str) -> None:
+        """New bank details need a bank letter on supplier headed paper, or a bank-stamped confirmation, on file."""
+        ok = bool((vc.get("bank_letter") or {}).get("on_file"))
+        checks["BANK_LETTER_CHECK"] = "pass" if ok else "fail"
+        if not ok:
+            F.append(finding("NO_BANK_LETTER", "medium", f"No bank letter on supplier headed paper is on file for the {what}. A signed letter or a bank-stamped confirmation is needed before approval.", 0.0))
 
     def _vop(self, vop: dict | None, v: dict, checks: dict, F: list, value: float) -> None:
         """Verification of Payee: the payee's bank compares the account holder's name with the name we send (SEPA VoP, from October 2025)."""
@@ -922,7 +989,8 @@ GL_EXPENSE = {"Packaging": "510100 Packaging materials", "Raw materials": "51000
               "Lab supplies": "540400 Laboratory consumables", "Patent licence": "560100 Royalties", "Utilities": "540500 Energy", "Legal services": "560200 Legal fees",
               "Intercompany": "590100 Intercompany recharges"}
 GL = {"grir": "211000 GR/IR clearing", "ppv": "520900 Purchase price variance", "freight": "530100 Freight inwards", "vat_in": "150100 Input VAT recoverable",
-      "vat_rc": "250300 VAT payable, reverse charge", "creditors": "200000 Trade creditors"}
+      "vat_rc": "250300 VAT payable, reverse charge", "creditors": "200000 Trade creditors", "auc": "160500 Assets under construction",
+      "bank": "100000 Bank, house bank accounts", "fx_gain": "790100 Realised exchange gain", "fx_loss": "690100 Realised exchange loss"}
 RC_RATE = {"rct": 0.135, "eu": 0.23}
 
 
@@ -949,6 +1017,8 @@ def posting(data: dict, inv: dict) -> dict:
                 add(GL["ppv"], max(val - at_po, 0), max(at_po - val, 0), f"Line {ln['line']}, price difference to the PO", cc)
         elif po and not p:
             add(GL["freight"], val, 0, f"Line {ln['line']}, {ln['description'].lower()} (not on the PO)", cc)
+        elif p and p.get("account_assignment") == "Asset":
+            add(GL["auc"], val, 0, f"Line {ln['line']}, {ln['description']}, asset {p['asset']}")
         else:
             add(exp, val, 0, f"Line {ln['line']}, {ln['description']}", cc)
     if inv["vat"]:
@@ -1351,3 +1421,132 @@ def position(data: dict, rows: list[dict], decisions: dict | None = None, config
         "discounts_captured": r2(captured), "discounts_lost": r2(lost_hist), "discounts_at_risk": r2(at_risk),
         "dual_limit": c["RUN_DUAL_LIMIT"],
     }
+
+
+# ---------- 3.9: lifecycle, PO consumption, debit balances, realised FX and agent accuracy ----------
+LIFECYCLE = ["Received", "Parked", "Posted", "Blocked", "Approved", "In run", "Paid"]
+
+
+def lifecycle(rows: list[dict], p: dict, decisions: dict | None = None) -> dict:
+    """Where each invoice stands: received (capture not yet checked), parked (no PO or approval), posted (clear, awaiting its run),
+    blocked, approved by a person, in the current run, or paid. Rejected invoices leave the path."""
+    decisions = decisions or {}
+    inc = {x["invoice_id"] for x in p["included"]}
+    out = {}
+    for r in rows:
+        if r["kind"] != "invoice":
+            continue
+        inv, dec = r["record"], decisions.get(r["item_id"])
+        codes = {f["code"] for f in r["findings"]}
+        eff = decision_effect(r, dec) if not r.get("history") else "paid"
+        if inv["invoice_id"] in inc:
+            st = "In run"
+        elif r.get("history"):
+            st = "Paid"
+        elif eff == "rejected":
+            st = "Rejected"
+        elif eff == "blocked":
+            st = "Received" if "LOW_CAPTURE" in codes else "Parked" if codes & {"NO_PO", "DOA_LIMIT"} else "Blocked"
+        elif dec:
+            st = "Approved"
+        else:
+            st = "Posted"
+        out[inv["invoice_id"]] = st
+    return out
+
+
+def po_consumption(data: dict) -> list[dict]:
+    """Ordered, invoiced and open value per PO. A final invoice closes the PO and releases what is left of the commitment."""
+    out = []
+    for po in data["purchase_orders"]:
+        ordered = r2(sum(x["qty"] * x["unit_price"] for x in po["lines"]))
+        invs = sorted([i for i in data["invoices"] if i.get("po_number") == po["po_number"] and i["status"] not in ("Rejected", "Cancelled")],
+                      key=lambda i: (i["received_date"], i["invoice_id"]))
+        invoiced = r2(sum(i["net"] for i in invs))
+        final = next((i for i in invs if i.get("final_invoice")), None)
+        after = [i["invoice_id"] for i in invs if final and (i["received_date"], i["invoice_id"]) > (final["received_date"], final["invoice_id"])]
+        closed = final is not None or po.get("status") == "Closed"
+        billed_to_close = r2(sum(i["net"] for i in invs if not after or i["invoice_id"] not in after))
+        status = "Closed" if closed else "Fully invoiced" if invoiced >= ordered - 0.01 else "Partly invoiced" if invs else "Not invoiced"
+        assets = sorted({x["asset"] for x in po["lines"] if x.get("account_assignment") == "Asset"})
+        out.append({"po_number": po["po_number"], "vendor_id": po["vendor_id"], "currency": po.get("currency", "EUR"), "created": po["created"], "buyer": po["buyer"],
+                    "ordered": ordered, "invoiced": invoiced, "open": 0.0 if closed else r2(max(ordered - invoiced, 0)),
+                    "released": r2(max(ordered - billed_to_close, 0)) if closed else 0.0, "status": status, "invoices": [i["invoice_id"] for i in invs],
+                    "final_invoice": final["invoice_id"] if final else None, "after_close": after, "assets": assets})
+    return out
+
+
+def debit_balances(data: dict) -> list[dict]:
+    """Suppliers whose open credits exceed their open invoices, with a refund request drafted for review."""
+    V = {v["vendor_id"]: v for v in data["vendors"]}
+    inv_open = {i["invoice_id"] for i in data["invoices"] if i["status"] == "Open"}
+    out = []
+    for vid in sorted({c["vendor_id"] for c in data.get("credit_notes", [])}):
+        cns = [c for c in data["credit_notes"] if c["vendor_id"] == vid and (not c.get("invoice_id") or c["invoice_id"] in inv_open)]
+        credits = r2(-sum(c["gross"] for c in cns))
+        opens = [i for i in data["invoices"] if i["vendor_id"] == vid and i["status"] == "Open"]
+        open_total = r2(sum(geur(i) for i in opens))
+        bal = r2(open_total - credits)
+        if bal >= 0 or not cns:
+            continue
+        v, co = V.get(vid, {}), data["company"]
+        refs = and_list([f"{c['credit_number']} ({eur(-c['gross'])})" for c in cns])
+        draft = (f"To: {v.get('name', vid)} accounts\nSubject: Refund of credit balance, {co['name']}\n\n"
+                 + (f"Our ledger shows credit note {cns[0]['credit_number']} of {eur(credits)}" if len(cns) == 1 else f"Our ledger shows credit notes {refs} totalling {eur(credits)}")
+                 + (f", against open invoices of {eur(open_total)}. We will offset the credit against " + and_list([i["invoice_number"] for i in opens])
+                    + f" and ask you to refund the remaining {eur(-bal)}" if opens else f" and no open invoices. Please refund {eur(-bal)}")
+                 + f" by bank transfer to {co['bank_account'].split(' (')[0]}, quoting reference CR-{vid}. Please let us know if your records differ.")
+        out.append({"vendor_id": vid, "name": v.get("name", vid), "credits": credits, "credit_notes": [c["credit_id"] for c in cns], "open_invoices": open_total,
+                    "invoices": [i["invoice_id"] for i in opens], "balance": bal, "draft": draft})
+    return out
+
+
+def fx_realised(data: dict) -> dict:
+    """Realised exchange gain or loss on paid foreign currency invoices: EUR at the rate on posting against EUR at the rate on payment."""
+    V = {v["vendor_id"]: v for v in data["vendors"]}
+    items = []
+    for i in sorted([i for i in data["invoices"] if i.get("status") == "Paid" and i.get("currency", "EUR") != "EUR" and i.get("paid_fx_rate")],
+                    key=lambda i: (i["paid_on"], i["invoice_id"])):
+        posted, paid = r2(i["gross"] * i["fx_rate"]), r2(i["gross"] * i["paid_fx_rate"])
+        items.append({"invoice_id": i["invoice_id"], "invoice_number": i["invoice_number"], "vendor_id": i["vendor_id"], "name": V.get(i["vendor_id"], {}).get("name", i["vendor_id"]),
+                      "currency": i["currency"], "amount": i["gross"], "posting_rate": i["fx_rate"], "payment_rate": i["paid_fx_rate"], "posted_eur": posted, "paid_eur": paid,
+                      "difference": r2(posted - paid), "paid_on": i["paid_on"]})
+    gain = r2(sum(x["difference"] for x in items if x["difference"] > 0))
+    loss = r2(-sum(x["difference"] for x in items if x["difference"] < 0))
+    posted, paid = r2(sum(x["posted_eur"] for x in items)), r2(sum(x["paid_eur"] for x in items))
+    journal = [{"account": GL["creditors"], "debit": posted, "credit": 0.0}, {"account": GL["bank"], "debit": 0.0, "credit": paid}]
+    if gain:
+        journal.append({"account": GL["fx_gain"], "debit": 0.0, "credit": gain})
+    if loss:
+        journal.append({"account": GL["fx_loss"], "debit": loss, "credit": 0.0})
+    by_cur = {}
+    for x in items:
+        b = by_cur.setdefault(x["currency"], {"currency": x["currency"], "count": 0, "amount": 0.0, "difference": 0.0})
+        b["count"] += 1
+        b["amount"] = r2(b["amount"] + x["amount"])
+        b["difference"] = r2(b["difference"] + x["difference"])
+    return {"items": items, "gain": gain, "loss": loss, "net": r2(gain - loss), "journal": journal, "by_currency": list(by_cur.values())}
+
+
+def agent_accuracy(data: dict) -> dict:
+    """The agent's recommendation against the final human decision on closed exceptions: agreement rate and overrides by type."""
+    hist = data.get("decision_history") or []
+    agreed = sum(1 for h in hist if h["decision"] == h["agent_recommendation"])
+    by = {}
+    for h in hist:
+        b = by.setdefault(h["code"], {"code": h["code"], "label": FINDING_LABELS.get(h["code"], h["code"]), "total": 0, "agreed": 0})
+        b["total"] += 1
+        b["agreed"] += h["decision"] == h["agent_recommendation"]
+    rows = sorted(by.values(), key=lambda b: (-b["total"], b["code"]))
+    for b in rows:
+        b["overridden"] = b["total"] - b["agreed"]
+        b["rate"] = round(b["agreed"] / b["total"], 4)
+    months_ = {}
+    for h in hist:
+        m = months_.setdefault(h["decided_on"][:7], {"month": h["decided_on"][:7], "total": 0, "agreed": 0})
+        m["total"] += 1
+        m["agreed"] += h["decision"] == h["agent_recommendation"]
+    trend = [{**m, "rate": round(m["agreed"] / m["total"], 4)} for m in sorted(months_.values(), key=lambda m: m["month"])]
+    overrides = sorted([h for h in hist if h["decision"] != h["agent_recommendation"]], key=lambda h: (h["decided_on"], h["decision_id"]), reverse=True)
+    return {"total": len(hist), "agreed": agreed, "overridden": len(hist) - agreed, "rate": round(agreed / len(hist), 4) if hist else 0.0,
+            "by_code": rows, "by_month": trend, "overrides": overrides}

@@ -586,6 +586,7 @@ def build_dataset(seed: int = SEED) -> dict:
                          "due_date": iso(on + timedelta(days=30)), "status": "Open", "fx_rate": 1.0, "gross_eur": amt})
     two_way_invoices(vendors, V, pos, invoices, payment_runs, make_po, make_invoice, new_id)
     goods_returns = audit_invoices(V, invoices, payment_runs, credit_notes, make_po, make_receipt, make_invoice, new_id)
+    extra = good_to_have(vendors, V, invoices, payment_runs, credit_notes, vendor_changes, make_po, make_receipt, make_invoice, new_id, seed)
     intercompany = {
         "netting_date": "2026-11-30", "netting_centre": "Group treasury, monthly netting",
         "partner_records": [{"entity": "NL01", "document": "HFBV-26-0418", "amount": 18200.00}, {"entity": "NL01", "document": "HFBV-26-0447", "amount": 9540.00}],
@@ -613,7 +614,7 @@ def build_dataset(seed: int = SEED) -> dict:
         "company": dict(COMPANY), "people": dict(PEOPLE), "vendors": vendors, "purchase_orders": pos, "goods_receipts": receipts, "goods_returns": goods_returns,
         "invoices": invoices, "credit_notes": credit_notes, "vendor_changes": vendor_changes, "payment_runs": payment_runs,
         "payment_requests": payment_requests, "supplier_queries": supplier_queries, "intercompany": intercompany, "company_codes": company_codes, "prepayments": prepayments, "watchlist": json.loads(json.dumps(WATCHLIST)),
-        "doa": json.loads(json.dumps(DOA)), "fx_rates": json.loads(json.dumps(FX_RATES)),
+        "doa": json.loads(json.dumps(DOA)), "fx_rates": json.loads(json.dumps(FX_RATES)), **extra,
         "schedule": {"current_run": CURRENT_RUN, "next_run": NEXT_RUN},
     }
 
@@ -765,7 +766,8 @@ def audit_invoices(V, invoices, payment_runs, credit_notes, make_po, make_receip
     # are reverse charged for VAT and the payment is made net of RCT at the rate on Revenue's deduction authorisation.
     V["V-1005"]["rct"] = {"contract_id": "RCT-C-2026-0315", "rate": 0.20, "notified_on": "2026-09-14", "description": "Hopper line installation at the Cork plant"}
     hop = po_("V-1005", date(2026, 9, 14), [{"line": 1, "sku": "CN-HOP1", "description": "Hopper line installation, stage payment", "qty": 4, "unit_price": 18600.00,
-                                             "item_category": "Service", "match": "2-way", "recurring": "Stage payment"}],
+                                             "item_category": "Service", "match": "2-way", "recurring": "Stage payment",
+                                             "account_assignment": "Asset", "asset": "AUC-26004"}],
               buyer="Orla Keane", requested_by="Declan Ryan", cost_centre="CC-110 Production", approved_by="Niamh Walsh")
     conf = lambda on: {"by": "Declan Ryan", "role": "Department head", "on": on}  # noqa: E731
     inv_("V-1005", hop, date(2026, 9, 30), "SSF-26-1162", "2026-10-01", [(1, 1, 18600.00)], paid="2026-10-29", vat_rate=0.0, relevant_contract="RCT-C-2026-0315",
@@ -781,6 +783,131 @@ def audit_invoices(V, invoices, payment_runs, credit_notes, make_po, make_receip
         {"return_id": "RTV-3002", "po_number": tips["po_number"], "grn_number": g2["grn_number"], "vendor_id": "V-1011", "line": 1, "description": "Pipette tips 1000ul, box of 960",
          "qty": 6, "returned_on": "2026-11-17", "reason": "Sterile seal broken, returned for credit", "returned_by": "Goods-in, Cork"},
     ]
+
+
+def _vendor(vid, name, country, cat, vat, terms, phone, created, bank, **kw) -> dict:
+    tld = {"IE": "ie", "DE": "de", "US": "com"}[country]
+    v = {"vendor_id": vid, "name": name, "country": country, "category": cat, "vat_number": vat,
+         "vat_treatment": "Domestic" if country == "IE" else "Reverse charge (EU goods)" if country == "DE" else "Reverse charge (non-EU services)",
+         "bank_ref": bank, "bank_last_changed": created, "bank_verified_by_callback": True, "payment_terms": terms, **parse_terms(terms),
+         "receipt_type": "Goods receipt", "contact_phone_on_file": phone, "status": "Active", "created_on": created, "wht": None, "currency": "EUR",
+         "email_domain": "".join(re.findall(r"[a-z]+", name.lower())[:2]) + "." + tld, "iban": make_iban(country, vid, bank[-4:]), "bic": make_bic(country) or "FICTUS33"}
+    v.update(kw)
+    return v
+
+
+# Closed exceptions from September to November: (finding, count, overrides, override decision, reason given by the approver)
+HISTORY = [("PRICE_VARIANCE", 30, 3, "Release for payment", "Price increase agreed by the buyer; PO amended after the invoice arrived"),
+           ("QTY_VARIANCE", 22, 1, "Release for payment", "Balance delivered; the goods receipt was posted late"),
+           ("NO_RECEIPT", 20, 1, "Release for payment", "Service entry posted by the requester after review"),
+           ("DUPLICATE", 14, 2, "Release for payment", "Separate delivery on the same day, confirmed with goods-in; not a duplicate"),
+           ("PAYMENT_TERMS", 12, 2, "Return to supplier", "Supplier asked to reissue the invoice on the agreed terms"),
+           ("NO_PO", 12, 1, "Return to supplier", "Supplier could not quote a PO; returned under the no PO, no pay policy"),
+           ("LOW_CAPTURE", 10, 1, "Return to supplier", "Scanned image unreadable; supplier asked to resend by PEPPOL"),
+           ("VAT_ERROR", 10, 0, "", ""), ("DOA_LIMIT", 8, 0, "", ""), ("BANK_MISMATCH", 6, 0, "", ""), ("VAT_TREATMENT", 6, 0, "", ""), ("BANK_COOLING", 6, 0, "", "")]
+
+
+def good_to_have(vendors, V, invoices, payment_runs, credit_notes, vendor_changes, make_po, make_receipt, make_invoice, new_id, seed) -> dict:
+    """3.9 cases: a PO closed by a final invoice and billed again, a dormant supplier, supplier onboarding checks (VIES and bank letter),
+    holiday cover delegations, a debit balance, realised exchange differences on GBP and USD payments, and the agent's decision history."""
+    from .engine import RECOMMENDATION
+
+    def add(vid, po, on, number, received, lines, paid=None, **kw):
+        i = make_invoice(vid, po, on, invoice_number=number, received_date=received,
+                         lines=[{"line": x[0], "description": x[3] if len(x) > 3 else next(y["description"] for y in po["lines"] if y["line"] == x[0]), "qty": x[1], "unit_price": x[2]}
+                                for x in lines] if po else lines)
+        rate = kw.pop("fx", 1.0)
+        i.update({"invoice_id": new_id(), "due_date": iso(on + timedelta(days=i["payment_terms_days"])), "status": "Open", "fx_rate": rate, "gross_eur": round(i["gross"] * rate, 2), **kw})
+        if paid:
+            run = next(r for r in payment_runs if r["run_date"] == paid)
+            eur_paid = round(i["gross"] * i.get("paid_fx_rate", rate), 2)
+            run["items"].append({"invoice_id": i["invoice_id"], "vendor_id": vid, "gross": eur_paid, "discount": 0.0, "paid": eur_paid})
+            run["total"] = round(sum(x["paid"] for x in run["items"]), 2)
+            i.update({"status": "Paid", "paid_on": paid, "payment_run": run["run_id"], "discount_taken": 0.0})
+        return i
+
+    def po_(vid, on, lines, **kw):
+        po = make_po(vid, on, lines=lines)
+        po.update(kw)
+        return po
+    # A PO closed by a final invoice: the inspection contract ended after three of four visits, then a fourth visit was billed.
+    insp = po_("V-1021", date(2026, 9, 1), [{"line": 1, "sku": "SV-RCK4", "description": "Cold room racking inspection, per visit", "qty": 4, "unit_price": 950.00,
+                                             "item_category": "Service", "match": "2-way"}], buyer="Grace Doyle", requested_by="Declan Ryan", cost_centre="CC-210 Warehouse")
+    add("V-1021", insp, date(2026, 10, 6), "TFM-2026-1041", "2026-10-07", [(1, 3, 950.00)], paid="2026-11-05", final_invoice=True,
+        note_on_invoice="Final invoice. Inspection contract ended after the third visit.")
+    add("V-1021", insp, date(2026, 11, 17), "TFM-2026-1187", "2026-11-18", [(1, 1, 950.00)])
+    # A dormant supplier: no activity for 19 months, then a new PO and invoice without re-verification.
+    vendors.append(_vendor("V-1022", "Kilbeggan Stainless Ltd", "IE", "MRO", "IE4418207H", "NET30", "+353 57 555 0163", "2018-06-11", "IE** **** **** 3391",
+                           last_activity="2025-04-22"))
+    V["V-1022"] = vendors[-1]
+    valve = po_("V-1022", date(2026, 11, 9), [{"line": 1, "sku": "MR-880", "description": "Replacement valve seat, DN80", "qty": 8, "unit_price": 296.00, "match": "3-way"}],
+                buyer="Ciaran Walsh")
+    make_receipt(valve, date(2026, 11, 18))
+    add("V-1022", valve, date(2026, 11, 19), "KSL-5520", "2026-11-20", [(1, 8, 296.00)])
+    # Supplier onboarding: a new German supplier whose VAT number fails VIES. Bank letters and VIES results on the other changes.
+    vendors.append(_vendor("V-1023", "Vellmar Process Equipment GmbH", "DE", "MRO", "DE318274506", "NET30", "+49 40 555 0182", "2026-11-24", "DE** **** **** 6614",
+                           status="Pending approval"))
+    V["V-1023"] = vendors[-1]
+    letter = {"on_file": True, "document": "Bank letter on supplier headed paper"}
+    for vc in vendor_changes:
+        if vc["field"] in ("Bank details", "New supplier") and not re.search(r"\bemail\b", vc["source"], re.IGNORECASE):
+            vc["bank_letter"] = {**letter, "received_on": vc["requested_on"]}
+        if vc["field"] == "New supplier":
+            vc["vies"] = {"result": "Valid", "checked_on": vc["requested_on"], "name_returned": V[vc["vendor_id"]]["name"].upper()}
+    vendor_changes.append({"change_id": "VC-310", "vendor_id": "V-1023", "field": "New supplier", "old_value": "", "new_value": "Vellmar Process Equipment GmbH, Hamburg",
+                           "source": "New supplier form from procurement", "requested_by": "Patrick Sheehan", "requested_on": "2026-11-24", "callback": None,
+                           "approved_by": None, "approved_on": None, "status": "Awaiting approval", "new_iban": V["V-1023"]["iban"], "new_bic": V["V-1023"]["bic"],
+                           "bank_letter": {**letter, "received_on": "2026-11-24"}, "vies": {"result": "Invalid", "checked_on": "2026-11-25", "name_returned": None}})
+    # Holiday cover: the financial controller is on annual leave and delegates her approval limit to the AP manager.
+    delegations = [
+        {"delegation_id": "DEL-0007", "from": "Declan Ryan", "from_role": "Department head", "to": "Sinead Murphy", "start": "2026-10-19", "end": "2026-10-23",
+         "reason": "Business travel", "created_by": "Declan Ryan", "created_on": "2026-10-16", "status": "Expired"},
+        {"delegation_id": "DEL-0011", "from": "Niamh Walsh", "from_role": "Financial controller", "to": "Rahul Dilip Kumar", "start": "2026-11-23", "end": "2026-11-27",
+         "reason": "Annual leave", "created_by": "Niamh Walsh", "created_on": "2026-11-20", "status": "Active"},
+    ]
+    for num, on, desc, amt, appr in (("WQ-2026-0348", date(2026, 11, 3), "Supplier dispute, advice and correspondence, October 2026", 34800.00, "2026-11-24"),
+                                     ("WQ-2026-0352", date(2026, 11, 10), "Employment law advice, October 2026", 22500.00, "2026-11-18")):
+        add("V-1019", None, on, num, iso(on + timedelta(days=2)), [{"line": 1, "description": desc, "qty": 1, "unit_price": amt}], non_po_category="Legal fees",
+            cost_centre="CC-610 Finance",
+            nonpo_approvals=[{"by": "Rahul Dilip Kumar", "role": "Financial controller", "on_behalf_of": "Niamh Walsh", "on": appr}])
+    # A debit balance: the energy supplier credited estimated meter readings, which is more than the open invoice.
+    credit_notes.append({"credit_id": "CN-7005", "vendor_id": "V-1018", "credit_number": "SEC-CR-1187", "date": "2026-11-20", "reference": "",
+                         "reason": "Estimated meter readings July to September 2026 reversed after actual reads", "net": -3752.34, "vat": -863.04, "gross": -4615.38})
+    # Realised exchange differences on sterling and US dollar payments.
+    flav = po_("V-1017", date(2026, 8, 24), [{"line": 1, "sku": "FL-210", "description": "Natural vanilla extract, 5kg", "qty": 26, "unit_price": 186.00, "match": "3-way"},
+                                             {"line": 2, "sku": "FL-305", "description": "Caramel flavour concentrate, 20kg", "qty": 4, "unit_price": 412.50, "match": "3-way"}])
+    make_receipt(flav, date(2026, 9, 3))
+    add("V-1017", flav, date(2026, 9, 7), "PFS-11604", "2026-09-08", [(1, 10, 186.00), (2, 4, 412.50)], paid="2026-10-01", fx=1.1785, paid_fx_rate=1.1652)
+    add("V-1017", flav, date(2026, 10, 5), "PFS-11733", "2026-10-06", [(1, 16, 186.00)], paid="2026-10-29", fx=1.1610, paid_fx_rate=1.1704)
+    vendors.append(_vendor("V-1024", "Cascade Analytical Instruments Inc", "US", "Lab supplies", "US-EIN 84-2917360", "NET30", "+1 503 555 0147", "2024-03-18",
+                           "US** **** **** 7702", currency="USD", receipt_type="Service entry"))
+    V["V-1024"] = vendors[-1]
+    cds = po_("V-1024", date(2026, 8, 20), [{"line": 1, "sku": "SV-CDS4", "description": "Chromatography data system support, quarterly", "qty": 4, "unit_price": 4200.00,
+                                             "item_category": "Service", "match": "2-way", "recurring": "Quarterly"},
+                                            {"line": 2, "sku": "SV-CAL1", "description": "Instrument calibration visit", "qty": 1, "unit_price": 2950.00, "item_category": "Service", "match": "2-way"}],
+              buyer="Tomasz Nowak", requested_by="Sinead Murphy", cost_centre="CC-310 Quality")
+    add("V-1024", cds, date(2026, 9, 1), "CAI-30871", "2026-09-02", [(1, 1, 4200.00)], paid="2026-10-01", fx=0.9104, paid_fx_rate=0.9187, service_period="2026-Q3")
+    add("V-1024", cds, date(2026, 9, 28), "CAI-31502", "2026-09-29", [(2, 1, 2950.00)], paid="2026-10-22", fx=0.9233, paid_fx_rate=0.9158)
+    # The agent's recommendation against the final decision on exceptions closed since September.
+    hrng = random.Random(seed * 11 + 3)
+    plan = [(code, i < over, dec, why) for code, n, over, dec, why in HISTORY for i in range(n)]
+    hrng.shuffle(plan)
+    # overrides fall mostly in the first weeks, as the rules were tuned; agreement improves month by month
+    over_items, rest = [x for x in plan if x[1]], [x for x in plan if not x[1]]
+    slots = set(hrng.sample(range(int(len(plan) * 0.6)), len(over_items)))
+    plan = [over_items.pop() if k in slots else rest.pop() for k in range(len(plan))]
+    days_ = [date(2026, 9, 2) + timedelta(days=k) for k in range(85)]
+    days_ = [d for d in days_ if d.weekday() < 5 and d.day != 13]
+    dates = sorted(hrng.choice(days_) for _ in plan)
+    paid_ids = [i["invoice_id"] for i in invoices if i.get("status") == "Paid"]
+    ids = hrng.sample(paid_ids, len(plan))
+    who = {"BANK_MISMATCH": "David Kearney", "BANK_COOLING": "David Kearney", "DOA_LIMIT": "Niamh Walsh"}
+    history = []
+    for n, ((code, over, dec, why), on, iid) in enumerate(zip(plan, dates, ids, strict=True), start=1):
+        rec = RECOMMENDATION[code]
+        history.append({"decision_id": f"DH-{n:04d}", "item_id": iid, "code": code, "agent_recommendation": rec, "decision": dec if over else rec,
+                        "decided_by": who.get(code, "Rahul Dilip Kumar" if n % 3 else "Niamh Walsh"), "decided_on": iso(on), "reason": why if over else ""})
+    return {"delegations": delegations, "decision_history": history}
 
 
 def build_queries(invoices: list, payment_runs: list, S: dict, V: dict) -> list:

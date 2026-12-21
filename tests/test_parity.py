@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from ap_agent.engine import early_offers, grir, ic_position, payment_file, payment_practices, position, posting, proposal, recoveries, remittance, team_kpis
+from ap_agent.engine import agent_accuracy, debit_balances, early_offers, fx_realised, grir, ic_position, lifecycle, payment_file, payment_practices, po_consumption, position, posting, proposal, recoveries, remittance, team_kpis
 
 ROOT = Path(__file__).resolve().parents[1]
 FIELDS = ["summary", "root_cause", "recommendation", "route_to", "recommended_action", "confidence", "draft",
@@ -88,3 +88,11 @@ def test_batch4_matches(js, data, rows):
 def test_posting_preview_matches(js, data):
     assert js["postings"] == [posting(data, i) for i in data["invoices"]]
     assert all(p["balanced"] for p in js["postings"])
+
+
+def test_lifecycle_po_debits_fx_and_accuracy_match(js, data, rows):
+    assert js["lifecycle"] == lifecycle(rows, proposal(data, rows), {"INV-4226": "Hold for PO amendment"})
+    assert _norm(js["pos"]) == _norm(json.loads(json.dumps(po_consumption(data))))
+    assert _norm(js["debits"]) == _norm(json.loads(json.dumps(debit_balances(data))))
+    assert _norm(js["fx"]) == _norm(json.loads(json.dumps(fx_realised(data))))
+    assert _norm(js["accuracy"]) == _norm(json.loads(json.dumps(agent_accuracy(data))))

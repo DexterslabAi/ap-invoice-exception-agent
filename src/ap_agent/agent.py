@@ -153,6 +153,21 @@ class OfflineAgent:
                          + (f"a close match ({vop.get('name_returned')}) for the new account. Please confirm the account holder with {name} on {phone} before the change is approved." if close
                             else f"no match for the new account. Please keep the change rejected and confirm with {name} on {phone}."))
                 conf = 0.86 if close else 0.95
+            elif code == "VIES_INVALID":
+                summary = f"New supplier {rec['vendor_id']} {name} has VAT number {v.get('vat_number')}, which " + ("is not valid on VIES." if d.get("result") else "has not been checked on VIES.")
+                root = ("VIES is the European Commission's VAT number check. An invalid number means the supplier is not registered for intra-EU trade under that number, "
+                        "so reverse charge treatment cannot be applied and the record may be wrong or not genuine.")
+                action = f"Return the request to the vendor master team. Ask {name} for its VAT registration certificate, correct the number and run the VIES check again before approval."
+                draft = (f"To: Vendor master team\nSubject: VIES check failed, {rec['change_id']}, {name}\n\nVAT number {v.get('vat_number')} on new supplier request {rec['change_id']} "
+                         f"is not valid on VIES. Please obtain the VAT registration certificate from {name}, correct the record and check it again.")
+                conf = 0.93
+            elif code == "NO_BANK_LETTER":
+                summary = f"No bank letter on supplier headed paper is on file for {rec['change_id']} ({name})."
+                root = "New bank details are accepted only with a signed letter on headed paper or a bank-stamped confirmation. Without it, the change rests on the request alone."
+                action = f"Return the request and ask {name} for a signed bank letter, then verify it by callback on {phone}, the number on file."
+                draft = (f"To: Vendor master team\nSubject: Bank letter missing, {rec['change_id']}, {name}\n\nPlease obtain a signed bank letter on {name} headed paper, "
+                         f"or a bank-stamped confirmation, before change request {rec['change_id']} is approved.")
+                conf = 0.9
             else:  # PENDING_APPROVAL
                 summary = f"{rec['field']} change for {name} is ready for approval. Every change control passed."
                 cb = rec.get("callback") or {}
@@ -327,6 +342,25 @@ class OfflineAgent:
                 draft = (f"To: {name} accounts\nSubject: Invoice {rec['invoice_number']}, VAT under RCT\n\nThis work is under relevant contract {d['contract']}, so the VAT reverse charge applies. "
                          f"Please issue a credit note and a new invoice without VAT, stating that VAT on this supply is to be accounted for by the principal contractor.")
                 conf = 0.92
+            elif code == "PO_CLOSED":
+                use("search_invoice_history", {"vendor_id": rec["vendor_id"]}, "Find the final invoice that closed the PO")
+                related = [d["final_invoice"]] if d.get("final_invoice") else []
+                fin = self.tools.get_invoice(d["final_invoice"]) if d.get("final_invoice") else {}
+                summary = f"{name} invoice {rec['invoice_number']} ({eur(rec['gross'])}) bills against {rec['po_number']}, which is closed."
+                root = ((f"Invoice {fin.get('invoice_number')} was marked as the final invoice, which closed the PO and released the rest of the commitment. " if fin else "The PO is closed. ")
+                        + "A further invoice is either work outside the order or a bill for work already covered.")
+                action = f"Hold. Buyer {buyer} to confirm whether the work was ordered. If it was, reopen or amend the PO and rematch; if not, return the invoice to {name}."
+                draft = (f"To: {buyer}\nSubject: Invoice against a closed PO, {rec['po_number']}\n\nInvoice {rec['invoice_number']} from {name} ({eur(rec['gross'])}) bills against {rec['po_number']}, "
+                         f"which was closed by the final invoice. Please confirm whether this work was ordered and reopen the PO, or we will return the invoice.")
+                conf = 0.9
+            elif code == "DORMANT_SUPPLIER":
+                summary = f"{name} has had no activity for {d['months']} months, and invoice {rec['invoice_number']} ({eur(rec['gross'])}) is the first since {fd(d['last_activity'])}."
+                root = ("Dormant supplier records are a common route for fraud: bank details, ownership and contacts may have changed since the last payment. "
+                        "The record must be re-verified before it is used again.")
+                action = f"Hold. Vendor master team to confirm the bank details by callback on {phone}, the number on file, check the VAT number on VIES and re-screen the supplier. Then reactivate and release."
+                draft = (f"To: Vendor master team\nSubject: Dormant supplier reactivated, {name}\n\n{name} ({rec['vendor_id']}) had no activity since {fd(d['last_activity'])}. "
+                         f"Invoice {rec['invoice_number']} is on hold. Please re-verify the bank details, VAT number and screening before the record is reactivated.")
+                conf = 0.9
             elif code == "IC_MISMATCH":
                 route = ROUTES[code]
                 summary = f"Intercompany invoice {rec['invoice_number']} from {name} ({d['entity']}) is {eur(rec['gross'])} in our books" + (f" but {eur(d['partner_amount'])} in the partner's." if d.get("partner_amount") is not None else ", and the partner has not booked it.")
